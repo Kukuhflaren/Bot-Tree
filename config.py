@@ -108,7 +108,7 @@ AI_MAX_TOKENS_PER_HARI = _i("AI_MAX_TOKENS_PER_HARI", 30000)
 MODAL_DEMO_USDT = _f("MODAL_DEMO_USDT", 40)
 MODAL_LIVE_USDT = _f("MODAL_LIVE_USDT", 40)
 MODAL_USDT = MODAL_LIVE_USDT if MODE == "live" else MODAL_DEMO_USDT
-LEVERAGE = _f("LEVERAGE", 4)
+LEVERAGE = _f("LEVERAGE", 10)
 RISK_PER_SETUP_PCT = _f("RISK_PER_SETUP_PCT", 2.5)
 
 # ---------------------------------------------------------------- Strategi Trend Grid Sederhana

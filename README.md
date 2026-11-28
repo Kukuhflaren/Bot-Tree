@@ -98,6 +98,7 @@ pip install python-dotenv certifi requests aiohttp yarl typing_extensions
 cp env.example .env
 nano .env
 termux-wake-lock
+script -f log_sesi.txt
 
 # 1. Pastikan gate baru sudah aktif
 python signal_engine.py
@@ -114,6 +115,9 @@ python paper.py
 
 # 5. Baru jalankan loop penuh
 ./loop_otomatis.sh
+
+done 
+exit
 ```
 
 Verifikasi:

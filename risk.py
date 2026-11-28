@@ -21,6 +21,60 @@ def notional_per_setup(modal_usdt: float | None = None) -> float:
     return margin_per_setup(modal_usdt) * config.LEVERAGE
 
 
+def hard_cap_notional(modal_usdt: float | None = None) -> float:
+    """Batas atas notional = DEMO_NOTIONAL_CAP_PCT% dari (modal × leverage)."""
+    modal = config.MODAL_USDT if modal_usdt is None else modal_usdt
+    pct = float(getattr(config, "DEMO_NOTIONAL_CAP_PCT", 50) or 50)
+    pct = max(1.0, min(100.0, pct))
+    return max(0.0, modal * config.LEVERAGE * (pct / 100.0))
+
+
+def adjust_notional_for_exchange_min(
+    requested_notional: float,
+    min_notional: float | None,
+    *,
+    modal_usdt: float | None = None,
+    min_mult: float | None = None,
+) -> dict[str, Any]:
+    """Naikkan notional agar memenuhi minimum bursa, tanpa melebihi hard cap.
+
+    adjusted = max(requested, min_notional × min_mult)
+    jika adjusted > hard_cap → ok=False (jangan kirim order).
+    """
+    mult = float(min_mult if min_mult is not None else getattr(config, "DEMO_NOTIONAL_MIN_MULT", 1.2))
+    mult = max(1.0, mult)
+    req = max(0.0, float(requested_notional))
+    cap = hard_cap_notional(modal_usdt)
+    min_n = float(min_notional) if min_notional is not None else 0.0
+    target = req
+    bumped = False
+    if min_n > 0:
+        need = min_n * mult
+        if target < need:
+            target = need
+            bumped = True
+    ok = target > 0 and target <= cap + 1e-9
+    return {
+        "ok": ok,
+        "requested": round(req, 6),
+        "min_notional": round(min_n, 6),
+        "min_mult": mult,
+        "adjusted": round(target, 6),
+        "bumped": bumped,
+        "hard_cap": round(cap, 6),
+        "reason": (
+            "ok"
+            if ok
+            else (
+                f"notional {target:.4f} USDT melebihi hard cap {cap:.4f} USDT "
+                f"(DEMO_NOTIONAL_CAP_PCT / naikkan modal atau risk)"
+                if target > cap
+                else "notional tidak valid"
+            )
+        ),
+    }
+
+
 def ringkasan_size(modal_usdt: float | None = None) -> dict[str, float]:
     modal = config.MODAL_USDT if modal_usdt is None else modal_usdt
     margin = margin_per_setup(modal)
@@ -31,6 +85,7 @@ def ringkasan_size(modal_usdt: float | None = None) -> dict[str, float]:
         "margin_usdt": round(margin, 4),
         "leverage": config.LEVERAGE,
         "notional_usdt": round(notional, 4),
+        "hard_cap_notional": round(hard_cap_notional(modal), 4),
     }
 
 

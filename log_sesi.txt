@@ -1,3 +1,1338 @@
-Script started on 2026-11-28 20:02:56+07:00 [TERM="xterm-256color" TTY="/dev/pts/1" COLUMNS="119" LINES="40"]
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git ads[Kd .
-[?2004l
+Script started on 2026-11-28 20:16:58+07:00 [TERM="xterm-256color" TTY="/dev/pts/1" COLUMNS="119" LINES="89"]
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m cp state[Kstate.json state.jsongos[K[K[K gost[K[K[Khost.qqq$(date +%Y%m%d-%H%M%S)
+[?2004lcp: target 'ghost.qqq20261128-201910': No such file or directory
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m rm state [K.json
+[?2004l[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python paper.py --status
+[?2004l=== STATUS PAPER ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=0 | ConsecLoss=0 | Trades=0 (W0/L0)
+
+Tidak ada posisi terbuka.
+
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m phy[K[Kython uji_demo_unified.py --days 14 --interval 300 --send-demo --ref[Kfresh
+[?2004l=== UJI TERPADU BOT-TREE ===
+Mode=demo | DRY_RUN=False | Candle=5m
+TP=sr | SL=atr
+Paper/Phase 6 tetap diaudit terpisah dari Demo/Phase 7.
+Gate pengiriman Demo: LOLOS
+Pipeline cek_koneksi.py: OK
+Mode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
+Data publik OK. BTC terakhir: 59120.7
+Memakai lingkungan DEMO (wajib Demo API Key).
+Login API OK. Saldo (total, tidak nol): {'USDT': 50.0}
+Pipeline penyaring.py: OK
+4    -4.45%        1030.7     0.77x  276.65   
+   8 SEI/USDT:USDT           0.03765    -4.08%           5.9     1.50x  261.61   
+   9 WIF/USDT:USDT            0.1399    -0.57%           3.5     1.61x  247.55   
+  10 XRP/USDT:USDT            0.9378    -3.32%          91.1     0.79x  233.03   
+  11 TRUMP/USDT:USDT          0.7554   -14.25%          37.3     7.39x  216.65   
+  12 ZEC/USDT:USDT            719.14    -5.25%         107.0     0.93x  215.65   
+  13 SOXL/USDT:USDT               36    -0.80%         481.4     0.55x  203.40   
+  14 SOL/USDT:USDT            70.653    -3.57%         103.7     0.63x  188.71   
+  15 SHIB/USDT:USDT        3.587e-06    -3.31%           4.0     1.13x  181.37   
+  16 RENDER/USDT:USDT         1.3367    -1.90%           4.3     1.10x  179.07   
+  17 HYPE/USDT:USDT           62.779    -5.01%          41.5     0.85x  177.66   
+  18 SUI/USDT:USDT            0.6612    -3.71%          15.1     0.81x  176.72   
+  19 ADA/USDT:USDT            0.1456    -4.40%          10.9     0.86x  159.88   
+  20 SOXX/USDT:USDT           133.73    -0.17%           5.0     0.92x  156.72   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Pipeline cek_risk_universe.py: OK
+] RISK_PER_SETUP_PCT=2.5% modal
+  [OK] RISK_ATR_MIN=1.0 | RISK_ATR_MAX=2.5
+  [OK] RR_MIN=1.0 | Candle=5m
+  [OK] TP=S/R | SL=35% ATR
+  [OK] MAX_DAILY_LOSS=2.0 | MAX_CONSECUTIVE=3
+  [OK] KILL_SWITCH=False | DRY_RUN=False | MODE=demo
+
+2. Ukuran posisi (satu setup)
+  [OK] Modal 40.0 -> margin 1.0 USDT (2.5% alokasi margin, bukan rugi di SL) -> notional ~= 4.0 USDT @ 4.0x
+
+3. boleh_order_baru()
+  [OK] state kosong -> ok
+  [OK] 1 token terbuka -> ditolak (Sudah 1 token terbuka (maks 1))
+  [OK] daily loss limit -> ditolak (Rugi harian -2.00 USDT menyentuh batas -2.0)
+  [OK] consecutive losses -> ditolak (Rugi beruntun 3 (maks 3))
+
+4. Universe
+  [OK] WATCHLIST_MODE=prefer | 3 simbol diprioritaskan (bukan dibatasi)
+  [OK] TOKEN_BLACKLIST kosong (eksperimen — tidak ada yang ditolak blacklist)
+  [OK] EXCLUDE_RWA=off (saham/ETF boleh masuk daftar)
+  [OK] prefer: BTC naik ke depan meski skor lebih rendah
+
+5. Geometri risk
+  [OK] risk_atr 0.3 + RR 14.9 ditolak (risk_atr 0.30 < min 1.0)
+  [OK] risk_atr 1.2 + RR 1.5 lolos
+
+=== Hasil ===
+risk + universe Aman.
+Urutan lanjut: penyaring -> (opsional AI) -> penilai_ai -> paper/scanner.
+Cek: python cek_kelayakan.py atau python ai_kelayakan.py --pakai-ai
+Pipeline tes_paper_partial.py: OK
+ pending
+  [OK] PnL partial ~ 1/3 full (rasio=0.333)
+  [OK] two S/R targets realize 25% each; remaining position exits at SL
+  [OK] short TP ladder realizes 25% at descending S/R targets
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+  [OK] paper monitor uses 5m and processes each closed candle once
+  Sinyal: 0 layak dari daftar_40.json
+  Tolak: tren/range=40, adx=40, range=40, skor=40, grid=40
+    SPCX     LONG  [tren/range, adx, range, skor, grid]
+    THE      LONG  [tren/range, adx, range, skor, grid]
+    VELVET   LONG  [tren/range, adx, range, skor, grid]
+    CFG      LONG  [tren/range, adx, range, skor, grid]
+    AKE      LONG  [tren/range, adx, range, skor, grid]
+    TSLA     LONG  [tren/range, adx, range, skor, grid]
+    MVLL     LONG  [tren/range, adx, range, skor, grid]
+    SNDK     LONG  [tren/range, adx, range, skor, grid]
+    LAB      LONG  [tren/range, adx, range, skor, grid]
+    MUU      LONG  [tren/range, adx, range, skor, grid]
+    SNXX     LONG  [tren/range, adx, range, skor, grid]
+    ANT      LONG  [tren/range, adx, range, skor, grid]
+    ... 28 simbol lain ditolak
+  [OK] paper candidate analysis reads only the displayed daftar_40 universe
+
+SEMUA LULUS (16 test)
+Pipeline tes_paper_slippage.py: OK
+=== Unit test slippage (paper.py) ===
+
+  [OK] limit fill normal -> harga_fill = limit
+  [OK] gap-through long limit -> fill @ open 98.5 (lebih baik)
+  [OK] gap-through short limit -> fill @ open 101.5 (lebih baik)
+  [OK] entry_avg pakai harga_fill = 98.5000 (< 100)
+  [OK] long SL slippage -> exit @ low 95 (bukan 97)
+  [OK] short SL slippage -> exit @ high 106 (bukan 103)
+  [OK] SLIPPAGE_SL=False -> exit tepat @ 97
+  [OK] TP tidak ambil slippage positif (tetap 103)
+  [OK] integrasi SL gap | keluar=94.0 slip=+3.093% PnL=-0.2658
+  [OK] TP exit tepat @ 103.0 | slip=+0.000%
+  [OK] candle config terbaru = 5m
+  [OK] TP di HH/HL dan SL = SL_BUFFER_ATR x ATR
+  [OK] slippage memperdalam loss: teori=-0.0780 vs slip=-0.1530
+
+SEMUA LULUS (13 test)
+Pipeline cek_kelayakan.py: OK
+order minimum : 0 dari 40
+  Buffer SL <= RISK_ATR_MAX           : 40 dari 40
+
+YANG PERLU DIPERBAIKI
+  1. UKURAN ORDER di bawah minimum bursa
+     Token yang gagal: BTC, SPCX, NVDA, THE, VELVET, CFG, AKE, TSLA, MVLL, SNDK, LAB, MUU, SNXX, ANT, SKHY, SOXS, MU, TAG, XAU, MRVL, XAUT, KORU, XMR, KAVA, ROBO, SSV, ETH, SEI, WIF, XRP, TRUMP, ZEC, SOXL, SOL, SHIB, RENDER, HYPE, SUI, ADA, SOXX
+     Sekarang: margin 1.00 USDT -> notional 4.00 USDT. Butuh minimal 9.16 USDT margin per level (token terberat).
+     Pilih salah satu:
+     a. Naikkan RISK_PER_SETUP_PCT di .env menjadi minimal 27.5% (1 level) atau 82.5% (3 level).
+        Sudah termasuk cadangan 20% karena nilai order minimum ikut harga token.
+        Peringatan: 82.5% lebih dari separuh modal, terlalu besar. Pertimbangkan opsi b atau d.
+     b. Atau naikkan modal menjadi minimal ~440 USDT (1 level) atau ~1319 USDT (3 level), dengan alokasi tetap 2.5%.
+        Ingat: modal dibaca dari MODAL_DEMO_USDT saat MODE=demo, dan dari MODAL_LIVE_USDT saat MODE=live.
+     c. Atau leverage ~44x. TIDAK disarankan: risiko likuidasi naik.
+     d. Atau pilih token dengan minimum lebih kecil: SPCX (margin 1.25), NVDA (margin 1.25), THE (margin 1.25)
+Pipeline signal_engine.py: OK
+Signals: 13/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 10
+  adx_ok: 10
+  range_ok: 9
+  minimum_score: 10
+  grid_available: 10
+  valid_risk_reward_grid: 27
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+Pipeline AI kelayakan (opsional): OK
+   TOLAK SHORT harga=0.9379 skor=90 grid=0/4 RR=None gate=valid_risk_reward_grid
+TRUMP    TOLAK SHORT harga=0.755 skor=88 grid=1/2 RR=1.53 gate=-
+ZEC      TOLAK SHORT harga=718.14 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+SOXL     TOLAK SHORT harga=36.04 skor=88 grid=1/6 RR=2.39 gate=-
+SOL      TOLAK SHORT harga=70.664 skor=88 grid=1/5 RR=2.73 gate=-
+SHIB     TOLAK SHORT harga=3.585e-06 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+RENDER   TOLAK SHORT harga=1.3337 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+HYPE     TOLAK SHORT harga=62.669 skor=87 grid=3/6 RR=3.91 gate=-
+SUI      TOLAK SHORT harga=0.6607 skor=89 grid=0/1 RR=None gate=valid_risk_reward_grid
+ADA      TOLAK SHORT harga=0.1456 skor=89 grid=2/6 RR=3.34 gate=-
+SOXX     TOLAK SHORT harga=133.75 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+
+Ringkasan formula: 0/40 layak. AI tidak dapat mengubah gate, skor, atau keputusan layak_bot.
+Refresh penyaring.py: OK
+4    -4.32%           5.9     1.50x  246.22   
+   8 XRP/USDT:USDT            0.9381    -3.36%          90.8     0.79x  232.28   
+   9 TRUMP/USDT:USDT          0.7552   -14.33%          37.4     7.40x  215.45   
+  10 ZEC/USDT:USDT            719.13    -5.25%         106.7     0.93x  214.73   
+  11 SOXL/USDT:USDT               36    -0.58%         479.4     0.55x  202.44   
+  12 SOL/USDT:USDT            70.648    -3.60%         103.5     0.62x  188.42   
+  13 SHIB/USDT:USDT        3.587e-06    -3.39%           4.0     1.13x  181.96   
+  14 RENDER/USDT:USDT         1.3337    -2.11%           4.3     1.10x  179.09   
+  15 SUI/USDT:USDT            0.6607    -3.79%          15.1     0.81x  176.72   
+  16 HYPE/USDT:USDT           62.726    -5.14%          41.4     0.85x  172.75   
+  17 ADA/USDT:USDT            0.1456    -4.46%          10.9     0.86x  157.64   
+  18 DOGE/USDT:USDT           0.0564    -3.90%          13.8     0.71x  151.47   
+  19 CRCL/USDT:USDT            48.95    -3.15%          16.9     0.67x  149.76   
+  20 TQQQ/USDT:USDT            48.03    -0.89%          22.0     0.63x  148.24   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 13/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 13
+  adx_ok: 13
+  range_ok: 12
+  minimum_score: 13
+  grid_available: 13
+  valid_risk_reward_grid: 27
+  extreme_candle: 1
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 13:26:04 UTC ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=0 | ConsecLoss=0 | Trades=0 (W0/L0)
+[2026-11-28 13:26:04 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Sinyal: 3 layak dari daftar_40.json
+  Tolak: rr=4, risk_atr=4, tren/range=4, adx=2, range=2, skor=2, grid=2, ekstrem=1
+    SPCX     LONG  [rr, risk_atr] jarak_atr=0.1x
+    XMR      LONG  [tren/range, adx, range, skor, grid]
+    THE      LONG  [tren/range] jarak_atr=0.5x
+    SSV      LONG  [tren/range, adx, range, skor, grid, ekstrem]
+    AKE      LONG  [rr, risk_atr] jarak_atr=0.3x
+    TSLA     LONG  [tren/range, rr, risk_atr] jarak_atr=0.2x
+    MVLL     LONG  [rr, risk_atr] jarak_atr=0.1x
+=== STATUS PAPER ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=0 | Trades=0 (W0/L0)
+
+  VELVET/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.095554 TP berikut=0.10193
+      S6   @ 0.098057 -> pending
+      TP  @ 0.10193 -> pending
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=0 days=5.078 expectancy=None maxDD=0.0% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati VELVET/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati CFG/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati LAB/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati MUU/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+7    -4.15%           5.9     1.50x  256.04   
+   8 WIF/USDT:USDT            0.1399    -0.21%           3.5     1.61x  247.42   
+   9 ZEC/USDT:USDT            719.32    -4.76%         106.6     0.93x  236.51   
+  10 XRP/USDT:USDT            0.9396    -3.18%          90.7     0.78x  231.93   
+  11 TRUMP/USDT:USDT          0.7528   -14.51%          37.5     7.42x  212.83   
+  12 SOXL/USDT:USDT            36.02    -0.11%         478.3     0.55x  201.92   
+  13 SOL/USDT:USDT            70.692    -3.44%         103.1     0.62x  187.53   
+  14 HYPE/USDT:USDT           62.908    -4.86%          41.5     0.85x  182.94   
+  15 SHIB/USDT:USDT        3.591e-06    -3.15%           4.0     1.13x  181.23   
+  16 RENDER/USDT:USDT         1.3363    -1.93%           4.3     1.10x  179.20   
+  17 SUI/USDT:USDT            0.6618    -3.56%          15.1     0.81x  176.80   
+  18 MSTR/USDT:USDT            80.52    -4.23%          27.3     0.70x  161.42   
+  19 ADA/USDT:USDT            0.1457    -4.40%          10.9     0.86x  159.69   
+  20 NEAR/USDT:USDT           2.9696    -4.02%          24.0     0.67x  158.66   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 13/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 10
+  adx_ok: 10
+  range_ok: 9
+  minimum_score: 10
+  grid_available: 11
+  valid_risk_reward_grid: 27
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 13:32:24 UTC ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=0 | Trades=0 (W0/L0)
+[2026-11-28 13:32:24 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== STATUS PAPER ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=0 | Trades=0 (W0/L0)
+
+  VELVET/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.095554 TP berikut=0.10193
+      S6   @ 0.098057 -> pending
+      TP  @ 0.10193 -> pending
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=0 days=5.078 expectancy=None maxDD=0.0% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati VELVET/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati MUU/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati SOXX/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati LAB/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+7    -4.47%        1030.0     0.77x  275.39   
+   8 WIF/USDT:USDT            0.1396    -0.85%           3.5     1.63x  251.95   
+   9 XRP/USDT:USDT            0.9369    -3.41%          90.6     0.78x  231.53   
+  10 SEI/USDT:USDT           0.03735    -5.16%           5.9     1.50x  206.83   
+  11 ZEC/USDT:USDT             713.7    -5.48%         106.5     0.93x  205.49   
+  12 TRUMP/USDT:USDT          0.7487   -15.13%          37.8     7.49x  204.42   
+  13 SOXL/USDT:USDT            35.82    -1.32%         476.1     0.55x  200.92   
+  14 SOL/USDT:USDT            70.434    -3.92%         103.8     0.63x  189.06   
+  15 SHIB/USDT:USDT        3.582e-06    -3.40%           4.1     1.14x  183.45   
+  16 RENDER/USDT:USDT         1.3351    -2.02%           4.3     1.10x  178.85   
+  17 SUI/USDT:USDT            0.6596    -4.04%          15.1     0.81x  175.33   
+  18 HYPE/USDT:USDT           62.556    -5.55%          41.5     0.85x  160.47   
+  19 SOXX/USDT:USDT           133.57    -0.19%           5.0     0.92x  155.96   
+  20 DOGE/USDT:USDT          0.05635    -3.94%          13.8     0.71x  151.25   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 13/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 10
+  adx_ok: 10
+  range_ok: 8
+  minimum_score: 10
+  grid_available: 10
+  valid_risk_reward_grid: 27
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 13:38:44 UTC ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=0 | Trades=0 (W0/L0)
+[2026-11-28 13:38:44 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== STATUS PAPER ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=0 | Trades=0 (W0/L0)
+
+  VELVET/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.095554 TP berikut=0.10193
+      S6   @ 0.098057 -> pending
+      TP  @ 0.10193 -> pending
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=0 days=5.078 expectancy=None maxDD=0.0% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati CFG/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati VELVET/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati MVLL/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati SNXX/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+1    -1.42%           3.5     1.63x  251.88   
+   8 XRP/USDT:USDT            0.9339    -3.64%          91.3     0.79x  233.64   
+   9 SEI/USDT:USDT           0.03732    -4.94%           5.9     1.51x  216.53   
+  10 TRUMP/USDT:USDT          0.7499   -15.18%          37.9     7.51x  203.89   
+  11 SOXL/USDT:USDT            35.71    -1.33%         476.7     0.55x  201.21   
+  12 ZEC/USDT:USDT            712.06    -5.68%         107.0     0.93x  199.44   
+  13 SHIB/USDT:USDT        3.575e-06    -3.85%           4.1     1.15x  186.14   
+  14 SOL/USDT:USDT            70.179    -4.23%         106.2     0.64x  183.19   
+  15 RENDER/USDT:USDT         1.3321    -2.20%           4.3     1.11x  181.31   
+  16 SUI/USDT:USDT            0.6573    -4.39%          15.3     0.82x  163.56   
+  17 SSV/USDT:USDT             2.826    -8.75%          13.3     1.68x  163.34   
+  18 SOXX/USDT:USDT           133.36    -0.28%           5.1     0.94x  160.64   
+  19 HYPE/USDT:USDT           62.344    -5.71%          41.7     0.85x  156.61   
+  20 CRCL/USDT:USDT            48.82    -3.86%          16.9     0.67x  150.24   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 6/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 26
+  adx_ok: 26
+  range_ok: 15
+  minimum_score: 26
+  grid_available: 26
+  valid_risk_reward_grid: 34
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 13:45:57 UTC ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=0 | Trades=0 (W0/L0)
+[2026-11-28 13:45:57 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== STATUS PAPER ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=0 | Trades=0 (W0/L0)
+
+  VELVET/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.095554 TP berikut=0.10193
+      S6   @ 0.098057 -> pending
+      TP  @ 0.10193 -> pending
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=0 days=5.078 expectancy=None maxDD=0.0% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati CFG/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati TAG/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati LAB/USDT:USDT: tidak ada di market Demo Bitget.
+  Demo ditolak NVDA/USDT:USDT: OrderPlanError: Demo rounded order 2.9502 USDT is below minimum 5.0 USDT
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+6    -1.34%           3.5     1.62x  250.93   
+   8 ETH/USDT:USDT           1637.82    -5.12%        1059.0     0.79x  247.97   
+   9 XRP/USDT:USDT            0.9339    -3.84%          91.8     0.79x  235.07   
+  10 TRUMP/USDT:USDT          0.7497   -15.19%          38.0     7.52x  203.77   
+  11 SOXL/USDT:USDT            35.79    -1.41%         475.9     0.55x  200.82   
+  12 ZEC/USDT:USDT            712.03    -6.09%         107.3     0.94x  186.45   
+  13 SHIB/USDT:USDT        3.576e-06    -3.85%           4.0     1.14x  183.24   
+  14 RENDER/USDT:USDT           1.33    -2.49%           4.3     1.11x  181.54   
+  15 SOL/USDT:USDT            70.195    -4.35%         106.6     0.64x  179.37   
+  16 MUU/USDT:USDT            10.575    -0.28%           6.0     0.99x  175.84   
+  17 SUI/USDT:USDT             0.658    -4.46%          15.4     0.83x  163.15   
+  18 SOXX/USDT:USDT           133.48    -0.28%           5.1     0.94x  161.17   
+  19 PONS/USDT:USDT          0.09963    -8.38%           5.9     1.81x  153.30   
+  20 HYPE/USDT:USDT           62.406    -5.96%          41.6     0.85x  149.54   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 10/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 21
+  adx_ok: 21
+  range_ok: 13
+  minimum_score: 21
+  grid_available: 22
+  valid_risk_reward_grid: 30
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 13:52:41 UTC ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=0 | Trades=0 (W0/L0)
+[2026-11-28 13:52:41 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== STATUS PAPER ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=0 | Trades=0 (W0/L0)
+
+  VELVET/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.095554 TP berikut=0.10193
+      S6   @ 0.098057 -> pending
+      TP  @ 0.10193 -> pending
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=0 days=5.078 expectancy=None maxDD=0.0% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati CFG/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati TAG/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati LAB/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati PIEVERSE/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+q Refresh penyaring.py: OK
+8    -4.88%        1061.5     0.79x  260.70   
+   8 WIF/USDT:USDT            0.1397    -1.20%           3.5     1.62x  250.82   
+   9 XRP/USDT:USDT            0.9347    -3.63%          91.8     0.79x  234.98   
+  10 ZEC/USDT:USDT            717.05    -5.17%         107.9     0.94x  220.78   
+  11 TRUMP/USDT:USDT          0.7484   -15.21%          38.0     7.53x  203.63   
+  12 SOXL/USDT:USDT            35.89    -1.10%         475.6     0.55x  200.68   
+  13 RENDER/USDT:USDT         1.3335    -2.34%           4.4     1.12x  184.05   
+  14 SHIB/USDT:USDT         3.58e-06    -3.79%           4.1     1.14x  183.43   
+  15 SOL/USDT:USDT            70.257    -4.33%         106.6     0.64x  180.00   
+  16 MUU/USDT:USDT            10.598    -0.07%           6.0     0.99x  174.96   
+  17 SUI/USDT:USDT            0.6585    -4.25%          15.5     0.83x  171.68   
+  18 SOXX/USDT:USDT           133.57    -0.20%           5.1     0.94x  161.45   
+  19 HYPE/USDT:USDT           62.396    -5.82%          41.6     0.85x  153.34   
+  20 PONS/USDT:USDT          0.09989    -8.53%           5.8     1.80x  148.88   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 14/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 19
+  adx_ok: 19
+  range_ok: 14
+  minimum_score: 19
+  grid_available: 19
+  valid_risk_reward_grid: 26
+  extreme_candle: 1
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 14:00:00 UTC ===
+Mode=demo | Modal=40.00 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=0 | Trades=0 (W0/L0)
+[2026-11-28 14:00:00 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Sinyal: 3 layak dari daftar_40.json
+  Tolak: tren/range=11, adx=8, skor=8, grid=8, range=6, rr=4, risk_atr=4
+    SPCX     LONG  [rr, risk_atr] jarak_atr=0.2x
+    CFG      LONG  [tren/range, adx, skor, grid]
+    VELVET   LONG  [tren/range, adx, range, skor, grid]
+    SNDK     LONG  [tren/range, adx, range, skor, grid]
+    TSLA     LONG  [tren/range, rr, risk_atr] jarak_atr=0.3x
+    AKE      LONG  [rr, risk_atr] jarak_atr=0.4x
+    MVLL     LONG  [tren/range] jarak_atr=0.1x
+    SNXX     LONG  [tren/range, adx, range, skor, grid]
+    ANT      LONG  [rr, risk_atr] jarak_atr=0.4x
+    SOXS     LONG  [tren/range, adx, skor, grid]
+    MU       LONG  [tren/range, adx, range, skor, grid]
+    MRVL     LONG  [tren/range] jarak_atr=0.3x
+    ... 2 simbol lain ditolak
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  LAB/USDT:USDT LONG | entry=- | filled=0/3 pending=3 | notional=0.00/4.00 | SL=0.032601 TP berikut=0.03788
+      S4   @ 0.0348 -> pending
+      S5   @ 0.034289 -> pending
+      S6   @ 0.033777 -> pending
+      TP  @ 0.03788 -> pending
+
+5 trade terakhir:
+  VELVET/USDT:USDT sl   1/1 | PnL=-0.1683 | 2026-11-28T14:00:22
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.102 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati CFG/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati TAG/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati MRVL/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati LAB/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+close
+stopquitRefresh penyaring.py: OK
+5    -3.19%           5.9     1.50x  265.76   
+   8 WIF/USDT:USDT            0.1391    -1.42%           3.6     1.65x  255.26   
+   9 XRP/USDT:USDT            0.9355    -3.25%          92.6     0.80x  237.31   
+  10 ZEC/USDT:USDT            717.39    -4.94%         109.4     0.96x  235.10   
+  11 TRUMP/USDT:USDT          0.7493   -15.15%          38.1     7.55x  204.43   
+  12 SOXL/USDT:USDT            35.82    -0.45%         476.8     0.55x  201.23   
+  13 SOL/USDT:USDT            70.314    -4.02%         107.4     0.65x  195.73   
+  14 RENDER/USDT:USDT         1.3321    -2.65%           4.5     1.14x  187.47   
+  15 SHIB/USDT:USDT        3.576e-06    -3.92%           4.1     1.15x  185.99   
+  16 SUI/USDT:USDT            0.6582    -4.18%          15.6     0.84x  176.95   
+  17 HYPE/USDT:USDT           62.452    -5.57%          41.8     0.86x  161.09   
+  18 NEAR/USDT:USDT            2.956    -4.21%          24.2     0.68x  153.35   
+  19 CRCL/USDT:USDT            48.92    -3.81%          16.9     0.67x  149.96   
+  20 ADA/USDT:USDT             0.145    -4.98%          11.3     0.90x  148.12   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 18/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 12
+  adx_ok: 12
+  range_ok: 11
+  minimum_score: 12
+  grid_available: 13
+  valid_risk_reward_grid: 22
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 14:07:17 UTC ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+[2026-11-28 14:07:17 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  LAB/USDT:USDT LONG | entry=- | filled=0/3 pending=3 | notional=0.00/4.00 | SL=0.032601 TP berikut=0.03788
+      S4   @ 0.0348 -> pending
+      S5   @ 0.034289 -> pending
+      S6   @ 0.033777 -> pending
+      TP  @ 0.03788 -> pending
+
+5 trade terakhir:
+  VELVET/USDT:USDT sl   1/1 | PnL=-0.1683 | 2026-11-28T14:00:22
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.102 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Demo ditolak SNDK/USDT:USDT: OrderPlanError: Demo rounded order 3.41696 USDT is below minimum 5.0 USDT
+  Lewati MVLL/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati SNXX/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati TAG/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+5    -3.08%          92.3     0.80x  236.58   
+   8 ZEC/USDT:USDT               716    -5.18%         110.1     0.96x  225.80   
+   9 TRUMP/USDT:USDT          0.7477   -15.40%          38.2     7.56x  201.18   
+  10 SOXL/USDT:USDT             35.8    -0.61%         475.5     0.55x  200.60   
+  11 SOL/USDT:USDT            70.273    -3.99%         107.2     0.65x  196.05   
+  12 RENDER/USDT:USDT         1.3291    -2.81%           4.5     1.14x  187.44   
+  13 SUI/USDT:USDT             0.658    -4.01%          15.6     0.84x  184.33   
+  14 SHIB/USDT:USDT        3.573e-06    -4.00%           4.1     1.15x  184.23   
+  15 SOXX/USDT:USDT           133.46    -0.02%           5.1     0.95x  162.74   
+  16 HYPE/USDT:USDT           62.496    -5.56%          41.8     0.86x  161.26   
+  17 PONS/USDT:USDT          0.09999    -7.70%           5.7     1.76x  161.10   
+  18 ADA/USDT:USDT             0.145    -4.79%          11.3     0.90x  153.84   
+  19 NEAR/USDT:USDT           2.9524    -4.21%          24.1     0.67x  152.66   
+  20 CRCL/USDT:USDT            48.93    -3.95%          16.8     0.67x  149.12   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 19/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 10
+  adx_ok: 10
+  range_ok: 7
+  minimum_score: 10
+  grid_available: 10
+  valid_risk_reward_grid: 21
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 14:14:12 UTC ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+[2026-11-28 14:14:12 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Sinyal: 3 layak dari daftar_40.json
+  Tolak: tren/range=13, rr=6, risk_atr=6, adx=6, skor=6, grid=6, range=5
+    SPCX     LONG  [rr, risk_atr] jarak_atr=0.2x
+    CFG      LONG  [tren/range, adx, skor, grid]
+    VELVET   LONG  [tren/range, adx, range, skor, grid]
+    KAVA     LONG  [tren/range, rr, risk_atr] jarak_atr=0.2x
+    AKE      LONG  [rr, risk_atr] jarak_atr=0.3x
+    SNDK     LONG  [tren/range] jarak_atr=0.4x
+    TSLA     LONG  [tren/range, rr, risk_atr] jarak_atr=0.1x
+    MVLL     LONG  [tren/range] jarak_atr=0.3x
+    SNXX     LONG  [tren/range] jarak_atr=0.3x
+    MUU      LONG  [tren/range, rr, risk_atr] jarak_atr=0.4x
+    ANT      LONG  [rr, risk_atr] jarak_atr=0.3x
+    MU       LONG  [tren/range, adx, range, skor, grid]
+    ... 4 simbol lain ditolak
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  ROBO/USDT:USDT LONG | entry=- | filled=0/2 pending=2 | notional=0.00/4.00 | SL=0.0030103 TP berikut=0.003096
+      S3   @ 0.003042 -> pending
+      S4   @ 0.0030324 -> pending
+      TP  @ 0.003096 -> pending
+
+5 trade terakhir:
+  VELVET/USDT:USDT sl   1/1 | PnL=-0.1683 | 2026-11-28T14:00:22
+  LAB/USDT:USDT tp_tanpa_fill ?/3 | PnL=+0.0000 | 2026-11-28T14:14:31
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.111 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati ROBO/USDT:USDT: tidak ada di market Demo Bitget.
+  Demo ditolak SNDK/USDT:USDT: OrderPlanError: Demo rounded order 3.41656 USDT is below minimum 5.0 USDT
+  Lewati MVLL/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati SNXX/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+6    -1.63%           3.5     1.62x  250.23   
+   8 XRP/USDT:USDT            0.9371    -2.93%          91.9     0.79x  235.44   
+   9 SSV/USDT:USDT             2.767    -0.61%           9.2     1.17x  229.67   
+  10 SOL/USDT:USDT            70.399    -3.68%         107.4     0.65x  196.54   
+  11 TRUMP/USDT:USDT          0.7418   -15.98%          38.8     7.69x  194.43   
+  12 RENDER/USDT:USDT         1.3329    -2.52%           4.5     1.14x  187.42   
+  13 SHIB/USDT:USDT         3.58e-06    -3.63%           4.1     1.15x  185.86   
+  14 SUI/USDT:USDT            0.6592    -3.72%          15.6     0.84x  184.29   
+  15 MVLL/USDT:USDT             7.72    -1.41%           3.4     1.17x  179.65   
+  16 HYPE/USDT:USDT           62.684    -5.16%          41.8     0.86x  174.05   
+  17 ADA/USDT:USDT            0.1452    -4.47%          11.3     0.90x  164.49   
+  18 NEAR/USDT:USDT           2.9571    -4.00%          24.1     0.67x  160.53   
+  19 PONS/USDT:USDT          0.10056    -7.92%           5.7     1.74x  154.14   
+  20 MSTR/USDT:USDT            80.44    -4.44%          26.9     0.69x  151.05   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 17/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 8
+  adx_ok: 8
+  range_ok: 7
+  minimum_score: 8
+  grid_available: 8
+  valid_risk_reward_grid: 23
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 14:20:56 UTC ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+[2026-11-28 14:20:56 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Sinyal: 3 layak dari daftar_40.json
+  Tolak: rr=4, risk_atr=4, tren/range=4, adx=2, range=2, skor=2, grid=2
+    SPCX     LONG  [rr, risk_atr] jarak_atr=0.3x
+    CFG      LONG  [tren/range, adx, range, skor, grid]
+    VELVET   LONG  [tren/range, adx, range, skor, grid]
+    KAVA     LONG  [tren/range, rr, risk_atr] jarak_atr=0.2x
+    AKE      LONG  [rr, risk_atr] jarak_atr=0.4x
+    TSLA     LONG  [tren/range, rr, risk_atr] jarak_atr=0.3x
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  ROBO/USDT:USDT LONG | entry=- | filled=0/2 pending=2 | notional=0.00/4.00 | SL=0.0030107 TP berikut=0.003108
+      S5   @ 0.0030499 -> pending
+      S6   @ 0.0030408 -> pending
+      TP  @ 0.003108 -> pending
+
+5 trade terakhir:
+  VELVET/USDT:USDT sl   1/1 | PnL=-0.1683 | 2026-11-28T14:00:22
+  LAB/USDT:USDT tp_tanpa_fill ?/3 | PnL=+0.0000 | 2026-11-28T14:14:31
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:21:11
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.116 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati ROBO/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati SOXL/USDT:USDT: tidak ada di market Demo Bitget.
+  Demo ditolak SNDK/USDT:USDT: OrderPlanError: Demo rounded order 3.41652 USDT is below minimum 5.0 USDT
+  Lewati SNXX/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+1    -1.19%           5.8     1.47x  259.78   
+   8 WIF/USDT:USDT            0.1395    -0.57%           3.5     1.62x  250.18   
+   9 XRP/USDT:USDT            0.9397    -2.22%          91.5     0.79x  234.13   
+  10 SSV/USDT:USDT              2.77    -0.86%           8.9     1.13x  219.80   
+  11 TRUMP/USDT:USDT          0.7446   -15.04%          39.2     7.77x  206.96   
+  12 HYPE/USDT:USDT           62.761    -4.45%          41.8     0.86x  201.57   
+  13 SOL/USDT:USDT            70.553    -2.94%         106.6     0.64x  194.91   
+  14 RENDER/USDT:USDT         1.3403    -1.48%           4.5     1.14x  187.87   
+  15 SHIB/USDT:USDT        3.592e-06    -2.79%           4.1     1.16x  187.20   
+  16 SUI/USDT:USDT            0.6617    -2.65%          15.5     0.83x  182.79   
+  17 ADA/USDT:USDT            0.1457    -3.51%          11.2     0.89x  182.20   
+  18 PONS/USDT:USDT          0.10057    -6.93%           5.6     1.73x  174.51   
+  19 PEPE/USDT:USDT       3.4085e-06    -4.92%          19.3     0.89x  164.93   
+  20 MSTR/USDT:USDT            80.63    -3.93%          26.2     0.67x  162.63   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 16/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 8
+  adx_ok: 8
+  range_ok: 6
+  minimum_score: 8
+  grid_available: 10
+  valid_risk_reward_grid: 24
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 14:27:44 UTC ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+[2026-11-28 14:27:44 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Sinyal: 3 layak dari daftar_40.json
+  Tolak: rr=3, risk_atr=3, tren/range=3, adx=2, range=2, skor=2, grid=2
+    SPCX     LONG  [rr, risk_atr] jarak_atr=0.4x
+    CFG      LONG  [tren/range, adx, range, skor, grid]
+    ROBO     LONG  [rr, risk_atr] jarak_atr=0.2x
+    VELVET   LONG  [tren/range, adx, range, skor, grid]
+    TSLA     LONG  [tren/range, rr, risk_atr] jarak_atr=0.1x
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  THE/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.02606 TP berikut=0.02803
+      S6   @ 0.026596 -> pending
+      TP  @ 0.02803 -> pending
+
+5 trade terakhir:
+  VELVET/USDT:USDT sl   1/1 | PnL=-0.1683 | 2026-11-28T14:00:22
+  LAB/USDT:USDT tp_tanpa_fill ?/3 | PnL=+0.0000 | 2026-11-28T14:14:31
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:21:11
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:28:03
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.121 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati AKE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati SOXL/USDT:USDT: tidak ada di market Demo Bitget.
+  Demo ditolak SNDK/USDT:USDT: OrderPlanError: Demo rounded order 3.41604 USDT is below minimum 5.0 USDT
+  Lewati MUU/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+6    -0.63%           5.8     1.47x  258.20   
+   8 XRP/USDT:USDT            0.9395    -1.79%          87.4     0.76x  222.18   
+   9 HYPE/USDT:USDT           62.619    -3.35%          40.6     0.83x  216.96   
+  10 TRUMP/USDT:USDT          0.7467   -14.49%          39.4     7.80x  214.97   
+  11 SSV/USDT:USDT             2.755    -1.68%           8.7     1.10x  212.65   
+  12 SOL/USDT:USDT            70.529    -2.58%         103.9     0.63x  189.23   
+  13 RENDER/USDT:USDT         1.3376    -1.33%           4.4     1.13x  186.98   
+  14 SHIB/USDT:USDT        3.592e-06    -2.37%           4.0     1.13x  181.84   
+  15 PEPE/USDT:USDT       3.4051e-06    -4.32%          18.5     0.85x  178.94   
+  16 ENA/USDT:USDT           0.10035    -4.17%          18.4     0.82x  178.60   
+  17 ADA/USDT:USDT            0.1456    -3.06%          10.8     0.86x  174.78   
+  18 SUI/USDT:USDT            0.6613    -2.28%          14.9     0.80x  174.19   
+  19 NEAR/USDT:USDT           2.9684    -2.29%          23.8     0.67x  158.46   
+  20 XLM/USDT:USDT           0.12335    -3.35%           3.4     1.01x  154.64   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 16/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 5
+  adx_ok: 5
+  range_ok: 5
+  minimum_score: 5
+  grid_available: 8
+  valid_risk_reward_grid: 24
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 14:34:36 UTC ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+[2026-11-28 14:34:36 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Sinyal: 3 layak dari daftar_40.json
+  Tolak: rr=3, risk_atr=3, tren/range=3, adx=1, range=1, skor=1, grid=1
+    SPCX     LONG  [rr, risk_atr] jarak_atr=0.1x
+    CFG      LONG  [tren/range, rr, risk_atr] jarak_atr=0.1x
+    VELVET   LONG  [tren/range, adx, range, skor, grid]
+    XMR      LONG  [tren/range, rr, risk_atr] jarak_atr=0.1x
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  ROBO/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.0030083 TP berikut=0.003168
+      S6   @ 0.0030606 -> pending
+      TP  @ 0.003168 -> pending
+
+5 trade terakhir:
+  VELVET/USDT:USDT sl   1/1 | PnL=-0.1683 | 2026-11-28T14:00:22
+  LAB/USDT:USDT tp_tanpa_fill ?/3 | PnL=+0.0000 | 2026-11-28T14:14:31
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:21:11
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:28:03
+  THE/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:34:55
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.125 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati XMR/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati WIF/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati AKE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati TQQQ/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati MU/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+9   -13.25%          39.1     7.75x  234.74   
+   8 XRP/USDT:USDT            0.9411    -0.97%          84.4     0.73x  213.59   
+   9 SSV/USDT:USDT             2.743    -0.87%           8.5     1.08x  208.97   
+  10 HYPE/USDT:USDT           62.771    -2.21%          37.6     0.77x  198.43   
+  11 RENDER/USDT:USDT         1.3382    -0.87%           4.4     1.13x  185.83   
+  12 PEPE/USDT:USDT       3.4111e-06    -3.06%          17.8     0.82x  184.18   
+  13 ENA/USDT:USDT            0.1003    -2.77%          17.8     0.79x  178.84   
+  14 SOL/USDT:USDT             70.71    -1.53%          97.6     0.59x  176.19   
+  15 SHIB/USDT:USDT        3.596e-06    -1.48%           3.9     1.10x  174.75   
+  16 SUI/USDT:USDT            0.6626    -1.13%          14.6     0.78x  169.84   
+  17 ADA/USDT:USDT            0.1459    -1.88%          10.4     0.83x  167.30   
+  18 NEAR/USDT:USDT            2.979    -1.16%          22.5     0.63x  147.77   
+  19 HAEDAL/USDT:USDT        0.02004   -14.76%           7.5     2.84x  144.51   
+  20 XLM/USDT:USDT           0.12357    -2.44%           3.2     0.95x  141.92   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 11/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 13
+  adx_ok: 13
+  range_ok: 13
+  minimum_score: 13
+  grid_available: 15
+  valid_risk_reward_grid: 29
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 14:41:21 UTC ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+[2026-11-28 14:41:21 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Sinyal: 3 layak dari daftar_40.json
+  Tolak: tren/range=3, adx=2, range=2, skor=2, grid=2, rr=2, risk_atr=2
+    NVDA     LONG  [tren/range, adx, range, skor, grid]
+    SPCX     LONG  [rr, risk_atr] jarak_atr=0.0x
+    CFG      LONG  [tren/range] jarak_atr=0.4x
+    VELVET   LONG  [tren/range, adx, range, skor, grid]
+    ROBO     LONG  [rr, risk_atr] jarak_atr=0.2x
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  THE/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.026026 TP berikut=0.02803
+      S6   @ 0.026746 -> pending
+      TP  @ 0.02803 -> pending
+
+5 trade terakhir:
+  LAB/USDT:USDT tp_tanpa_fill ?/3 | PnL=+0.0000 | 2026-11-28T14:14:31
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:21:11
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:28:03
+  THE/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:34:55
+  ROBO/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:41:41
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.13 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati CFG/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati XMR/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati THE/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati WIF/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati AKE/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+8    -0.60%         103.2     0.90x  271.48   
+   8 TRUMP/USDT:USDT          0.7468   -12.04%          39.0     7.72x  258.30   
+   9 SSV/USDT:USDT             2.733    -1.97%           8.5     1.07x  206.62   
+  10 XRP/USDT:USDT            0.9382    -0.49%          81.7     0.71x  205.73   
+  11 HYPE/USDT:USDT           62.602    -1.82%          34.9     0.71x  181.81   
+  12 PEPE/USDT:USDT       3.3966e-06    -1.88%          17.1     0.79x  175.96   
+  13 RENDER/USDT:USDT         1.3363    -1.23%           4.2     1.07x  173.87   
+  14 ENA/USDT:USDT            0.1001    -1.59%          17.3     0.77x  173.35   
+  15 SHIB/USDT:USDT        3.591e-06    -0.64%           3.8     1.08x  170.61   
+  16 SOL/USDT:USDT             70.46    -0.85%          94.4     0.57x  169.52   
+  17 SUI/USDT:USDT            0.6607    -0.20%          14.1     0.76x  163.06   
+  18 ADA/USDT:USDT            0.1457    -0.95%           9.8     0.78x  155.01   
+  19 NEAR/USDT:USDT           2.9676    -0.07%          21.6     0.60x  140.82   
+  20 HAEDAL/USDT:USDT        0.01981   -15.34%           7.5     2.83x  138.13   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 13/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 16
+  adx_ok: 16
+  range_ok: 16
+  minimum_score: 16
+  grid_available: 16
+  valid_risk_reward_grid: 27
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 14:48:34 UTC ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+[2026-11-28 14:48:34 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): 
+AI gagal: RuntimeError: AI_MODEL belum diisi di .env
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Sinyal: 3 layak dari daftar_40.json
+  Tolak: tren/range=2, rr=2, risk_atr=2, adx=1, range=1, skor=1, grid=1
+    NVDA     LONG  [tren/range, adx, range, skor, grid]
+    SPCX     LONG  [rr, risk_atr] jarak_atr=0.1x
+    CFG      LONG  [tren/range, rr, risk_atr] jarak_atr=0.5x
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  ROBO/USDT:USDT LONG | entry=- | filled=0/2 pending=2 | notional=0.00/4.00 | SL=0.0030074 TP berikut=0.003168
+      S5   @ 0.0030643 -> pending
+      S6   @ 0.003051 -> pending
+      TP  @ 0.003168 -> pending
+
+5 trade terakhir:
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:21:11
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:28:03
+  THE/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:34:55
+  ROBO/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:41:41
+  THE/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:48:54
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.135 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati XMR/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati ROBO/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati WIF/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati SEI/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati AKE/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+2    -1.55%          33.3     0.68x  171.82   
+   8 PEPE/USDT:USDT       3.3966e-06    -1.39%          16.7     0.77x  170.71   
+   9 ENA/USDT:USDT           0.10003    -1.07%          17.0     0.76x  169.41   
+  10 SHIB/USDT:USDT        3.593e-06    -0.30%           3.7     1.05x  164.38   
+  11 SOL/USDT:USDT            70.522    -0.35%          91.7     0.55x  164.04   
+  12 HAEDAL/USDT:USDT        0.01985   -15.06%           7.5     2.82x  140.10   
+  13 ADA/USDT:USDT            0.1457    -0.61%           9.0     0.71x  138.97   
+  14 DOGE/USDT:USDT          0.05655    -0.27%          12.2     0.63x  131.03   
+  15 ONDO/USDT:USDT           0.2811    -0.78%           3.9     0.75x  120.34   
+  16 AVAX/USDT:USDT            6.473    -0.99%           3.9     0.67x  107.17   
+  17 UNI/USDT:USDT              4.68    -0.81%           5.1     0.61x  103.32   
+  18 WLD/USDT:USDT            0.2377    -0.88%           6.6     0.53x   97.30   
+  19 PUMP/USDT:USDT         0.002553    -0.12%           4.5     0.49x   81.63   
+  20 CL/USDT:USDT             83.165    -1.07%          15.3     0.37x   81.59   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 12/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 16
+  adx_ok: 16
+  range_ok: 16
+  minimum_score: 16
+  grid_available: 16
+  valid_risk_reward_grid: 28
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 14:55:01 UTC ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+[2026-11-28 14:55:01 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): Tidak ada kandidat daftar_ai yang masih menjadi anggota daftar_40.
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Sinyal: 3 layak dari daftar_40.json
+  Tolak: tren/range=4, adx=2, range=2, skor=2, grid=2, rr=2, risk_atr=2
+    BTC      LONG  [tren/range, adx, range, skor, grid]
+    NVDA     LONG  [tren/range, adx, range, skor, grid]
+    SPCX     LONG  [rr, risk_atr] jarak_atr=0.4x
+    CFG      LONG  [tren/range, rr, risk_atr] jarak_atr=0.4x
+    VELVET   LONG  [tren/range] jarak_atr=0.2x
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  ROBO/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.0030075 TP berikut=0.003168
+      S6   @ 0.0030638 -> pending
+      TP  @ 0.003168 -> pending
+
+5 trade terakhir:
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:28:03
+  THE/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:34:55
+  ROBO/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:41:41
+  THE/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:48:54
+  ROBO/USDT:USDT harga_menjauh ?/2 | PnL=+0.0000 | 2026-11-28T14:55:09
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.14 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati XMR/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati PONS/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati WIF/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati SEI/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati AKE/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+2   -15.37%           7.6     2.87x  140.53   
+   8 ADA/USDT:USDT            0.1459    -0.07%           8.1     0.64x  122.23   
+   9 ONDO/USDT:USDT           0.2812    -0.11%           3.6     0.69x  107.22   
+  10 AVAX/USDT:USDT            6.473    -0.51%           3.6     0.62x   96.08   
+  11 WLD/USDT:USDT            0.2378    -0.46%           6.3     0.51x   91.48   
+  12 CL/USDT:USDT             83.162    -0.81%          15.1     0.37x   80.25   
+  13 OPENAI/USDT:USDT        1261.29    -0.41%           9.1     0.37x   73.31   
+  14 ICNT/USDT:USDT           0.2637   -15.29%           4.3     1.50x   64.30   
+  15 BLESS/USDT:USDT        0.014698    -4.48%           6.3     0.37x   59.67   
+  16 BZ/USDT:USDT              90.49    -0.58%           6.8     0.26x   47.84   
+  17 INIT/USDT:USDT          0.08449   -19.57%          11.0     0.95x   39.76   
+  18 SQQQ/USDT:USDT            46.61    -4.25%           5.7     0.20x   33.13   
+  19 SOXS/USDT:USDT           54.051   -10.82%          59.4     0.32x   32.80   
+  20 SKDD/USDT:USDT            9.781    -8.84%           4.3     0.40x   30.00   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 17/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 13
+  adx_ok: 13
+  range_ok: 14
+  minimum_score: 13
+  grid_available: 13
+  valid_risk_reward_grid: 23
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 15:01:32 UTC ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+[2026-11-28 15:01:32 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): Tidak ada kandidat daftar_ai yang masih menjadi anggota daftar_40.
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  ROBO/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.0030075 TP berikut=0.003168
+      S6   @ 0.0030638 -> pending
+      TP  @ 0.003168 -> pending
+
+5 trade terakhir:
+  ROBO/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T14:28:03
+  THE/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:34:55
+  ROBO/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:41:41
+  THE/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:48:54
+  ROBO/USDT:USDT harga_menjauh ?/2 | PnL=+0.0000 | 2026-11-28T14:55:09
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.14 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati VELVET/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati KAVA/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati XMR/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati ROBO/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati PONS/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+9    -0.04%          84.0     0.51x  148.25   
+   8 SHIB/USDT:USDT        3.589e-06    -0.08%           3.3     0.92x  138.59   
+   9 HAEDAL/USDT:USDT        0.01965   -16.06%           7.6     2.86x  134.15   
+  10 DOGE/USDT:USDT          0.05644    -0.20%          11.1     0.57x  116.17   
+  11 ADA/USDT:USDT            0.1456    -0.68%           7.2     0.57x  105.76   
+  12 ONDO/USDT:USDT           0.2804    -0.57%           3.3     0.63x   96.48   
+  13 UNI/USDT:USDT             4.671    -0.11%           4.7     0.55x   92.28   
+  14 WLD/USDT:USDT            0.2368    -0.71%           6.0     0.48x   85.59   
+  15 AVAX/USDT:USDT            6.463    -0.89%           3.3     0.56x   85.48   
+  16 CL/USDT:USDT             83.168    -0.69%          14.6     0.36x   77.40   
+  17 OPENAI/USDT:USDT        1261.69    -0.57%           8.8     0.36x   70.48   
+  18 ICNT/USDT:USDT           0.2617   -15.44%           4.2     1.47x   62.19   
+  19 BLESS/USDT:USDT        0.014495    -4.59%           6.2     0.37x   57.75   
+  20 BZ/USDT:USDT              90.51    -0.44%           6.4     0.25x   44.25   
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 21/40 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 12
+  adx_ok: 12
+  range_ok: 13
+  minimum_score: 12
+  grid_available: 13
+  valid_risk_reward_grid: 19
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== SCANNER / PAPER ===
+Bot-Tree Scanner (Fase C)
+  MODE=demo | MODAL=40.0 USDT | LEV=4.0x
+  DRY_RUN=False | interval=300s | refresh=True
+
+
+=== 2026-11-28 15:07:42 UTC ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+[2026-11-28 15:07:42 UTC] Refresh sinyal (penilai_ai --jumlah 8)...
+  penilai_ai gagal (code=1): Tidak ada kandidat daftar_ai yang masih menjadi anggota daftar_40.
+
+  Risk gate: OK
+  TF: 5m | TP: struktur (HH/HL) | SL: 0.40xATR di luar HL/HH | RISK_ATR [1.0, 2.5] | RR net min 1.0
+  Sinyal: 3 layak dari daftar_40.json
+  Tolak: tren/range=6, range=4, adx=3, skor=3, grid=3, rr=2, risk_atr=2
+    BTC      LONG  [tren/range, adx, range, skor, grid]
+    NVDA     LONG  [tren/range, adx, range, skor, grid]
+    SPCX     LONG  [rr, risk_atr] jarak_atr=0.1x
+    CFG      LONG  [tren/range, range, rr, risk_atr] jarak_atr=0.2x
+    VELVET   LONG  [tren/range] jarak_atr=0.5x
+    KAVA     LONG  [tren/range] jarak_atr=0.4x
+    ZEC      LONG  [tren/range, adx, range, skor, grid]
+=== STATUS PAPER ===
+Mode=demo | Modal=39.83 USDT | Daily PnL=-0.17 | Open=1 | ConsecLoss=1 | Trades=1 (W0/L1)
+
+  ROBO/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/4.00 | SL=0.0030064 TP berikut=0.003168
+      S6   @ 0.0030689 -> pending
+      TP  @ 0.003168 -> pending
+
+5 trade terakhir:
+  THE/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:34:55
+  ROBO/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:41:41
+  THE/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T14:48:54
+  ROBO/USDT:USDT harga_menjauh ?/2 | PnL=+0.0000 | 2026-11-28T14:55:09
+  ROBO/USDT:USDT harga_menjauh ?/1 | PnL=+0.0000 | 2026-11-28T15:07:50
+  Lewati buka baru: sudah ada 1 posisi terbuka.
+=== PHASE 6 / PAPER METRICS ===
+trades=1 days=5.148 expectancy=-0.1691 maxDD=0.4228% gate=BELUM LULUS
+=== PHASE 7 / DEMO ===
+  Lewati VELVET/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati KAVA/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati XMR/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati ROBO/USDT:USDT: tidak ada di market Demo Bitget.
+  Lewati PONS/USDT:USDT: tidak ada di market Demo Bitget.
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+^C
+Uji dihentikan oleh operator.
+
+Hasil akhir:
+Paper journal: paper_trades.jsonl
+Demo journal : demo_test_trades.jsonl
+Demo state   : demo_test_state.json
+Tidak ada perintah Live dipanggil.
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m exit
+[?2004lexit
+
+Script done on 2026-11-28 22:08:50+07:00 [COMMAND_EXIT_CODE="0"]

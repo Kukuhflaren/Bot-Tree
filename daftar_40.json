@@ -1,5 +1,5 @@
 {
-  "waktu": "2026-11-27T19:18:47.380285+00:00",
+  "waktu": "2026-11-28T15:07:22.037255+00:00",
   "watchlist_mode": "prefer",
   "watchlist": [
     "BTC",
@@ -8,1267 +8,1267 @@
   ],
   "bullish": [
     {
-      "simbol": "SPCX/USDT:USDT",
-      "harga": 132.63,
-      "ubah_24j": 2.37,
-      "vol_24j_usdt": 44521220.9999,
-      "rasio_vol": 1.0537403509660623,
-      "skor": 279.0901990110735,
+      "simbol": "BTC/USDT:USDT",
+      "harga": 59290.6,
+      "ubah_24j": 0.348,
+      "vol_24j_usdt": 1833314138.71685,
+      "rasio_vol": 0.5190428125942946,
+      "skor": 221.28024649882497,
       "prioritas_watchlist": true
     },
     {
-      "simbol": "SSV/USDT:USDT",
-      "harga": 2.767,
-      "ubah_24j": 1.355,
-      "vol_24j_usdt": 25756320.76327,
-      "rasio_vol": 4.925706875480834,
-      "skor": 723.265147517081,
+      "simbol": "NVDA/USDT:USDT",
+      "harga": 147.87,
+      "ubah_24j": 0.908,
+      "vol_24j_usdt": 80092791.7193,
+      "rasio_vol": 0.41261517173558593,
+      "skor": 119.80667024803726,
+      "prioritas_watchlist": true
+    },
+    {
+      "simbol": "SPCX/USDT:USDT",
+      "harga": 132.16,
+      "ubah_24j": 1.63,
+      "vol_24j_usdt": 15653016.4989,
+      "rasio_vol": 0.402963808436681,
+      "skor": 88.43435853975271,
+      "prioritas_watchlist": true
+    },
+    {
+      "simbol": "CFG/USDT:USDT",
+      "harga": 0.05668,
+      "ubah_24j": 3.186,
+      "vol_24j_usdt": 10791464.28066,
+      "rasio_vol": 6.505063935590131,
+      "skor": 609.924113271354,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "VELVET/USDT:USDT",
+      "harga": 0.09547,
+      "ubah_24j": 2.855,
+      "vol_24j_usdt": 9007060.69222,
+      "rasio_vol": 5.065576526930004,
+      "skor": 586.3749267472119,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "KAVA/USDT:USDT",
+      "harga": 0.0268,
+      "ubah_24j": 1.669,
+      "vol_24j_usdt": 6802129.256386,
+      "rasio_vol": 10.13734297289413,
+      "skor": 549.7934640862076,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "XMR/USDT:USDT",
+      "harga": 431.33,
+      "ubah_24j": 2.913,
+      "vol_24j_usdt": 15088408.8151,
+      "rasio_vol": 2.3630158655784,
+      "skor": 514.8169020321151,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ROBO/USDT:USDT",
+      "harga": 0.003157,
+      "ubah_24j": 6.836,
+      "vol_24j_usdt": 4767680.981335,
+      "rasio_vol": 21.626601545732225,
+      "skor": 294.6121453243729,
       "prioritas_watchlist": false
     },
     {
       "simbol": "ZEC/USDT:USDT",
-      "harga": 748.38,
-      "ubah_24j": 4.695,
-      "vol_24j_usdt": 162918196.20648,
-      "rasio_vol": 1.4170749439822696,
-      "skor": 387.78288657003543,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "XAU/USDT:USDT",
-      "harga": 3650.3,
-      "ubah_24j": 2.169,
-      "vol_24j_usdt": 299327793.7712,
-      "rasio_vol": 1.003949190211441,
-      "skor": 348.9875010557637,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SKHYNIX/USDT:USDT",
-      "harga": 834.94,
-      "ubah_24j": 7.279,
-      "vol_24j_usdt": 166866154.848,
-      "rasio_vol": 1.7072700879641842,
-      "skor": 302.3191614281702,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "HYPE/USDT:USDT",
-      "harga": 64.021,
-      "ubah_24j": 3.447,
-      "vol_24j_usdt": 55147527.15983,
-      "rasio_vol": 1.0954208065316071,
-      "skor": 300.312466942536,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MSTU/USDT:USDT",
-      "harga": 9.7829,
-      "ubah_24j": 0.313,
-      "vol_24j_usdt": 14227379.69374,
-      "rasio_vol": 1.311563008997824,
-      "skor": 282.3959001336189,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SOXX/USDT:USDT",
-      "harga": 133.66,
-      "ubah_24j": 2.807,
-      "vol_24j_usdt": 7442866.2891,
-      "rasio_vol": 1.4988835633972277,
-      "skor": 280.5520646170151,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MSTR/USDT:USDT",
-      "harga": 82.19,
-      "ubah_24j": 0.305,
-      "vol_24j_usdt": 41650480.9047,
-      "rasio_vol": 1.026557890026447,
-      "skor": 268.9191600629971,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "QQQ/USDT:USDT",
-      "harga": 650.8,
-      "ubah_24j": 2.019,
-      "vol_24j_usdt": 49020758.1531,
-      "rasio_vol": 0.9438613590080823,
-      "skor": 253.93457454641361,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SOL/USDT:USDT",
-      "harga": 72.15,
-      "ubah_24j": 1.089,
-      "vol_24j_usdt": 143705326.1801,
-      "rasio_vol": 0.773193450166401,
-      "skor": 244.13373381247615,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MRVL/USDT:USDT",
-      "harga": 139.45,
-      "ubah_24j": 4.371,
-      "vol_24j_usdt": 16418371.9145,
-      "rasio_vol": 1.1842882121559568,
-      "skor": 240.09053403846553,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "TSLA/USDT:USDT",
-      "harga": 399.26,
-      "ubah_24j": 4.346,
-      "vol_24j_usdt": 17956538.5598,
-      "rasio_vol": 1.1553911880328067,
-      "skor": 239.71550426656458,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SKHY/USDT:USDT",
-      "harga": 118.8,
-      "ubah_24j": 6.662,
-      "vol_24j_usdt": 79007929.5948,
-      "rasio_vol": 1.244145030792547,
-      "skor": 216.4588759498491,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "PEPE/USDT:USDT",
-      "harga": 3.5431e-06,
-      "ubah_24j": 0.613,
-      "vol_24j_usdt": 19915938.5985496,
-      "rasio_vol": 0.9081745786433418,
-      "skor": 208.80756983780407,
+      "harga": 722.34,
+      "ubah_24j": 0.691,
+      "vol_24j_usdt": 94681423.86799,
+      "rasio_vol": 0.8264419698693091,
+      "skor": 245.97101280078522,
       "prioritas_watchlist": false
     },
     {
       "simbol": "PONS/USDT:USDT",
-      "harga": 0.09977,
-      "ubah_24j": 11.525,
-      "vol_24j_usdt": 9756280.8646,
-      "rasio_vol": 4.411313027714422,
-      "skor": 207.12721502745813,
+      "harga": 0.10141,
+      "ubah_24j": 1.107,
+      "vol_24j_usdt": 4610846.7603,
+      "rasio_vol": 1.4180281824576297,
+      "skor": 235.9287906219401,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "TSM/USDT:USDT",
-      "harga": 353.41,
-      "ubah_24j": 1.479,
-      "vol_24j_usdt": 10357162.1972,
-      "rasio_vol": 0.9992065918390741,
-      "skor": 201.36418690418387,
+      "simbol": "SEI/USDT:USDT",
+      "harga": 0.03778,
+      "ubah_24j": 1.998,
+      "vol_24j_usdt": 5333048.66924,
+      "rasio_vol": 1.3568542297895974,
+      "skor": 234.32540757704768,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "SOXL/USDT:USDT",
-      "harga": 35.96,
-      "ubah_24j": 7.279,
-      "vol_24j_usdt": 838634300.9994,
-      "rasio_vol": 0.9142383274237531,
-      "skor": 197.11941041477473,
+      "simbol": "AKE/USDT:USDT",
+      "harga": 0.0010871,
+      "ubah_24j": 2.335,
+      "vol_24j_usdt": 12949805.1781077,
+      "rasio_vol": 1.102665178890742,
+      "skor": 232.91191176339518,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "INTC/USDT:USDT",
-      "harga": 57.15,
-      "ubah_24j": 3.645,
-      "vol_24j_usdt": 22191852.8384,
-      "rasio_vol": 0.8302017012115442,
-      "skor": 194.7813888027348,
+      "simbol": "WIF/USDT:USDT",
+      "harga": 0.1398,
+      "ubah_24j": 3.25,
+      "vol_24j_usdt": 3281306.82315,
+      "rasio_vol": 1.51855286302187,
+      "skor": 230.21972717766945,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "PAXG/USDT:USDT",
-      "harga": 3634.48,
-      "ubah_24j": 2.13,
-      "vol_24j_usdt": 15305888.25222,
-      "rasio_vol": 0.8844170047322125,
-      "skor": 193.23260441498152,
+      "simbol": "ETH/USDT:USDT",
+      "harga": 1646.76,
+      "ubah_24j": 0.215,
+      "vol_24j_usdt": 755683277.0242,
+      "rasio_vol": 0.5625194852142484,
+      "skor": 218.16417142828777,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "THE/USDT:USDT",
+      "harga": 0.02842,
+      "ubah_24j": 10.67,
+      "vol_24j_usdt": 7615273.04872,
+      "rasio_vol": 11.290821436070685,
+      "skor": 211.6234841338651,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SSV/USDT:USDT",
+      "harga": 2.686,
+      "ubah_24j": 2.324,
+      "vol_24j_usdt": 7955763.02577,
+      "rasio_vol": 1.0082965941834638,
+      "skor": 191.6451024424453,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "XRP/USDT:USDT",
+      "harga": 0.9393,
+      "ubah_24j": 0.438,
+      "vol_24j_usdt": 70904139.4033,
+      "rasio_vol": 0.6128682591106394,
+      "skor": 174.70861347546668,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SUI/USDT:USDT",
+      "harga": 0.6606,
+      "ubah_24j": 0.441,
+      "vol_24j_usdt": 12891760.06392,
+      "rasio_vol": 0.6940669992859616,
+      "skor": 146.46980659324402,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ANT/USDT:USDT",
+      "harga": 91.47,
+      "ubah_24j": 5.893,
+      "vol_24j_usdt": 52564865.5603,
+      "rasio_vol": 0.7054473948194315,
+      "skor": 130.2771147794888,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "NEAR/USDT:USDT",
+      "harga": 2.9553,
+      "ubah_24j": 0.064,
+      "vol_24j_usdt": 19406112.6838,
+      "rasio_vol": 0.5423781483432613,
+      "skor": 124.09278736388404,
       "prioritas_watchlist": false
     }
   ],
   "bearish": [
     {
-      "simbol": "BTC/USDT:USDT",
-      "harga": 59933.2,
-      "ubah_24j": -1.032,
-      "vol_24j_usdt": 3079250373.27733,
-      "rasio_vol": 0.8219131553233912,
-      "skor": 368.91119946998055,
-      "prioritas_watchlist": true
-    },
-    {
-      "simbol": "NVDA/USDT:USDT",
-      "harga": 150.38,
-      "ubah_24j": -0.364,
-      "vol_24j_usdt": 166347493.5386,
-      "rasio_vol": 0.830483431485856,
-      "skor": 267.5000637696025,
-      "prioritas_watchlist": true
-    },
-    {
-      "simbol": "USDBRL/USDT:USDT",
-      "harga": 5.5309,
-      "ubah_24j": -3.789,
-      "vol_24j_usdt": 5739695.613465,
-      "rasio_vol": 3.704052174385039,
-      "skor": 527.6666584738686,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "CL/USDT:USDT",
-      "harga": 83.117,
-      "ubah_24j": -2.222,
-      "vol_24j_usdt": 62867284.51615,
-      "rasio_vol": 1.50180398298838,
-      "skor": 420.2685363374055,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SEI/USDT:USDT",
-      "harga": 0.03861,
-      "ubah_24j": -6.15,
-      "vol_24j_usdt": 9165783.92908,
-      "rasio_vol": 2.907227008509191,
-      "skor": 371.02260165015923,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "ETH/USDT:USDT",
-      "harga": 1672.37,
-      "ubah_24j": -1.799,
-      "vol_24j_usdt": 1272027421.6484,
-      "rasio_vol": 0.8481301731168418,
-      "skor": 348.114730478677,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "XRP/USDT:USDT",
-      "harga": 0.9524,
-      "ubah_24j": -0.345,
-      "vol_24j_usdt": 112549946.5046,
-      "rasio_vol": 0.8988021750877806,
-      "skor": 274.25557862157166,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "ADA/USDT:USDT",
-      "harga": 0.1497,
-      "ubah_24j": -0.729,
-      "vol_24j_usdt": 13787534.6601,
-      "rasio_vol": 1.0576808571214096,
-      "skor": 226.28940390909244,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "BZ/USDT:USDT",
-      "harga": 90.58,
-      "ubah_24j": -1.297,
-      "vol_24j_usdt": 25743259.7977,
-      "rasio_vol": 0.917931393293715,
-      "skor": 221.28237416289213,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "GOOGL/USDT:USDT",
-      "harga": 275.75,
-      "ubah_24j": -0.004,
-      "vol_24j_usdt": 17473018.8913,
-      "rasio_vol": 0.9014406530270296,
-      "skor": 202.13616259817638,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "BIGTIME/USDT:USDT",
-      "harga": 0.005604,
-      "ubah_24j": -0.196,
-      "vol_24j_usdt": 10084712.838747,
-      "rasio_vol": 0.9895296685101922,
-      "skor": 198.26845148118053,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "NEAR/USDT:USDT",
-      "harga": 3.0534,
-      "ubah_24j": -1.104,
-      "vol_24j_usdt": 27882577.3065,
-      "rasio_vol": 0.7218137805559519,
-      "skor": 176.50749960851064,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "XMR/USDT:USDT",
-      "harga": 399.26,
-      "ubah_24j": -10.814,
-      "vol_24j_usdt": 12901808.9135,
-      "rasio_vol": 2.1891689762604294,
-      "skor": 170.91070186588132,
+      "simbol": "TLM/USDT:USDT",
+      "harga": 0.000922,
+      "ubah_24j": -2.845,
+      "vol_24j_usdt": 3025741.660344,
+      "rasio_vol": 26.320398269587205,
+      "skor": 444.24955348322436,
       "prioritas_watchlist": false
     },
     {
       "simbol": "TRUMP/USDT:USDT",
-      "harga": 0.868,
-      "ubah_24j": -1.397,
-      "vol_24j_usdt": 4988269.46664,
-      "rasio_vol": 0.9595552667299575,
-      "skor": 162.927677499993,
+      "harga": 0.741,
+      "ubah_24j": -12.131,
+      "vol_24j_usdt": 39256155.8752,
+      "rasio_vol": 7.772242367453895,
+      "skor": 256.5896730134068,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "RENDER/USDT:USDT",
+      "harga": 1.3345,
+      "ubah_24j": -1.353,
+      "vol_24j_usdt": 4113421.84507,
+      "rasio_vol": 1.0487979047326041,
+      "skor": 169.2972986553546,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ENA/USDT:USDT",
+      "harga": 0.09961,
+      "ubah_24j": -0.777,
+      "vol_24j_usdt": 16337886.99935,
+      "rasio_vol": 0.7309506505128033,
+      "skor": 161.77369740059473,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "PEPE/USDT:USDT",
+      "harga": 3.3918e-06,
+      "ubah_24j": -0.877,
+      "vol_24j_usdt": 15705411.731229,
+      "rasio_vol": 0.7230185296925244,
+      "skor": 158.77843550314333,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "HYPE/USDT:USDT",
+      "harga": 62.727,
+      "ubah_24j": -1.085,
+      "vol_24j_usdt": 30139180.93206,
+      "rasio_vol": 0.6168388627722077,
+      "skor": 152.92246216111602,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SOL/USDT:USDT",
+      "harga": 70.469,
+      "ubah_24j": -0.037,
+      "vol_24j_usdt": 83993695.2527,
+      "rasio_vol": 0.5069737025029207,
+      "skor": 148.25161705527256,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SHIB/USDT:USDT",
+      "harga": 3.589e-06,
+      "ubah_24j": -0.084,
+      "vol_24j_usdt": 3253743.97303,
+      "rasio_vol": 0.9163814083239081,
+      "skor": 138.5920008635182,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "HAEDAL/USDT:USDT",
+      "harga": 0.01965,
+      "ubah_24j": -16.062,
+      "vol_24j_usdt": 7596608.03476,
+      "rasio_vol": 2.86429504760713,
+      "skor": 134.14642625266498,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "DOGE/USDT:USDT",
+      "harga": 0.05644,
+      "ubah_24j": -0.195,
+      "vol_24j_usdt": 11071330.61849,
+      "rasio_vol": 0.568297145868993,
+      "skor": 116.17129233569656,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ADA/USDT:USDT",
+      "harga": 0.1456,
+      "ubah_24j": -0.682,
+      "vol_24j_usdt": 7174132.3717,
+      "rasio_vol": 0.5698999863340599,
+      "skor": 105.76029475435188,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ONDO/USDT:USDT",
+      "harga": 0.2804,
+      "ubah_24j": -0.567,
+      "vol_24j_usdt": 3309213.51448,
+      "rasio_vol": 0.6348845462050767,
+      "skor": 96.48497831935299,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "UNI/USDT:USDT",
+      "harga": 4.671,
+      "ubah_24j": -0.107,
+      "vol_24j_usdt": 4655482.071,
+      "rasio_vol": 0.5532471730106011,
+      "skor": 92.27967319693904,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "WLD/USDT:USDT",
+      "harga": 0.2368,
+      "ubah_24j": -0.713,
+      "vol_24j_usdt": 5969126.9836,
+      "rasio_vol": 0.4819392405984717,
+      "skor": 85.58811109533315,
       "prioritas_watchlist": false
     },
     {
       "simbol": "AVAX/USDT:USDT",
-      "harga": 6.655,
-      "ubah_24j": -0.18,
-      "vol_24j_usdt": 4882970.9381,
-      "rasio_vol": 0.7753305834850533,
-      "skor": 130.92884592069228,
+      "harga": 6.463,
+      "ubah_24j": -0.889,
+      "vol_24j_usdt": 3305467.0886,
+      "rasio_vol": 0.5626254595068707,
+      "skor": 85.47590732387421,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "SOXS/USDT:USDT",
-      "harga": 54.265,
-      "ubah_24j": -8.566,
-      "vol_24j_usdt": 180394344.99571,
-      "rasio_vol": 0.7335729690995686,
-      "skor": 111.54224211305521,
+      "simbol": "CL/USDT:USDT",
+      "harga": 83.168,
+      "ubah_24j": -0.69,
+      "vol_24j_usdt": 14623905.93336,
+      "rasio_vol": 0.35747238174536544,
+      "skor": 77.39503648113111,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "BNB/USDT:USDT",
-      "harga": 552.84,
-      "ubah_24j": -0.202,
-      "vol_24j_usdt": 4861250.7961,
-      "rasio_vol": 0.6218336944975991,
-      "skor": 104.88767574885132,
+      "simbol": "OPENAI/USDT:USDT",
+      "harga": 1261.69,
+      "ubah_24j": -0.57,
+      "vol_24j_usdt": 8825264.04713,
+      "rasio_vol": 0.3622215347515071,
+      "skor": 70.47844766402814,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "NVDL/USDT:USDT",
-      "harga": 13.701,
-      "ubah_24j": -0.638,
-      "vol_24j_usdt": 4895210.10603,
-      "rasio_vol": 0.5883482869073716,
-      "skor": 99.41740712590041,
+      "simbol": "ICNT/USDT:USDT",
+      "harga": 0.2617,
+      "ubah_24j": -15.444,
+      "vol_24j_usdt": 4248097.4947,
+      "rasio_vol": 1.4746593787501308,
+      "skor": 62.18679755195306,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "SQQQ/USDT:USDT",
-      "harga": 45.95,
-      "ubah_24j": -6.263,
-      "vol_24j_usdt": 20209585.3084,
-      "rasio_vol": 0.6654313733886531,
-      "skor": 97.98436713983804,
+      "simbol": "BLESS/USDT:USDT",
+      "harga": 0.014495,
+      "ubah_24j": -4.588,
+      "vol_24j_usdt": 6226679.030148,
+      "rasio_vol": 0.36914527660394836,
+      "skor": 57.745536566854184,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "SKDD/USDT:USDT",
-      "harga": 9.763,
-      "ubah_24j": -13.287,
-      "vol_24j_usdt": 10215324.4374,
-      "rasio_vol": 0.9458951511180006,
-      "skor": 57.21507878703041,
+      "simbol": "BZ/USDT:USDT",
+      "harga": 90.51,
+      "ubah_24j": -0.44,
+      "vol_24j_usdt": 6352594.769,
+      "rasio_vol": 0.24542260719263415,
+      "skor": 44.24849725227524,
       "prioritas_watchlist": false
     }
   ],
   "kandidat": [
     {
       "simbol": "BTC/USDT:USDT",
-      "harga": 59933.2,
-      "ubah_24j": -1.032,
-      "vol_24j_usdt": 3079250373.27733,
-      "rasio_vol": 0.8219131553233912,
-      "skor": 368.91119946998055,
+      "harga": 59290.6,
+      "ubah_24j": 0.348,
+      "vol_24j_usdt": 1833314138.71685,
+      "rasio_vol": 0.5190428125942946,
+      "skor": 221.28024649882497,
       "prioritas_watchlist": true
     },
     {
       "simbol": "ETH/USDT:USDT",
-      "harga": 1672.37,
-      "ubah_24j": -1.799,
-      "vol_24j_usdt": 1272027421.6484,
-      "rasio_vol": 0.8481301731168418,
-      "skor": 348.114730478677,
+      "harga": 1646.76,
+      "ubah_24j": 0.215,
+      "vol_24j_usdt": 755683277.0242,
+      "rasio_vol": 0.5625194852142484,
+      "skor": 218.16417142828777,
       "prioritas_watchlist": false
     },
     {
       "simbol": "SOXL/USDT:USDT",
-      "harga": 35.96,
-      "ubah_24j": 7.279,
-      "vol_24j_usdt": 838634300.9994,
-      "rasio_vol": 0.9142383274237531,
-      "skor": 197.11941041477473,
+      "harga": 35.99,
+      "ubah_24j": 9.028,
+      "vol_24j_usdt": 333637912.5399,
+      "rasio_vol": 0.38281491172356014,
+      "skor": 59.759076625096554,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ZEC/USDT:USDT",
+      "harga": 722.34,
+      "ubah_24j": 0.691,
+      "vol_24j_usdt": 94681423.86799,
+      "rasio_vol": 0.8264419698693091,
+      "skor": 245.97101280078522,
       "prioritas_watchlist": false
     },
     {
       "simbol": "XAU/USDT:USDT",
-      "harga": 3650.3,
-      "ubah_24j": 2.169,
-      "vol_24j_usdt": 299327793.7712,
-      "rasio_vol": 1.003949190211441,
-      "skor": 348.9875010557637,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SOXS/USDT:USDT",
-      "harga": 54.265,
-      "ubah_24j": -8.566,
-      "vol_24j_usdt": 180394344.99571,
-      "rasio_vol": 0.7335729690995686,
-      "skor": 111.54224211305521,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SKHYNIX/USDT:USDT",
-      "harga": 834.94,
-      "ubah_24j": 7.279,
-      "vol_24j_usdt": 166866154.848,
-      "rasio_vol": 1.7072700879641842,
-      "skor": 302.3191614281702,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "NVDA/USDT:USDT",
-      "harga": 150.38,
-      "ubah_24j": -0.364,
-      "vol_24j_usdt": 166347493.5386,
-      "rasio_vol": 0.830483431485856,
-      "skor": 267.5000637696025,
-      "prioritas_watchlist": true
-    },
-    {
-      "simbol": "ZEC/USDT:USDT",
-      "harga": 748.38,
-      "ubah_24j": 4.695,
-      "vol_24j_usdt": 162918196.20648,
-      "rasio_vol": 1.4170749439822696,
-      "skor": 387.78288657003543,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SNDK/USDT:USDT",
-      "harga": 85.73,
-      "ubah_24j": 13.444,
-      "vol_24j_usdt": 153526796.08116,
-      "rasio_vol": 1.4462601686160133,
-      "skor": 137.10357867487653,
+      "harga": 3661.19,
+      "ubah_24j": 0.659,
+      "vol_24j_usdt": 87397648.2265,
+      "rasio_vol": 0.32035334760278966,
+      "skor": 94.23192907352642,
       "prioritas_watchlist": false
     },
     {
       "simbol": "SOL/USDT:USDT",
-      "harga": 72.15,
-      "ubah_24j": 1.089,
-      "vol_24j_usdt": 143705326.1801,
-      "rasio_vol": 0.773193450166401,
-      "skor": 244.13373381247615,
+      "harga": 70.469,
+      "ubah_24j": -0.037,
+      "vol_24j_usdt": 83993695.2527,
+      "rasio_vol": 0.5069737025029207,
+      "skor": 148.25161705527256,
       "prioritas_watchlist": false
     },
     {
+      "simbol": "NVDA/USDT:USDT",
+      "harga": 147.87,
+      "ubah_24j": 0.908,
+      "vol_24j_usdt": 80092791.7193,
+      "rasio_vol": 0.41261517173558593,
+      "skor": 119.80667024803726,
+      "prioritas_watchlist": true
+    },
+    {
       "simbol": "SNXX/USDT:USDT",
-      "harga": 1.925,
-      "ubah_24j": 26.064,
-      "vol_24j_usdt": 128990783.38982,
-      "rasio_vol": 1.7895498742732479,
-      "skor": 21.357043797212242,
+      "harga": 1.91,
+      "ubah_24j": 11.047,
+      "vol_24j_usdt": 73970279.42768,
+      "rasio_vol": 0.9579185264463435,
+      "skor": 99.5138264542805,
       "prioritas_watchlist": false
     },
     {
       "simbol": "XRP/USDT:USDT",
-      "harga": 0.9524,
-      "ubah_24j": -0.345,
-      "vol_24j_usdt": 112549946.5046,
-      "rasio_vol": 0.8988021750877806,
-      "skor": 274.25557862157166,
+      "harga": 0.9393,
+      "ubah_24j": 0.438,
+      "vol_24j_usdt": 70904139.4033,
+      "rasio_vol": 0.6128682591106394,
+      "skor": 174.70861347546668,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "KORU/USDT:USDT",
-      "harga": 6.018,
-      "ubah_24j": 13.227,
-      "vol_24j_usdt": 100994198.31776,
-      "rasio_vol": 0.9367699637703081,
-      "skor": 85.10878216615367,
+      "simbol": "WLFI/USDT:USDT",
+      "harga": 0.01869,
+      "ubah_24j": -52.309,
+      "vol_24j_usdt": 70281243.20068,
+      "rasio_vol": 51.992271635301464,
+      "skor": 16.32705328968332,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SNDK/USDT:USDT",
+      "harga": 85.31,
+      "ubah_24j": 6.133,
+      "vol_24j_usdt": 66594652.1632,
+      "rasio_vol": 0.5907559689815378,
+      "skor": 108.78615046073148,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SOXS/USDT:USDT",
+      "harga": 54.115,
+      "ubah_24j": -10.397,
+      "vol_24j_usdt": 55895121.75596,
+      "rasio_vol": 0.301170579484031,
+      "skor": 31.833343906244743,
       "prioritas_watchlist": false
     },
     {
       "simbol": "ANT/USDT:USDT",
-      "harga": 91.29,
-      "ubah_24j": 8.24,
-      "vol_24j_usdt": 99744433.5413,
-      "rasio_vol": 1.0601959699231465,
-      "skor": 154.34027574510444,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "XAG/USDT:USDT",
-      "harga": 43.61,
-      "ubah_24j": 4.832,
-      "vol_24j_usdt": 91225121.972,
-      "rasio_vol": 0.6013177074412651,
-      "skor": 147.34844672732345,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SKHY/USDT:USDT",
-      "harga": 118.8,
-      "ubah_24j": 6.662,
-      "vol_24j_usdt": 79007929.5948,
-      "rasio_vol": 1.244145030792547,
-      "skor": 216.4588759498491,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MU/USDT:USDT",
-      "harga": 648.94,
-      "ubah_24j": 6.333,
-      "vol_24j_usdt": 66118872.0925,
-      "rasio_vol": 0.7220026289336144,
-      "skor": 128.61407734399458,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "CL/USDT:USDT",
-      "harga": 83.117,
-      "ubah_24j": -2.222,
-      "vol_24j_usdt": 62867284.51615,
-      "rasio_vol": 1.50180398298838,
-      "skor": 420.2685363374055,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "HYPE/USDT:USDT",
-      "harga": 64.021,
-      "ubah_24j": 3.447,
-      "vol_24j_usdt": 55147527.15983,
-      "rasio_vol": 1.0954208065316071,
-      "skor": 300.312466942536,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "QQQ/USDT:USDT",
-      "harga": 650.8,
-      "ubah_24j": 2.019,
-      "vol_24j_usdt": 49020758.1531,
-      "rasio_vol": 0.9438613590080823,
-      "skor": 253.93457454641361,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SPCX/USDT:USDT",
-      "harga": 132.63,
-      "ubah_24j": 2.37,
-      "vol_24j_usdt": 44521220.9999,
-      "rasio_vol": 1.0537403509660623,
-      "skor": 279.0901990110735,
-      "prioritas_watchlist": true
-    },
-    {
-      "simbol": "INIT/USDT:USDT",
-      "harga": 0.09212,
-      "ubah_24j": -29.963,
-      "vol_24j_usdt": 43502189.78523,
-      "rasio_vol": 5.396362488235011,
-      "skor": 26.41769300878728,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MSTR/USDT:USDT",
-      "harga": 82.19,
-      "ubah_24j": 0.305,
-      "vol_24j_usdt": 41650480.9047,
-      "rasio_vol": 1.026557890026447,
-      "skor": 268.9191600629971,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "TQQQ/USDT:USDT",
-      "harga": 48.69,
-      "ubah_24j": 6.032,
-      "vol_24j_usdt": 35318874.383,
-      "rasio_vol": 0.9702428807200346,
-      "skor": 163.93803118183945,
+      "harga": 91.47,
+      "ubah_24j": 5.893,
+      "vol_24j_usdt": 52564865.5603,
+      "rasio_vol": 0.7054473948194315,
+      "skor": 130.2771147794888,
       "prioritas_watchlist": false
     },
     {
       "simbol": "EVAA/USDT:USDT",
-      "harga": 1.3183,
-      "ubah_24j": -43.638,
-      "vol_24j_usdt": 35019078.3015,
-      "rasio_vol": 0.9266105778560838,
-      "skor": 5.402584121158145,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "NEAR/USDT:USDT",
-      "harga": 3.0534,
-      "ubah_24j": -1.104,
-      "vol_24j_usdt": 27882577.3065,
-      "rasio_vol": 0.7218137805559519,
-      "skor": 176.50749960851064,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MMT/USDT:USDT",
-      "harga": 0.1581,
-      "ubah_24j": -23.881,
-      "vol_24j_usdt": 26580076.8591,
-      "rasio_vol": 0.8792343554891097,
-      "skor": 8.926565622696609,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SSV/USDT:USDT",
-      "harga": 2.767,
-      "ubah_24j": 1.355,
-      "vol_24j_usdt": 25756320.76327,
-      "rasio_vol": 4.925706875480834,
-      "skor": 723.265147517081,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "BZ/USDT:USDT",
-      "harga": 90.58,
-      "ubah_24j": -1.297,
-      "vol_24j_usdt": 25743259.7977,
-      "rasio_vol": 0.917931393293715,
-      "skor": 221.28237416289213,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "INTC/USDT:USDT",
-      "harga": 57.15,
-      "ubah_24j": 3.645,
-      "vol_24j_usdt": 22191852.8384,
-      "rasio_vol": 0.8302017012115442,
-      "skor": 194.7813888027348,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SQQQ/USDT:USDT",
-      "harga": 45.95,
-      "ubah_24j": -6.263,
-      "vol_24j_usdt": 20209585.3084,
-      "rasio_vol": 0.6654313733886531,
-      "skor": 97.98436713983804,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "CRCL/USDT:USDT",
-      "harga": 49.69,
-      "ubah_24j": 1.72,
-      "vol_24j_usdt": 20150449.279,
-      "rasio_vol": 0.7534473308919856,
-      "skor": 173.61571822316765,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "PEPE/USDT:USDT",
-      "harga": 3.5431e-06,
-      "ubah_24j": 0.613,
-      "vol_24j_usdt": 19915938.5985496,
-      "rasio_vol": 0.9081745786433418,
-      "skor": 208.80756983780407,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "ENA/USDT:USDT",
-      "harga": 0.10402,
-      "ubah_24j": 2.271,
-      "vol_24j_usdt": 18869399.99128,
-      "rasio_vol": 0.7888236836681621,
-      "skor": 179.5171880242935,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "AMD/USDT:USDT",
-      "harga": 423.24,
-      "ubah_24j": 3.649,
-      "vol_24j_usdt": 18555295.0697,
-      "rasio_vol": 0.8118253703849281,
-      "skor": 184.15997646856525,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "HAEDAL/USDT:USDT",
-      "harga": 0.02189,
-      "ubah_24j": 20.473,
-      "vol_24j_usdt": 18260387.64577,
-      "rasio_vol": 141.2164948912869,
-      "skor": 33.138914563159965,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "TSLA/USDT:USDT",
-      "harga": 399.26,
-      "ubah_24j": 4.346,
-      "vol_24j_usdt": 17956538.5598,
-      "rasio_vol": 1.1553911880328067,
-      "skor": 239.71550426656458,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "NBIS/USDT:USDT",
-      "harga": 89.46,
-      "ubah_24j": 1.775,
-      "vol_24j_usdt": 17938450.5262,
-      "rasio_vol": 0.8241822313119236,
-      "skor": 185.7529490172604,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "ZHIPU/USDT:USDT",
-      "harga": 44.32,
-      "ubah_24j": 15.447,
-      "vol_24j_usdt": 17903281.3162,
-      "rasio_vol": 1.2770297994763067,
-      "skor": 74.50151128827275,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "GOOGL/USDT:USDT",
-      "harga": 275.75,
-      "ubah_24j": -0.004,
-      "vol_24j_usdt": 17473018.8913,
-      "rasio_vol": 0.9014406530270296,
-      "skor": 202.13616259817638,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "DRAM/USDT:USDT",
-      "harga": 37.64,
-      "ubah_24j": 6.689,
-      "vol_24j_usdt": 16607920.2327,
-      "rasio_vol": 0.6472057513844379,
-      "skor": 85.93217520478677,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MRVL/USDT:USDT",
-      "harga": 139.45,
-      "ubah_24j": 4.371,
-      "vol_24j_usdt": 16418371.9145,
-      "rasio_vol": 1.1842882121559568,
-      "skor": 240.09053403846553,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "AKE/USDT:USDT",
-      "harga": 0.0010758,
-      "ubah_24j": -39.241,
-      "vol_24j_usdt": 16081167.8507914,
-      "rasio_vol": 0.966870854566913,
-      "skor": 5.436212555389311,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "PIEVERSE/USDT:USDT",
-      "harga": 4.21659,
-      "ubah_24j": 4.157,
-      "vol_24j_usdt": 16067312.84542,
-      "rasio_vol": 0.5258080193411785,
-      "skor": 111.60958874181557,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "DOGE/USDT:USDT",
-      "harga": 0.058,
-      "ubah_24j": 1.558,
-      "vol_24j_usdt": 15354747.07944,
-      "rasio_vol": 0.7144353466694521,
-      "skor": 156.19290378584765,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "PAXG/USDT:USDT",
-      "harga": 3634.48,
-      "ubah_24j": 2.13,
-      "vol_24j_usdt": 15305888.25222,
-      "rasio_vol": 0.8844170047322125,
-      "skor": 193.23260441498152,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MSTU/USDT:USDT",
-      "harga": 9.7829,
-      "ubah_24j": 0.313,
-      "vol_24j_usdt": 14227379.69374,
-      "rasio_vol": 1.311563008997824,
-      "skor": 282.3959001336189,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "XAUT/USDT:USDT",
-      "harga": 3638.08,
-      "ubah_24j": 2.144,
-      "vol_24j_usdt": 13988950.6645,
-      "rasio_vol": 0.7816899885641423,
-      "skor": 167.7338760398448,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MINIMAX/USDT:USDT",
-      "harga": 14.168,
-      "ubah_24j": 14.851,
-      "vol_24j_usdt": 13836499.561,
-      "rasio_vol": 1.2877969591603593,
-      "skor": 74.26320310203225,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "ADA/USDT:USDT",
-      "harga": 0.1497,
-      "ubah_24j": -0.729,
-      "vol_24j_usdt": 13787534.6601,
-      "rasio_vol": 1.0576808571214096,
-      "skor": 226.28940390909244,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SUI/USDT:USDT",
-      "harga": 0.6752,
-      "ubah_24j": 0.193,
-      "vol_24j_usdt": 13601795.25478,
-      "rasio_vol": 0.6775966559549033,
-      "skor": 144.5717672779495,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "XMR/USDT:USDT",
-      "harga": 399.26,
-      "ubah_24j": -10.814,
-      "vol_24j_usdt": 12901808.9135,
-      "rasio_vol": 2.1891689762604294,
-      "skor": 170.91070186588132,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "COIN/USDT:USDT",
-      "harga": 107.9,
-      "ubah_24j": 1.639,
-      "vol_24j_usdt": 12330822.4022,
-      "rasio_vol": 0.6784627788969426,
-      "skor": 141.86602719835076,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "ZHONGJI/USDT:USDT",
-      "harga": 77.62,
-      "ubah_24j": 13.364,
-      "vol_24j_usdt": 12290759.1439,
-      "rasio_vol": 0.9481403128941706,
-      "skor": 59.300024247563435,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "CSOPSK2LHKD/USDT:USDT",
-      "harga": 13.037,
-      "ubah_24j": 14.985,
-      "vol_24j_usdt": 12240652.27985,
-      "rasio_vol": 1.262100193064106,
-      "skor": 70.33749855606104,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SAMSUNG/USDT:USDT",
-      "harga": 135.05,
-      "ubah_24j": 5.36,
-      "vol_24j_usdt": 12065235.2549,
-      "rasio_vol": 0.7538842028120332,
-      "skor": 117.10723530033364,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "EWY/USDT:USDT",
-      "harga": 135.63,
-      "ubah_24j": 4.653,
-      "vol_24j_usdt": 10988052.6283,
-      "rasio_vol": 0.8636943681922498,
-      "skor": 151.5350733857416,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MUU/USDT:USDT",
-      "harga": 10.872,
-      "ubah_24j": 12.152,
-      "vol_24j_usdt": 10881179.56574,
-      "rasio_vol": 1.8374536754767445,
-      "skor": 123.1829414148909,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "LITE/USDT:USDT",
-      "harga": 513.07,
-      "ubah_24j": 5.319,
-      "vol_24j_usdt": 10619828.8707,
-      "rasio_vol": 0.8268031603314386,
-      "skor": 125.97859503806849,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "TSM/USDT:USDT",
-      "harga": 353.41,
-      "ubah_24j": 1.479,
-      "vol_24j_usdt": 10357162.1972,
-      "rasio_vol": 0.9992065918390741,
-      "skor": 201.36418690418387,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SKDD/USDT:USDT",
-      "harga": 9.763,
-      "ubah_24j": -13.287,
-      "vol_24j_usdt": 10215324.4374,
-      "rasio_vol": 0.9458951511180006,
-      "skor": 57.21507878703041,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "LISTA/USDT:USDT",
-      "harga": 0.0931,
-      "ubah_24j": 14.768,
-      "vol_24j_usdt": 10158397.69975,
-      "rasio_vol": 1.1938320959304731,
-      "skor": 64.89199209856767,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "BIGTIME/USDT:USDT",
-      "harga": 0.005604,
-      "ubah_24j": -0.196,
-      "vol_24j_usdt": 10084712.838747,
-      "rasio_vol": 0.9895296685101922,
-      "skor": 198.26845148118053,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "PONS/USDT:USDT",
-      "harga": 0.09977,
-      "ubah_24j": 11.525,
-      "vol_24j_usdt": 9756280.8646,
-      "rasio_vol": 4.411313027714422,
-      "skor": 207.12721502745813,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "OPENAI/USDT:USDT",
-      "harga": 1281.79,
-      "ubah_24j": 0.897,
-      "vol_24j_usdt": 9247327.94435,
-      "rasio_vol": 0.29672408495644015,
-      "skor": 58.33643756350659,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SEI/USDT:USDT",
-      "harga": 0.03861,
-      "ubah_24j": -6.15,
-      "vol_24j_usdt": 9165783.92908,
-      "rasio_vol": 2.907227008509191,
-      "skor": 371.02260165015923,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "INTW/USDT:USDT",
-      "harga": 5.188,
-      "ubah_24j": 7.013,
-      "vol_24j_usdt": 8893595.85141,
-      "rasio_vol": 0.7820613951604213,
-      "skor": 86.94129091413801,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "WLD/USDT:USDT",
-      "harga": 0.247,
-      "ubah_24j": 1.313,
-      "vol_24j_usdt": 8531611.5247,
-      "rasio_vol": 0.6333000986771501,
-      "skor": 122.29221685858305,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SOXX/USDT:USDT",
-      "harga": 133.66,
-      "ubah_24j": 2.807,
-      "vol_24j_usdt": 7442866.2891,
-      "rasio_vol": 1.4988835633972277,
-      "skor": 280.5520646170151,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "UNITREE/USDT:USDT",
-      "harga": 115.25,
-      "ubah_24j": 13.223,
-      "vol_24j_usdt": 7414811.6742,
-      "rasio_vol": 1.3606371806885293,
-      "skor": 76.97278262822485,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "CRWV/USDT:USDT",
-      "harga": 43.9,
-      "ubah_24j": 1.339,
-      "vol_24j_usdt": 7212957.0002,
-      "rasio_vol": 0.7656221334480477,
-      "skor": 142.26127019829377,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "LINK/USDT:USDT",
-      "harga": 9.402,
-      "ubah_24j": 1.216,
-      "vol_24j_usdt": 7051171.768,
-      "rasio_vol": 0.8122249188154489,
-      "skor": 150.12038797199813,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "RAM/USDT:USDT",
-      "harga": 4.289,
-      "ubah_24j": 13.436,
-      "vol_24j_usdt": 6858118.188,
-      "rasio_vol": 0.9947067505092015,
-      "skor": 54.37587002599303,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "MINIMAXHKD/USDT:USDT",
-      "harga": 110.87,
-      "ubah_24j": 14.915,
-      "vol_24j_usdt": 6828803.007,
-      "rasio_vol": 1.8239391859444252,
-      "skor": 89.72800451788628,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "BE/USDT:USDT",
-      "harga": 162.03,
-      "ubah_24j": 3.852,
-      "vol_24j_usdt": 6454405.9597,
-      "rasio_vol": 1.0108696427273107,
-      "skor": 182.95287686649422,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SPY/USDT:USDT",
-      "harga": 729.36,
-      "ubah_24j": 1.053,
-      "vol_24j_usdt": 6343256.0641,
-      "rasio_vol": 0.7339908222139848,
-      "skor": 132.28806453603573,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "UNI/USDT:USDT",
-      "harga": 4.832,
-      "ubah_24j": 3.38,
-      "vol_24j_usdt": 6338998.048,
-      "rasio_vol": 0.7098013818544312,
-      "skor": 127.90767248131807,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "PUMP/USDT:USDT",
-      "harga": 0.002611,
-      "ubah_24j": 0.617,
-      "vol_24j_usdt": 6141450.262529,
-      "rasio_vol": 0.6312763285409331,
-      "skor": 112.88931128071529,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "ZHIPUHKD/USDT:USDT",
-      "harga": 347.15,
-      "ubah_24j": 15.574,
-      "vol_24j_usdt": 6058094.3278,
-      "rasio_vol": 0.8925073420525405,
-      "skor": 40.85650427365074,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "RKLB/USDT:USDT",
-      "harga": 50.89,
-      "ubah_24j": 4.841,
-      "vol_24j_usdt": 6016496.6145,
-      "rasio_vol": 0.9090883287399877,
-      "skor": 133.65672954081117,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "CFG/USDT:USDT",
-      "harga": 0.05616,
-      "ubah_24j": 11.561,
-      "vol_24j_usdt": 6012193.07086,
-      "rasio_vol": 5.959190129917322,
-      "skor": 184.6587235081772,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "AAPL/USDT:USDT",
-      "harga": 358.76,
-      "ubah_24j": 0.62,
-      "vol_24j_usdt": 5929155.7294,
-      "rasio_vol": 0.6815549692997954,
-      "skor": 120.83920923907388,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "SKUU/USDT:USDT",
-      "harga": 9.606,
-      "ubah_24j": 13.132,
-      "vol_24j_usdt": 5868588.39652,
-      "rasio_vol": 1.1912343357570112,
-      "skor": 64.17112423184155,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "TAO/USDT:USDT",
-      "harga": 185.74,
-      "ubah_24j": 0.754,
-      "vol_24j_usdt": 5856563.71442,
-      "rasio_vol": 0.723806257703844,
-      "skor": 127.94309724296656,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "AVGO/USDT:USDT",
-      "harga": 311.42,
-      "ubah_24j": 2.545,
-      "vol_24j_usdt": 5785143.0167,
-      "rasio_vol": 0.7323270835350233,
-      "skor": 129.05903449630594,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "USDBRL/USDT:USDT",
-      "harga": 5.5309,
-      "ubah_24j": -3.789,
-      "vol_24j_usdt": 5739695.613465,
-      "rasio_vol": 3.704052174385039,
-      "skor": 527.6666584738686,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "ARM/USDT:USDT",
-      "harga": 170.63,
-      "ubah_24j": 3.006,
-      "vol_24j_usdt": 5554685.9456,
-      "rasio_vol": 0.842750230734778,
-      "skor": 147.0312204227536,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "AXTI/USDT:USDT",
-      "harga": 36.12,
-      "ubah_24j": 10.662,
-      "vol_24j_usdt": 5515842.7363,
-      "rasio_vol": 1.3720995170229295,
-      "skor": 89.65165308821106,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "ONDO/USDT:USDT",
-      "harga": 0.2893,
-      "ubah_24j": 0.243,
-      "vol_24j_usdt": 5495529.7159,
-      "rasio_vol": 1.0081496825931722,
-      "skor": 175.41900861914775,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "AMZN/USDT:USDT",
-      "harga": 254.85,
-      "ubah_24j": 3.392,
-      "vol_24j_usdt": 5222172.1154,
-      "rasio_vol": 0.5464556088351652,
-      "skor": 93.87294132497149,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "COHR/USDT:USDT",
-      "harga": 225.09,
-      "ubah_24j": 11.63,
-      "vol_24j_usdt": 5212623.1945,
-      "rasio_vol": 1.0996886117699347,
-      "skor": 64.94332912296625,
-      "prioritas_watchlist": false
-    },
-    {
-      "simbol": "AAOI/USDT:USDT",
-      "harga": 40.74,
-      "ubah_24j": 6.901,
-      "vol_24j_usdt": 5089401.124,
-      "rasio_vol": 0.5785310598537642,
-      "skor": 57.22994835524246,
+      "harga": 2.0873,
+      "ubah_24j": 55.734,
+      "vol_24j_usdt": 41641390.0612,
+      "rasio_vol": 1.164815121699899,
+      "skor": 5.47468795757124,
       "prioritas_watchlist": false
     },
     {
       "simbol": "TRUMP/USDT:USDT",
-      "harga": 0.868,
-      "ubah_24j": -1.397,
-      "vol_24j_usdt": 4988269.46664,
-      "rasio_vol": 0.9595552667299575,
-      "skor": 162.927677499993,
+      "harga": 0.741,
+      "ubah_24j": -12.131,
+      "vol_24j_usdt": 39256155.8752,
+      "rasio_vol": 7.772242367453895,
+      "skor": 256.5896730134068,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "HOOD/USDT:USDT",
-      "harga": 68.09,
-      "ubah_24j": 1.189,
-      "vol_24j_usdt": 4916175.8715,
-      "rasio_vol": 0.6491688582322204,
-      "skor": 109.81518349291395,
+      "simbol": "KORU/USDT:USDT",
+      "harga": 5.972,
+      "ubah_24j": 3.483,
+      "vol_24j_usdt": 30489033.82755,
+      "rasio_vol": 0.29040975831908894,
+      "skor": 72.14195605542588,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "MVLL/USDT:USDT",
-      "harga": 7.68,
-      "ubah_24j": 8.322,
-      "vol_24j_usdt": 4911482.051,
-      "rasio_vol": 1.881298498440409,
-      "skor": 152.92841394074884,
+      "simbol": "HYPE/USDT:USDT",
+      "harga": 62.727,
+      "ubah_24j": -1.085,
+      "vol_24j_usdt": 30139180.93206,
+      "rasio_vol": 0.6168388627722077,
+      "skor": 152.92246216111602,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "ARB/USDT:USDT",
-      "harga": 0.11514,
-      "ubah_24j": 0.973,
-      "vol_24j_usdt": 4903791.43467,
-      "rasio_vol": 0.7609534068557632,
-      "skor": 128.64160777460063,
+      "simbol": "MU/USDT:USDT",
+      "harga": 642.77,
+      "ubah_24j": 3.986,
+      "vol_24j_usdt": 28381784.3196,
+      "rasio_vol": 0.36545257867778536,
+      "skor": 89.64696822876843,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "XAG/USDT:USDT",
+      "harga": 43.8,
+      "ubah_24j": 0.413,
+      "vol_24j_usdt": 21905856.289,
+      "rasio_vol": 0.16080038017675408,
+      "skor": 37.63629754860745,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SKHY/USDT:USDT",
+      "harga": 118.43,
+      "ubah_24j": 3.568,
+      "vol_24j_usdt": 20188608.4637,
+      "rasio_vol": 0.3331234934689886,
+      "skor": 76.78850919366832,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "QQQ/USDT:USDT",
+      "harga": 647.1,
+      "ubah_24j": 1.068,
+      "vol_24j_usdt": 19648966.1686,
+      "rasio_vol": 0.388235475116729,
+      "skor": 89.03558299302031,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "NEAR/USDT:USDT",
+      "harga": 2.9553,
+      "ubah_24j": 0.064,
+      "vol_24j_usdt": 19406112.6838,
+      "rasio_vol": 0.5423781483432613,
+      "skor": 124.09278736388404,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "MSTR/USDT:USDT",
+      "harga": 80.54,
+      "ubah_24j": 0.7,
+      "vol_24j_usdt": 16460216.386,
+      "rasio_vol": 0.42240198858704325,
+      "skor": 93.62267797338993,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ENA/USDT:USDT",
+      "harga": 0.09961,
+      "ubah_24j": -0.777,
+      "vol_24j_usdt": 16337886.99935,
+      "rasio_vol": 0.7309506505128033,
+      "skor": 161.77369740059473,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "PEPE/USDT:USDT",
+      "harga": 3.3918e-06,
+      "ubah_24j": -0.877,
+      "vol_24j_usdt": 15705411.731229,
+      "rasio_vol": 0.7230185296925244,
+      "skor": 158.77843550314333,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SPCX/USDT:USDT",
+      "harga": 132.16,
+      "ubah_24j": 1.63,
+      "vol_24j_usdt": 15653016.4989,
+      "rasio_vol": 0.402963808436681,
+      "skor": 88.43435853975271,
+      "prioritas_watchlist": true
+    },
+    {
+      "simbol": "TAG/USDT:USDT",
+      "harga": 0.0005466,
+      "ubah_24j": 23.917,
+      "vol_24j_usdt": 15410983.3376327,
+      "rasio_vol": 113.63516749855285,
+      "skor": 27.442785686558324,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "XMR/USDT:USDT",
+      "harga": 431.33,
+      "ubah_24j": 2.913,
+      "vol_24j_usdt": 15088408.8151,
+      "rasio_vol": 2.3630158655784,
+      "skor": 514.8169020321151,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SKHYNIX/USDT:USDT",
+      "harga": 831.28,
+      "ubah_24j": 2.419,
+      "vol_24j_usdt": 14644166.1053,
+      "rasio_vol": 0.1368722756947639,
+      "skor": 29.64194485357933,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "CL/USDT:USDT",
+      "harga": 83.168,
+      "ubah_24j": -0.69,
+      "vol_24j_usdt": 14623905.93336,
+      "rasio_vol": 0.35747238174536544,
+      "skor": 77.39503648113111,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "TQQQ/USDT:USDT",
+      "harga": 47.92,
+      "ubah_24j": 3.32,
+      "vol_24j_usdt": 14590495.7085,
+      "rasio_vol": 0.41912773147123444,
+      "skor": 90.70217696245226,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "AKE/USDT:USDT",
+      "harga": 0.0010871,
+      "ubah_24j": 2.335,
+      "vol_24j_usdt": 12949805.1781077,
+      "rasio_vol": 1.102665178890742,
+      "skor": 232.91191176339518,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "MMT/USDT:USDT",
+      "harga": 0.1441,
+      "ubah_24j": -15.928,
+      "vol_24j_usdt": 12909720.6457,
+      "rasio_vol": 0.4648288725101505,
+      "skor": 24.64126310540383,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SUI/USDT:USDT",
+      "harga": 0.6606,
+      "ubah_24j": 0.441,
+      "vol_24j_usdt": 12891760.06392,
+      "rasio_vol": 0.6940669992859616,
+      "skor": 146.46980659324402,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "BTW/USDT:USDT",
+      "harga": 1.48513,
+      "ubah_24j": 33.434,
+      "vol_24j_usdt": 12295972.53405,
+      "rasio_vol": 4.03727560289559,
+      "skor": 18.7512372231302,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "PIEVERSE/USDT:USDT",
+      "harga": 3.64479,
+      "ubah_24j": 1.469,
+      "vol_24j_usdt": 12226752.01171,
+      "rasio_vol": 0.39592555999872725,
+      "skor": 82.64198176424297,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "CRCL/USDT:USDT",
+      "harga": 49.1,
+      "ubah_24j": 1.029,
+      "vol_24j_usdt": 11363852.6687,
+      "rasio_vol": 0.45280143431965036,
+      "skor": 93.07449374701538,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "DOGE/USDT:USDT",
+      "harga": 0.05644,
+      "ubah_24j": -0.195,
+      "vol_24j_usdt": 11071330.61849,
+      "rasio_vol": 0.568297145868993,
+      "skor": 116.17129233569656,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "INIT/USDT:USDT",
+      "harga": 0.08528,
+      "ubah_24j": -18.804,
+      "vol_24j_usdt": 10995485.72836,
+      "rasio_vol": 0.9488595880964399,
+      "skor": 41.20029510759883,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "CFG/USDT:USDT",
+      "harga": 0.05668,
+      "ubah_24j": 3.186,
+      "vol_24j_usdt": 10791464.28066,
+      "rasio_vol": 6.505063935590131,
+      "skor": 609.924113271354,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "O/USDT:USDT",
+      "harga": 1.1953,
+      "ubah_24j": 76.558,
+      "vol_24j_usdt": 9768308.0216,
+      "rasio_vol": 25.339710798169772,
+      "skor": 7.797301440677959,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ACE/USDT:USDT",
+      "harga": 0.0787,
+      "ubah_24j": 23.937,
+      "vol_24j_usdt": 9523629.279457,
+      "rasio_vol": 1.1821932695781427,
+      "skor": 9.772849461109145,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "INTC/USDT:USDT",
+      "harga": 56.78,
+      "ubah_24j": 2.031,
+      "vol_24j_usdt": 9520753.1239,
+      "rasio_vol": 0.4108159272653139,
+      "skor": 81.28696864696647,
       "prioritas_watchlist": false
     },
     {
       "simbol": "VELVET/USDT:USDT",
-      "harga": 0.10988,
-      "ubah_24j": 30.19,
-      "vol_24j_usdt": 4896686.35158,
-      "rasio_vol": 4.200471547485506,
-      "skor": 16.792669297370246,
+      "harga": 0.09547,
+      "ubah_24j": 2.855,
+      "vol_24j_usdt": 9007060.69222,
+      "rasio_vol": 5.065576526930004,
+      "skor": 586.3749267472119,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "NVDL/USDT:USDT",
-      "harga": 13.701,
-      "ubah_24j": -0.638,
-      "vol_24j_usdt": 4895210.10603,
-      "rasio_vol": 0.5883482869073716,
-      "skor": 99.41740712590041,
+      "simbol": "OPENAI/USDT:USDT",
+      "harga": 1261.69,
+      "ubah_24j": -0.57,
+      "vol_24j_usdt": 8825264.04713,
+      "rasio_vol": 0.3622215347515071,
+      "skor": 70.47844766402814,
       "prioritas_watchlist": false
     },
     {
-      "simbol": "AVAX/USDT:USDT",
-      "harga": 6.655,
-      "ubah_24j": -0.18,
-      "vol_24j_usdt": 4882970.9381,
-      "rasio_vol": 0.7753305834850533,
-      "skor": 130.92884592069228,
+      "simbol": "TSLA/USDT:USDT",
+      "harga": 399.23,
+      "ubah_24j": 1.333,
+      "vol_24j_usdt": 8684620.8493,
+      "rasio_vol": 0.5709563026220266,
+      "skor": 110.6942024382289,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "XAUT/USDT:USDT",
+      "harga": 3645.06,
+      "ubah_24j": 0.635,
+      "vol_24j_usdt": 8602143.6539,
+      "rasio_vol": 0.5533891082404736,
+      "skor": 107.05902714735392,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SSV/USDT:USDT",
+      "harga": 2.686,
+      "ubah_24j": 2.324,
+      "vol_24j_usdt": 7955763.02577,
+      "rasio_vol": 1.0082965941834638,
+      "skor": 191.6451024424453,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "THE/USDT:USDT",
+      "harga": 0.02842,
+      "ubah_24j": 10.67,
+      "vol_24j_usdt": 7615273.04872,
+      "rasio_vol": 11.290821436070685,
+      "skor": 211.6234841338651,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "HAEDAL/USDT:USDT",
+      "harga": 0.01965,
+      "ubah_24j": -16.062,
+      "vol_24j_usdt": 7596608.03476,
+      "rasio_vol": 2.86429504760713,
+      "skor": 134.14642625266498,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "AMD/USDT:USDT",
+      "harga": 420.64,
+      "ubah_24j": 4.502,
+      "vol_24j_usdt": 7466914.6327,
+      "rasio_vol": 0.372750693809979,
+      "skor": 62.03595528678635,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "MSTU/USDT:USDT",
+      "harga": 9.4131,
+      "ubah_24j": 1.513,
+      "vol_24j_usdt": 7452181.213322,
+      "rasio_vol": 0.643012772034997,
+      "skor": 120.39021435777653,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "GOOGL/USDT:USDT",
+      "harga": 274.72,
+      "ubah_24j": 1.126,
+      "vol_24j_usdt": 7414990.2617,
+      "rasio_vol": 0.44313279721241333,
+      "skor": 82.87073346251606,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ADA/USDT:USDT",
+      "harga": 0.1456,
+      "ubah_24j": -0.682,
+      "vol_24j_usdt": 7174132.3717,
+      "rasio_vol": 0.5698999863340599,
+      "skor": 105.76029475435188,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "LAB/USDT:USDT",
+      "harga": 0.03903,
+      "ubah_24j": 29.238,
+      "vol_24j_usdt": 6969340.47324,
+      "rasio_vol": 10.916167021153159,
+      "skor": 18.91228895577256,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "KAVA/USDT:USDT",
+      "harga": 0.0268,
+      "ubah_24j": 1.669,
+      "vol_24j_usdt": 6802129.256386,
+      "rasio_vol": 10.13734297289413,
+      "skor": 549.7934640862076,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "IDOL/USDT:USDT",
+      "harga": 0.018514,
+      "ubah_24j": 23.344,
+      "vol_24j_usdt": 6613548.044244,
+      "rasio_vol": 1.059179457013936,
+      "skor": 8.25979625956487,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "NBIS/USDT:USDT",
+      "harga": 88.4,
+      "ubah_24j": 3.927,
+      "vol_24j_usdt": 6613099.0901,
+      "rasio_vol": 0.31544968473495527,
+      "skor": 57.42461928612723,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "BZ/USDT:USDT",
+      "harga": 90.51,
+      "ubah_24j": -0.44,
+      "vol_24j_usdt": 6352594.769,
+      "rasio_vol": 0.24542260719263415,
+      "skor": 44.24849725227524,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "COIN/USDT:USDT",
+      "harga": 107.11,
+      "ubah_24j": 1.526,
+      "vol_24j_usdt": 6282385.3874,
+      "rasio_vol": 0.3739998632220516,
+      "skor": 67.24983448415173,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "BLESS/USDT:USDT",
+      "harga": 0.014495,
+      "ubah_24j": -4.588,
+      "vol_24j_usdt": 6226679.030148,
+      "rasio_vol": 0.36914527660394836,
+      "skor": 57.745536566854184,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "WLD/USDT:USDT",
+      "harga": 0.2368,
+      "ubah_24j": -0.713,
+      "vol_24j_usdt": 5969126.9836,
+      "rasio_vol": 0.4819392405984717,
+      "skor": 85.58811109533315,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "DRAM/USDT:USDT",
+      "harga": 37.37,
+      "ubah_24j": 2.948,
+      "vol_24j_usdt": 5831563.0858,
+      "rasio_vol": 0.2598909750394222,
+      "skor": 45.89115796894993,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SEI/USDT:USDT",
+      "harga": 0.03778,
+      "ubah_24j": 1.998,
+      "vol_24j_usdt": 5333048.66924,
+      "rasio_vol": 1.3568542297895974,
+      "skor": 234.32540757704768,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SQQQ/USDT:USDT",
+      "harga": 46.67,
+      "ubah_24j": -3.733,
+      "vol_24j_usdt": 5294717.5892,
+      "rasio_vol": 0.18646704037467365,
+      "skor": 32.14398650930273,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ROBO/USDT:USDT",
+      "harga": 0.003157,
+      "ubah_24j": 6.836,
+      "vol_24j_usdt": 4767680.981335,
+      "rasio_vol": 21.626601545732225,
+      "skor": 294.6121453243729,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "UNI/USDT:USDT",
+      "harga": 4.671,
+      "ubah_24j": -0.107,
+      "vol_24j_usdt": 4655482.071,
+      "rasio_vol": 0.5532471730106011,
+      "skor": 92.27967319693904,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "PONS/USDT:USDT",
+      "harga": 0.10141,
+      "ubah_24j": 1.107,
+      "vol_24j_usdt": 4610846.7603,
+      "rasio_vol": 1.4180281824576297,
+      "skor": 235.9287906219401,
       "prioritas_watchlist": false
     },
     {
       "simbol": "BNB/USDT:USDT",
-      "harga": 552.84,
-      "ubah_24j": -0.202,
-      "vol_24j_usdt": 4861250.7961,
-      "rasio_vol": 0.6218336944975991,
-      "skor": 104.88767574885132,
+      "harga": 551.62,
+      "ubah_24j": 1.1,
+      "vol_24j_usdt": 4501987.5791,
+      "rasio_vol": 0.6482349982037091,
+      "skor": 107.17945285500616,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SPY/USDT:USDT",
+      "harga": 729.28,
+      "ubah_24j": 0.98,
+      "vol_24j_usdt": 4484379.2237,
+      "rasio_vol": 0.5391164209554311,
+      "skor": 89.04598496032291,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ZHIPU/USDT:USDT",
+      "harga": 44.86,
+      "ubah_24j": 5.034,
+      "vol_24j_usdt": 4341347.494,
+      "rasio_vol": 0.293578389242052,
+      "skor": 38.20192112837754,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SKDD/USDT:USDT",
+      "harga": 9.8,
+      "ubah_24j": -8.326,
+      "vol_24j_usdt": 4280363.31276,
+      "rasio_vol": 0.40056598033560936,
+      "skor": 31.3963794942019,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ICNT/USDT:USDT",
+      "harga": 0.2617,
+      "ubah_24j": -15.444,
+      "vol_24j_usdt": 4248097.4947,
+      "rasio_vol": 1.4746593787501308,
+      "skor": 62.18679755195306,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "RENDER/USDT:USDT",
+      "harga": 1.3345,
+      "ubah_24j": -1.353,
+      "vol_24j_usdt": 4113421.84507,
+      "rasio_vol": 1.0487979047326041,
+      "skor": 169.2972986553546,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "PUMP/USDT:USDT",
+      "harga": 0.002544,
+      "ubah_24j": 0.792,
+      "vol_24j_usdt": 4049174.371974,
+      "rasio_vol": 0.4404680923648082,
+      "skor": 70.79936469342358,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "MRVL/USDT:USDT",
+      "harga": 140.0,
+      "ubah_24j": 3.896,
+      "vol_24j_usdt": 4048545.6499,
+      "rasio_vol": 0.2967971689584498,
+      "skor": 47.70418049147845,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "BIGTIME/USDT:USDT",
+      "harga": 0.005224,
+      "ubah_24j": -9.635,
+      "vol_24j_usdt": 3967923.554511,
+      "rasio_vol": 0.3476270024709273,
+      "skor": 23.070213472686163,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "CSOPSK2LHKD/USDT:USDT",
+      "harga": 12.923,
+      "ubah_24j": 4.75,
+      "vol_24j_usdt": 3836973.71665,
+      "rasio_vol": 0.3816224696950519,
+      "skor": 50.904061228795946,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "MINIMAX/USDT:USDT",
+      "harga": 14.333,
+      "ubah_24j": 4.643,
+      "vol_24j_usdt": 3810821.0946,
+      "rasio_vol": 0.34733614206171626,
+      "skor": 47.30948846479742,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "LITE/USDT:USDT",
+      "harga": 510.05,
+      "ubah_24j": 3.005,
+      "vol_24j_usdt": 3763970.841,
+      "rasio_vol": 0.3085428916572645,
+      "skor": 48.61544503102262,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SOXX/USDT:USDT",
+      "harga": 133.73,
+      "ubah_24j": 3.211,
+      "vol_24j_usdt": 3762587.8138,
+      "rasio_vol": 0.6946206606537794,
+      "skor": 109.4365573906806,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "BLUR/USDT:USDT",
+      "harga": 0.00594,
+      "ubah_24j": -30.282,
+      "vol_24j_usdt": 3704528.042737,
+      "rasio_vol": 3.050478208576297,
+      "skor": 15.541241199492381,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "MUU/USDT:USDT",
+      "harga": 10.657,
+      "ubah_24j": 7.473,
+      "vol_24j_usdt": 3689694.82173,
+      "rasio_vol": 0.6100711538995278,
+      "skor": 51.1695795520803,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "TAO/USDT:USDT",
+      "harga": 182.47,
+      "ubah_24j": 0.485,
+      "vol_24j_usdt": 3623599.90742,
+      "rasio_vol": 0.5154589136151277,
+      "skor": 80.36727342273265,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SKY/USDT:USDT",
+      "harga": 0.05109,
+      "ubah_24j": 13.559,
+      "vol_24j_usdt": 3461590.96289,
+      "rasio_vol": 1.6006110100068822,
+      "skor": 72.68328668208689,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "LINK/USDT:USDT",
+      "harga": 9.158,
+      "ubah_24j": 0.109,
+      "vol_24j_usdt": 3397700.95,
+      "rasio_vol": 0.4254109636947086,
+      "skor": 65.13829509429743,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ONDO/USDT:USDT",
+      "harga": 0.2804,
+      "ubah_24j": -0.567,
+      "vol_24j_usdt": 3309213.51448,
+      "rasio_vol": 0.6348845462050767,
+      "skor": 96.48497831935299,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "AVAX/USDT:USDT",
+      "harga": 6.463,
+      "ubah_24j": -0.889,
+      "vol_24j_usdt": 3305467.0886,
+      "rasio_vol": 0.5626254595068707,
+      "skor": 85.47590732387421,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "WIF/USDT:USDT",
+      "harga": 0.1398,
+      "ubah_24j": 3.25,
+      "vol_24j_usdt": 3281306.82315,
+      "rasio_vol": 1.51855286302187,
+      "skor": 230.21972717766945,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "SHIB/USDT:USDT",
+      "harga": 3.589e-06,
+      "ubah_24j": -0.084,
+      "vol_24j_usdt": 3253743.97303,
+      "rasio_vol": 0.9163814083239081,
+      "skor": 138.5920008635182,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ELSA/USDT:USDT",
+      "harga": 0.10274,
+      "ubah_24j": 20.122,
+      "vol_24j_usdt": 3158613.9612,
+      "rasio_vol": 0.32902070951804957,
+      "skor": 2.4518706838840534,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "TSM/USDT:USDT",
+      "harga": 352.27,
+      "ubah_24j": 1.472,
+      "vol_24j_usdt": 3128879.1963,
+      "rasio_vol": 0.30510192917069373,
+      "skor": 45.62460064230492,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "RAM/USDT:USDT",
+      "harga": 4.213,
+      "ubah_24j": 5.299,
+      "vol_24j_usdt": 3035089.3671,
+      "rasio_vol": 0.44398564158261505,
+      "skor": 49.67449382319415,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "TLM/USDT:USDT",
+      "harga": 0.000922,
+      "ubah_24j": -2.845,
+      "vol_24j_usdt": 3025741.660344,
+      "rasio_vol": 26.320398269587205,
+      "skor": 444.24955348322436,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "ZHIPUHKD/USDT:USDT",
+      "harga": 351.22,
+      "ubah_24j": 5.027,
+      "vol_24j_usdt": 2925799.9548,
+      "rasio_vol": 0.4312710639316294,
+      "skor": 50.31620298982647,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "INTW/USDT:USDT",
+      "harga": 5.128,
+      "ubah_24j": 3.848,
+      "vol_24j_usdt": 2847337.80693,
+      "rasio_vol": 0.26079929209102093,
+      "skor": 37.931666021091935,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "EWY/USDT:USDT",
+      "harga": 135.2,
+      "ubah_24j": 1.266,
+      "vol_24j_usdt": 2740990.3364,
+      "rasio_vol": 0.21429577863973576,
+      "skor": 30.813750826714614,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "PAXG/USDT:USDT",
+      "harga": 3645.28,
+      "ubah_24j": 0.718,
+      "vol_24j_usdt": 2717980.70185,
+      "rasio_vol": 0.18221474972469215,
+      "skor": 26.134084314150723,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "AAPL/USDT:USDT",
+      "harga": 358.37,
+      "ubah_24j": 0.299,
+      "vol_24j_usdt": 2645969.1826,
+      "rasio_vol": 0.3348282344679487,
+      "skor": 47.63215508330423,
+      "prioritas_watchlist": false
+    },
+    {
+      "simbol": "LISTA/USDT:USDT",
+      "harga": 0.0943,
+      "ubah_24j": 3.015,
+      "vol_24j_usdt": 2641012.97606,
+      "rasio_vol": 0.2677148704661765,
+      "skor": 38.06291146172367,
       "prioritas_watchlist": false
     }
   ]

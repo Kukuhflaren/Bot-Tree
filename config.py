@@ -55,6 +55,7 @@ def _onoff(nama, default="off"):
 
 
 # ---------------------------------------------------------------- mode
+# Mode: paper (simulasi lokal) | demo (akun demo Bitget) | live (uang asli)
 MODE = _s("MODE", "paper").lower()
 if MODE not in ("paper", "demo", "live"):
     raise SystemExit("MODE di .env harus paper, demo, atau live.")

@@ -12,7 +12,7 @@ import universe as uni
 
 FILE_HASIL = "penilai_ai.json"
 FILE_LOG = "log_penilai.jsonl"
-BIAYA_PP = 0.12  # perkiraan biaya pulang-pergi (persen harga), fee taker 2 sisi
+BIAYA_PP = config.FEE_ROUNDTRIP_PCT  # biaya pulang-pergi (persen harga), dari .env
 
 
 def r(x, n=5):
@@ -94,13 +94,16 @@ def buffer_sl(a):
 
 
 def rencana(a, arah=None, rr_min=None, risk_atr_min=None, risk_atr_max=None):
-    """Grid dalam range HL..HH + satu SL + TP struktur + Net RR setelah fee.
+    """Grid dalam range HL..HH + satu SL + TP + Net RR setelah fee.
 
-    Arah yang dipakai selalu hasil deteksi di `a["arah"]` (1=long, -1=short).
-    Sideways (0) = skip: tidak ada titik grid.
+    Arah trade = a["arah_trade"] (1 long, -1 short). Pada mode tren sama dengan arah tren;
+    pada mode netral (sideways) mengikuti posisi harga terhadap tengah range.
+    Mode skip = tidak ada titik grid.
     """
-    arah = a.get("arah", arah) if a.get("arah") is not None else (arah or 0)
-    if arah == 0:
+    arah = a.get("arah_trade")
+    if arah is None:                      # kompatibel dengan dict lama tanpa arah_trade
+        arah = a.get("arah") or arah or 0
+    if not arah or a.get("mode") == "skip":
         return []
     if rr_min is None:
         rr_min = config.RR_MIN
@@ -115,12 +118,16 @@ def rencana(a, arah=None, rr_min=None, risk_atr_min=None, risk_atr_max=None):
     hl, hh = a.get("HL"), a.get("HH")
     if hl is None or hh is None:
         return []
+    mid = a.get("mid") if a.get("mid") is not None else (hl + hh) / 2
     buf = buffer_sl(a)
 
+    netral = a.get("mode") == "netral"
     if arah > 0:
-        sl_h, tp_h = hl - buf, hh      # satu SL untuk semua level
+        sl_h = hl - buf                                   # satu SL untuk semua level
+        tp_h = (mid if config.SIDEWAYS_TP == "mid" else hh) if netral else hh
     else:
-        sl_h, tp_h = hh + buf, hl
+        sl_h = hh + buf
+        tp_h = (mid if config.SIDEWAYS_TP == "mid" else hl) if netral else hl
 
     hasil = []
     for nama, h in a.get("grid") or []:
@@ -210,6 +217,7 @@ def kegagalan_gate(a, valid_grid):
 def snapshot(t, a):
     arah = a.get("arah", t.get("arah", 0))
     grid = rencana(a, arah)
+    arah_trade = a.get("arah_trade") or arah
     valid_grid = [g for g in grid if g["valid"]]
     nama_syarat = ["trend_or_range", "adx_ok", "range_ok", "minimum_score", "grid_available"]
     syarat_dict = {}
@@ -231,6 +239,8 @@ def snapshot(t, a):
         "candle_timeframe": config.CANDLE_TIMEFRAME,
         "candle_timestamp": a.get("candle_timestamp"),
         "arah": arah_label,
+        "arah_trade": arah_trade,
+        "mode": a.get("mode"),
         "label": a.get("label"),
         "harga": r(a["harga"]),
         "atr": r(a.get("atr"), 6),
@@ -248,7 +258,7 @@ def snapshot(t, a):
         "komponen": {n: v for n, v in a.get("rincian") or []},
         "rsi": r(a.get("rsi"), 3),
         "syarat": syarat_dict,
-        "tp_fraction_per_level": 1.0,
+        "tp_fraction_per_level": config.TP_FRACTION_PER_LEVEL,
         "titik_grid": grid,
         "titik_valid": len(valid_grid),
         "rr_terbaik": r(max((g.get("rr") for g in valid_grid if g.get("rr") is not None), default=None), 3),
@@ -316,7 +326,7 @@ def jalankan(k, pakai_ai=None):
     galat_data = 0
     for t in token:
         try:
-            c = dp.ambil_candle(ex, t["simbol"], config.CANDLE_TIMEFRAME, 300)[:-1]
+            c = dp.ambil_candle(ex, t["simbol"], config.CANDLE_TIMEFRAME, config.CANDLE_LIMIT)[:-1]
             a = ik.analisis(c, t["arah"], config.NEAR_SR_PERCENT, config.SCORE_MIN, config.NEAR_MODE, config.NEAR_ATR_MULT, c30=c)
             hasil.append((t, a))
         except Exception as e:

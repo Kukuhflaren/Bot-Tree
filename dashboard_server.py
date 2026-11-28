@@ -142,9 +142,9 @@ def kumpulkan(folder: Path) -> dict:
     state = baca_json(folder / "state.json")
     penilai = baca_json(folder / "penilai_ai.json")
     config_dashboard = baca_json(folder / "dashboard_config.json") or {}
-    timeframe = config_dashboard.get("timeframe") or os.getenv("CANDLE_TIMEFRAME", "15m").lower()
+    timeframe = config_dashboard.get("timeframe") or os.getenv("CANDLE_TIMEFRAME", "5m").lower()
     if timeframe not in ("5m", "15m", "30m"):
-        timeframe = "15m"
+        timeframe = "5m"
     return {
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "signal": baca_json(folder / "signal.json"),
@@ -169,9 +169,9 @@ class KontrolBot:
         self.telegram_token = telegram_token
         self.telegram_chat_id = telegram_chat_id
         saved = baca_json(folder / "dashboard_config.json") or {}
-        self.timeframe = saved.get("timeframe") or os.getenv("CANDLE_TIMEFRAME", "15m").strip().lower()
+        self.timeframe = saved.get("timeframe") or os.getenv("CANDLE_TIMEFRAME", "5m").strip().lower()
         if self.timeframe not in ("5m", "15m", "30m"):
-            self.timeframe = "15m"
+            self.timeframe = "5m"
         self.tp_method = saved.get("tp_method", os.getenv("TP_METHOD", "sr"))
         self.tp_atr_percent = float(saved.get("tp_atr_percent", os.getenv("TP_ATR_PERCENT", "100")))
         self.sl_method = saved.get("sl_method", os.getenv("SL_METHOD", "atr"))

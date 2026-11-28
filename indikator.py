@@ -1,23 +1,25 @@
-"""Strategi Trend Grid Sederhana.
+"""Strategi Trend Grid Sederhana. Semua parameter dibaca dari .env lewat config.py.
 
-Klasifikasi (hanya 3 kondisi):
-  - Bullish : struktur HH+HL + EMA9 > EMA21 + ADX >= ADX_TREND_MIN  -> Long grid
-  - Bearish : struktur LH+LL + EMA9 < EMA21 + ADX >= ADX_TREND_MIN  -> Short grid
-  - Sideways: selain itu                                            -> SKIP
+Klasifikasi:
+  - Bullish : struktur HH+HL + EMA cepat > EMA lambat + ADX >= ADX_TREND_MIN  -> Long grid
+  - Bearish : struktur LH+LL + EMA cepat < EMA lambat + ADX >= ADX_TREND_MIN  -> Short grid
+  - Sideways: tidak ada tren dan ADX < ADX_SIDEWAYS_MAX -> mode NETRAL (range trade)
+              jika range cukup lebar (>= SIDEWAYS_RANGE_MIN_ATR x ATR); selain itu skip.
+  - Campur  : tidak ada tren tetapi ADX tinggi / sinyal bertentangan -> skip.
 
-Grid (di dalam range HL..HH):
-  range  = HH - HL
-  jarak  = max(GRID_SPACING_ATR * ATR, range / 5)
-  Long : level_k = HL + (k + 0.5) * jarak   (selama level < harga dan level < HH)
-  Short: level_k = HH - (k + 0.5) * jarak   (selama level > harga dan level > HL)
-  SL  : satu SL untuk seluruh grid = HL - SL_BUFFER_ATR*ATR (long) / HH + ... (short)
-  TP  : HH (long) / HL (short)
+Grid = deret aritmatika otomatis berbasis ATR:
+  jarak   = GRID_SPACING_ATR x ATR
+  Long  : level_k = HL + (k + 0.5) x jarak      (di bawah harga; k = 0, 1, 2, ...)
+  Short : level_k = HH - (k + 0.5) x jarak      (di atas harga)
+  Jumlah level otomatis (maks GRID_MAX_LEVELS, dalam NEAR_ATR_MULT x ATR dari harga).
+  SL tunggal = HL - SL_BUFFER_ATR x ATR (long) / HH + SL_BUFFER_ATR x ATR (short).
+  TP tren = HH (long) / HL (short). TP sideways = tengah range atau sisi berlawanan (SIDEWAYS_TP).
 """
 from __future__ import annotations
 
 import config
 
-TREN_W = 4  # jendela pivot (candle kiri/kanan) untuk struktur puncak/lembah
+TREN_W = int(getattr(config, "STRUCT_PIVOT_W", 4))  # jendela pivot struktur puncak/lembah (dari .env)
 
 
 # ---------------------------------------------------------------- indikator dasar
@@ -157,18 +159,19 @@ def klaster(level, toleransi):
 
 # ---------------------------------------------------------------- klasifikasi tren
 def klasifikasi_tren(c):
-    """arah: 1=bullish, -1=bearish, 0=sideways (skip). Disertai metadata struktur."""
+    """arah: 1=bullish, -1=bearish, 0=bukan tren (sideways atau campur)."""
     kosong = {
-        "arah": 0, "label": "sideways", "adx": 0.0, "struktur": 0, "ema_bias": 0,
+        "arah": 0, "label": "campur", "adx": 0.0, "struktur": 0, "ema_bias": 0,
         "puncak": [], "lembah": [], "alasan": "data kurang",
     }
     if len(c) < 40:
         return kosong
 
     cl = [x["c"] for x in c]
-    e9, e21 = ema(cl, 9), ema(cl, 21)
-    adx_val = adx(c, int(getattr(config, "ADX_PERIOD", 14)))
-    adx_min = float(getattr(config, "ADX_TREND_MIN", 20))
+    e_cepat, e_lambat = ema(cl, int(config.EMA_FAST)), ema(cl, int(config.EMA_SLOW))
+    adx_val = adx(c, int(config.ADX_PERIOD))
+    adx_min = float(config.ADX_TREND_MIN)
+    adx_side = float(config.ADX_SIDEWAYS_MAX)
 
     ph, pl = swing(c, TREN_W)
     struktur = 0
@@ -177,7 +180,7 @@ def klasifikasi_tren(c):
             struktur = 1   # HH + HL
         elif ph[-1][1] < ph[-2][1] and pl[-1][1] < pl[-2][1]:
             struktur = -1  # LH + LL
-    ema_bias = 1 if e9[-1] > e21[-1] else (-1 if e9[-1] < e21[-1] else 0)
+    ema_bias = 1 if e_cepat[-1] > e_lambat[-1] else (-1 if e_cepat[-1] < e_lambat[-1] else 0)
 
     arah, alasan = 0, []
     if struktur == 0:
@@ -189,14 +192,19 @@ def klasifikasi_tren(c):
     if struktur != 0 and ema_bias == struktur and adx_val >= adx_min:
         arah = struktur
 
+    if arah > 0:
+        label = "bullish"
+    elif arah < 0:
+        label = "bearish"
+    elif adx_val < adx_side:
+        label = "sideways"
+    else:
+        label = "campur"
+
     return {
-        "arah": arah,
-        "label": "bullish" if arah > 0 else ("bearish" if arah < 0 else "sideways"),
-        "adx": adx_val,
-        "struktur": struktur,
-        "ema_bias": ema_bias,
-        "puncak": ph[-2:],
-        "lembah": pl[-2:],
+        "arah": arah, "label": label, "adx": adx_val,
+        "struktur": struktur, "ema_bias": ema_bias,
+        "puncak": ph[-2:], "lembah": pl[-2:],
         "alasan": ", ".join(alasan) or "ok",
     }
 
@@ -205,47 +213,68 @@ def klasifikasi_tren(c):
 def batas_range(c, arah, ph, pl):
     """(HL, HH) untuk arah tren. HL = dasar grid, HH = puncak grid."""
     if arah > 0:
-        # Long: HL = higher low terakhir; HH = puncak tertinggi sejak HL / swing high terakhir
         i_hl, hl = pl[-1]
         hh = max(ph[-1][1], max(x["h"] for x in c[i_hl:]))
         return hl, hh
-    # Short: HH = lower high terakhir (SL di atasnya); HL = dasar terendah sejak puncak itu
     i_hh, hh = ph[-1]
     hl = min(pl[-1][1], min(x["l"] for x in c[i_hh:]))
     return hl, hh
 
 
-def bangun_grid(arah, harga, hl, hh, atr_val):
-    """Level grid deret aritmatika di dalam range HL..HH. Return list (nama, harga)."""
+def batas_range_sideways(c, ph, pl):
+    """(HL, HH) range sideways dari swing dalam SIDEWAYS_LOOKBACK candle terakhir.
+    None bila puncak/lembah yang menyentuh batas range kurang dari SIDEWAYS_MIN_SWINGS."""
+    awal = max(0, len(c) - int(config.SIDEWAYS_LOOKBACK))
+    ph_w = [p for i, p in ph if i >= awal]
+    pl_w = [p for i, p in pl if i >= awal]
+    n_min = int(config.SIDEWAYS_MIN_SWINGS)
+    if len(ph_w) < n_min or len(pl_w) < n_min:
+        return None
+    return min(pl_w), max(ph_w)
+
+
+def bangun_grid(arah, harga, hl, hh, atr_val, batas_atas=None, batas_bawah=None):
+    """Grid deret aritmatika otomatis: jarak = GRID_SPACING_ATR x ATR.
+
+    arah 1 : level_k = HL + (k+0.5) x jarak, hanya di bawah harga (dan di bawah batas_atas bila ada).
+    arah -1: level_k = HH - (k+0.5) x jarak, hanya di atas harga (dan di atas batas_bawah bila ada).
+    Jumlah level mengikuti lebar range dan jarak ATR; GRID_MAX_LEVELS hanya batas pengaman.
+    Return list (nama, harga); S1/R1 = level terdekat dengan harga.
+    """
     if arah == 0 or atr_val <= 0 or hh <= hl:
         return []
-    rng = hh - hl
-    spacing_atr = float(getattr(config, "GRID_SPACING_ATR", 0.4))
-    jarak = max(spacing_atr * atr_val, rng / 5)
-    near = float(getattr(config, "NEAR_ATR_MULT", 3.0)) * atr_val
-    maks = int(getattr(config, "GRID_MAX_LEVELS", 5))
+    jarak = float(config.GRID_SPACING_ATR) * atr_val
+    if jarak <= 0:
+        return []
+    near = float(config.NEAR_ATR_MULT) * atr_val
+    maks = int(config.GRID_MAX_LEVELS)
 
-    level = []
-    k = 0
+    level, k = [], 0
     if arah > 0:
+        atas = min(hh, harga, batas_atas if batas_atas is not None else hh)
         while True:
             h = hl + (k + 0.5) * jarak
-            if h >= hh or h >= harga:
+            if h >= atas:
                 break
             if harga - h <= near:
                 level.append(h)
             k += 1
-        level.sort(reverse=True)           # terdekat harga dulu
+            if k > 10_000:
+                break
+        level.sort(reverse=True)
         prefix = "S"
     else:
+        bawah = max(hl, harga, batas_bawah if batas_bawah is not None else hl)
         while True:
             h = hh - (k + 0.5) * jarak
-            if h <= hl or h <= harga:
+            if h <= bawah:
                 break
             if h - harga <= near:
                 level.append(h)
             k += 1
-        level.sort()                       # terdekat harga dulu
+            if k > 10_000:
+                break
+        level.sort()
         prefix = "R"
     level = level[:maks]
     return [(f"{prefix}{i + 1}", h) for i, h in enumerate(level)]
@@ -254,67 +283,91 @@ def bangun_grid(arah, harga, hl, hh, atr_val):
 # ---------------------------------------------------------------- analisis utama
 def analisis(c, arah=None, near_pct=None, score_min=None, near_mode=None,
              near_atr_mult=None, c30=None):
-    """Analisis satu token. Parameter selain `c` dan `arah` dipertahankan agar
-    pemanggil lama tetap jalan; strategi baru memakai nilai dari config.
+    """Analisis satu token. Parameter selain `c` dan `arah` dipertahankan agar pemanggil
+    lama tetap jalan; strategi memakai nilai dari config (.env).
 
-    arah: None = deteksi otomatis. 1/-1 = petunjuk dari universe; jika deteksi
-    tidak sama dengan petunjuk, token dinyatakan tidak layak (tren_or_range gagal).
+    arah: None = deteksi otomatis. 1/-1 = petunjuk dari universe: bila deteksi menunjukkan
+    tren yang berlawanan, token tidak layak. Bila deteksi = sideways, petunjuk diabaikan.
+
+    Hasil penting: "arah" (1/-1/0), "mode" (tren/netral/skip), "arah_trade" (1 long, -1 short,
+    0 tidak trade). Pada mode netral arah_trade ditentukan posisi harga terhadap tengah range.
     """
     score_min = float(config.SCORE_MIN if score_min is None else score_min)
     tren = klasifikasi_tren(c)
     arah_det = tren["arah"]
+    label = tren["label"]
     harga = c[-1]["c"] if c else 0.0
-    atr_val = atr(c, 14) if c else 0.0
+    atr_val = atr(c, int(config.ATR_PERIOD)) if c else 0.0
     adx_val = tren["adx"]
-    adx_min = float(getattr(config, "ADX_TREND_MIN", 20))
     ts = c[-1]["t"] if c else None
 
-    hl = hh = None
-    grid = []
     ph = pl = []
     if len(c) >= 40:
         ph, pl = swing(c, TREN_W)
+
+    mode, arah_trade = "skip", 0
+    hl = hh = mid = None
+    grid = []
+    range_min = float(config.RANGE_MIN_ATR)
+
     if arah_det != 0 and ph and pl:
+        mode, arah_trade = "tren", arah_det
         hl, hh = batas_range(c, arah_det, ph, pl)
+        mid = (hl + hh) / 2
         grid = bangun_grid(arah_det, harga, hl, hh, atr_val)
+    elif label == "sideways" and bool(config.SIDEWAYS_ENABLED) and ph and pl:
+        batas = batas_range_sideways(c, ph, pl)
+        range_min = float(config.SIDEWAYS_RANGE_MIN_ATR)
+        if batas is not None:
+            hl, hh = batas
+            mid = (hl + hh) / 2
+            if hl < harga < hh:
+                mode = "netral"
+                arah_trade = 1 if harga < mid else -1
+                if arah_trade > 0:
+                    grid = bangun_grid(1, harga, hl, hh, atr_val, batas_atas=mid)
+                else:
+                    grid = bangun_grid(-1, harga, hl, hh, atr_val, batas_bawah=mid)
+
     range_atr = ((hh - hl) / atr_val) if (hh is not None and atr_val > 0) else 0.0
 
     # candle ekstrem: body candle terakhir terlalu besar (relatif ATR)
     ekstrem = False
     if c and atr_val > 0:
         body = abs(c[-1]["c"] - c[-1]["o"])
-        ekstrem = body > float(getattr(config, "EXTREME_BODY_ATR", 2.5)) * atr_val
+        ekstrem = body > float(config.EXTREME_BODY_ATR) * atr_val
 
-    cocok_petunjuk = arah in (None, 0) or arah == arah_det
-    range_min = float(getattr(config, "RANGE_MIN_ATR", 2.0))
+    if mode == "tren":
+        cocok_petunjuk = arah in (None, 0) or arah == arah_det
+        adx_ok = adx_val >= float(config.ADX_TREND_MIN)
+    elif mode == "netral":
+        cocok_petunjuk = True      # petunjuk arah universe tidak relevan di range
+        adx_ok = adx_val < float(config.ADX_SIDEWAYS_MAX)
+    else:
+        cocok_petunjuk, adx_ok = False, False
+
     jarak_atr = None
     if grid and atr_val > 0:
         jarak_atr = min(abs(harga - h) for _, h in grid) / atr_val
 
     syarat = [
-        arah_det != 0 and cocok_petunjuk,   # trend_or_range (tren jelas, bukan sideways)
-        arah_det != 0 and adx_val >= adx_min,  # adx_ok
-        range_atr >= range_min,             # range_ok
-        False,                              # minimum_score (diisi setelah skor dihitung)
-        bool(grid),                         # grid_available (dekat zona grid)
+        mode in ("tren", "netral") and cocok_petunjuk,   # trend_or_range
+        adx_ok,                                           # adx_ok
+        range_atr >= range_min,                           # range_ok
+        False,                                            # minimum_score (diisi di bawah)
+        bool(grid),                                       # grid_available
     ]
 
-    # skor 0-100 untuk pengurutan kandidat
-    rincian = []
+    near_max = max(float(config.NEAR_ATR_MULT), 0.1)
     s_tren = 30 if syarat[0] else 0
-    s_adx = (15 + min(10.0, max(0.0, adx_val - adx_min))) if syarat[1] else 0
-    if grid and atr_val > 0 and jarak_atr is not None:
-        s_dekat = 20 * max(0.0, 1 - jarak_atr / max(float(getattr(config, "NEAR_ATR_MULT", 3.0)), 0.1))
-    else:
-        s_dekat = 0
+    s_adx = (15 + min(10.0, max(0.0, adx_val - float(config.ADX_TREND_MIN)))) if (syarat[1] and mode == "tren") else (15 if syarat[1] else 0)
+    s_dekat = 20 * max(0.0, 1 - jarak_atr / near_max) if (grid and jarak_atr is not None) else 0
     s_range = 15 if syarat[2] else 0
     s_tenang = 0 if ekstrem else 10
-    for nama, v in (("tren", s_tren), ("adx", s_adx), ("dekat_grid", s_dekat),
-                    ("range", s_range), ("tanpa_ekstrem", s_tenang)):
-        rincian.append((nama, round(v, 1)))
+    rincian = [(n, round(v, 1)) for n, v in (("tren", s_tren), ("adx", s_adx), ("dekat_grid", s_dekat),
+                                            ("range", s_range), ("tanpa_ekstrem", s_tenang))]
     mentah = int(round(s_tren + s_adx + s_dekat + s_range + s_tenang))
     syarat[3] = mentah >= score_min
-
     layak = all(syarat) and not ekstrem
 
     if not grid:
@@ -330,12 +383,15 @@ def analisis(c, arah=None, near_pct=None, score_min=None, near_mode=None,
 
     return {
         "arah": arah_det,
-        "label": tren["label"],
+        "mode": mode,
+        "arah_trade": arah_trade,
+        "label": label,
         "harga": harga,
         "atr": atr_val,
         "adx": adx_val,
         "HL": hl,
         "HH": hh,
+        "mid": mid,
         "range_atr": range_atr,
         "grid": grid,
         "syarat": syarat,
@@ -349,7 +405,7 @@ def analisis(c, arah=None, near_pct=None, score_min=None, near_mode=None,
         "candle_timestamp": ts,
         "jarak_atr": jarak_atr,
         "jarak_sr": (min(abs(harga - h) for _, h in grid) / harga * 100) if (grid and harga) else 0.0,
-        "dasar": [tren["struktur"] != 0, tren["ema_bias"] != 0 and tren["ema_bias"] == tren["struktur"], adx_val >= adx_min],
+        "dasar": [tren["struktur"] != 0, tren["ema_bias"] != 0 and tren["ema_bias"] == tren["struktur"], adx_val >= float(config.ADX_TREND_MIN)],
         "layak_persen": bool(layak),
         "layak_atr": bool(layak),
         "tren_info": {

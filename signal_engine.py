@@ -58,7 +58,7 @@ def build_signal(
     symbol: str, direction: int, candidate: dict[str, Any], exchange: Any,
 ) -> tuple[dict[str, Any] | None, list[str]]:
     """direction dari daftar_40 hanya petunjuk; klasifikasi final dari analisis (bisa sideways)."""
-    candles = dp.ambil_candle(exchange, symbol, config.CANDLE_TIMEFRAME, 300)[:-1]
+    candles = dp.ambil_candle(exchange, symbol, config.CANDLE_TIMEFRAME, config.CANDLE_LIMIT)[:-1]
     # Deteksi otomatis (arah=None) supaya sideways ikut dinilai
     analysis = ik.analisis(candles, arah=None)
     arah_final = analysis.get("arah", direction)
@@ -70,12 +70,8 @@ def build_signal(
     if gagal:
         return None, gagal
 
-    if arah_final > 0:
-        direction_name = "LONG"
-    elif arah_final < 0:
-        direction_name = "SHORT"
-    else:
-        direction_name = "RANGE"
+    arah_trade = analysis.get("arah_trade") or arah_final
+    direction_name = "LONG" if arah_trade > 0 else "SHORT"   # mode netral tetap memilih satu sisi
 
     valid_levels.sort(key=lambda level: level.get("net_rr") or level.get("rr") or 0, reverse=True)
     best = valid_levels[0]
@@ -84,6 +80,7 @@ def build_signal(
         "symbol": symbol,
         "direction": direction_name,
         "label": analysis.get("label"),
+        "mode": analysis.get("mode"),
         "adx": round(analysis.get("adx") or 0, 2),
         "range_atr": round(analysis.get("range_atr") or 0, 2),
         "entry_levels": [
@@ -100,7 +97,7 @@ def build_signal(
             }
             for level in valid_levels
         ],
-        "take_profit_fraction_per_level": 1.0,
+        "take_profit_fraction_per_level": config.TP_FRACTION_PER_LEVEL,
         "sl": best["sl"],
         "tp": best["tp"],
         "risk_atr": best.get("risk_atr"),

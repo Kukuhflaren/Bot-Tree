@@ -56,7 +56,7 @@ def susun_token(argumen: list[str]) -> list[str]:
 
 def nilai_token(exchange, name: str) -> dict:
     symbol = f"{name.upper()}/USDT:USDT"
-    candles = dp.ambil_candle(exchange, symbol, config.CANDLE_TIMEFRAME, 300)[:-1]
+    candles = dp.ambil_candle(exchange, symbol, config.CANDLE_TIMEFRAME, config.CANDLE_LIMIT)[:-1]
     if len(candles) < 60:
         return {"nama": name, "harga": None, "layak_bot": False,
                 "alasan": ["data candle kurang dari 60"]}

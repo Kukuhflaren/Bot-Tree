@@ -25,10 +25,10 @@ import risk
 import state as st
 import universe as uni
 
-BIAYA_PP = 0.12  # % fee pulang-pergi (perkiraan taker 2 sisi)
+BIAYA_PP = config.FEE_ROUNDTRIP_PCT  # % fee pulang-pergi, dari .env
 
-SLIPPAGE_SL = True   # True = SL pakai extreme candle (realistis saat gap)
-SLIPPAGE_LIMIT_GAP = True  # True = gap-through limit fill di open
+SLIPPAGE_SL = config.PAPER_SLIPPAGE_SL   # SL pakai ekstrem candle (realistis saat gap), dari .env
+SLIPPAGE_LIMIT_GAP = config.PAPER_SLIPPAGE_LIMIT_GAP  # gap-through limit fill di open, dari .env
 
 
 def _waktu_iso() -> str:
@@ -127,7 +127,7 @@ def muat_sinyal_layak(maks: int = 5) -> list[dict[str, Any]]:
             if not uni.ada_di_daftar_40(simbol, arah, daftar_40):
                 continue
             try:
-                c = dp.ambil_candle(ex, simbol, config.CANDLE_TIMEFRAME, 300)[:-1]
+                c = dp.ambil_candle(ex, simbol, config.CANDLE_TIMEFRAME, config.CANDLE_LIMIT)[:-1]
                 a = ik.analisis(
                     c, arah,
                     config.NEAR_SR_PERCENT, config.SCORE_MIN,
@@ -189,7 +189,10 @@ def buka_posisi(state: dict[str, Any], sinyal: dict[str, Any]) -> dict[str, Any]
     # Normalisasi ke format Bitget
     if "/" not in simbol:
         simbol = f"{simbol}/USDT:USDT"
-    arah = 1 if str(sinyal.get("arah", "")).upper().startswith("BULL") else -1
+    if sinyal.get("arah_trade") in (1, -1):
+        arah = sinyal["arah_trade"]          # mode netral: sisi ditentukan posisi harga di range
+    else:
+        arah = 1 if str(sinyal.get("arah", "")).upper().startswith("BULL") else -1
 
     size = risk.ringkasan_size()
     titik_valid = [t for t in (sinyal.get("titik_grid") or []) if t.get("valid")]
@@ -229,7 +232,7 @@ def buka_posisi(state: dict[str, Any], sinyal: dict[str, Any]) -> dict[str, Any]
             for t in titik_valid
         ],
         "tp_ladder": [{"harga": level, "status": "pending"} for level in tp_levels],
-        "tp_fraction_per_level": sinyal.get("tp_fraction_per_level", 0.25 if ladder_dari_sinyal else 1.0),
+        "tp_fraction_per_level": sinyal.get("tp_fraction_per_level", config.TP_FRACTION_PER_LEVEL),
         "sl": sl,
         "tp": tp,
         "candle_timeframe": sinyal.get("candle_timeframe", config.CANDLE_TIMEFRAME),
@@ -243,6 +246,7 @@ def buka_posisi(state: dict[str, Any], sinyal: dict[str, Any]) -> dict[str, Any]
         "skor_bot": sinyal.get("skor_bot"),
         "rr_terbaik": sinyal.get("rr_terbaik"),
         "atr": sinyal.get("atr"),
+        "mode_strategi": sinyal.get("mode"),
         "hl": sinyal.get("hl"),
         "hh": sinyal.get("hh"),
     }

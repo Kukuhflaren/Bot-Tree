@@ -1,9 +1,10 @@
-"""Membaca semua pengaturan dari file .env. Tidak ada API key di dalam kode.
+"""Pusat pengaturan Bot-Tree. SEMUA pengaturan trading dibaca dari file .env.
 
-Perbaikan:
-- typo os.get.env -> os.getenv
-- semua nilai numerik kini dikonversi ke float/int (sebelumnya str)
-- nilai default mengikuti env.example, jadi key yang hilang di .env tidak membuat crash
+Cara mengubah pengaturan: edit .env saja (tidak perlu menyentuh kode).
+Nilai di bawah ini hanya DEFAULT bila sebuah key tidak ada di .env.
+Rahasia (API key, passphrase, token) juga hanya dari .env, tidak pernah ada di kode.
+
+Lihat nilai aktif:  python config.py
 """
 import os
 import sys
@@ -60,9 +61,11 @@ if MODE not in ("paper", "demo", "live"):
 if MODE == "live" and os.getenv("LIVE_CONFIRM", "") != "SAYA_PAHAM_RISIKONYA":
     raise SystemExit("MODE=live butuh LIVE_CONFIRM=SAYA_PAHAM_RISIKONYA di .env.")
 
-CANDLE_TIMEFRAME = _s("CANDLE_TIMEFRAME", "15m").lower()
+CANDLE_TIMEFRAME = _s("CANDLE_TIMEFRAME", "5m").lower()
 if CANDLE_TIMEFRAME not in ("5m", "15m", "30m"):
     raise SystemExit("CANDLE_TIMEFRAME di .env harus 5m, 15m, atau 30m.")
+
+CANDLE_LIMIT = _i("CANDLE_LIMIT", 300)          # jumlah candle yang diambil per token
 
 # ---------------------------------------------------------------- demo / paper
 DEMO_API = _onoff("DEMO_API")
@@ -77,6 +80,8 @@ DEMO_MAX_HOLD_HOURS = _f("DEMO_MAX_HOLD_HOURS", 5)
 DEMO_BOOK_MAX_AGE_SECONDS = _f("DEMO_BOOK_MAX_AGE_SECONDS", 3)
 PAPER_FILL_THROUGH_BPS = _f("PAPER_FILL_THROUGH_BPS", 1)          # typo os.get.env diperbaiki
 PAPER_FILL_PARTICIPATION_PCT = _f("PAPER_FILL_PARTICIPATION_PCT", 1)
+PAPER_SLIPPAGE_SL = _onoff("PAPER_SLIPPAGE_SL", "on")              # SL paper memakai ekstrem candle (realistis saat gap)
+PAPER_SLIPPAGE_LIMIT_GAP = _onoff("PAPER_SLIPPAGE_LIMIT_GAP", "on")  # limit yang ditembus gap terisi di harga open
 
 # ---------------------------------------------------------------- Bitget
 BITGET_API_KEY = os.getenv("BITGET_API_KEY", "")
@@ -106,21 +111,40 @@ LEVERAGE = _f("LEVERAGE", 4)
 RISK_PER_SETUP_PCT = _f("RISK_PER_SETUP_PCT", 2.5)
 
 # ---------------------------------------------------------------- Strategi Trend Grid Sederhana
+# Indikator
+EMA_FAST = _i("EMA_FAST", 9)
+EMA_SLOW = _i("EMA_SLOW", 21)
+ATR_PERIOD = _i("ATR_PERIOD", 14)
 ADX_PERIOD = _i("ADX_PERIOD", 14)
-ADX_TREND_MIN = _f("ADX_TREND_MIN", 20)
-ADX_SIDEWAYS_MAX = _f("ADX_SIDEWAYS_MAX", 20)  # tidak dipakai strategi baru (sideways = skip)
-RANGE_MIN_ATR = _f("RANGE_MIN_ATR", 2.0)
+STRUCT_PIVOT_W = _i("STRUCT_PIVOT_W", 4)          # jendela pivot (candle kiri/kanan) untuk puncak & lembah
 
-GRID_SPACING_ATR = _f("GRID_SPACING_ATR", 0.4)   # jarak minimum antar level = max(ini x ATR, range/5)
-GRID_MAX_LEVELS = _i("GRID_MAX_LEVELS", 5)
-SL_BUFFER_ATR = _f("SL_BUFFER_ATR", 0.4)
+# Klasifikasi tren
+ADX_TREND_MIN = _f("ADX_TREND_MIN", 20)           # ADX >= ini + struktur + EMA searah = tren
+ADX_SIDEWAYS_MAX = _f("ADX_SIDEWAYS_MAX", 20)     # ADX < ini + tidak ada tren = sideways
+RANGE_MIN_ATR = _f("RANGE_MIN_ATR", 2.0)          # lebar range (HH-HL) minimal untuk grid tren
+EXTREME_BODY_ATR = _f("EXTREME_BODY_ATR", 2.5)    # body candle > ini x ATR = ekstrem
 
+# Sideways (mode netral): trade di dalam range, sisi mengikuti posisi harga terhadap tengah range
+SIDEWAYS_ENABLED = _onoff("SIDEWAYS_ENABLED", "on")
+SIDEWAYS_LOOKBACK = _i("SIDEWAYS_LOOKBACK", 60)       # candle yang dipakai menentukan range
+SIDEWAYS_RANGE_MIN_ATR = _f("SIDEWAYS_RANGE_MIN_ATR", 3.0)  # range sideways harus cukup lebar
+SIDEWAYS_MIN_SWINGS = _i("SIDEWAYS_MIN_SWINGS", 2)    # minimal puncak & lembah yang menyentuh batas range
+SIDEWAYS_TP = _s("SIDEWAYS_TP", "mid").lower()        # mid = tengah range | batas = sisi range berlawanan
+if SIDEWAYS_TP not in ("mid", "batas"):
+    raise SystemExit("SIDEWAYS_TP di .env harus mid atau batas.")
+
+# Grid: deret aritmatika otomatis, jarak antar level = GRID_SPACING_ATR x ATR
+GRID_SPACING_ATR = _f("GRID_SPACING_ATR", 0.5)
+GRID_MAX_LEVELS = _i("GRID_MAX_LEVELS", 8)        # batas pengaman jumlah level (jumlah asli otomatis dari ATR)
+NEAR_ATR_MULT = _f("NEAR_ATR_MULT", 3.0)          # level grid hanya sejauh ini x ATR dari harga
+SL_BUFFER_ATR = _f("SL_BUFFER_ATR", 0.4)          # SL di luar HL/HH sejauh ini x ATR
+TP_FRACTION_PER_LEVEL = _f("TP_FRACTION_PER_LEVEL", 1.0)  # 1.0 = satu TP utama menutup seluruh posisi
+
+# Fee & syarat RR (setelah fee)
 FEE_ROUNDTRIP_PCT = _f("FEE_ROUNDTRIP_PCT", 0.12)
 RR_MIN = _f("RR_MIN", 1.0)
-# Risk ATR = (entry-SL)/ATR. Disarankan 1.0 - 2.5 agar fee (0.12%) tidak memakan RR.
-RISK_ATR_MIN = _f("RISK_ATR_MIN", 1.0)
+RISK_ATR_MIN = _f("RISK_ATR_MIN", 1.0)            # risk = (entry-SL)/ATR, disarankan 1.0 - 2.5
 RISK_ATR_MAX = _f("RISK_ATR_MAX", 2.5)
-EXTREME_BODY_ATR = _f("EXTREME_BODY_ATR", 2.5)      # body candle > ini x ATR = ekstrem
 
 # ---------------------------------------------------------------- Kompatibilitas lama
 TP_PERCENT = _f("TP_PERCENT", 0.25)
@@ -141,7 +165,6 @@ NEAR_SR_PERCENT = _f("NEAR_SR_PERCENT", 0.5)
 NEAR_MODE = _s("NEAR_MODE", "atr").lower()
 if NEAR_MODE not in ("atr", "persen"):
     raise SystemExit("NEAR_MODE di .env harus atr atau persen.")
-NEAR_ATR_MULT = _f("NEAR_ATR_MULT", 3.0)           # level grid maksimal sejauh ini x ATR dari harga
 
 # ---------------------------------------------------------------- Pengaman
 MAX_DAILY_LOSS_USDT = _f("MAX_DAILY_LOSS_USDT", 2)
@@ -149,7 +172,7 @@ MAX_OPEN_TOKENS = _i("MAX_OPEN_TOKENS", 1)
 DRY_RUN = _s("DRY_RUN", "on").lower() != "off"
 MAX_CONSECUTIVE_LOSSES = _i("MAX_CONSECUTIVE_LOSSES", 3)
 KILL_SWITCH = _onoff("KILL_SWITCH")
-MAX_HOLD_HOURS = _f("MAX_HOLD_HOURS", 5)
+MAX_HOLD_HOURS = _f("MAX_HOLD_HOURS", 5)         # posisi/limit ditutup paksa setelah ini (jam)
 
 # ---------------------------------------------------------------- Penyaring / universe
 PENYARING_VOL_MIN_USDT = _f("PENYARING_VOL_MIN_USDT", 1_000_000)
@@ -165,3 +188,26 @@ WATCHLIST_FILE = _s("WATCHLIST_FILE", "watchlist.json")
 
 _raw_bl = os.getenv("TOKEN_BLACKLIST", "")
 TOKEN_BLACKLIST = [x.strip().upper() for x in _raw_bl.split(",") if x.strip()]
+
+
+# ---------------------------------------------------------------- ringkasan: python config.py
+_RAHASIA = ("BITGET_API_KEY", "BITGET_SECRET_KEY", "BITGET_PASSPHRASE")
+
+
+def ringkasan() -> None:
+    """Cetak pengaturan aktif. Rahasia hanya ditampilkan terisi / kosong."""
+    print(f"Mode={MODE} | Timeframe={CANDLE_TIMEFRAME} | DRY_RUN={DRY_RUN}")
+    print(f"Grid: jarak={GRID_SPACING_ATR}xATR (otomatis, maks {GRID_MAX_LEVELS} level, dalam {NEAR_ATR_MULT}xATR dari harga)")
+    print(f"SL={SL_BUFFER_ATR}xATR | RR net min={RR_MIN} | risk ATR [{RISK_ATR_MIN}, {RISK_ATR_MAX}] | fee={FEE_ROUNDTRIP_PCT}%")
+    print(f"Tren: ADX>={ADX_TREND_MIN}, EMA {EMA_FAST}/{EMA_SLOW} | Sideways: {'ON' if SIDEWAYS_ENABLED else 'OFF'} "
+          f"(ADX<{ADX_SIDEWAYS_MAX}, range>={SIDEWAYS_RANGE_MIN_ATR}xATR, TP={SIDEWAYS_TP})")
+    print(f"Modal={MODAL_USDT} USDT | leverage={LEVERAGE}x | risk/setup={RISK_PER_SETUP_PCT}% | hold maks={MAX_HOLD_HOURS} jam")
+    for nama in _RAHASIA:
+        print(f"  {nama}: {'terisi' if os.getenv(nama) else 'KOSONG'}")
+    dari_env = [k for k in ("CANDLE_TIMEFRAME", "GRID_SPACING_ATR", "SL_BUFFER_ATR", "RR_MIN", "SIDEWAYS_ENABLED") if os.getenv(k) is None]
+    if dari_env:
+        print("  Key penting belum ada di .env (memakai default kode):", ", ".join(dari_env))
+
+
+if __name__ == "__main__":
+    ringkasan()

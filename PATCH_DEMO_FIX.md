@@ -1,16 +1,30 @@
-# Demo fix (uji_demo_unified)
+# Perbaikan Demo (wajib baca)
 
-File `uji_demo_unified.py` di mesin lokal sudah diubah. Ringkasan perubahan yang harus ada setelah `git pull`:
+## Status modul di main
 
-1. `import bitget_orders`
-2. `pipeline_awal`: AI dilewati total bila `USE_AI=off` / tanpa `--pakai-ai` (bukan gagal)
-3. `demo_tradable_future()` — hanya simbol di `exchange.markets` dengan type swap/future
-4. `notional_siap_demo()` — auto-bump `max(risk, min_bursa×DEMO_NOTIONAL_MIN_MULT)` + hard cap
-5. Loop order Demo memakai (3) dan (4) sebelum `demo_phase7.preflight`
+| File | Status |
+|------|--------|
+| `risk.py` | auto-bump notional + hard cap |
+| `bitget_orders.py` | `is_swap_future_market`, `resolve_symbol_market` |
+| `config.py` / `env.example` | `DEMO_NOTIONAL_MIN_MULT`, `DEMO_NOTIONAL_CAP_PCT` |
+| `apply_demo_fix.py` | patcher alternatif |
+| `uji_demo_unified.py.part1` + `.part2` | file penuh dipecah |
 
-Modul pendukung sudah di-push:
-- `risk.py` — `adjust_notional_for_exchange_min`, `hard_cap_notional`
-- `bitget_orders.py` — `is_swap_future_market`, `resolve_symbol_market`
-- `config.py` / `env.example` — `DEMO_NOTIONAL_MIN_MULT`, `DEMO_NOTIONAL_CAP_PCT`
+## Cara merakit uji_demo_unified.py di Termux
 
-Setelah pull, salin `uji_demo_unified.py` dari rilis lokal atau minta push ulang file ini bila belum ter-update di remote.
+```bash
+cd ~/Bot-Tree
+git pull origin main
+sh assemble_uji.sh
+# atau:
+# cat uji_demo_unified.py.part1 uji_demo_unified.py.part2 > uji_demo_unified.py
+```
+
+## Uji singkat
+
+```bash
+python -c "import config,risk; print(risk.ringkasan_size())"
+python uji_demo_unified.py --once --send-demo
+```
+
+Harus muncul `Notional auto-bump` (jika perlu) atau order Demo, bukan hanya min 5 USDT reject.

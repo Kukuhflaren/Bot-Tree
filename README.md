@@ -1,35 +1,33 @@
 # Bot-Tree
 
-Bot sinyal dan eksperimen trading futures USDT Bitget UTA. Strategi utama: **Trend Grid Sederhana** — hanya trade saat tren jelas (bullish/bearish), sideways di-skip; grid di dalam range HL–HH, satu SL untuk seluruh grid, dan filter Net RR setelah fee.
+Bot sinyal dan eksperimen trading futures USDT Bitget UTA. Strategi utama: **Trend Grid Sederhana** — long/short grid saat tren jelas (bullish/bearish), mode **netral** (range trade) saat sideways dengan range cukup lebar; grid berupa deret aritmatika otomatis berbasis ATR, satu SL untuk seluruh grid, dan filter Net RR setelah fee.
 
 > **Status:** gunakan paper dan Demo saja. Eksekusi Live belum tersedia. Belum ada bukti bahwa strategi menghasilkan edge setelah biaya dan slippage; hasil uji singkat bukan jaminan keuntungan atau nasihat keuangan.
 
 ## Fitur bot
 
 - Penyaring universe berdasarkan volume, watchlist, blacklist, dan batas perubahan harga.
-- Klasifikasi tren: **bullish** (HH+HL, EMA9>EMA21, ADX ≥ `ADX_TREND_MIN`), **bearish** (LH+LL, EMA9<EMA21, ADX kuat), selain itu **sideways = skip**.
-- Token layak hanya jika: tren jelas, ADX kuat, harga masih dalam jangkauan `NEAR_ATR_MULT`×ATR dari zona grid, range cukup lebar, dan tidak ada candle ekstrem.
-- Grid di dalam range HL–HH: `jarak = max(GRID_SPACING_ATR × ATR, (HH−HL)/5)`; level long = `HL + (k+0.5)×jarak` (di bawah harga), level short = `HH − (k+0.5)×jarak` (di atas harga); maksimal `GRID_MAX_LEVELS` level.
-- Satu SL untuk seluruh grid: `HL − SL_BUFFER_ATR×ATR` (long) / `HH + SL_BUFFER_ATR×ATR` (short). TP utama di HH (long) / HL (short).
+- Klasifikasi: **bullish** (HH+HL, EMA9>EMA21, ADX ≥ `ADX_TREND_MIN`), **bearish** (LH+LL, EMA9<EMA21, ADX kuat), **sideways** (tidak ada tren dan ADX < `ADX_SIDEWAYS_MAX`). Kondisi campur (tren ambigu, ADX tinggi) di-skip.
+- **Grid deret aritmatika otomatis:** `jarak = GRID_SPACING_ATR × ATR`; long: `level_k = HL + (k+0.5)×jarak` (di bawah harga), short: `level_k = HH − (k+0.5)×jarak` (di atas harga). Jumlah level mengikuti jarak ATR (dalam `NEAR_ATR_MULT`×ATR dari harga); `GRID_MAX_LEVELS` hanya batas pengaman.
+- **Mode netral (sideways):** range = swing tertinggi/terendah dalam `SIDEWAYS_LOOKBACK` candle (minimal `SIDEWAYS_MIN_SWINGS` puncak & lembah, lebar ≥ `SIDEWAYS_RANGE_MIN_ATR`×ATR). Harga di bawah tengah range → long grid (TP di tengah/`SIDEWAYS_TP`), di atas tengah → short grid. Matikan dengan `SIDEWAYS_ENABLED=off`.
+- Satu SL untuk seluruh grid: `HL − SL_BUFFER_ATR×ATR` (long) / `HH + SL_BUFFER_ATR×ATR` (short). TP tren di HH (long) / HL (short).
 - Syarat masuk memakai **Net RR setelah fee**: `(Reward% − fee) / (Risk% + fee) ≥ RR_MIN`, dan risk antara `RISK_ATR_MIN`–`RISK_ATR_MAX` × ATR.
 - Risk gate: batas posisi terbuka, rugi harian, rugi beruntun, kill switch.
-- Keluar: kena TP, kena SL (struktur rusak), **time exit** (`MAX_HOLD_HOURS`), atau candle ekstrem melawan arah. Limit yang belum terisi dibatalkan saat time exit.
-- Scanner berulang untuk **paper**; scanner tidak mengirim order exchange.
+- Keluar: TP, SL (struktur rusak), **time exit** posisi terisi (`MAX_HOLD_HOURS`), candle ekstrem melawan arah. **Limit yang belum terisi** dibatalkan otomatis: kedaluwarsa (`PENDING_TTL_MINUTES`), harga menjauh (`PENDING_CANCEL_ATR`×ATR), atau TP lewat tanpa fill.
+- Runner Demo: order yang ditolak jelas oleh exchange tidak meninggalkan entri; entri tanpa bukti di Bitget (ghost order) dibersihkan otomatis setelah `DEMO_GHOST_GRACE_SECONDS`; simbol yang tidak ada di market Demo dilewati.
+- `scanner.py` hanya simulasi **paper** (tidak mengirim order ke Bitget). Order ke akun Demo dikirim oleh `uji_demo_unified.py --send-demo`.
 - Simulasi paper dengan trade-through, partial fill, slippage, fee estimasi, TP/SL, dan state.
-- Signal engine formula-only; AI opsional (tidak menentukan sinyal engine).
-- Preflight / rekonsiliasi Demo, time-exit, dan reset state dengan backup.
+- Signal engine formula-only; AI opsional.
 
-## Strategi (ringkas)
+## Pengaturan
 
-| Kondisi | Syarat | Aksi |
-|---|---|---|
-| Bullish | HH+HL + EMA9>EMA21 + ADX ≥ `ADX_TREND_MIN` | Long grid (limit buy di bawah harga) |
-| Bearish | LH+LL + EMA9<EMA21 + ADX ≥ `ADX_TREND_MIN` | Short grid (limit sell di atas harga) |
-| Sideways | selain di atas / ADX lemah | **Skip** |
+Semua pengaturan strategi ada di **`config.py`** sebagai nilai default (bagian "Strategi", "Pengaman", dst.). `.env` dipakai untuk rahasia (API key, passphrase, token) dan mode, dan juga bisa **menimpa** pengaturan apa pun: tambahkan baris `NAMA=nilai` di `.env`. Lihat nilai aktif dengan `python config.py`.
 
-Alur: saring universe → klasifikasi tren → hitung HL & HH → bangun grid → cek Net RR → pasang limit → monitor (TP / SL / time exit / candle ekstrem) → cari setup baru.
+## Troubleshooting: ghost order / entry tidak masuk
 
-Tes offline strategi: `python tes_strategi_sederhana.py`.
+- `python paper.py --status` menampilkan posisi paper. Jika ada posisi `filled=0` yang menggantung, jalankan `python paper.py --bersihkan` (hanya membatalkan yang belum terisi, tanpa PnL).
+- `reset_demo_data.py` hanya mereset state runner Demo (`demo_test_state.json`), **bukan** `state.json` milik paper/scanner. Untuk `state.json` pakai `python paper.py --reset --ya`.
+- Entri Demo yang tertahan karena status submit "tidak pasti" dibersihkan otomatis bila Bitget tidak punya order/posisi untuk `client_oid` itu.
 
 ## Struktur folder
 
@@ -131,18 +129,18 @@ Salin dari `env.example`. Parameter penting:
 | Kelompok | Variabel | Default |
 |---|---|---|
 | Mode | `MODE` | `demo` atau `paper` |
-| Timeframe | `CANDLE_TIMEFRAME` | `15m` |
+| Timeframe | `CANDLE_TIMEFRAME` | `5m` |
 | Modal | `MODAL_DEMO_USDT` | `40` |
 | Leverage | `LEVERAGE` | `4` |
 | Risk | `RISK_PER_SETUP_PCT` | `2.5` |
 | Tren | `ADX_PERIOD`, `ADX_TREND_MIN` | `14`, `20` |
-| Range | `RANGE_MIN_ATR` | `2.0` |
-| Grid | `GRID_SPACING_ATR`, `GRID_MAX_LEVELS` | `0.4`, `5` |
+| Range | `RANGE_MIN_ATR`, `SIDEWAYS_RANGE_MIN_ATR` | `2.0`, `3.0` |
+| Grid | `GRID_SPACING_ATR`, `GRID_MAX_LEVELS` | `0.5`, `8` |
 | SL | `SL_BUFFER_ATR` | `0.4` |
 | Fee & RR | `FEE_ROUNDTRIP_PCT`, `RR_MIN` | `0.12`, `1.0` |
 | Risk ATR | `RISK_ATR_MIN`, `RISK_ATR_MAX` | `1.0`, `2.5` |
 | Candle ekstrem | `EXTREME_BODY_ATR` | `2.5` |
-| Hold | `MAX_HOLD_HOURS` | `5` |
+| Hold | `MAX_HOLD_HOURS`, `PENDING_TTL_MINUTES` | `5`, `60` |
 
 Catatan: `dashboard_config.json` (lokal) bisa menimpa timeframe saat scanner dijalankan lewat dashboard. Hapus file itu atau ubah timeframe lewat dashboard bila ingin selalu mengikuti `.env`.
 
@@ -166,7 +164,7 @@ BITGET_API_KEY=<Demo API key>
 BITGET_SECRET_KEY=<Demo secret>
 BITGET_PASSPHRASE=<Demo passphrase>
 BITGET_UTA=on
-CANDLE_TIMEFRAME=15m
+CANDLE_TIMEFRAME=5m
 ```
 
 `DEMO_LOOP_EXECUTION_VERIFIED` biarkan `off` sampai uji manual order selesai.

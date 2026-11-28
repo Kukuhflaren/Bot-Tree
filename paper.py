@@ -670,6 +670,36 @@ def _candle_ekstrem_melawan(pos: dict[str, Any], candle: dict) -> bool:
     return (pos["arah"] > 0 and body < -batas) or (pos["arah"] < 0 and body > batas)
 
 
+def _alasan_pending_basi(pos: dict[str, Any], candle: dict) -> str | None:
+    """Alasan membatalkan posisi yang BELUM terisi sama sekali; None bila masih layak ditunggu."""
+    if pos.get("entry_avg") is not None and pos.get("ukuran_terisi", 0.0) > 0:
+        return None
+    umur = _umur_jam(pos, candle)
+    if umur is not None and umur * 60 >= config.PENDING_TTL_MINUTES:
+        return "pending_kedaluwarsa"
+    tp = pos.get("tp")
+    if tp is not None:
+        if (pos["arah"] > 0 and candle["h"] >= tp) or (pos["arah"] < 0 and candle["l"] <= tp):
+            return "tp_tanpa_fill"          # harga sudah lari ke target tanpa menyentuh grid
+    atr_val = pos.get("atr") or 0.0
+    level = [g["harga"] for g in pos.get("titik_grid", []) if g.get("status") == "pending"]
+    if atr_val > 0 and level:
+        terdekat = min(level, key=lambda h: abs(candle["c"] - h))
+        if abs(candle["c"] - terdekat) >= config.PENDING_CANCEL_ATR * atr_val:
+            return "harga_menjauh"
+    return None
+
+
+def bersihkan_pending(state: dict[str, Any]) -> int:
+    """Batalkan semua posisi paper yang belum terisi (aman: tidak ada PnL). Return jumlah dibatalkan."""
+    n = 0
+    for pos in list(state.get("open_positions", [])):
+        if pos.get("entry_avg") is None or pos.get("ukuran_terisi", 0.0) <= 0:
+            _batal_tanpa_fill(state, pos, "dibersihkan_manual")
+            n += 1
+    return n
+
+
 def update_posisi(state: dict[str, Any], pos: dict[str, Any], candle: dict) -> None:
     """Satu siklus update untuk satu posisi terbuka (partial-fill aware).
 
@@ -737,7 +767,13 @@ def update_posisi(state: dict[str, Any], pos: dict[str, Any], candle: dict) -> N
         if pos.get("status") == "closed":
             return
 
-    # 3. Exit tambahan: candle ekstrem melawan arah dan batas waktu hold
+    # 3a. Limit yang belum terisi: batalkan bila basi (kedaluwarsa / harga menjauh / TP lewat tanpa fill)
+    alasan_basi = _alasan_pending_basi(pos, candle)
+    if alasan_basi:
+        _batal_tanpa_fill(state, pos, alasan_basi)
+        return
+
+    # 3b. Exit tambahan: candle ekstrem melawan arah dan batas waktu hold
     if pos.get("entry_avg") is not None and pos.get("ukuran_terisi", 0.0) > 0:
         if _candle_ekstrem_melawan(pos, candle):
             tutup_posisi(state, pos, "candle_ekstrem", candle["c"])
@@ -850,6 +886,8 @@ def main():
     parser.add_argument("--status", action="store_true", help="Tampilkan status saja")
     parser.add_argument("--reset", action="store_true", help="Reset state.json ke awal")
     parser.add_argument("--ya", action="store_true", help="Izinkan reset meski masih ada posisi terbuka")
+    parser.add_argument("--bersihkan", action="store_true",
+                        help="Batalkan posisi yang belum terisi sama sekali (aman, tanpa PnL); posisi terisi tidak disentuh")
     parser.add_argument("--no-buka", action="store_true", help="Hanya update posisi, jangan buka baru")
     parser.add_argument("--interval", type=int, default=60, help="Detik antar siklus (default 60)")
     args = parser.parse_args()
@@ -869,6 +907,13 @@ def main():
         return
 
     state = st.muat()
+
+    if args.bersihkan:
+        n = bersihkan_pending(state)
+        st.simpan(state)
+        print(f"{n} posisi belum-terisi dibatalkan. Posisi yang sudah terisi tidak disentuh.")
+        tampil_status(state)
+        return
 
     if args.status:
         tampil_status(state)

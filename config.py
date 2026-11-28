@@ -173,7 +173,11 @@ MAX_OPEN_TOKENS = _i("MAX_OPEN_TOKENS", 1)
 DRY_RUN = _s("DRY_RUN", "on").lower() != "off"
 MAX_CONSECUTIVE_LOSSES = _i("MAX_CONSECUTIVE_LOSSES", 3)
 KILL_SWITCH = _onoff("KILL_SWITCH")
-MAX_HOLD_HOURS = _f("MAX_HOLD_HOURS", 5)         # posisi/limit ditutup paksa setelah ini (jam)
+MAX_HOLD_HOURS = _f("MAX_HOLD_HOURS", 5)         # posisi yang SUDAH terisi ditutup paksa setelah ini (jam)
+PENDING_TTL_MINUTES = _f("PENDING_TTL_MINUTES", 60)       # limit yang BELUM terisi dibatalkan setelah ini (menit)
+PENDING_CANCEL_ATR = _f("PENDING_CANCEL_ATR", 3.0)        # limit dibatalkan bila harga menjauh sejauh ini x ATR dari level terdekat
+DEMO_GHOST_GRACE_SECONDS = _f("DEMO_GHOST_GRACE_SECONDS", 180)  # entri Demo tanpa bukti di exchange dibersihkan setelah ini (detik)
+DEMO_SIGNAL_TRY = _i("DEMO_SIGNAL_TRY", 5)                # jumlah sinyal teratas yang dicoba per siklus Demo
 
 # ---------------------------------------------------------------- Penyaring / universe
 PENYARING_VOL_MIN_USDT = _f("PENYARING_VOL_MIN_USDT", 1_000_000)
@@ -202,7 +206,8 @@ def ringkasan() -> None:
     print(f"SL={SL_BUFFER_ATR}xATR | RR net min={RR_MIN} | risk ATR [{RISK_ATR_MIN}, {RISK_ATR_MAX}] | fee={FEE_ROUNDTRIP_PCT}%")
     print(f"Tren: ADX>={ADX_TREND_MIN}, EMA {EMA_FAST}/{EMA_SLOW} | Sideways: {'ON' if SIDEWAYS_ENABLED else 'OFF'} "
           f"(ADX<{ADX_SIDEWAYS_MAX}, range>={SIDEWAYS_RANGE_MIN_ATR}xATR, TP={SIDEWAYS_TP})")
-    print(f"Modal={MODAL_USDT} USDT | leverage={LEVERAGE}x | risk/setup={RISK_PER_SETUP_PCT}% | hold maks={MAX_HOLD_HOURS} jam")
+    print(f"Modal={MODAL_USDT} USDT | leverage={LEVERAGE}x | risk/setup={RISK_PER_SETUP_PCT}% | hold maks={MAX_HOLD_HOURS} jam | "
+          f"limit pending kedaluwarsa={PENDING_TTL_MINUTES:g} menit")
     for nama in _RAHASIA:
         print(f"  {nama}: {'terisi' if os.getenv(nama) else 'KOSONG'}")
     dari_env = [k for k in ("CANDLE_TIMEFRAME", "GRID_SPACING_ATR", "SL_BUFFER_ATR", "RR_MIN", "SIDEWAYS_ENABLED") if os.getenv(k) is None]

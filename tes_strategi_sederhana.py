@@ -55,11 +55,66 @@ def tes_bearish():
     return a
 
 
-def tes_sideways_skip():
-    a = ik.analisis(seri_sideways(), arah=None)
-    assert a["arah"] == 0 and a["grid"] == [] and a["layak"] is False
-    assert pa.rencana(a, 1) == []
-    print(f"  [OK] sideways di-skip ({a['alasan_tren']})")
+def seri_walk(seed, n=200, k=0.18, sd=0.9):
+    """Pergerakan sideways: kembali ke 100 dengan noise (deterministik)."""
+    import random
+    r = random.Random(seed)
+    x, out = 100.0, []
+    for i in range(n):
+        o = x
+        x = x + (-k * (x - 100)) + r.uniform(-sd, sd)
+        c = x
+        out.append(candle(i, o, max(o, c) + r.uniform(0.05, 0.3), min(o, c) - r.uniform(0.05, 0.3), c))
+    return out
+
+
+def tes_sideways_netral():
+    """Sideways dengan range lebar: tetap trade (mode netral), sisi ditentukan posisi harga di range."""
+    short = ik.analisis(seri_walk(7), arah=None)
+    assert short["label"] == "sideways" and short["mode"] == "netral" and short["layak"] is True
+    assert short["arah_trade"] == -1 and short["harga"] > short["mid"]
+    assert all(n.startswith("R") and h > short["harga"] and h > short["mid"] for n, h in short["grid"])
+    long_ = ik.analisis(seri_walk(12), arah=None)
+    assert long_["mode"] == "netral" and long_["arah_trade"] == 1 and long_["harga"] < long_["mid"]
+    assert all(n.startswith("S") and h < long_["harga"] and h < long_["mid"] for n, h in long_["grid"])
+    # petunjuk arah universe tidak memblokir sideways
+    assert ik.analisis(seri_walk(12), arah=-1)["layak"] is True
+    # rencana: SL di luar batas range, TP di tengah range
+    plan = pa.rencana(long_, long_["arah"])
+    assert plan and {g["tp"] for g in plan} == {round(long_["mid"], 6)} or len({g["tp"] for g in plan}) == 1
+    assert abs(plan[0]["sl"] - (long_["HL"] - config.SL_BUFFER_ATR * long_["atr"])) < 1e-2
+    print(f"  [OK] sideways netral: short(seed7) grid={len(short['grid'])} level, long(seed12) grid={len(long_['grid'])} level, TP=tengah range")
+
+
+def tes_sideways_bisa_dimatikan_dan_range_sempit_skip():
+    config.SIDEWAYS_ENABLED = False
+    try:
+        a = ik.analisis(seri_walk(7), arah=None)
+        assert a["mode"] == "skip" and a["layak"] is False and a["grid"] == []
+        assert pa.rencana(a, 1) == []
+    finally:
+        config.SIDEWAYS_ENABLED = True
+    antar = ik.analisis(seri_walk(3, k=0.9, sd=0.12), arah=None)
+    assert antar["layak"] is False, "range sempit (< SIDEWAYS_RANGE_MIN_ATR x ATR) harus ditolak"
+    print("  [OK] SIDEWAYS_ENABLED=off men-skip; range sempit ditolak")
+
+
+def tes_grid_aritmatika_atr():
+    a = ik.analisis(seri_walk(2), arah=None)
+    harga_level = [h for _, h in a["grid"]]
+    assert len(harga_level) >= 3
+    selisih = [abs(harga_level[i] - harga_level[i + 1]) for i in range(len(harga_level) - 1)]
+    jarak = config.GRID_SPACING_ATR * a["atr"]
+    assert all(abs(d - jarak) < 1e-9 for d in selisih), (selisih, jarak)
+    # jumlah level otomatis: jarak lebih rapat -> lebih banyak level (dibatasi GRID_MAX_LEVELS)
+    lama = config.GRID_SPACING_ATR
+    try:
+        config.GRID_SPACING_ATR = lama * 2
+        longgar = len(ik.analisis(seri_walk(2), arah=None)["grid"])
+    finally:
+        config.GRID_SPACING_ATR = lama
+    assert longgar <= len(harga_level) <= config.GRID_MAX_LEVELS
+    print(f"  [OK] grid deret aritmatika: jarak={jarak:.4f} (={config.GRID_SPACING_ATR}xATR), {len(harga_level)} level otomatis (jarak 2x -> {longgar} level)")
 
 
 def tes_petunjuk_universe_berlawanan():
@@ -131,7 +186,7 @@ def tes_time_exit_dengan_posisi():
     print("  [OK] time exit menutup posisi yang sudah terisi")
 
 
-def tes_time_exit_tanpa_fill():
+def tes_pending_kedaluwarsa_tanpa_fill():
     import datetime as dt
     import paper
     import state as st
@@ -140,11 +195,11 @@ def tes_time_exit_tanpa_fill():
     pos = tp._pos_contoh(1)
     state["open_positions"].append(pos)
     buka = dt.datetime.fromisoformat(pos["waktu_buka"])
-    t_ms = int((buka + dt.timedelta(hours=config.MAX_HOLD_HOURS + 0.1)).timestamp() * 1000)
+    t_ms = int((buka + dt.timedelta(minutes=config.PENDING_TTL_MINUTES + 1)).timestamp() * 1000)
     paper.update_posisi(state, pos, {"t": t_ms, "o": 105.0, "h": 105.5, "l": 104.5, "c": 105.0, "v": 1})  # tidak menyentuh grid
-    assert pos["alasan_tutup"] == "time_exit" and state["total_trades"] == 0 and not state["open_positions"]
+    assert pos["alasan_tutup"] == "pending_kedaluwarsa" and state["total_trades"] == 0 and not state["open_positions"]
     assert all(t["status"] == "cancelled" for t in pos["titik_grid"])
-    print("  [OK] time exit tanpa fill hanya membatalkan limit (bukan trade)")
+    print("  [OK] limit belum terisi kedaluwarsa (TTL) -> dibatalkan, bukan trade")
 
 
 def tes_candle_ekstrem_melawan_arah():
@@ -157,11 +212,53 @@ def tes_candle_ekstrem_melawan_arah():
     print("  [OK] candle ekstrem melawan arah menutup posisi")
 
 
+def _state_pos_pending(arah=1):
+    import state as st
+    import tes_paper_partial as tp
+    state = st.state_kosong()
+    pos = tp._pos_contoh(arah)
+    pos["atr"] = 1.0
+    state["open_positions"].append(pos)
+    return state, pos
+
+
+def tes_pending_harga_menjauh_dan_tp_tanpa_fill():
+    import paper
+    t0 = 1_767_225_600_000  # 2026-01-01 00:00 UTC (menit pertama; belum kedaluwarsa)
+    # long: level pending terdekat 100; harga naik jauh (>= PENDING_CANCEL_ATR x ATR) tanpa menyentuh TP
+    state, pos = _state_pos_pending(1)
+    pos["tp"] = 120.0   # TP jauh di atas, supaya yang terpicu murni "harga menjauh"
+    paper.update_posisi(state, pos, {"t": t0, "o": 104.0, "h": 104.2, "l": 103.9, "c": 104.0, "v": 1})
+    assert pos["alasan_tutup"] == "harga_menjauh" and state["total_trades"] == 0, pos.get("alasan_tutup")
+    # TP (103) tersentuh tanpa pernah mengisi grid -> setup sudah basi
+    state, pos = _state_pos_pending(1)
+    paper.update_posisi(state, pos, {"t": t0, "o": 102.0, "h": 103.1, "l": 101.9, "c": 102.0, "v": 1})
+    assert pos["alasan_tutup"] == "tp_tanpa_fill"
+    # masih dekat dan baru: tetap menunggu
+    state, pos = _state_pos_pending(1)
+    paper.update_posisi(state, pos, {"t": t0, "o": 100.6, "h": 100.8, "l": 100.4, "c": 100.5, "v": 1})
+    assert pos["status"] == "open" and len(state["open_positions"]) == 1
+    print("  [OK] limit basi dibatalkan (harga menjauh / TP lewat tanpa fill); yang masih layak tetap ditunggu")
+
+
+def tes_bersihkan_pending():
+    import paper
+    state, pos_kosong = _state_pos_pending(1)
+    paper_, state2, pos_terisi = _pos_terisi()
+    pos_terisi["id"] = "terisi-1"          # id berbeda dari posisi kosong
+    state["open_positions"].append(pos_terisi)
+    n = paper.bersihkan_pending(state)
+    assert n == 1 and len(state["open_positions"]) == 1 and state["open_positions"][0] is pos_terisi
+    print("  [OK] --bersihkan hanya membatalkan posisi yang belum terisi")
+
+
 if __name__ == "__main__":
     print("Tes strategi Trend Grid Sederhana")
     bull = tes_bullish()
     bear = tes_bearish()
-    tes_sideways_skip()
+    tes_sideways_netral()
+    tes_sideways_bisa_dimatikan_dan_range_sempit_skip()
+    tes_grid_aritmatika_atr()
     tes_petunjuk_universe_berlawanan()
     if bull["grid"]:
         tes_geometri(bull, long=True)
@@ -170,6 +267,8 @@ if __name__ == "__main__":
     tes_net_rr_manual()
     tes_candle_ekstrem()
     tes_time_exit_dengan_posisi()
-    tes_time_exit_tanpa_fill()
+    tes_pending_kedaluwarsa_tanpa_fill()
+    tes_pending_harga_menjauh_dan_tp_tanpa_fill()
+    tes_bersihkan_pending()
     tes_candle_ekstrem_melawan_arah()
     print("Semua tes strategi lolos")

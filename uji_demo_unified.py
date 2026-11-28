@@ -686,6 +686,37 @@ def close_demo_trade(exchange, active: dict, trade_id: str, journal: str) -> boo
     return True
 
 
+def _penolakan_pasti(exc: Exception) -> bool:
+    """True bila exchange JELAS menolak order, jadi tidak ada order yang terbentuk.
+    Error jaringan / timeout / respons aneh = tidak pasti (ditahan untuk rekonsiliasi)."""
+    try:
+        import ccxt
+    except Exception:
+        return False
+    if isinstance(exc, ccxt.NetworkError):
+        return False
+    pasti = (
+        ccxt.InvalidOrder, ccxt.InsufficientFunds, ccxt.BadSymbol, ccxt.BadRequest,
+        ccxt.PermissionDenied, ccxt.AuthenticationError, ccxt.AccountSuspended,
+        ccxt.ArgumentsRequired, ccxt.NotSupported,
+    )
+    return isinstance(exc, pasti)
+
+
+def _ghost_kedaluwarsa(exchange, item: dict) -> bool:
+    """Entri bot tanpa bukti apa pun di exchange (tidak ada order terbuka, posisi, maupun order selesai)
+    dan sudah lewat masa tunggu = 'ghost order'. Aman dihapus supaya tidak memblokir entry baru."""
+    if item.get("exchange_order_id") or item.get("filled"):
+        return False                      # ada bukti submit berhasil: jalur normal yang menangani
+    try:
+        umur = (datetime.now(timezone.utc) - datetime.fromisoformat(item["timestamp"])).total_seconds()
+    except Exception:
+        return False
+    if umur < float(config.DEMO_GHOST_GRACE_SECONDS):
+        return False
+    return find_tracked_closed_order(exchange, item) is None   # RuntimeError dibiarkan naik
+
+
 def reconcile_demo_state(
     exchange, demo_state: dict, journal: str,
 ) -> tuple[dict[str, dict], bool]:
@@ -754,6 +785,18 @@ def reconcile_demo_state(
                 item["order_average_price"] = latest_entry.get("average")
             continue
         if not item.get("order_observed"):
+            if _ghost_kedaluwarsa(exchange, item):
+                print(
+                    f"  Ghost order dibersihkan: {item.get('symbol')} ({trade_id}) tidak ada di Bitget "
+                    f"(tidak ada order terbuka/selesai/posisi)."
+                )
+                paper_journal.append_event({
+                    "event": "ghost_cleared", "trade_id": trade_id, "timestamp": now_iso(),
+                    "symbol": item.get("symbol"), "mode": "demo",
+                    "alasan": "tidak ada order/posisi di exchange setelah masa tunggu",
+                }, journal)
+                del active[trade_id]
+                continue
             item["submission_uncertain"] = True
             continue
         if item.get("submission_uncertain"):
@@ -1021,13 +1064,17 @@ def main() -> None:
                                 print(f"Risk gate: entry Demo ditahan — {risk_reason}")
                                 signals = []
                             else:
-                                signals = signal_data.get("signals", [])[:3]
+                                signals = signal_data.get("signals", [])[:max(1, int(config.DEMO_SIGNAL_TRY))]
                             for signal in signals:
                                 direction = str(signal.get("direction", "")).upper()
                                 levels = signal.get("entry_levels") or []
                                 if not levels:
                                     continue
+                                if signal.get("symbol") not in exchange.markets:
+                                    print(f"  Lewati {signal.get('symbol')}: tidak ada di market Demo Bitget.")
+                                    continue
                                 level = levels[0]
+                                trade_id = None
                                 try:
                                     all_positions = active_positions(exchange, [])
                                     all_orders = open_orders(exchange)
@@ -1065,8 +1112,11 @@ def main() -> None:
                                     write_json(DEMO_STATE, demo_state)
                                     try:
                                         result = demo_phase7.send_demo_order(plan)
-                                    except Exception:
-                                        item["submission_uncertain"] = True
+                                    except Exception as exc_kirim:
+                                        if _penolakan_pasti(exc_kirim):
+                                            active.pop(trade_id, None)    # exchange menolak: tidak ada ghost
+                                        else:
+                                            item["submission_uncertain"] = True
                                         write_json(DEMO_STATE, demo_state)
                                         raise
                                     if not isinstance(result, dict) or not result.get("id"):
@@ -1104,7 +1154,9 @@ def main() -> None:
                                     break
                                 except Exception as exc:
                                     print(f"  Demo ditolak {signal.get('symbol')}: {type(exc).__name__}: {exc}")
-                                    break
+                                    if trade_id is None or trade_id not in active:
+                                        continue      # belum ada order/ghost: coba sinyal berikutnya
+                                    break             # status order tidak pasti: berhenti, tunggu rekonsiliasi
 
                 write_json(DEMO_STATE, demo_state)
                 demo_events = paper_journal.read_events(DEMO_JOURNAL)

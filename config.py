@@ -175,9 +175,12 @@ MAX_CONSECUTIVE_LOSSES = _i("MAX_CONSECUTIVE_LOSSES", 3)
 KILL_SWITCH = _onoff("KILL_SWITCH")
 MAX_HOLD_HOURS = _f("MAX_HOLD_HOURS", 5)         # posisi yang SUDAH terisi ditutup paksa setelah ini (jam)
 PENDING_TTL_MINUTES = _f("PENDING_TTL_MINUTES", 60)       # limit yang BELUM terisi dibatalkan setelah ini (menit)
-PENDING_CANCEL_ATR = _f("PENDING_CANCEL_ATR", 3.0)        # limit dibatalkan bila harga menjauh sejauh ini x ATR dari level terdekat
+PENDING_CANCEL_ATR = _f("PENDING_CANCEL_ATR", 5.0)        # limit dibatalkan bila harga menjauh sejauh ini x ATR dari level terdekat (otomatis >= NEAR_ATR_MULT + 1)
 DEMO_GHOST_GRACE_SECONDS = _f("DEMO_GHOST_GRACE_SECONDS", 180)  # entri Demo tanpa bukti di exchange dibersihkan setelah ini (detik)
-DEMO_SIGNAL_TRY = _i("DEMO_SIGNAL_TRY", 5)                # jumlah sinyal teratas yang dicoba per siklus Demo
+DEMO_SIGNAL_TRY = _i("DEMO_SIGNAL_TRY", 5)                # jumlah sinyal teratas (yang ada di market Demo) yang dicoba per siklus
+DEMO_UNIVERSE_ONLY = _onoff("DEMO_UNIVERSE_ONLY", "on")   # MODE=demo: universe hanya token yang ada di market Demo Bitget
+DEMO_BUMP_TO_MIN_NOTIONAL = _onoff("DEMO_BUMP_TO_MIN_NOTIONAL", "on")  # naikkan order ke minimum bursa (bila margin masih di bawah batas)
+DEMO_MAX_MARGIN_PCT = _f("DEMO_MAX_MARGIN_PCT", 10)       # batas margin per order Demo, persen modal (pengaman saat dinaikkan ke minimum)
 
 # ---------------------------------------------------------------- Penyaring / universe
 PENYARING_VOL_MIN_USDT = _f("PENYARING_VOL_MIN_USDT", 1_000_000)

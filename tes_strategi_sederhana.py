@@ -228,7 +228,8 @@ def tes_pending_harga_menjauh_dan_tp_tanpa_fill():
     # long: level pending terdekat 100; harga naik jauh (>= PENDING_CANCEL_ATR x ATR) tanpa menyentuh TP
     state, pos = _state_pos_pending(1)
     pos["tp"] = 120.0   # TP jauh di atas, supaya yang terpicu murni "harga menjauh"
-    paper.update_posisi(state, pos, {"t": t0, "o": 104.0, "h": 104.2, "l": 103.9, "c": 104.0, "v": 1})
+    jauh = 100.0 + max(config.PENDING_CANCEL_ATR, config.NEAR_ATR_MULT + 1.0) + 0.5
+    paper.update_posisi(state, pos, {"t": t0, "o": jauh, "h": jauh + 0.2, "l": jauh - 0.1, "c": jauh, "v": 1})
     assert pos["alasan_tutup"] == "harga_menjauh" and state["total_trades"] == 0, pos.get("alasan_tutup")
     # TP (103) tersentuh tanpa pernah mengisi grid -> setup sudah basi
     state, pos = _state_pos_pending(1)

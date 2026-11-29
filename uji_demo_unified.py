@@ -907,7 +907,7 @@ def main() -> None:
 
     print("=== UJI TERPADU BOT-TREE ===")
     print(f"Mode={config.MODE} | DRY_RUN={config.DRY_RUN} | Candle={config.CANDLE_TIMEFRAME}")
-    print(f"TP={getattr(config, 'TP_METHOD', 'sr')} | SL={getattr(config, 'SL_METHOD', 'atr')}")
+    print(f"TP=struktur (HH/HL; sideways={config.SIDEWAYS_TP}) | SL={config.SL_BUFFER_ATR:g}xATR di luar HL/HH")
     print("Paper/Phase 6 tetap diaudit terpisah dari Demo/Phase 7.")
 
     if args.send_demo:
@@ -1064,14 +1064,19 @@ def main() -> None:
                                 print(f"Risk gate: entry Demo ditahan — {risk_reason}")
                                 signals = []
                             else:
-                                signals = signal_data.get("signals", [])[:max(1, int(config.DEMO_SIGNAL_TRY))]
+                                semua_sinyal = signal_data.get("signals", [])
+                                tersedia = [x for x in semua_sinyal if x.get("symbol") in exchange.markets]
+                                if len(tersedia) < len(semua_sinyal):
+                                    print(f"  {len(semua_sinyal) - len(tersedia)} sinyal dilewati: simbol tidak ada di market Demo Bitget.")
+                                if semua_sinyal and not tersedia:
+                                    print("  Tidak ada sinyal yang simbolnya tersedia di Demo; tidak ada order Demo siklus ini.")
+                                signals = tersedia[:max(1, int(config.DEMO_SIGNAL_TRY))]
                             for signal in signals:
                                 direction = str(signal.get("direction", "")).upper()
                                 levels = signal.get("entry_levels") or []
                                 if not levels:
                                     continue
                                 if signal.get("symbol") not in exchange.markets:
-                                    print(f"  Lewati {signal.get('symbol')}: tidak ada di market Demo Bitget.")
                                     continue
                                 level = levels[0]
                                 trade_id = None

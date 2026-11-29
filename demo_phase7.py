@@ -146,6 +146,47 @@ def _execution_guard(
     }
 
 
+def ukur_order(ex: Any, sym: str, market: dict[str, Any], entry: float,
+               notional_usdt: float, min_n: Decimal) -> tuple[Decimal, Decimal, bool]:
+    """Hitung jumlah kontrak & notional order setelah pembulatan presisi bursa.
+
+    Jika hasil di bawah minimum bursa dan DEMO_BUMP_TO_MIN_NOTIONAL=on, ukuran dinaikkan ke
+    minimum (+cadangan pembulatan) selama margin yang dibutuhkan <= DEMO_MAX_MARGIN_PCT modal.
+    Return (kontrak, notional, dinaikkan).
+    """
+    contract_size = Decimal(str(market.get("contractSize") or 1))
+    px = Decimal(str(entry))
+    unit = px * contract_size
+
+    def bulatkan(notional: Decimal) -> tuple[Decimal, Decimal]:
+        kontrak = Decimal(ex.amount_to_precision(sym, float(notional / unit)))
+        return kontrak, kontrak * unit
+
+    kontrak, nilai = bulatkan(Decimal(str(notional_usdt)))
+    if kontrak > 0 and nilai >= min_n:
+        return kontrak, nilai, False
+    if not config.DEMO_BUMP_TO_MIN_NOTIONAL:
+        raise bitget_orders.OrderPlanError(
+            f"Demo rounded order {nilai} USDT is below minimum {min_n} USDT"
+        )
+    target = min_n * Decimal("1.05")                 # cadangan agar tidak jatuh di bawah minimum
+    for _ in range(150):   # naik 5% per langkah sampai melewati langkah kontrak terkecil
+        kontrak, nilai = bulatkan(target)
+        if kontrak > 0 and nilai >= min_n:
+            break
+        target *= Decimal("1.05")
+    else:
+        raise bitget_orders.OrderPlanError("Tidak bisa mencapai minimum order Demo dengan presisi pasar ini")
+    margin = nilai / Decimal(str(config.LEVERAGE))
+    batas = Decimal(str(config.MODAL_DEMO_USDT * config.DEMO_MAX_MARGIN_PCT / 100))
+    if margin > batas:
+        raise bitget_orders.OrderPlanError(
+            f"Minimum order {nilai} USDT butuh margin {margin:.2f} USDT, melebihi batas "
+            f"{batas:.2f} USDT ({config.DEMO_MAX_MARGIN_PCT:g}% modal)"
+        )
+    return kontrak, nilai, True
+
+
 def preflight(symbol: str, direction: str, entry: float, sl: float, tp: float,
               notional_usdt: float) -> dict[str, Any]:
     """Build and validate a demo limit plan without sending an order."""
@@ -173,15 +214,7 @@ def preflight(symbol: str, direction: str, entry: float, sl: float, tp: float,
     else:
         raise bitget_orders.OrderPlanError("direction must be LONG or SHORT")
 
-    contract_size = Decimal(str(market.get("contractSize") or 1))
-    contracts = Decimal(str(notional_usdt)) / (Decimal(str(entry)) * contract_size)
-    amount_text = ex.amount_to_precision(sym, float(contracts))
-    actual_contracts = Decimal(amount_text)
-    actual_notional = actual_contracts * Decimal(str(entry)) * contract_size
-    if actual_contracts <= 0 or actual_notional < min_n:
-        raise bitget_orders.OrderPlanError(
-            f"Demo rounded order {actual_notional} USDT is below minimum {min_n} USDT"
-        )
+    actual_contracts, actual_notional, dinaikkan = ukur_order(ex, sym, market, entry, notional_usdt, min_n)
     execution_guard = _execution_guard(
         ex, sym, direction, entry, tp, float(actual_notional),
     )
@@ -194,6 +227,8 @@ def preflight(symbol: str, direction: str, entry: float, sl: float, tp: float,
         "amountContracts": float(actual_contracts),
         "estimatedNotionalUSDT": float(actual_notional),
         "minimumNotionalUSDT": float(min_n),
+        "notionalDiminta": float(notional_usdt),
+        "notionalDinaikkanKeMinimum": dinaikkan,
         "takeProfitTriggerPrice": tp,
         "stopLossTriggerPrice": sl,
         "triggerType": "mark_price",

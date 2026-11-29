@@ -173,10 +173,28 @@ def cetak(judul, daftar):
               f"{k['rasio_vol']:>8.2f}x {k['skor']:>7.2f}{tanda}  {w}")
 
 
+def batasi_ke_market_demo(tickers):
+    """MODE=demo: buang token yang tidak ada di market Demo Bitget, supaya paper dan Demo
+    menguji instrumen yang sama. Gagal memuat market Demo = daftar dibiarkan apa adanya."""
+    if config.MODE != "demo" or not config.DEMO_UNIVERSE_ONLY:
+        return tickers
+    try:
+        import demo_phase7
+        ex_demo = demo_phase7.build_exchange()
+        ex_demo.load_markets()
+        ada = set(ex_demo.markets)
+    except Exception as e:
+        print(f"Peringatan: market Demo tidak bisa dimuat ({type(e).__name__}: {e}); universe tidak dibatasi.")
+        return tickers
+    tersaring = {k: v for k, v in tickers.items() if k in ada}
+    print(f"Universe dibatasi ke market Demo: {len(tersaring)} dari {len(tickers)} ticker.")
+    return tersaring
+
+
 def jalankan(ex=None):
     ex = ex or buat_exchange()
     wl = uni.muat_watchlist()
-    tickers = ambil_semua_ticker(ex)
+    tickers = batasi_ke_market_demo(ambil_semua_ticker(ex))
     rwa = ambil_basis_rwa()
     kandidat, dibuang = saring_likuid(tickers, wl, rwa)
     print(

@@ -685,7 +685,8 @@ def _alasan_pending_basi(pos: dict[str, Any], candle: dict) -> str | None:
     level = [g["harga"] for g in pos.get("titik_grid", []) if g.get("status") == "pending"]
     if atr_val > 0 and level:
         terdekat = min(level, key=lambda h: abs(candle["c"] - h))
-        if abs(candle["c"] - terdekat) >= config.PENDING_CANCEL_ATR * atr_val:
+        batas_atr = max(config.PENDING_CANCEL_ATR, config.NEAR_ATR_MULT + 1.0)  # harus di luar jangkauan pembuatan grid
+        if abs(candle["c"] - terdekat) >= batas_atr * atr_val:
             return "harga_menjauh"
     return None
 

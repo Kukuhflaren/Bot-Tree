@@ -37,6 +37,8 @@ def refresh_sinyal(jumlah: int = 8) -> bool:
 
     Mengembalikan True jika sukses. Gagal (no key / error) tidak menghentikan scanner.
     """
+    if not config.AI_ENABLED:
+        return True   # USE_AI=off: sinyal murni formula (signal_engine), tidak perlu penilai_ai
     print(f"[{_waktu()}] Refresh sinyal (penilai_ai --jumlah {jumlah})...")
     try:
         r = subprocess.run(

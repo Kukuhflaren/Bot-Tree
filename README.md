@@ -1,4 +1,4 @@
-# Bot-Tree
+9# Bot-Tree
 
 Bot sinyal dan eksperimen trading futures USDT Bitget UTA. Strategi utama: **Trend Grid Sederhana** — long/short grid saat tren jelas (bullish/bearish), mode **netral** (range trade) saat sideways dengan range cukup lebar; grid berupa deret aritmatika otomatis berbasis ATR, satu SL untuk seluruh grid, dan filter Net RR setelah fee.
 
@@ -100,24 +100,6 @@ cp env.example .env
 nano .env
 termux-wake-lock
 script -f log_sesi.txt
-
-# 1. Pastikan gate baru sudah aktif
-python signal_engine.py
-
-# 2. Cek tidak ada lagi gate "macd", "trend_30m", "near_sr", "vwap"
-python -c "import json; s=json.load(open('signal.json')); print(s.get('rejection_counts'))"
-
-# 3. Cek kelayakan dan risk ATR
-python cek_risk_universe.py
-python cek_kelayakan.py
-
-# 4. Jalankan paper satu siklus
-python paper.py
-
-# 5. Baru jalankan loop penuh
-./loop_otomatis.sh
-
-done 
 exit
 ```
 
@@ -127,9 +109,26 @@ Verifikasi:
 python -c "import ccxt, requests, dotenv; print('dependensi OK')"
 ```
 
-## Konfigurasi `.env` (strategi baru)
+Urutan Uji Demo:
+```bash
+python cek_koneksi.py
+python penyaringan.py
+python cek_risk_universe.py
+python signal_engine.py
+python paper.py --status   
+# kalau ada orderan paper rm state.json
+# kalau ada orderan demo cek bitget dan python reset_demo_data.py --confirm RESET_DEMO_BERSIH
 
-Salin dari `env.example`. Parameter penting:
+python cek_demo_siap.py
+python uji_demo_unified.py --days 14 --interval 300 --send-demo --refresh
+```
+
+
+## Konfigurasi `config.py` (strategi baru)
+
+## API Key data `env.example`. 
+
+Parameter penting:
 
 | Kelompok | Variabel | Default |
 |---|---|---|

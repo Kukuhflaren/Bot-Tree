@@ -1,8 +1,40 @@
 {
-  "active": {},
+  "active": {
+    "bt-071806deda3143dbbc": {
+      "timestamp": "2026-11-29T02:52:13.617419+00:00",
+      "symbol": "BCH/USDT:USDT",
+      "direction": "LONG",
+      "entry": 211.95,
+      "sl": 211.29,
+      "tp": 214.04,
+      "notional": 8.478,
+      "candle_timeframe": "5m",
+      "client_oid": "bt-071806deda3143dbbc",
+      "order_observed": false,
+      "submission_uncertain": true,
+      "execution_guard": {
+        "best_bid": 212.43,
+        "best_ask": 212.54,
+        "mid": 212.485,
+        "spread_bps": 5.176836011953089,
+        "bid_depth_usdt": 998249.4208000001,
+        "ask_depth_usdt": 1122125.3709,
+        "buy_vwap": 212.54,
+        "sell_vwap": 212.43,
+        "estimated_round_trip_book_cost_bps": 5.176836011953089,
+        "funding_rate": -5.2e-05,
+        "funding_cost_bps": 0.325,
+        "gross_reward_bps": 98.6081623024293,
+        "entry_fee_bps": 6.0,
+        "exit_fee_bps": 6.0,
+        "estimated_net_bps": 81.10632629047622,
+        "minimum_net_bps": 15.0
+      }
+    }
+  },
   "started": "2026-11-29T01:44:15.960261+00:00",
-  "send_attempts": 0,
+  "send_attempts": 5,
   "opened_orders": 0,
-  "cycle_started_at": null,
-  "pipeline_ready": false
+  "cycle_started_at": "2026-11-29T02:52:10.778631+00:00",
+  "pipeline_ready": true
 }

@@ -1,55 +1,166 @@
-Script started on 2026-11-29 08:38:11+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="119" LINES="42"]
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python cek_koneksi.py
-[?2004lMode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
-Data publik OK. BTC terakhir: 59159.2
+Script started on 2026-11-29 09:14:31+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="119" LINES="42"]
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m termux-wake-lock
+[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m py[K[K[K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m git show a4b14f8:uji_demo_unified.py > uji-demo_unified.py
+[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python apll[K[Kply_dmeo[K[K[Kemo_fix.py
+[?2004lSudah ter-patch.
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m g[Kno[Kano confif[Kg.py
+[?2004l[?2004h[?1049h[22;0;0t[1;42r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[40;53H(B[0;7m[ Reading... ](B[m[40;51H(B[0;7m[ Read 221 lines ](B[m[H(B[0;7m  GNU nano 9.3                                           config.py                                                     [1;118H(B[m[41d(B[0;7m^G(B[m Help[41;18H(B[0;7m^O(B[m Write Out     (B[0;7m^F(B[m Where Is[52G(B[0;7m^K(B[m Cut[41;69H(B[0;7m^T(B[m Execute[86G(B[0;7m^C(B[m Location[103G(B[0;7mM-U(B[m Undo[42d(B[0;7m^X(B[m Exit[42;18H(B[0;7m^R(B[m Read File     (B[0;7m^\(B[m Replace[52G(B[0;7m^U(B[m Paste[42;69H(B[0;7m^J(B[m Justify[86G(B[0;7m^/(B[m Go To Line    (B[0;7mM-E(B[m Redo[2d(B[0;1m[32m"""Pusat pengaturan Bot-Tree. SEMUA pengaturan trading dibaca dari file .env.[4dCara mengubah pengaturan: edit .env saja (tidak perlu menyentuh kode).[5dNilai di bawah ini hanya DEFAULT bila sebuah key tidak ada di .env.[6dRahasia (API key, passphrase, token) juga hanya dari .env, tidak pernah ada di kode.[8dLihat nilai aktif:  python config.py[9d"""[10d[36mimport[39m(B[m os[11d(B[0;1m[36mimport[39m(B[m sys[13d(B[0;1m[36mfrom[39m(B[m dotenv (B[0;1m[36mimport[39m(B[m load_dotenv[15dload_dotenv() (B[0;1m[31m # membaca file .env di folder yang sama[18d[36mdef[34m _siapkan_konsol[39m(B[m() -> (B[0;1m[35mNone[39m(B[m:[19;5H(B[0;1m[32m"""Windows memakai cp1252 saat stdout di-pipe. UTF-8 mencegah UnicodeEncodeError pada log."""[20;5H[36mfor[39m(B[m stream (B[0;1m[36min[39m(B[m (sys.stdout, sys.stderr):[21;9Hreconfigure = getattr(stream, (B[0;1m[32m"reconfigure"[39m(B[m, (B[0;1m[35mNone[39m(B[m)[22;9H(B[0;1m[36mif[39m(B[m reconfigure (B[0;1m[36mis[39m(B[m (B[0;1m[35mNone[39m(B[m:[23;13H(B[0;1m[36mcontinue[24;9Htry[39m(B[m:[25dreconfigure(encoding=(B[0;1m[32m"utf-8"[39m(B[m, errors=(B[0;1m[32m"replace"[39m(B[m)[26;9H(B[0;1m[36mexcept[39m(B[m Exception:[27;13H(B[0;1m[36mcontinue[30d[39m(B[m_siapkan_konsol()[33d(B[0;1m[31m# ---------------------------------------------------------------- helper[34d[36mdef[34m _f[39m(B[m(nama, default):[35;5H(B[0;1m[32m"""Baca angka desimal. Kosong/hilang -> default. Bukan angka -> berhenti dengan pesan jelas."""[36;5H[39m(B[mv = os.getenv(nama, (B[0;1m[32m""[39m(B[m).strip()[37;5H(B[0;1m[36mif[39m(B[m v == (B[0;1m[32m""[39m(B[m:[38;9H(B[0;1m[36mreturn[39m(B[m float(default)[39;5H(B[0;1m[36mtry[39m(B[m:[2d[?12l[?25h[?25l[?12l[?25h[3d[?25l[?12l[?25h[4d[?25l[?12l[?25h[6d[?25l[?12l[?25h[7d[?25l[?12l[?25h[8d[?25l[?12l[?25h[9d[?25l[?12l[?25h[10d[?25l[?12l[?25h[11d[?25l[?12l[?25h[12d[?25l[?12l[?25h[13d[?25l[?12l[?25h[14d[?25l[?12l[?25h[15d[?25l[?12l[?25h[18d[?25l[?12l[?25h[20d[?25l[?12l[?25h[21d[?25l[40d[K[?12l[?25h[22d[?25l[?12l[?25h[23d[?25l[?12l[?25h[24d[?25l[?12l[?25h[25d[?25l[?12l[?25h[28d[?25l[?12l[?25h[30d[?25l[?12l[?25h[32d[?25l[?12l[?25h[33d[?25l[?12l[?25h[34d[?25l[?12l[?25h[35d[?25l[?12l[?25h[36d[?25l[?12l[?25h[37d[?25l[?12l[?25h[39d[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;9H(B[0;1m[36mreturn[39m(B[m float(v)[39;5H(B[0;1m[36mexcept[39m(B[m ValueError:[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;9H(B[0;1m[36mraise[39m(B[m SystemExit(f(B[0;1m[32m"Nilai {nama} di .env bukan angka: {v!r}"[39m(B[m)[39d[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1H(B[0;1m[36mdef[34m _i[39m(B[m(nama, default):[39;5H(B[0;1m[32m"""Baca bilangan bulat (menerima '3' maupun '3.0')."""[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5H(B[0;1m[36mreturn[39m(B[m int(_f(nama, default))[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1H(B[0;1m[36mdef[34m _s[39m(B[m(nama, default=(B[0;1m[32m""[39m(B[m):[39;5H(B[0;1m[36mreturn[39m(B[m os.getenv(nama, default).strip()[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1H(B[0;1m[36mdef[34m _onoff[39m(B[m(nama, default=(B[0;1m[32m"off"[39m(B[m):[39;5H(B[0;1m[36mreturn[39m(B[m _s(nama, default).lower() == (B[0;1m[32m"on"[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# ---------------------------------------------------------------- mode[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# Mode: paper (simulasi lokal) | demo (akun demo Bitget) | live (uang asli)[39m(B[m[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HMODE = _s((B[0;1m[32m"MODE"[39m(B[m, (B[0;1m[32m"paper"[39m(B[m).lower()[39d(B[0;1m[36mif[39m(B[m MODE (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"paper"[39m(B[m, (B[0;1m[32m"demo"[39m(B[m, (B[0;1m[32m"live"[39m(B[m):[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"MODE di .env harus paper, demo, atau live."[39m(B[m)[39d(B[0;1m[36mif[39m(B[m MODE == (B[0;1m[32m"live"[39m(B[m (B[0;1m[36mand[39m(B[m os.getenv((B[0;1m[32m"LIVE_CONFIRM"[39m(B[m, (B[0;1m[32m""[39m(B[m) != (B[0;1m[32m"SAYA_PAHAM_RISIKONYA"[39m(B[m:[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"MODE=live butuh LIVE_CONFIRM=SAYA_PAHAM_RISIKONYA di .env."[39m(B[m)[39d[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HCANDLE_TIMEFRAME = _s((B[0;1m[32m"CANDLE_TIMEFRAME"[39m(B[m, (B[0;1m[32m"5m"[39m(B[m).lower()[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1H(B[0;1m[36mif[39m(B[m CANDLE_TIMEFRAME (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"5m"[39m(B[m, (B[0;1m[32m"15m"[39m(B[m, (B[0;1m[32m"30m"[39m(B[m):[39;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"CANDLE_TIMEFRAME di .env harus 5m, 15m, atau 30m."[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HCANDLE_LIMIT = _i((B[0;1m[32m"CANDLE_LIMIT"[39m(B[m, 300)[39;48H(B[0;1m[31m # jumlah candle yang diambil per token[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# ---------------------------------------------------------------- demo / paper[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_API = _onoff((B[0;1m[32m"DEMO_API"[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d[3S[1;42r[37;1HDEMO_CONFIRM = _s((B[0;1m[32m"DEMO_CONFIRM"[39m(B[m)[38dDEMO_LOOP_EXECUTION_VERIFIED = _onoff((B[0;1m[32m"DEMO_LOOP_EXECUTION_VERIFIED"[39m(B[m)[39dDEMO_MAKER_FEE_BPS = _f((B[0;1m[32m"DEMO_MAKER_FEE_BPS"[39m(B[m, 6)[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HDEMO_TAKER_FEE_BPS = _f((B[0;1m[32m"DEMO_TAKER_FEE_BPS"[39m(B[m, 6)[39dDEMO_MIN_NET_BPS = _f((B[0;1m[32m"DEMO_MIN_NET_BPS"[39m(B[m, 15)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_MAX_SPREAD_BPS = _f((B[0;1m[32m"DEMO_MAX_SPREAD_BPS"[39m(B[m, 10)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_MIN_BOOK_DEPTH_MULTIPLE = _f((B[0;1m[32m"DEMO_MIN_BOOK_DEPTH_MULTIPLE"[39m(B[m, 5)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_MAX_HOLD_HOURS = _f((B[0;1m[32m"DEMO_MAX_HOLD_HOURS"[39m(B[m, 5)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_BOOK_MAX_AGE_SECONDS = _f((B[0;1m[32m"DEMO_BOOK_MAX_AGE_SECONDS"[39m(B[m, 3)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_BOOK_FUTURE_TOLERANCE_SECONDS = _f((B[0;1m[32m"DEMO_BOOK_FUTURE_TOLERANCE_SECONDS"[39m(B[m, 2) (B[0;1m[31m # toleransi selisih jam: timestamp o[39m(B[0;7m>[39;1H(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HPAPER_FILL_THROUGH_BPS = _f((B[0;1m[32m"PAPER_FILL_THROUGH_BPS"[39m(B[m, 1)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HPAPER_FILL_PARTICIPATION_PCT = _f((B[0;1m[32m"PAPER_FILL_PARTICIPATION_PCT"[39m(B[m, 1)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HPAPER_SLIPPAGE_SL = _onoff((B[0;1m[32m"PAPER_SLIPPAGE_SL"[39m(B[m, (B[0;1m[32m"on"[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HPAPER_SLIPPAGE_LIMIT_GAP = _onoff((B[0;1m[32m"PAPER_SLIPPAGE_LIMIT_GAP"[39m(B[m, (B[0;1m[32m"on"[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# ---------------------------------------------------------------- Bitget[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HBITGET_API_KEY = os.getenv((B[0;1m[32m"BITGET_API_KEY"[39m(B[m, (B[0;1m[32m""[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HBITGET_SECRET_KEY = os.getenv((B[0;1m[32m"BITGET_SECRET_KEY"[39m(B[m, (B[0;1m[32m""[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HBITGET_PASSPHRASE = os.getenv((B[0;1m[32m"BITGET_PASSPHRASE"[39m(B[m, (B[0;1m[32m""[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d[3S[1;42r[37;1HBITGET_UTA = _s((B[0;1m[32m"BITGET_UTA"[39m(B[m, (B[0;1m[32m"on"[39m(B[m).lower() != (B[0;1m[32m"off"[39d[31m# ---------------------------------------------------------------- AI (opsional)[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HAI_PROVIDER = _s((B[0;1m[32m"AI_PROVIDER"[39m(B[m, (B[0;1m[32m"gemini"[39m(B[m).lower()[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HAI_ENABLED = _onoff((B[0;1m[32m"USE_AI"[39m(B[m)[39dAI_KEYS = {[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5H(B[0;1m[32m"gemini"[39m(B[m: os.getenv((B[0;1m[32m"GEMINI_API_KEY"[39m(B[m, (B[0;1m[32m""[39m(B[m),[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;5H(B[0;1m[32m"claude"[39m(B[m: os.getenv((B[0;1m[32m"ANTHROPIC_API_KEY"[39m(B[m, (B[0;1m[32m""[39m(B[m),[39;5H(B[0;1m[32m"grok"[39m(B[m: os.getenv((B[0;1m[32m"XAI_API_KEY"[39m(B[m, (B[0;1m[32m""[39m(B[m),[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5H(B[0;1m[32m"gpt"[39m(B[m: os.getenv((B[0;1m[32m"OPENAI_API_KEY"[39m(B[m, (B[0;1m[32m""[39m(B[m),[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H}[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HAI_MODEL = _s((B[0;1m[32m"AI_MODEL"[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HAI_MODEL_CARI = _s((B[0;1m[32m"AI_MODEL_CARI"[39m(B[m)[39dAI_MAX_CALLS_PER_DAY = _i((B[0;1m[32m"AI_MAX_CALLS_PER_DAY"[39m(B[m, 24)[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HAI_MAX_TOKENS_PER_HARI = _i((B[0;1m[32m"AI_MAX_TOKENS_PER_HARI"[39m(B[m, 30000)[39d[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# ---------------------------------------------------------------- Modal & Risk[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HMODAL_DEMO_USDT = _f((B[0;1m[32m"MODAL_DEMO_USDT"[39m(B[m, 40)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HMODAL_LIVE_USDT = _f((B[0;1m[32m"MODAL_LIVE_USDT"[39m(B[m, 40)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HMODAL_USDT = MODAL_LIVE_USDT (B[0;1m[36mif[39m(B[m MODE == (B[0;1m[32m"live"[39m(B[m (B[0;1m[36melse[39m(B[m MODAL_DEMO_USDT[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HLEVERAGE = _f((B[0;1m[32m"LEVERAGE"[39m(B[m, 10)[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HRISK_PER_SETUP_PCT = _f((B[0;1m[32m"RISK_PER_SETUP_PCT"[39m(B[m, 2.5)[39d[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# ---------------------------------------------------------------- Strategi Trend Grid Sederhana[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HEMA_FAST = _i((B[0;1m[32m"EMA_FAST"[39m(B[m, 9)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HEMA_SLOW = _i((B[0;1m[32m"EMA_SLOW"[39m(B[m, 21)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HATR_PERIOD = _i((B[0;1m[32m"ATR_PERIOD"[39m(B[m, 14)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HADX_PERIOD = _i((B[0;1m[32m"ADX_PERIOD"[39m(B[m, 14)[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HSTRUCT_PIVOT_W = _i((B[0;1m[32m"STRUCT_PIVOT_W"[39m(B[m, 4)[39d[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HADX_TREND_MIN = _f((B[0;1m[32m"ADX_TREND_MIN"[39m(B[m, 20)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HADX_SIDEWAYS_MAX = _f((B[0;1m[32m"ADX_SIDEWAYS_MAX"[39m(B[m, 20)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HRANGE_MIN_ATR = _f((B[0;1m[32m"RANGE_MIN_ATR"[39m(B[m, 2.0)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HEXTREME_BODY_ATR = _f((B[0;1m[32m"EXTREME_BODY_ATR"[39m(B[m, 2.5)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HSIDEWAYS_ENABLED = _onoff((B[0;1m[32m"SIDEWAYS_ENABLED"[39m(B[m, (B[0;1m[32m"on"[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HSIDEWAYS_LOOKBACK = _i((B[0;1m[32m"SIDEWAYS_LOOKBACK"[39m(B[m, 60)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HSIDEWAYS_RANGE_MIN_ATR = _f((B[0;1m[32m"SIDEWAYS_RANGE_MIN_ATR"[39m(B[m, 3.0)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HSIDEWAYS_MIN_SWINGS = _i((B[0;1m[32m"SIDEWAYS_MIN_SWINGS"[39m(B[m, 2)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HSIDEWAYS_TP = _s((B[0;1m[32m"SIDEWAYS_TP"[39m(B[m, (B[0;1m[32m"mid"[39m(B[m).lower()[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[36mif[39m(B[m SIDEWAYS_TP (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"mid"[39m(B[m, (B[0;1m[32m"batas"[39m(B[m):[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"SIDEWAYS_TP di .env harus mid atau batas."[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HGRID_SPACING_ATR = _f((B[0;1m[32m"GRID_SPACING_ATR"[39m(B[m, 0.5)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HGRID_MAX_LEVELS = _i((B[0;1m[32m"GRID_MAX_LEVELS"[39m(B[m, 8)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HNEAR_ATR_MULT = _f((B[0;1m[32m"NEAR_ATR_MULT"[39m(B[m, 3.0)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HSL_BUFFER_ATR = _f((B[0;1m[32m"SL_BUFFER_ATR"[39m(B[m, 0.4)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HTP_FRACTION_PER_LEVEL = _f((B[0;1m[32m"TP_FRACTION_PER_LEVEL"[39m(B[m, 1.0)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HFEE_ROUNDTRIP_PCT = _f((B[0;1m[32m"FEE_ROUNDTRIP_PCT"[39m(B[m, 0.12)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HRR_MIN = _f((B[0;1m[32m"RR_MIN"[39m(B[m, 1.0)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HRISK_ATR_MIN = _f((B[0;1m[32m"RISK_ATR_MIN"[39m(B[m, 1.0)[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HRISK_ATR_MAX = _f((B[0;1m[32m"RISK_ATR_MAX"[39m(B[m, 2.5)[39d[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# ---------------------------------------------------------------- Kompatibilitas lama[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HTP_PERCENT = _f((B[0;1m[32m"TP_PERCENT"[39m(B[m, 0.25)[?25l[?12l[?25h[37d[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[29d[?25l[?12l[?25h[30d[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[27d[?25l[?12l[?25h[28d[?25l[?12l[?25hG[?25l[?12l[?25hR[?25l[?12l[?25hI[?25l[?12l[?25hD[?25l[?12l[?25h_[?25l[?12l[?25hM[?25l[?12l[?25hA[?25l[?12l[?25hX[?25l[?12l[?25h_[?25l[?12l[?25hL[?25l[?12l[?25hE[?25l[?12l[?25hV[?25l[?12l[?25hE[?25l[?12l[?25hL[?25l[?12l[?25hS[?25l[?12l[?25h [?25l[?12l[?25h=[?25l[?12l[?25h [?25l[?12l[?25h_[?25l[?12l[?25hi[?25l[?12l[?25h([?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h[C[?25l[?12l[?25h,[?25l[?12l[?25h [?25l[?12l[?25h8[?25l[1;110H(B[0;7mModified(B[m[?12l[?25h[28;41H)[K[?25l[?12l[?25h2)[?25l[?12l[?25h0)[?25l[?12l[?25h[?25l[?12l[?25h0)[K[?25l[?12l[?25h0)[K[?25l[?12l[?25h0[?25l[?12l[?25h)[K[?25l[?12l[?25h )[?25l[?12l[?25h8)[?25l[?12l[?25h[29d[?25l[?12l[?25h[30d[?25l[?12l[?25h[31;42H[?25l[?12l[?25h[32d[?25l[?12l[?25h[33;42H[?25l[?12l[?25h[34;27H[?25l[?12l[?25h[35;39H[?25l[?12l[?25h[36d[?25l[?12l[?25h[37d[?25l[?12l[?25h[38;42H[?25l[?12l[?25h[39;36H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HSL_POINTS = _f((B[0;1m[32m"SL_POINTS"[39m(B[m, 0)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HTP_MODE = _s((B[0;1m[32m"TP_MODE"[39m(B[m, (B[0;1m[32m"struktur"[39m(B[m).lower()[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[36mif[39m(B[m TP_MODE (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"sr_lawan"[39m(B[m, (B[0;1m[32m"struktur"[39m(B[m, (B[0;1m[32m"persen"[39m(B[m):[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"TP_MODE di .env harus sr_lawan, struktur, atau persen."[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HTP_METHOD = _s((B[0;1m[32m"TP_METHOD"[39m(B[m, (B[0;1m[32m"sr"[39m(B[m).lower()[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1H(B[0;1m[36mif[39m(B[m TP_METHOD (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"sr"[39m(B[m, (B[0;1m[32m"atr"[39m(B[m):[39;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"TP_METHOD di .env harus sr atau atr."[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HTP_ATR_PERCENT = _f((B[0;1m[32m"TP_ATR_PERCENT"[39m(B[m, 100)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HSL_METHOD = _s((B[0;1m[32m"SL_METHOD"[39m(B[m, (B[0;1m[32m"atr"[39m(B[m).lower()[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[36mif[39m(B[m SL_METHOD (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"sr"[39m(B[m, (B[0;1m[32m"atr"[39m(B[m):[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"SL_METHOD di .env harus sr atau atr."[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HSL_ATR_PERCENT = _f((B[0;1m[32m"SL_ATR_PERCENT"[39m(B[m, 35)[39dSCORE_MIN = _f((B[0;1m[32m"SCORE_MIN"[39m(B[m, 35)[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HNEAR_SR_PERCENT = _f((B[0;1m[32m"NEAR_SR_PERCENT"[39m(B[m, 0.5)[39dNEAR_MODE = _s((B[0;1m[32m"NEAR_MODE"[39m(B[m, (B[0;1m[32m"atr"[39m(B[m).lower()[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[36mif[39m(B[m NEAR_MODE (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"atr"[39m(B[m, (B[0;1m[32m"persen"[39m(B[m):[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"NEAR_MODE di .env harus atr atau persen."[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# ---------------------------------------------------------------- Pengaman[39;42H[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HMAX_DAILY_LOSS_USDT = _f((B[0;1m[32m"MAX_DAILY_LOSS_USDT"[39m(B[m, 2)[39;42H[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HMAX_OPEN_TOKENS = _i((B[0;1m[32m"MAX_OPEN_TOKENS"[39m(B[m, 1)[39dDRY_RUN = _s((B[0;1m[32m"DRY_RUN"[39m(B[m, (B[0;1m[32m"on"[39m(B[m).lower() != (B[0;1m[32m"off"[42G[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HMAX_CONSECUTIVE_LOSSES = _i((B[0;1m[32m"MAX_CONSECUTIVE_LOSSES"[39m(B[m, 3)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HKILL_SWITCH = _onoff((B[0;1m[32m"KILL_SWITCH"[39m(B[m)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HMAX_HOLD_HOURS = _f((B[0;1m[32m"MAX_HOLD_HOURS"[39m(B[m, 5)[39;49H(B[0;1m[31m # posisi yang SUDAH terisi ditutup paksa setelah ini (jam)[39;42H[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HPENDING_TTL_MINUTES = _f((B[0;1m[32m"PENDING_TTL_MINUTES"[39m(B[m, 60)[58G(B[0;1m[31m # limit yang BELUM terisi dibatalkan setelah ini (menit)[39;42H[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HPENDING_CANCEL_ATR = _f((B[0;1m[32m"PENDING_CANCEL_ATR"[39m(B[m, 5.0)[58G(B[0;1m[31m # limit dibatalkan bila harga menjauh sejauh ini x ATR dari [39m(B[0;7m>[39;42H(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_GHOST_GRACE_SECONDS = _f((B[0;1m[32m"DEMO_GHOST_GRACE_SECONDS"[39m(B[m, 180) (B[0;1m[31m # entri Demo tanpa bukti di exchange dibersihkan setel[39m(B[0;7m>[39;42H(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_SIGNAL_TRY = _i((B[0;1m[32m"DEMO_SIGNAL_TRY"[39m(B[m, 5)[39;58H(B[0;1m[31m # jumlah sinyal teratas (yang ada di market Demo) yang dicob[39m(B[0;7m>[39;42H(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_UNIVERSE_ONLY = _onoff((B[0;1m[32m"DEMO_UNIVERSE_ONLY"[39m(B[m, (B[0;1m[32m"on"[39m(B[m)  (B[0;1m[31m # MODE=demo: universe hanya token yang ada di market Demo Bi[39m(B[0;7m>[39;42H(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# Auto-bump notional: max(risk_notional, min_bursa x DEMO_NOTIONAL_MIN_MULT)[39;42H[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# Cap keras: tidak boleh melebihi DEMO_NOTIONAL_CAP_PCT% dari (modal x leverage)[39;42H[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_NOTIONAL_MIN_MULT = _f((B[0;1m[32m"DEMO_NOTIONAL_MIN_MULT"[39m(B[m, 1.2)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HDEMO_NOTIONAL_CAP_PCT = _f((B[0;1m[32m"DEMO_NOTIONAL_CAP_PCT"[39m(B[m, 50)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[31m# ---------------------------------------------------------------- Penyaring / universe[39;42H[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HPENYARING_VOL_MIN_USDT = _f((B[0;1m[32m"PENYARING_VOL_MIN_USDT"[39m(B[m, 1_000_000)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HPENYARING_TOP_VOLUME = _i((B[0;1m[32m"PENYARING_TOP_VOLUME"[39m(B[m, 100)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HJUMLAH_PER_SISI = _i((B[0;1m[32m"JUMLAH_PER_SISI"[39m(B[m, 20)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HUBAH_MAKS_SKOR = _f((B[0;1m[32m"UBAH_MAKS_SKOR"[39m(B[m, 20)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HUBAH_IDEAL_SKOR = _f((B[0;1m[32m"UBAH_IDEAL_SKOR"[39m(B[m, 4)[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HEXCLUDE_RWA = _s((B[0;1m[32m"EXCLUDE_RWA"[39m(B[m, (B[0;1m[32m"on"[39m(B[m).lower() != (B[0;1m[32m"off"[39;42H[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HWATCHLIST_MODE = _s((B[0;1m[32m"WATCHLIST_MODE"[39m(B[m, (B[0;1m[32m"prefer"[39m(B[m).lower()[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[36mif[39m(B[m WATCHLIST_MODE (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"off"[39m(B[m, (B[0;1m[32m"prefer"[39m(B[m, (B[0;1m[32m"only"[39m(B[m):[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"WATCHLIST_MODE di .env harus off, prefer, atau only."[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HWATCHLIST_FILE = _s((B[0;1m[32m"WATCHLIST_FILE"[39m(B[m, (B[0;1m[32m"watchlist.json"[39m(B[m)[39;42H[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[35d[?25l[?12l[?25h[33d[?25l[?12l[?25h[31d[?25l[?12l[?25h[29d[?25l[?12l[?25h[27d[?25l[?12l[?25h[25d[?25l[?12l[?25h[22d[?25l[?12l[?25h[20d[?25l[?12l[?25h[A[?25l[?12l[?25h[17;36H[?25l[?12l[?25h[15;42H[?25l[?12l[?25h[13d[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[10;42H[?25l[?12l[?25h[A[?25l[?12l[?25h[Aer([?25l[?12l[?25h[6;32H[?25l[?12l[?25h[5;42H[?25l[?12l[?25h[A[?25l[?12l[?25h[3;35H[?25l[?12l[?25h[2;42H[?25l[?12l[?25h7[2;39r8M[1;42r[2;1HTP_ATR_PERCENT = _f((B[0;1m[32m"TP_ATR_PERCENT"[39m(B[m, 100)[?25l[?12l[?25h7[2;39r8M[1;42r[2;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"TP_METHOD di .env harus sr atau atr."[39m(B[m)[2;42H[?25l[?12l[?25h7[2;39r8M[1;42r[2;1H(B[0;1m[36mif[39m(B[m TP_METHOD (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"sr"[39m(B[m, (B[0;1m[32m"atr"[39m(B[m):[?25l[?12l[?25h7[2;39r8M[1;42r[2;1HTP_METHOD = _s((B[0;1m[32m"TP_METHOD"[39m(B[m, (B[0;1m[32m"sr"[39m(B[m).lower()[?25l[?12l[?25h7[2;39r8M[1;42r[2;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"TP_MODE di .env harus sr_lawan, struktur, atau persen."[39m(B[m)[2;42H[?25l[?12l[?25h7[2;39r8M[1;42r[2;1H(B[0;1m[36mif[39m(B[m TP_MODE (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"sr_lawan"[39m(B[m, (B[0;1m[32m"struktur"[39m(B[m, (B[0;1m[32m"persen"[39m(B[m):[2;42H[?25l[?12l[?25h[3d[?25l[?12l[?25h[5;35H[?25l[?12l[?25h[7;42H[?25l[?12l[?25h[8d[?25l[?12l[?25h[10d[?25l[?12l[?25h[11d[?25l[?12l[?25h[12;32H[?25l[?12l[?25h[16;42H[?25l[?12l[?25h[18d[?25l[?12l[?25h[19d[?25l[?12l[?25h[21d[?25l[?12l[?25h[22d[?25l[?12l[?25h[24d[?25l[?12l[?25h[25d[?25l[?12l[?25h[27d[?25l[?12l[?25h[29d[?25l[?12l[?25h[31d[?25l[?12l[?25h[32d[?25l[?12l[?25h[33d[?25l[?12l[?25h[34d[?25l[?12l[?25h[35;42H[?25l[?12l[?25h[36d[?25l[?12l[?25h[37d[?25l[?12l[?25h[38d[?25l[?12l[?25h[39d[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HUBAH_IDEAL_SKOR = _f((B[0;1m[32m"UBAH_IDEAL_SKOR"[39m(B[m, 4)[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1HEXCLUDE_RWA = _s((B[0;1m[32m"EXCLUDE_RWA"[39m(B[m, (B[0;1m[32m"on"[39m(B[m).lower() != (B[0;1m[32m"off"[39d[39m(B[mWATCHLIST_MODE = _s((B[0;1m[32m"WATCHLIST_MODE"[39m(B[m, (B[0;1m[32m"prefer"[39m(B[m).lower()[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H(B[0;1m[36mif[39m(B[m WATCHLIST_MODE (B[0;1m[36mnot[39m(B[m (B[0;1m[36min[39m(B[m ((B[0;1m[32m"off"[39m(B[m, (B[0;1m[32m"prefer"[39m(B[m, (B[0;1m[32m"only"[39m(B[m):[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5H(B[0;1m[36mraise[39m(B[m SystemExit((B[0;1m[32m"WATCHLIST_MODE di .env harus off, prefer, atau only."[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1HWATCHLIST_FILE = _s((B[0;1m[32m"WATCHLIST_FILE"[39m(B[m, (B[0;1m[32m"watchlist.json"[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d[3S[1;42r[38;1H_raw_bl = os.getenv((B[0;1m[32m"TOKEN_BLACKLIST"[39m(B[m, (B[0;1m[32m""[39m(B[m)[39dTOKEN_BLACKLIST = [x.strip().upper() (B[0;1m[36mfor[39m(B[m x (B[0;1m[36min[39m(B[m _raw_bl.split((B[0;1m[32m","[39m(B[m) (B[0;1m[36mif[39m(B[m x.strip()][39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[39;1H(B[0;1m[31m# ---------------------------------------------------------------- ringkasan: python config.py[39;42H[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H_RAHASIA = ((B[0;1m[32m"BITGET_API_KEY"[39m(B[m, (B[0;1m[32m"BITGET_SECRET_KEY"[39m(B[m, (B[0;1m[32m"BITGET_PASSPHRASE"[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;1H[?25l[?12l[?25h7[2;40r8[40d[2S[1;42r[38;1H(B[0;1m[36mdef[34m ringkasan[39m(B[m() -> (B[0;1m[35mNone[39m(B[m:[39;5H(B[0;1m[32m"""Cetak pengaturan aktif. Rahasia hanya ditampilkan terisi / kosong."""[39;42H[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5Hprint(f(B[0;1m[32m"Mode={MODE} | Timeframe={CANDLE_TIMEFRAME} | DRY_RUN={DRY_RUN}"[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5Hprint(f(B[0;1m[32m"Grid: jarak={GRID_SPACING_ATR}xATR (otomatis, maks {GRID_MAX_LEVELS} level, dalam {NEAR_ATR_MULT}xATR dari[39m(B[0;7m>[39;42H(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5Hprint(f(B[0;1m[32m"SL={SL_BUFFER_ATR}xATR | RR net min={RR_MIN} | risk ATR [{RISK_ATR_MIN}, {RISK_ATR_MAX}] | fee={FEE_ROUNDT[39m(B[0;7m>[39;42H(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5Hprint(f(B[0;1m[32m"Tren: ADX>={ADX_TREND_MIN}, EMA {EMA_FAST}/{EMA_SLOW} | Sideways: {'ON' if SIDEWAYS_ENABLED else 'OFF'} "[39;42H[39m(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;11Hf(B[0;1m[32m"(ADX<{ADX_SIDEWAYS_MAX}, range>={SIDEWAYS_RANGE_MIN_ATR}xATR, TP={SIDEWAYS_TP})"[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5Hprint(f(B[0;1m[32m"Modal={MODAL_USDT} USDT | leverage={LEVERAGE}x | risk/setup={RISK_PER_SETUP_PCT}% | hold maks={MAX_HOLD_HO[39m(B[0;7m>[39;42H(B[m[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;11Hf(B[0;1m[32m"limit pending kedaluwarsa={PENDING_TTL_MINUTES:g} menit"[39m(B[m)[39;42H[?25l[?12l[?25h7[2;40r8[40d
+[1;42r[39;5Hprint(f(B[0;1m[32m"Demo notional: min_mult={DEMO_NOTIONAL_MIN_MULT} | cap={DEMO_NOTIONAL_CAP_PCT}% modal×lev | try={DEMO_SIGN[39m(B[0;7m>[39;42H(B[m[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[34d[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[40;53H(B[0;7m[ Writing... ](B[m[1;110H(B[0;7m        (B[m[40;51H(B[0;7m[ Wrote 221 lines ](B[m[?12l[?25h[31;42H[?25l[1;110H(B[0;7mModified(B[m[?12l[?25h[31;42H(B[0;1m[32mxnya ditampilkan terisi / kosong."""[31;43H[39m(B[m[?25l[?12l[?25h[1P[?25l[40d(B[0;7mSave modified buffer?                                                                                                  [41;1H Y(B[m Yes[K[42d(B[0;7m N(B[m No  [42;17H(B[0;7m^C(B[m Cancel[K[40;23H[?12l[?25h[?25l[J[42d[?12l[?25h[42;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python apply_strip_paper.py
+[?2004lOK — uji_demo_unified.py sekarang Demo-murni (tanpa Paper/Phase 6).
+Jalankan: python uji_demo.py --once --send-demo --refresh
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [200~python uji_demo.py --days 14 --interval 300 --send-demo --refresh~[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[7mpython uji_demo.py --days 14 --interval 300 --send-demo --refresh[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython uji_demo.py --days 14 --interval 300 --send-demo --refresh
+[?2004l=== UJI TERPADU BOT-TREE ===
+Mode=demo | DRY_RUN=False | Candle=5m
+TP=struktur (HH/HL; sideways=mid) | SL=0.4xATR di luar HL/HH
+Mode: Demo murni (Paper/Phase 6 tidak dijalankan).
+Gate pengiriman Demo: LOLOS
+Pipeline cek_koneksi.py: OK
+Mode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
+Data publik OK. BTC terakhir: 59293.8
 Memakai lingkungan DEMO (wajib Demo API Key).
 Login API OK. Saldo (total, tidak nol): {'USDT': 50.0}
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m ce[K[Kpython cek[K[K[Kpenyaring [K.py
-[?2004lUniverse dibatasi ke market Demo: 41 dari 902 ticker.
-Total ticker: 41 | lolos saring: 31 | mode watchlist: prefer (3 simbol)
-Dibuang — blacklist: 0 | luar watchlist(only): 0 | saham/ETF/RWA: 0 | volume rendah: 9 | data kosong: 0
-
-BULLISH (5)
-  No Simbol                    Harga   Ubah24j  Vol24j(Juta)  RasioVol    Skor  W
-   1 SPCX/USDT:USDT           132.94     0.73%           2.9     0.08x   11.47  *
-   2 BCH/USDT:USDT            212.29     1.50%           2.0     0.64x   82.89   
-   3 SNDK/USDT:USDT             85.5     0.18%          14.3     0.13x   27.39   
-   4 SKHY/USDT:USDT           119.52     0.69%           4.7     0.08x   13.37   
-   5 KORU/USDT:USDT            6.082     0.74%           7.2     0.07x   13.22   
-
-BEARISH (20)
-  No Simbol                    Harga   Ubah24j  Vol24j(Juta)  RasioVol    Skor  W
-   1 BTC/USDT:USDT           59173.5    -1.66%        1326.1     0.44x  182.50  *
-   2 NVDA/USDT:USDT           148.22    -0.69%          34.2     0.18x   45.53  *
-   3 ETH/USDT:USDT           1639.54    -1.76%         569.7     0.51x  192.84   
-   4 SOL/USDT:USDT            70.318    -2.39%          75.7     0.53x  151.33   
-   5 PEPE/USDT:USDT       3.4045e-06    -4.77%          15.8     0.77x  141.44   
-   6 NEAR/USDT:USDT           2.9443    -3.42%          18.6     0.62x  141.04   
-   7 XRP/USDT:USDT            0.9373    -1.64%          53.2     0.51x  138.06   
-   8 HYPE/USDT:USDT            62.45    -2.85%          21.5     0.53x  123.74   
-   9 DOGE/USDT:USDT          0.05644    -2.61%           9.0     0.58x  113.62   
-  10 LINK/USDT:USDT            9.023    -3.80%           4.6     0.66x  109.59   
-  11 BNB/USDT:USDT            551.01    -0.93%           3.8     0.68x  107.27   
-  12 ADA/USDT:USDT            0.1448    -2.56%           6.6     0.59x  106.98   
-  13 LTC/USDT:USDT             43.98    -2.16%           2.3     0.72x   97.43   
-  14 SHIB/USDT:USDT        3.555e-06    -3.74%           2.2     0.68x   91.57   
-  15 UNI/USDT:USDT             4.673    -4.36%           4.1     0.56x   83.60   
-  16 AVAX/USDT:USDT             6.45    -2.85%           2.7     0.53x   75.73   
-  17 DOT/USDT:USDT             0.636    -4.50%           1.3     0.68x   66.25   
-  18 CRCL/USDT:USDT             49.1    -1.60%           5.5     0.24x   42.43   
-  19 COIN/USDT:USDT            107.1    -1.32%           3.3     0.24x   35.88   
-  20 MSTR/USDT:USDT            80.41    -2.38%           5.9     0.17x   29.87   
+Pipeline penyaring.py: OK
+   
+   8 HYPE/USDT:USDT           62.463    -3.06%          21.3     0.52x  122.02   
+   9 BNB/USDT:USDT            550.95    -0.86%           4.0     0.72x  116.10   
+  10 DOGE/USDT:USDT           0.0564    -2.61%           9.1     0.58x  114.35   
+  11 ADA/USDT:USDT            0.1444    -2.69%           6.7     0.60x  110.15   
+  12 LINK/USDT:USDT            9.029    -3.36%           4.6     0.66x  110.08   
+  13 LTC/USDT:USDT             43.82    -2.45%           2.3     0.72x   98.51   
+  14 SHIB/USDT:USDT        3.549e-06    -3.79%           2.2     0.68x   91.55   
+  15 UNI/USDT:USDT             4.669    -2.99%           4.0     0.55x   88.54   
+  16 AVAX/USDT:USDT            6.435    -3.03%           2.7     0.54x   77.26   
+  17 DOT/USDT:USDT             0.636    -4.36%           1.3     0.71x   72.43   
+  18 CRCL/USDT:USDT            49.18    -1.34%           5.4     0.24x   41.56   
+  19 COIN/USDT:USDT            107.2    -1.22%           3.3     0.24x   35.92   
+  20 MSTR/USDT:USDT            80.52    -2.15%           5.9     0.17x   29.80   
 
 Catatan: daftar kurang 15 dari target 40.
 
 Tersimpan di daftar_40.json
 Kolom W=* artinya token ada di watchlist (diprioritaskan).
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python cek_risk_universe.py
-[?2004l=== Cek Fondasi risk & universe ===
-
-1. Parameter risk
-  [OK] MAX_OPEN_TOKENS=1
-  [OK] RISK_PER_SETUP_PCT=2.5% modal
+Pipeline cek_risk_universe.py: OK
+RISK_PER_SETUP_PCT=2.5% modal
   [OK] RISK_ATR_MIN=1.0 | RISK_ATR_MAX=2.5
   [OK] RR_MIN=1.0 | Candle=5m
   [OK] TP=S/R | SL=35% ATR
@@ -79,36 +190,373 @@ Kolom W=* artinya token ada di watchlist (diprioritaskan).
 risk + universe Aman.
 Urutan lanjut: penyaring -> (opsional AI) -> penilai_ai -> paper/scanner.
 Cek: python cek_kelayakan.py atau python ai_kelayakan.py --pakai-ai
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python papp[Ker.py --status
-[?2004l=== STATUS PAPER ===
-Mode=demo | Modal=41.21 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=1 | Trades=3 (W2/L1)
+Pipeline cek_kelayakan.py: OK
+ USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
+ MSTR    harga 80.51      ATR5m 0.103% | buffer SL 0.036% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
+         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
 
-  CFG/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/10.00 | SL=0.056731 TP berikut=0.05791
-      S2   @ 0.057102 -> pending
-      TP  @ 0.05791 -> pending
+RINGKASAN (25 token)
+  Ukuran setup memenuhi order minimum : 24 dari 25
+  Buffer SL <= RISK_ATR_MAX           : 25 dari 25
 
-5 trade terakhir:
-  XMR/USDT:USDT tp_tanpa_fill ?/1 | PnL=+0.0000 | 2026-11-28T22:29:39
-  XMR/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T22:41:37
-  XMR/USDT:USDT tp_tanpa_fill ?/1 | PnL=+0.0000 | 2026-11-28T22:47:44
-  CFG/USDT:USDT tp_tanpa_fill ?/1 | PnL=+0.0000 | 2026-11-28T22:53:47
-  BTW/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T23:36:00
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python reset_demo_data.py --confirm RESET_DEMO_BERSIK[KH
-[?2004lState Demo direset. Backup state/jurnal: /data/data/com.termux/files/home/Bot-Tree/demo_backups/20261129T014415.942377Z
-Jurnal demo_test_trades.jsonl tetap dipertahankan.
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m PYTHON PAPP[K[K[K[K[K[K[K[K[K[K[Kpython paper.py status[K[K[K[K[K[K--status
-[?2004l=== STATUS PAPER ===
-Mode=demo | Modal=41.21 USDT | Daily PnL=+0.00 | Open=1 | ConsecLoss=1 | Trades=3 (W2/L1)
+YANG PERLU DIPERBAIKI
+  1. UKURAN ORDER di bawah minimum bursa
+     Token yang gagal: ETH
+     Sekarang: margin 1.00 USDT -> notional 10.00 USDT. Butuh minimal 1.64 USDT margin per level (token terberat).
+     Pilih salah satu:
+     a. Naikkan RISK_PER_SETUP_PCT di .env menjadi minimal 5.0% (1 level) atau 14.8% (3 level).
+        Sudah termasuk cadangan 20% karena nilai order minimum ikut harga token.
+     b. Atau naikkan modal menjadi minimal ~79 USDT (1 level) atau ~237 USDT (3 level), dengan alokasi tetap 2.5%.
+        Ingat: modal dibaca dari MODAL_DEMO_USDT saat MODE=demo, dan dari MODAL_LIVE_USDT saat MODE=live.
+     c. Atau leverage ~20x. TIDAK disarankan: risiko likuidasi naik.
+     d. Atau pilih token dengan minimum lebih kecil: SPCX (margin 0.50), NVDA (margin 0.50), BCH (margin 0.50)
+Pipeline signal_engine.py: OK
+Signals: 7/25 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 10
+  adx_ok: 10
+  range_ok: 10
+  minimum_score: 10
+  grid_available: 11
+  valid_risk_reward_grid: 18
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+Pipeline AI kelayakan (opsional): OK
+RR=3.29 gate=-
+ADA      LAYAK SHORT harga=0.1444 skor=88 grid=2/5 RR=3.7 gate=-
+LINK     TOLAK SHORT harga=9.026 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+LTC      TOLAK SHORT harga=43.83 skor=50 grid=0/0 RR=None gate=trend_or_range, grid_available, valid_risk_reward_grid
+SHIB     TOLAK SHORT harga=3.55e-06 skor=88 grid=0/4 RR=None gate=valid_risk_reward_grid
+UNI      TOLAK SHORT harga=4.673 skor=88 grid=0/3 RR=None gate=valid_risk_reward_grid
+AVAX     LAYAK SHORT harga=6.44 skor=88 grid=1/6 RR=2.62 gate=-
+DOT      LAYAK SHORT harga=0.636 skor=88 grid=1/6 RR=2.27 gate=-
+CRCL     TOLAK SHORT harga=49.19 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+COIN     TOLAK SHORT harga=107.22 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+MSTR     TOLAK SHORT harga=80.51 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
 
-  CFG/USDT:USDT LONG | entry=- | filled=0/1 pending=1 | notional=0.00/10.00 | SL=0.056731 TP berikut=0.05791
-      S2   @ 0.057102 -> pending
-      TP  @ 0.05791 -> pending
+Ringkasan formula: 7/25 layak. AI tidak dapat mengubah gate, skor, atau keputusan layak_bot.
+Refresh penyaring.py: OK
+   
+   8 HYPE/USDT:USDT           62.509    -2.96%          21.3     0.52x  121.95   
+   9 BNB/USDT:USDT             551.1    -0.86%           4.0     0.72x  116.10   
+  10 DOGE/USDT:USDT          0.05641    -2.57%           9.1     0.58x  114.31   
+  11 ADA/USDT:USDT            0.1445    -2.69%           6.7     0.60x  110.15   
+  12 LINK/USDT:USDT            9.038    -3.29%           4.6     0.66x  110.15   
+  13 LTC/USDT:USDT             43.82    -2.43%           2.3     0.72x   98.58   
+  14 SHIB/USDT:USDT         3.55e-06    -3.77%           2.2     0.68x   91.55   
+  15 UNI/USDT:USDT             4.669    -2.99%           4.0     0.55x   88.54   
+  16 AVAX/USDT:USDT            6.438    -2.92%           2.7     0.54x   77.26   
+  17 DOT/USDT:USDT             0.636    -4.36%           1.3     0.71x   72.43   
+  18 CRCL/USDT:USDT            49.18    -1.34%           5.4     0.24x   41.56   
+  19 COIN/USDT:USDT           107.23    -1.19%           3.3     0.24x   35.94   
+  20 MSTR/USDT:USDT            80.54    -2.14%           5.9     0.17x   29.79   
 
-5 trade terakhir:
-  XMR/USDT:USDT tp_tanpa_fill ?/1 | PnL=+0.0000 | 2026-11-28T22:29:39
-  XMR/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T22:41:37
-  XMR/USDT:USDT tp_tanpa_fill ?/1 | PnL=+0.0000 | 2026-11-28T22:47:44
-  CFG/USDT:USDT tp_tanpa_fill ?/1 | PnL=+0.0000 | 2026-11-28T22:53:47
-  BTW/USDT:USDT tp_tanpa_fill ?/2 | PnL=+0.0000 | 2026-11-28T23:36:00
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m gi[K[Kgit add .
-[?2004l
+Catatan: daftar kurang 15 dari target 40.
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 7/25 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 10
+  adx_ok: 10
+  range_ok: 10
+  minimum_score: 10
+  grid_available: 11
+  valid_risk_reward_grid: 18
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== DEMO ===
+  Demo ditolak BCH/USDT:USDT: ExchangeError: bitget {"code":"40034","msg":"Parameter cross does not exist","requestTime":1795918976240,"data":null}
+  Belum ada trade Demo tercatat.
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+   
+   8 HYPE/USDT:USDT           62.461    -3.13%          21.3     0.52x  121.92   
+   9 BNB/USDT:USDT            549.99    -1.03%           4.1     0.73x  116.99   
+  10 DOGE/USDT:USDT          0.05642    -2.57%           9.0     0.58x  114.09   
+  11 ADA/USDT:USDT            0.1443    -2.76%           6.8     0.60x  110.42   
+  12 LINK/USDT:USDT            9.046    -3.12%           4.6     0.66x  110.19   
+  13 LTC/USDT:USDT             43.81    -2.56%           2.3     0.72x   98.30   
+  14 SHIB/USDT:USDT        3.551e-06    -3.71%           2.2     0.68x   91.70   
+  15 UNI/USDT:USDT             4.672    -2.91%           4.0     0.55x   88.39   
+  16 AVAX/USDT:USDT             6.44    -2.88%           2.7     0.53x   76.11   
+  17 DOT/USDT:USDT             0.635    -4.51%           1.3     0.71x   70.79   
+  18 CRCL/USDT:USDT            49.18    -1.34%           5.4     0.24x   41.64   
+  19 COIN/USDT:USDT           107.23    -1.23%           3.3     0.24x   35.93   
+  20 MSTR/USDT:USDT            80.53    -2.17%           5.9     0.17x   29.77   
+
+Catatan: daftar kurang 16 dari target 40.
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 7/24 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 9
+  adx_ok: 9
+  range_ok: 10
+  minimum_score: 9
+  grid_available: 10
+  valid_risk_reward_grid: 17
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== DEMO ===
+  Ghost order dibersihkan: BCH/USDT:USDT (bt-0fc5e64648cf4f5c85) tidak ada di Bitget (tidak ada order terbuka/selesai/posisi).
+  Demo ditolak BCH/USDT:USDT: ExchangeError: bitget {"code":"40034","msg":"Parameter cross does not exist","requestTime":1795919314314,"data":null}
+  Demo trades=0 closedPnL=0 maxDD=0.0%
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+   
+   8 HYPE/USDT:USDT           62.436    -2.92%          21.3     0.52x  121.96   
+   9 BNB/USDT:USDT            549.66    -1.02%           4.1     0.73x  116.87   
+  10 DOGE/USDT:USDT          0.05638    -2.52%           9.0     0.58x  114.03   
+  11 ADA/USDT:USDT            0.1443    -2.70%           6.8     0.61x  110.94   
+  12 LINK/USDT:USDT            9.035    -2.95%           4.6     0.66x  109.75   
+  13 LTC/USDT:USDT             43.73    -2.48%           2.3     0.71x   97.09   
+  14 SHIB/USDT:USDT         3.55e-06    -3.53%           2.2     0.68x   91.19   
+  15 UNI/USDT:USDT             4.685    -2.40%           4.0     0.55x   88.42   
+  16 AVAX/USDT:USDT            6.428    -2.86%           2.7     0.53x   75.93   
+  17 DOT/USDT:USDT             0.635    -4.22%           1.3     0.71x   75.64   
+  18 CRCL/USDT:USDT            49.16    -1.28%           5.4     0.24x   41.56   
+  19 COIN/USDT:USDT           107.18    -1.16%           3.3     0.24x   35.74   
+  20 MSTR/USDT:USDT             80.5    -2.01%           5.9     0.17x   29.67   
+
+Catatan: daftar kurang 15 dari target 40.
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 10/25 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 7
+  adx_ok: 7
+  range_ok: 7
+  minimum_score: 7
+  grid_available: 8
+  valid_risk_reward_grid: 15
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== DEMO ===
+  Ghost order dibersihkan: BCH/USDT:USDT (bt-8c8bfdaf35eb4a16b5) tidak ada di Bitget (tidak ada order terbuka/selesai/posisi).
+  Demo ditolak BCH/USDT:USDT: ExchangeError: bitget {"code":"40034","msg":"Parameter cross does not exist","requestTime":1795919655062,"data":null}
+  Demo trades=0 closedPnL=0 maxDD=0.0%
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+   
+   8 HYPE/USDT:USDT           62.416    -2.99%          21.3     0.52x  122.08   
+   9 BNB/USDT:USDT            549.53    -0.98%           4.1     0.73x  117.31   
+  10 DOGE/USDT:USDT          0.05637    -2.44%           9.0     0.58x  113.78   
+  11 ADA/USDT:USDT            0.1443    -2.57%           6.8     0.60x  110.73   
+  12 LINK/USDT:USDT             9.05    -2.83%           4.6     0.66x  109.96   
+  13 LTC/USDT:USDT             43.68    -2.63%           2.3     0.72x   97.59   
+  14 SHIB/USDT:USDT        3.549e-06    -3.53%           2.2     0.68x   91.29   
+  15 UNI/USDT:USDT             4.684    -2.19%           4.0     0.55x   88.24   
+  16 AVAX/USDT:USDT            6.426    -2.73%           2.7     0.53x   75.94   
+  17 DOT/USDT:USDT             0.635    -4.22%           1.3     0.70x   74.43   
+  18 CRCL/USDT:USDT            49.11    -1.39%           5.4     0.24x   41.36   
+  19 COIN/USDT:USDT           107.19    -1.15%           3.3     0.23x   35.68   
+  20 MSTR/USDT:USDT            80.44    -2.03%           5.9     0.17x   29.61   
+
+Catatan: daftar kurang 16 dari target 40.
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 2/24 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 14
+  adx_ok: 14
+  range_ok: 11
+  minimum_score: 14
+  grid_available: 14
+  valid_risk_reward_grid: 22
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== DEMO ===
+  Ghost order dibersihkan: BCH/USDT:USDT (bt-7ad8ba28e3c94894bb) tidak ada di Bitget (tidak ada order terbuka/selesai/posisi).
+  Demo ditolak BCH/USDT:USDT: ExchangeError: bitget {"code":"40034","msg":"Parameter cross does not exist","requestTime":1795919992251,"data":null}
+  Demo trades=0 closedPnL=0 maxDD=0.0%
+  Tidur 300 detik...
+
+Refresh penyaring.py: GAGAL
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/Bot-Tree/penyaring.py", line 226, in <module>
+    h = jalankan()
+  File "/data/data/com.termux/files/home/Bot-Tree/penyaring.py", line 197, in jalankan
+    tickers = batasi_ke_market_demo(ambil_semua_ticker(ex))
+                                    ~~~~~~~~~~~~~~~~~~^^^^
+  File "/data/data/com.termux/files/home/Bot-Tree/penyaring.py", line 41, in ambil_semua_ticker
+    raise RuntimeError(" | ".join(galat))
+RuntimeError: NetworkError: bitget GET https://api.bitget.com/api/v2/spot/public/symbols | NetworkError: bitget GET https://api.bitget.com/api/v2/spot/public/symbols | NetworkError: bitget GET https://api.bitget.com/api/v2/spot/public/symbols
+=== DEMO ===
+Rekonsiliasi gagal; entry baru ditahan: Gagal merekonsiliasi posisi Demo: NetworkError: bitget GET https://api.bitget.com/api/v3/position/current-position?category=USDT-FUTURES
+  Demo trades=0 closedPnL=0 maxDD=0.0%
+  Tidur 300 detik...
+
+Refresh penyaring.py: OK
+   
+   8 HYPE/USDT:USDT           62.718    -2.55%          21.5     0.53x  123.41   
+   9 BNB/USDT:USDT            550.38    -0.83%           4.1     0.73x  117.14   
+  10 DOGE/USDT:USDT          0.05643    -2.18%           9.0     0.58x  113.30   
+  11 ADA/USDT:USDT            0.1445    -2.37%           6.8     0.61x  111.04   
+  12 LINK/USDT:USDT            9.064    -2.66%           4.6     0.67x  110.60   
+  13 LTC/USDT:USDT             43.72    -2.54%           2.3     0.72x   97.87   
+  14 SHIB/USDT:USDT        3.551e-06    -3.29%           2.2     0.68x   91.38   
+  15 UNI/USDT:USDT             4.697    -1.96%           4.0     0.55x   88.39   
+  16 DOT/USDT:USDT             0.637    -3.78%           1.3     0.71x   78.82   
+  17 AVAX/USDT:USDT            6.438    -2.56%           2.7     0.53x   76.15   
+  18 CRCL/USDT:USDT            49.23    -1.06%           5.4     0.24x   41.51   
+  19 COIN/USDT:USDT           107.28    -1.01%           3.3     0.24x   35.76   
+  20 MSTR/USDT:USDT            80.55    -1.78%           5.8     0.17x   29.37   
+
+Catatan: daftar kurang 15 dari target 40.
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Refresh signal_engine.py: OK
+Signals: 4/25 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 8
+  adx_ok: 8
+  range_ok: 8
+  minimum_score: 8
+  grid_available: 8
+  valid_risk_reward_grid: 21
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+=== DEMO ===
+  Ghost order dibersihkan: BCH/USDT:USDT (bt-14c971e0f3544b868d) tidak ada di Bitget (tidak ada order terbuka/selesai/posisi).
+Pipeline cek_koneksi.py: OK
+Mode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
+Data publik OK. BTC terakhir: 59308.1
+Memakai lingkungan DEMO (wajib Demo API Key).
+Login API OK. Saldo (total, tidak nol): {'USDT': 50.0}
+Pipeline penyaring.py: OK
+   
+   8 HYPE/USDT:USDT           62.664    -2.69%          21.5     0.53x  123.29   
+   9 BNB/USDT:USDT            550.35    -0.86%           4.1     0.73x  117.11   
+  10 DOGE/USDT:USDT          0.05643    -2.17%           9.0     0.58x  113.29   
+  11 ADA/USDT:USDT            0.1444    -2.43%           6.8     0.61x  111.04   
+  12 LINK/USDT:USDT            9.061    -2.75%           4.6     0.67x  110.61   
+  13 LTC/USDT:USDT              43.7    -2.63%           2.3     0.72x   97.87   
+  14 SHIB/USDT:USDT        3.549e-06    -3.35%           2.2     0.68x   91.39   
+  15 UNI/USDT:USDT             4.695    -2.00%           4.0     0.55x   88.37   
+  16 DOT/USDT:USDT             0.637    -3.78%           1.3     0.71x   78.76   
+  17 AVAX/USDT:USDT            6.436    -2.57%           2.7     0.53x   76.15   
+  18 CRCL/USDT:USDT            49.22    -1.08%           5.4     0.24x   41.52   
+  19 COIN/USDT:USDT           107.28    -0.99%           3.3     0.24x   35.75   
+  20 MSTR/USDT:USDT            80.56    -1.77%           5.8     0.17x   29.37   
+
+Catatan: daftar kurang 15 dari target 40.
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+Pipeline cek_risk_universe.py: OK
+RISK_PER_SETUP_PCT=2.5% modal
+  [OK] RISK_ATR_MIN=1.0 | RISK_ATR_MAX=2.5
+  [OK] RR_MIN=1.0 | Candle=5m
+  [OK] TP=S/R | SL=35% ATR
+  [OK] MAX_DAILY_LOSS=2.0 | MAX_CONSECUTIVE=3
+  [OK] KILL_SWITCH=False | DRY_RUN=False | MODE=demo
+
+2. Ukuran posisi (satu setup)
+  [OK] Modal 40.0 -> margin 1.0 USDT (2.5% alokasi margin, bukan rugi di SL) -> notional ~= 10.0 USDT @ 10.0x
+
+3. boleh_order_baru()
+  [OK] state kosong -> ok
+  [OK] 1 token terbuka -> ditolak (Sudah 1 token terbuka (maks 1))
+  [OK] daily loss limit -> ditolak (Rugi harian -2.00 USDT menyentuh batas -2.0)
+  [OK] consecutive losses -> ditolak (Rugi beruntun 3 (maks 3))
+
+4. Universe
+  [OK] WATCHLIST_MODE=prefer | 3 simbol diprioritaskan (bukan dibatasi)
+  [OK] TOKEN_BLACKLIST kosong (eksperimen — tidak ada yang ditolak blacklist)
+  [OK] EXCLUDE_RWA=off (saham/ETF boleh masuk daftar)
+  [OK] prefer: BTC naik ke depan meski skor lebih rendah
+
+5. Geometri risk
+  [OK] risk_atr 0.3 + RR 14.9 ditolak (risk_atr 0.30 < min 1.0)
+  [OK] risk_atr 1.2 + RR 1.5 lolos
+
+=== Hasil ===
+risk + universe Aman.
+Urutan lanjut: penyaring -> (opsional AI) -> penilai_ai -> paper/scanner.
+Cek: python cek_kelayakan.py atau python ai_kelayakan.py --pakai-ai
+Pipeline cek_kelayakan.py: OK
+ USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
+ MSTR    harga 80.55      ATR5m 0.115% | buffer SL 0.040% = 0.4 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
+         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
+
+RINGKASAN (25 token)
+  Ukuran setup memenuhi order minimum : 24 dari 25
+  Buffer SL <= RISK_ATR_MAX           : 25 dari 25
+
+YANG PERLU DIPERBAIKI
+  1. UKURAN ORDER di bawah minimum bursa
+     Token yang gagal: ETH
+     Sekarang: margin 1.00 USDT -> notional 10.00 USDT. Butuh minimal 1.65 USDT margin per level (token terberat).
+     Pilih salah satu:
+     a. Naikkan RISK_PER_SETUP_PCT di .env menjadi minimal 5.0% (1 level) atau 14.9% (3 level).
+        Sudah termasuk cadangan 20% karena nilai order minimum ikut harga token.
+     b. Atau naikkan modal menjadi minimal ~79 USDT (1 level) atau ~237 USDT (3 level), dengan alokasi tetap 2.5%.
+        Ingat: modal dibaca dari MODAL_DEMO_USDT saat MODE=demo, dan dari MODAL_LIVE_USDT saat MODE=live.
+     c. Atau leverage ~20x. TIDAK disarankan: risiko likuidasi naik.
+     d. Atau pilih token dengan minimum lebih kecil: SPCX (margin 0.50), NVDA (margin 0.50), BCH (margin 0.50)
+Pipeline signal_engine.py: OK
+Signals: 4/25 bot-ready -> signal.json
+Rejection counts (gate failures may overlap):
+  trend_or_range: 8
+  adx_ok: 8
+  range_ok: 8
+  minimum_score: 8
+  grid_available: 8
+  valid_risk_reward_grid: 21
+  extreme_candle: 0
+  displayed_universe_membership: 0
+  data_or_runtime_error: 0
+AI disabled; no orders are submitted.
+Pipeline AI kelayakan (opsional): OK
+d
+ADA      TOLAK SHORT harga=0.1445 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+LINK     TOLAK SHORT harga=9.067 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+LTC      TOLAK SHORT harga=43.71 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+SHIB     TOLAK SHORT harga=3.551e-06 skor=89 grid=0/4 RR=None gate=valid_risk_reward_grid
+UNI      TOLAK SHORT harga=4.701 skor=90 grid=0/1 RR=None gate=valid_risk_reward_grid
+DOT      LAYAK SHORT harga=0.637 skor=88 grid=1/6 RR=2.83 gate=-
+AVAX     TOLAK SHORT harga=6.438 skor=90 grid=0/3 RR=None gate=valid_risk_reward_grid
+CRCL     TOLAK SHORT harga=49.23 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid
+COIN     TOLAK SHORT harga=107.28 skor=87 grid=0/3 RR=None gate=valid_risk_reward_grid
+MSTR     TOLAK SHORT harga=80.55 skor=88 grid=0/5 RR=None gate=valid_risk_reward_grid
+
+Ringkasan formula: 4/25 layak. AI tidak dapat mengubah gate, skor, atau keputusan layak_bot.
+  Demo ditolak BCH/USDT:USDT: ExchangeError: bitget {"code":"40034","msg":"Parameter cross does not exist","requestTime":1795920738024,"data":null}
+  Demo trades=0 closedPnL=0 maxDD=0.0%
+  Tidur 300 detik...
+
+^C
+Uji dihentikan oleh operator.
+
+Hasil akhir:
+Demo journal : demo_test_trades.jsonl
+Demo state   : demo_test_state.json
+Tidak ada perintah Live dipanggil.
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m a[Kexit
+[?2004lexit
+
+Script done on 2026-11-29 09:55:39+07:00 [COMMAND_EXIT_CODE="0"]

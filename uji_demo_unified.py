@@ -1,12 +1,10 @@
-"""Continuous scanner paper/Phase 6 and guarded Demo/Phase 7 lifecycle.
+"""Runner Demo Bitget murni (tanpa Paper / Phase 6).
 
-Tanpa --send-demo, semua operasi tetap preflight dan tidak mengirim order.
-Loop Demo baru dapat mengirim order setelah gate konfigurasi dan verifikasi
-manual Phase 7 lolos. Pipeline penuh diulang setelah enam jam tanpa posisi fill.
+Paper dan Demo punya state/journal terpisah — tidak digabung.
+Tanpa --send-demo: preflight saja. Dengan --send-demo: order ke akun Demo.
 
 Pakai:
-  python uji_demo_unified.py --once
-  python uji_demo_unified.py --days 14 --interval 300 --send-demo
+  python uji_demo.py --once --send-demo --refresh
 """
 from __future__ import annotations
 
@@ -24,11 +22,9 @@ from pathlib import Path
 import config
 import bitget_orders
 import demo_phase7
-import paper_journal
-import paper_metrics
-import paper_phase6
+import paper_journal  # util JSONL generik (journal Demo)
+import paper_metrics  # util ringkasan event
 import risk
-import state as st
 
 
 DEMO_STATE = "demo_test_state.json"
@@ -39,8 +35,6 @@ PIPELINE_STEPS = (
     ("cek_koneksi.py", []),
     ("penyaring.py", []),
     ("cek_risk_universe.py", []),
-    ("tes_paper_partial.py", []),
-    ("tes_paper_slippage.py", []),
     ("cek_kelayakan.py", []),
     ("signal_engine.py", []),
 )
@@ -98,9 +92,8 @@ def demo_gate() -> tuple[bool, str]:
         return False, reason
     if config.MAX_OPEN_TOKENS < 1:
         return False, "MAX_OPEN_TOKENS harus minimal 1"
-    if not st.muat().get("open_positions"):
-        return True, "gate demo lolos"
-    return True, "gate demo lolos; paper position dapat tetap berjalan terpisah"
+    return True, "gate demo lolos"
+
 
 
 def active_positions(exchange, symbols: list[str]) -> dict[str, dict]:
@@ -897,14 +890,13 @@ def print_phase6_metrics(state: dict, journal: str) -> dict:
 
 def main() -> None:
     os.chdir(BASE_DIR)
-    parser = argparse.ArgumentParser(description="Uji terpadu Demo: scanner + Paper/Phase 6 + Demo/Phase 7")
+    parser = argparse.ArgumentParser(description="Uji Demo Bitget murni (tanpa Paper/Phase 6)")
     parser.add_argument("--days", type=float, default=14, help="Durasi loop Demo")
     parser.add_argument("--interval", type=int, default=300, help="Detik antar putaran")
     parser.add_argument("--once", action="store_true", help="Satu putaran lalu keluar")
     parser.add_argument("--send-demo", action="store_true", help="Izinkan pengiriman order ke akun Demo")
     parser.add_argument("--refresh", action="store_true", help="Refresh penyaring dan sinyal tiap scan")
     parser.add_argument("--pakai-ai", action="store_true", help="Jalankan AI kelayakan opsional saat pipeline penuh")
-    parser.add_argument("--paper-journal", default="paper_trades.jsonl")
     args = parser.parse_args()
     if args.interval < 10:
         parser.error("--interval minimum 10 detik")
@@ -914,7 +906,7 @@ def main() -> None:
     print("=== UJI TERPADU BOT-TREE ===")
     print(f"Mode={config.MODE} | DRY_RUN={config.DRY_RUN} | Candle={config.CANDLE_TIMEFRAME}")
     print(f"TP=struktur (HH/HL; sideways={config.SIDEWAYS_TP}) | SL={config.SL_BUFFER_ATR:g}xATR di luar HL/HH")
-    print("Paper/Phase 6 tetap diaudit terpisah dari Demo/Phase 7.")
+    print("Mode: Demo murni (Paper/Phase 6 tidak dijalankan).")
 
     if args.send_demo:
         accepted, reason = demo_gate()
@@ -924,7 +916,6 @@ def main() -> None:
 
     started = datetime.now(timezone.utc)
     deadline = started + timedelta(days=args.days)
-    paper_state = st.muat()
     demo_state = load_demo_state()
     demo_state["pipeline_ready"] = False
     exchange = demo_phase7.build_exchange() if args.send_demo else None
@@ -973,32 +964,7 @@ def main() -> None:
                     demo_state["pipeline_ready"] = False
                 write_json(DEMO_STATE, demo_state)
 
-            scanner_ok, output = run_command(
-                "scanner.py",
-                ["--sekali", "--refresh-sinyal"] if args.refresh else ["--sekali"],
-            )
-            print("=== SCANNER / PAPER ===")
-            print(output[-4000:] if output else "Scanner selesai tanpa output.")
-            if not scanner_ok:
-                print("Scanner paper gagal; entry Demo baru ditahan pada putaran ini.")
-
-            paper_state = st.muat()
-            paper_phase6.run_cycle(paper_state, args.paper_journal, allow_new=True)
-            paper_events = paper_journal.read_events(args.paper_journal)
-            paper_report = paper_metrics.summarize_events(
-                paper_events,
-                initial_capital=float(paper_state.get("modal_awal") or config.MODAL_USDT),
-            )
-            phase6 = paper_report["phase6_gate"]
-            print("=== PHASE 6 / PAPER METRICS ===")
-            print(
-                f"trades={paper_report['trades']} days={paper_report['duration_days']} "
-                f"expectancy={paper_report['expectancy_usdt_per_trade']} "
-                f"maxDD={paper_report['max_drawdown_pct_initial_capital']}% "
-                f"gate={'LULUS' if phase6['passed'] else 'BELUM LULUS'}"
-            )
-
-            print("=== PHASE 7 / DEMO ===")
+            print("=== DEMO ===")
             if args.send_demo and exchange:
                 active = demo_state["active"]
                 try:
@@ -1058,7 +1024,7 @@ def main() -> None:
                         signals_ok, signal_output = run_command("signal_engine.py")
                     if not signals_ok:
                         print(f"signal_engine.py gagal; entry Demo ditahan: {signal_output[-1000:]}")
-                    elif scanner_ok and refresh_ok and demo_state["pipeline_ready"]:
+                    elif refresh_ok and demo_state["pipeline_ready"]:
                         signal_data = read_json("signal.json")
                         if signal_data.get("bot_ready_count", 0) <= 0:
                             print("Tidak ada sinyal formula yang layak.")
@@ -1215,11 +1181,9 @@ def main() -> None:
     except KeyboardInterrupt:
         print("\nUji dihentikan oleh operator.")
     finally:
-        st.simpan(paper_state)
         write_json(DEMO_STATE, demo_state)
 
     print("\nHasil akhir:")
-    print(f"Paper journal: {args.paper_journal}")
     print(f"Demo journal : {DEMO_JOURNAL}")
     print(f"Demo state   : {DEMO_STATE}")
     print("Tidak ada perintah Live dipanggil.")

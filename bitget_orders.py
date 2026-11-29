@@ -46,6 +46,53 @@ def market_min_notional(market: dict[str, Any], price: float) -> Decimal | None:
     return max(candidates) if candidates else None
 
 
+def is_swap_future_market(market: dict[str, Any] | None) -> tuple[bool, str]:
+    """True hanya untuk kontrak futures/swap (USDT-M), bukan spot/margin.
+
+    CCXT Bitget USDT-M biasanya: type='swap', swap=True, linear=True.
+    """
+    if not market:
+        return False, "market kosong"
+    if market.get("active") is False:
+        return False, "market nonaktif"
+    mtype = str(market.get("type") or "").lower()
+    if mtype in ("spot", "margin", "option"):
+        return False, f"type={mtype} (bukan future/swap)"
+    if mtype in ("swap", "future", "futures", "contract"):
+        return True, mtype or "swap"
+    # Fallback flag CCXT
+    if market.get("swap") is True or market.get("future") is True:
+        return True, "swap" if market.get("swap") else "future"
+    if market.get("spot") is True:
+        return False, "spot"
+    return False, f"type tidak dikenali ({mtype or 'kosong'})"
+
+
+def resolve_symbol_market(exchange: Any, symbol: str) -> tuple[str | None, dict[str, Any] | None, str]:
+    """Cari market di exchange.markets; coba normalisasi simbol Bitget swap."""
+    markets = getattr(exchange, "markets", None) or {}
+    if not markets:
+        return None, None, "exchange.markets belum di-load"
+    candidates = [symbol]
+    sym = str(symbol or "").strip()
+    upper = sym.upper()
+    if upper and upper not in candidates:
+        candidates.append(upper)
+    # BTC -> BTC/USDT:USDT ; BTC/USDT -> BTC/USDT:USDT
+    base = upper.replace(":USDT", "").replace("/USDT", "").replace("USDT", "")
+    if base:
+        candidates.extend([f"{base}/USDT:USDT", f"{base}/USDT"])
+    seen: set[str] = set()
+    for key in candidates:
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        m = markets.get(key)
+        if m:
+            return key, m, "ok"
+    return None, None, f"{symbol} tidak ada di exchange.markets"
+
+
 def _ceil_to_step(quantity: Decimal, step: Decimal) -> Decimal:
     if step <= 0:
         raise OrderPlanError("market amount precision must be positive")

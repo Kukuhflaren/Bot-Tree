@@ -45,13 +45,14 @@ def order_book_metrics(
     now_ms: int,
     max_age_seconds: float,
     min_depth_multiple: float,
+    future_tolerance_seconds: float = 0.0,
 ) -> dict[str, float]:
     bids, asks = book.get("bids"), book.get("asks")
     timestamp = book.get("timestamp")
     if not bids or not asks or timestamp is None:
         raise ValueError("Fresh order-book timestamp and both sides are required")
     timestamp = float(timestamp)
-    if not math.isfinite(timestamp) or now_ms - timestamp < 0:
+    if not math.isfinite(timestamp) or now_ms - timestamp < -max(0.0, future_tolerance_seconds) * 1000:
         raise ValueError("Invalid or future order-book timestamp")
     if (now_ms - timestamp) / 1000 > max_age_seconds:
         raise ValueError("Order book is stale")

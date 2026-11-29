@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import time
 import uuid
 from decimal import Decimal
 from typing import Any
@@ -66,6 +67,26 @@ def ccxt_symbol(name: str) -> str:
     return f"{name}/USDT:USDT"
 
 
+def selisih_jam_server_ms(exchange: Any) -> int:
+    """Selisih jam server - jam perangkat (ms). Timestamp order book berasal dari jam exchange, jadi
+    membandingkannya langsung dengan jam HP/PC menolak order book yang sebenarnya segar. 0 bila gagal."""
+    cache = getattr(exchange, "_bt_selisih_jam_ms", None)
+    if cache is not None and time.time() - cache[1] < 300:
+        return int(cache[0])
+    try:
+        t0 = time.time()
+        server_ms = float(exchange.fetch_time())
+        t1 = time.time()
+        selisih = int(server_ms - ((t0 + t1) / 2) * 1000)
+    except Exception:
+        return 0
+    try:
+        exchange._bt_selisih_jam_ms = (selisih, time.time())
+    except Exception:
+        pass
+    return selisih
+
+
 def _execution_guard(
     exchange: Any, symbol: str, direction: str, entry: float, tp: float, notional: float,
 ) -> dict[str, float]:
@@ -90,9 +111,10 @@ def _execution_guard(
             book,
             notional,
             contract_size,
-            int(exchange.milliseconds()),
+            int(exchange.milliseconds()) + selisih_jam_server_ms(exchange),
             config.DEMO_BOOK_MAX_AGE_SECONDS,
             config.DEMO_MIN_BOOK_DEPTH_MULTIPLE,
+            config.DEMO_BOOK_FUTURE_TOLERANCE_SECONDS,
         )
     except Exception as exc:
         raise bitget_orders.OrderPlanError(
@@ -148,15 +170,18 @@ def _execution_guard(
 
 def ukur_order(ex: Any, sym: str, market: dict[str, Any], entry: float,
                notional_usdt: float, min_n: Decimal) -> tuple[Decimal, Decimal, bool]:
-    """Hitung jumlah kontrak & notional order setelah pembulatan presisi bursa.
+    """Hitung jumlah kontrak & notional setelah pembulatan presisi bursa.
 
-    Jika hasil di bawah minimum bursa dan DEMO_BUMP_TO_MIN_NOTIONAL=on, ukuran dinaikkan ke
-    minimum (+cadangan pembulatan) selama margin yang dibutuhkan <= DEMO_MAX_MARGIN_PCT modal.
+    Kebijakan ukuran (auto-bump ke minimum) ada di risk.adjust_notional_for_exchange_min dan dipanggil
+    runner sebelum preflight. Di sini hanya jaring pengaman pembulatan: amount_to_precision memotong ke
+    bawah, sehingga order yang tepat di atas minimum bisa jatuh di bawahnya. Bila itu terjadi, kontrak
+    dinaikkan secukupnya, selama notional tetap <= hard cap (risk.hard_cap_notional).
     Return (kontrak, notional, dinaikkan).
     """
+    import risk
+
     contract_size = Decimal(str(market.get("contractSize") or 1))
-    px = Decimal(str(entry))
-    unit = px * contract_size
+    unit = Decimal(str(entry)) * contract_size
 
     def bulatkan(notional: Decimal) -> tuple[Decimal, Decimal]:
         kontrak = Decimal(ex.amount_to_precision(sym, float(notional / unit)))
@@ -165,24 +190,19 @@ def ukur_order(ex: Any, sym: str, market: dict[str, Any], entry: float,
     kontrak, nilai = bulatkan(Decimal(str(notional_usdt)))
     if kontrak > 0 and nilai >= min_n:
         return kontrak, nilai, False
-    if not config.DEMO_BUMP_TO_MIN_NOTIONAL:
-        raise bitget_orders.OrderPlanError(
-            f"Demo rounded order {nilai} USDT is below minimum {min_n} USDT"
-        )
-    target = min_n * Decimal("1.05")                 # cadangan agar tidak jatuh di bawah minimum
-    for _ in range(150):   # naik 5% per langkah sampai melewati langkah kontrak terkecil
+    cap = Decimal(str(risk.hard_cap_notional(float(config.MODAL_DEMO_USDT))))
+    target = max(Decimal(str(notional_usdt)), min_n) * Decimal("1.02")
+    for _ in range(300):    # naik 5% per langkah sampai melewati langkah kontrak terkecil
         kontrak, nilai = bulatkan(target)
         if kontrak > 0 and nilai >= min_n:
             break
         target *= Decimal("1.05")
     else:
         raise bitget_orders.OrderPlanError("Tidak bisa mencapai minimum order Demo dengan presisi pasar ini")
-    margin = nilai / Decimal(str(config.LEVERAGE))
-    batas = Decimal(str(config.MODAL_DEMO_USDT * config.DEMO_MAX_MARGIN_PCT / 100))
-    if margin > batas:
+    if nilai > cap:
         raise bitget_orders.OrderPlanError(
-            f"Minimum order {nilai} USDT butuh margin {margin:.2f} USDT, melebihi batas "
-            f"{batas:.2f} USDT ({config.DEMO_MAX_MARGIN_PCT:g}% modal)"
+            f"Minimum order {nilai} USDT melebihi hard cap {cap:.2f} USDT "
+            f"(DEMO_NOTIONAL_CAP_PCT={config.DEMO_NOTIONAL_CAP_PCT:g}% dari modal x leverage)"
         )
     return kontrak, nilai, True
 

@@ -79,10 +79,11 @@ DEMO_MAX_SPREAD_BPS = _f("DEMO_MAX_SPREAD_BPS", 10)
 DEMO_MIN_BOOK_DEPTH_MULTIPLE = _f("DEMO_MIN_BOOK_DEPTH_MULTIPLE", 5)
 DEMO_MAX_HOLD_HOURS = _f("DEMO_MAX_HOLD_HOURS", 5)
 DEMO_BOOK_MAX_AGE_SECONDS = _f("DEMO_BOOK_MAX_AGE_SECONDS", 3)
-PAPER_FILL_THROUGH_BPS = _f("PAPER_FILL_THROUGH_BPS", 1)          # typo os.get.env diperbaiki
+DEMO_BOOK_FUTURE_TOLERANCE_SECONDS = _f("DEMO_BOOK_FUTURE_TOLERANCE_SECONDS", 2)  # toleransi selisih jam: timestamp order book boleh "di depan" jam server sejauh ini
+PAPER_FILL_THROUGH_BPS = _f("PAPER_FILL_THROUGH_BPS", 1)
 PAPER_FILL_PARTICIPATION_PCT = _f("PAPER_FILL_PARTICIPATION_PCT", 1)
-PAPER_SLIPPAGE_SL = _onoff("PAPER_SLIPPAGE_SL", "on")              # SL paper memakai ekstrem candle (realistis saat gap)
-PAPER_SLIPPAGE_LIMIT_GAP = _onoff("PAPER_SLIPPAGE_LIMIT_GAP", "on")  # limit yang ditembus gap terisi di harga open
+PAPER_SLIPPAGE_SL = _onoff("PAPER_SLIPPAGE_SL", "on")
+PAPER_SLIPPAGE_LIMIT_GAP = _onoff("PAPER_SLIPPAGE_LIMIT_GAP", "on")
 
 # ---------------------------------------------------------------- Bitget
 BITGET_API_KEY = os.getenv("BITGET_API_KEY", "")
@@ -108,43 +109,38 @@ AI_MAX_TOKENS_PER_HARI = _i("AI_MAX_TOKENS_PER_HARI", 30000)
 MODAL_DEMO_USDT = _f("MODAL_DEMO_USDT", 40)
 MODAL_LIVE_USDT = _f("MODAL_LIVE_USDT", 40)
 MODAL_USDT = MODAL_LIVE_USDT if MODE == "live" else MODAL_DEMO_USDT
-LEVERAGE = _f("LEVERAGE", 4)
+LEVERAGE = _f("LEVERAGE", 10)
 RISK_PER_SETUP_PCT = _f("RISK_PER_SETUP_PCT", 2.5)
 
 # ---------------------------------------------------------------- Strategi Trend Grid Sederhana
-# Indikator
 EMA_FAST = _i("EMA_FAST", 9)
 EMA_SLOW = _i("EMA_SLOW", 21)
 ATR_PERIOD = _i("ATR_PERIOD", 14)
 ADX_PERIOD = _i("ADX_PERIOD", 14)
-STRUCT_PIVOT_W = _i("STRUCT_PIVOT_W", 4)          # jendela pivot (candle kiri/kanan) untuk puncak & lembah
+STRUCT_PIVOT_W = _i("STRUCT_PIVOT_W", 4)
 
-# Klasifikasi tren
-ADX_TREND_MIN = _f("ADX_TREND_MIN", 20)           # ADX >= ini + struktur + EMA searah = tren
-ADX_SIDEWAYS_MAX = _f("ADX_SIDEWAYS_MAX", 20)     # ADX < ini + tidak ada tren = sideways
-RANGE_MIN_ATR = _f("RANGE_MIN_ATR", 2.0)          # lebar range (HH-HL) minimal untuk grid tren
-EXTREME_BODY_ATR = _f("EXTREME_BODY_ATR", 2.5)    # body candle > ini x ATR = ekstrem
+ADX_TREND_MIN = _f("ADX_TREND_MIN", 20)
+ADX_SIDEWAYS_MAX = _f("ADX_SIDEWAYS_MAX", 20)
+RANGE_MIN_ATR = _f("RANGE_MIN_ATR", 2.0)
+EXTREME_BODY_ATR = _f("EXTREME_BODY_ATR", 2.5)
 
-# Sideways (mode netral): trade di dalam range, sisi mengikuti posisi harga terhadap tengah range
 SIDEWAYS_ENABLED = _onoff("SIDEWAYS_ENABLED", "on")
-SIDEWAYS_LOOKBACK = _i("SIDEWAYS_LOOKBACK", 60)       # candle yang dipakai menentukan range
-SIDEWAYS_RANGE_MIN_ATR = _f("SIDEWAYS_RANGE_MIN_ATR", 3.0)  # range sideways harus cukup lebar
-SIDEWAYS_MIN_SWINGS = _i("SIDEWAYS_MIN_SWINGS", 2)    # minimal puncak & lembah yang menyentuh batas range
-SIDEWAYS_TP = _s("SIDEWAYS_TP", "mid").lower()        # mid = tengah range | batas = sisi range berlawanan
+SIDEWAYS_LOOKBACK = _i("SIDEWAYS_LOOKBACK", 60)
+SIDEWAYS_RANGE_MIN_ATR = _f("SIDEWAYS_RANGE_MIN_ATR", 3.0)
+SIDEWAYS_MIN_SWINGS = _i("SIDEWAYS_MIN_SWINGS", 2)
+SIDEWAYS_TP = _s("SIDEWAYS_TP", "mid").lower()
 if SIDEWAYS_TP not in ("mid", "batas"):
     raise SystemExit("SIDEWAYS_TP di .env harus mid atau batas.")
 
-# Grid: deret aritmatika otomatis, jarak antar level = GRID_SPACING_ATR x ATR
 GRID_SPACING_ATR = _f("GRID_SPACING_ATR", 0.5)
-GRID_MAX_LEVELS = _i("GRID_MAX_LEVELS", 8)        # batas pengaman jumlah level (jumlah asli otomatis dari ATR)
-NEAR_ATR_MULT = _f("NEAR_ATR_MULT", 3.0)          # level grid hanya sejauh ini x ATR dari harga
-SL_BUFFER_ATR = _f("SL_BUFFER_ATR", 0.4)          # SL di luar HL/HH sejauh ini x ATR
-TP_FRACTION_PER_LEVEL = _f("TP_FRACTION_PER_LEVEL", 1.0)  # 1.0 = satu TP utama menutup seluruh posisi
+GRID_MAX_LEVELS = _i("GRID_MAX_LEVELS", 8)
+NEAR_ATR_MULT = _f("NEAR_ATR_MULT", 3.0)
+SL_BUFFER_ATR = _f("SL_BUFFER_ATR", 0.4)
+TP_FRACTION_PER_LEVEL = _f("TP_FRACTION_PER_LEVEL", 1.0)
 
-# Fee & syarat RR (setelah fee)
 FEE_ROUNDTRIP_PCT = _f("FEE_ROUNDTRIP_PCT", 0.12)
 RR_MIN = _f("RR_MIN", 1.0)
-RISK_ATR_MIN = _f("RISK_ATR_MIN", 1.0)            # risk = (entry-SL)/ATR, disarankan 1.0 - 2.5
+RISK_ATR_MIN = _f("RISK_ATR_MIN", 1.0)
 RISK_ATR_MAX = _f("RISK_ATR_MAX", 2.5)
 
 # ---------------------------------------------------------------- Kompatibilitas lama
@@ -179,8 +175,10 @@ PENDING_CANCEL_ATR = _f("PENDING_CANCEL_ATR", 5.0)        # limit dibatalkan bil
 DEMO_GHOST_GRACE_SECONDS = _f("DEMO_GHOST_GRACE_SECONDS", 180)  # entri Demo tanpa bukti di exchange dibersihkan setelah ini (detik)
 DEMO_SIGNAL_TRY = _i("DEMO_SIGNAL_TRY", 5)                # jumlah sinyal teratas (yang ada di market Demo) yang dicoba per siklus
 DEMO_UNIVERSE_ONLY = _onoff("DEMO_UNIVERSE_ONLY", "on")   # MODE=demo: universe hanya token yang ada di market Demo Bitget
-DEMO_BUMP_TO_MIN_NOTIONAL = _onoff("DEMO_BUMP_TO_MIN_NOTIONAL", "on")  # naikkan order ke minimum bursa (bila margin masih di bawah batas)
-DEMO_MAX_MARGIN_PCT = _f("DEMO_MAX_MARGIN_PCT", 10)       # batas margin per order Demo, persen modal (pengaman saat dinaikkan ke minimum)
+# Auto-bump notional: max(risk_notional, min_bursa x DEMO_NOTIONAL_MIN_MULT)
+# Cap keras: tidak boleh melebihi DEMO_NOTIONAL_CAP_PCT% dari (modal x leverage)
+DEMO_NOTIONAL_MIN_MULT = _f("DEMO_NOTIONAL_MIN_MULT", 1.2)
+DEMO_NOTIONAL_CAP_PCT = _f("DEMO_NOTIONAL_CAP_PCT", 50)
 
 # ---------------------------------------------------------------- Penyaring / universe
 PENYARING_VOL_MIN_USDT = _f("PENYARING_VOL_MIN_USDT", 1_000_000)
@@ -211,6 +209,7 @@ def ringkasan() -> None:
           f"(ADX<{ADX_SIDEWAYS_MAX}, range>={SIDEWAYS_RANGE_MIN_ATR}xATR, TP={SIDEWAYS_TP})")
     print(f"Modal={MODAL_USDT} USDT | leverage={LEVERAGE}x | risk/setup={RISK_PER_SETUP_PCT}% | hold maks={MAX_HOLD_HOURS} jam | "
           f"limit pending kedaluwarsa={PENDING_TTL_MINUTES:g} menit")
+    print(f"Demo notional: min_mult={DEMO_NOTIONAL_MIN_MULT} | cap={DEMO_NOTIONAL_CAP_PCT}% modal×lev | try={DEMO_SIGNAL_TRY}")
     for nama in _RAHASIA:
         print(f"  {nama}: {'terisi' if os.getenv(nama) else 'KOSONG'}")
     dari_env = [k for k in ("CANDLE_TIMEFRAME", "GRID_SPACING_ATR", "SL_BUFFER_ATR", "RR_MIN", "SIDEWAYS_ENABLED") if os.getenv(k) is None]

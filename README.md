@@ -27,7 +27,7 @@ Semua pengaturan strategi ada di **`config.py`** sebagai nilai default (bagian "
 
 - `python paper.py --status` menampilkan posisi paper. Jika ada posisi `filled=0` yang menggantung, jalankan `python paper.py --bersihkan` (hanya membatalkan yang belum terisi, tanpa PnL).
 - `reset_demo_data.py` hanya mereset state runner Demo (`demo_test_state.json`), **bukan** `state.json` milik paper/scanner. Untuk `state.json` pakai `python paper.py --reset --ya`.
-- **Tidak ada order di Bitget Demo padahal paper jalan:** jalankan `python cek_demo_siap.py` (tidak mengirim order). Ia menunjukkan per sinyal: ada/tidak di market Demo, ukuran order vs minimum bursa (5 USDT), dan alasan preflight menolak (spread, depth order book, funding, net bps). Penyebab umum: order di bawah minimum bursa (sekarang otomatis dinaikkan ke minimum selama margin ≤ `DEMO_MAX_MARGIN_PCT` modal), token tidak ada di market Demo (universe otomatis dibatasi bila `DEMO_UNIVERSE_ONLY=on`), order book Demo tipis.
+- **Tidak ada order di Bitget Demo padahal paper jalan:** jalankan `python cek_demo_siap.py` (tidak mengirim order). Ia menunjukkan per sinyal: ada/tidak di market Demo, ukuran order vs minimum bursa (5 USDT), dan alasan preflight menolak (spread, depth order book, funding, net bps). Penyebab umum: order di bawah minimum bursa (otomatis dinaikkan: `max(order, min bursa × DEMO_NOTIONAL_MIN_MULT)` selama ≤ `DEMO_NOTIONAL_CAP_PCT`% dari modal × leverage), token tidak ada di market Demo (universe otomatis dibatasi bila `DEMO_UNIVERSE_ONLY=on`), order book Demo tipis.
 - Entri Demo yang tertahan karena status submit "tidak pasti" dibersihkan otomatis bila Bitget tidak punya order/posisi untuk `client_oid` itu.
 
 ## Struktur folder
@@ -99,6 +99,7 @@ pip install python-dotenv certifi requests aiohttp yarl typing_extensions
 cp env.example .env
 nano .env
 termux-wake-lock
+script -f log_sesi.txt
 
 # 1. Pastikan gate baru sudah aktif
 python signal_engine.py
@@ -115,6 +116,9 @@ python paper.py
 
 # 5. Baru jalankan loop penuh
 ./loop_otomatis.sh
+
+done 
+exit
 ```
 
 Verifikasi:

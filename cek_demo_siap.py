@@ -9,6 +9,7 @@ import json
 import bitget_orders
 import config
 import demo_phase7
+import uji_demo_unified as unified
 
 
 def main() -> int:
@@ -16,8 +17,7 @@ def main() -> int:
           f"risk/setup={config.RISK_PER_SETUP_PCT}%")
     notional = config.MODAL_DEMO_USDT * (config.RISK_PER_SETUP_PCT / 100) * config.LEVERAGE
     print(f"Notional per order (sebelum penyesuaian minimum) = {notional:.2f} USDT | "
-          f"naikkan ke minimum bursa: {'ON' if config.DEMO_BUMP_TO_MIN_NOTIONAL else 'OFF'} "
-          f"(batas margin {config.DEMO_MAX_MARGIN_PCT:g}% modal)")
+          f"auto-bump ke min bursa x{config.DEMO_NOTIONAL_MIN_MULT:g}, cap {config.DEMO_NOTIONAL_CAP_PCT:g}% dari modal x leverage")
     try:
         with open("signal.json", encoding="utf-8") as f:
             sinyal = json.load(f).get("signals", [])
@@ -33,16 +33,22 @@ def main() -> int:
     print(f"Market Demo termuat: {len(ex.markets)} simbol | sinyal: {len(sinyal)}\n")
     siap = 0
     for s in sinyal:
-        sym, arah = s.get("symbol"), str(s.get("direction", "")).upper()
-        if sym not in ex.markets:
-            print(f"  X {sym:22} {arah:5} tidak ada di market Demo")
+        sym, arah = str(s.get("symbol") or ""), str(s.get("direction", "")).upper()
+        ok_pasar, alasan, sym_ok, _ = unified.demo_tradable_future(ex, sym)
+        if not ok_pasar:
+            print(f"  X {sym:22} {arah:5} tidak tersedia di Demo ({alasan})")
             continue
+        sym = sym_ok or sym
         lv = (s.get("entry_levels") or [None])[0]
         if not lv:
             print(f"  X {sym:22} {arah:5} tanpa level entry")
             continue
         try:
-            plan = demo_phase7.preflight(sym, arah, float(lv["price"]), float(lv["sl"]), float(lv["tp"]), notional)
+            ok_ukuran, notional_pakai, alasan_ukuran = unified.notional_siap_demo(ex, sym, float(lv["price"]))
+            if not ok_ukuran:
+                print(f"  X {sym:22} {arah:5} ukuran: {alasan_ukuran}")
+                continue
+            plan = demo_phase7.preflight(sym, arah, float(lv["price"]), float(lv["sl"]), float(lv["tp"]), notional_pakai)
             siap += 1
             naik = " (dinaikkan ke minimum)" if plan.get("notionalDinaikkanKeMinimum") else ""
             print(f"  OK {sym:22} {arah:5} notional={plan['estimatedNotionalUSDT']:.2f} USDT "

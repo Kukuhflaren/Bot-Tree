@@ -22,6 +22,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import config
+import bitget_orders
 import demo_phase7
 import paper_journal
 import paper_metrics
@@ -248,11 +249,16 @@ def pipeline_awal(pakai_ai: bool = False) -> bool:
         if not ok:
             return False
 
-    if pakai_ai:
+    if not pakai_ai:
+        print("Pipeline AI kelayakan: dilewati (USE_AI=off / tanpa --pakai-ai)")
+        return True
+    try:
         ok, output = run_command("ai_kelayakan.py", ["--pakai-ai"])
-        print(f"Pipeline AI kelayakan (opsional): {'OK' if ok else 'dilewati'}")
+        print(f"Pipeline AI kelayakan (opsional): {'OK' if ok else 'dilewati (error non-fatal)'}")
         if output:
             print(output[-1200:])
+    except Exception as exc:
+        print(f"Pipeline AI kelayakan: dilewati (exception non-fatal: {type(exc).__name__}: {exc})")
     return True
 
 
@@ -1065,9 +1071,9 @@ def main() -> None:
                                 signals = []
                             else:
                                 semua_sinyal = signal_data.get("signals", [])
-                                tersedia = [x for x in semua_sinyal if x.get("symbol") in exchange.markets]
+                                tersedia = [x for x in semua_sinyal if demo_tradable_future(exchange, str(x.get("symbol") or ""))[0]]
                                 if len(tersedia) < len(semua_sinyal):
-                                    print(f"  {len(semua_sinyal) - len(tersedia)} sinyal dilewati: simbol tidak ada di market Demo Bitget.")
+                                    print(f"  {len(semua_sinyal) - len(tersedia)} sinyal dilewati: bukan future/swap yang tersedia di market Demo Bitget.")
                                 if semua_sinyal and not tersedia:
                                     print("  Tidak ada sinyal yang simbolnya tersedia di Demo; tidak ada order Demo siklus ini.")
                                 signals = tersedia[:max(1, int(config.DEMO_SIGNAL_TRY))]
@@ -1076,7 +1082,15 @@ def main() -> None:
                                 levels = signal.get("entry_levels") or []
                                 if not levels:
                                     continue
-                                if signal.get("symbol") not in exchange.markets:
+                                raw_symbol = str(signal.get("symbol") or "")
+                                tradable, why, resolved_symbol, _market = demo_tradable_future(
+                                    exchange, raw_symbol
+                                )
+                                if not tradable:
+                                    print(
+                                        f"  Lewati {raw_symbol}: bukan future/swap Demo "
+                                        f"atau tidak ada di exchange.markets ({why})."
+                                    )
                                     continue
                                 level = levels[0]
                                 trade_id = None
@@ -1092,10 +1106,21 @@ def main() -> None:
                                     if not risk_ok:
                                         print(f"Risk gate: entry Demo ditahan — {risk_reason}")
                                         break
+                                    size_ok, notional_use, size_reason = notional_siap_demo(
+                                        exchange,
+                                        resolved_symbol or raw_symbol,
+                                        float(level["price"]),
+                                    )
+                                    if not size_ok:
+                                        print(
+                                            f"  Lewati {resolved_symbol or raw_symbol}: "
+                                            f"notional tidak memenuhi min/cap — {size_reason}"
+                                        )
+                                        continue
                                     plan = demo_phase7.preflight(
-                                        signal["symbol"], direction,
+                                        resolved_symbol or raw_symbol, direction,
                                         float(level["price"]), float(level["sl"]),
-                                        float(level["tp"]), float(risk_notional()),
+                                        float(level["tp"]), float(notional_use),
                                     )
                                     trade_id = str(plan["clientOid"])
                                     item = {
@@ -1203,6 +1228,35 @@ def main() -> None:
 
 def risk_notional() -> float:
     return config.MODAL_DEMO_USDT * (config.RISK_PER_SETUP_PCT / 100) * config.LEVERAGE
+
+
+def demo_tradable_future(exchange, symbol: str):
+    resolved, market, why = bitget_orders.resolve_symbol_market(exchange, symbol)
+    if market is None:
+        return False, why, None, None
+    ok, detail = bitget_orders.is_swap_future_market(market)
+    if not ok:
+        return False, f"{resolved}: {detail}", resolved, market
+    return True, "ok", resolved, market
+
+
+def notional_siap_demo(exchange, symbol: str, entry_price: float):
+    resolved, market, why = bitget_orders.resolve_symbol_market(exchange, symbol)
+    if market is None:
+        return False, 0.0, why
+    min_n = bitget_orders.market_min_notional(market, entry_price)
+    min_f = float(min_n) if min_n is not None else None
+    adj = risk.adjust_notional_for_exchange_min(
+        risk_notional(), min_f, modal_usdt=float(config.MODAL_DEMO_USDT),
+    )
+    if adj["bumped"]:
+        print(
+            f"  Notional auto-bump {symbol}: {adj['requested']:.4f} → {adj['adjusted']:.4f} USDT "
+            f"(min bursa {adj['min_notional']:.4f} × {adj['min_mult']}, cap {adj['hard_cap']:.4f})"
+        )
+    if not adj["ok"]:
+        return False, float(adj["adjusted"]), adj["reason"]
+    return True, float(adj["adjusted"]), adj["reason"]
 
 
 if __name__ == "__main__":

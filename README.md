@@ -120,7 +120,7 @@ python paper.py --status
 # kalau ada orderan demo cek bitget dan python reset_demo_data.py --confirm RESET_DEMO_BERSIH
 
 python cek_demo_siap.py
-python uji_demo_unified.py --days 14 --interval 300 --send-demo --refresh
+python uji_demo.py --days 14 --interval 300 --send-demo --refresh
 ```
 
 

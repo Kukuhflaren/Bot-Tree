@@ -1,166 +1,56 @@
 {
-  "generated_at": "2026-11-29T02:51:55.778939+00:00",
+  "generated_at": "2026-11-30T09:26:54.510368+00:00",
   "ai_enabled": false,
-  "source_count": 25,
-  "bot_ready_count": 4,
+  "source_count": 23,
+  "bot_ready_count": 7,
   "rejection_counts": {
     "trend_or_range": 8,
     "adx_ok": 8,
-    "range_ok": 8,
+    "range_ok": 6,
     "minimum_score": 8,
     "grid_available": 8,
-    "valid_risk_reward_grid": 21,
+    "valid_risk_reward_grid": 16,
     "extreme_candle": 0,
     "displayed_universe_membership": 0,
     "data_or_runtime_error": 0
   },
   "signals": [
     {
-      "timestamp": "2026-11-29T02:51:49.150031+00:00",
-      "symbol": "BCH/USDT:USDT",
-      "direction": "LONG",
-      "label": "bullish",
+      "timestamp": "2026-11-30T09:26:49.002836+00:00",
+      "symbol": "BTC/USDT:USDT",
+      "direction": "SHORT",
+      "label": "bearish",
       "mode": "tren",
-      "adx": 28.55,
-      "range_atr": 4.37,
+      "adx": 39.96,
+      "range_atr": 3.21,
       "entry_levels": [
         {
-          "level": "S1",
-          "price": 211.95,
-          "tp": 214.04,
+          "level": "R4",
+          "price": 59506.0,
+          "tp": 59236.0,
           "tp_levels": [
-            214.04
+            59236.0
           ],
-          "sl": 211.29,
+          "sl": 59632.0,
           "risk_atr": 1.15,
-          "rr": 3.14,
-          "net_rr": 2.0,
-          "arah_level": 1
+          "rr": 2.14,
+          "net_rr": 1.01,
+          "arah_level": -1
         }
       ],
       "take_profit_fraction_per_level": 1.0,
-      "sl": 211.29,
-      "tp": 214.04,
+      "sl": 59632.0,
+      "tp": 59236.0,
       "risk_atr": 1.15,
-      "rr": 3.14,
-      "net_rr": 2.0,
-      "score": 96,
-      "candle_timeframe": "5m",
-      "candle_timestamp": 1795920300000,
-      "score_components": {
-        "tren": 30,
-        "adx": 23.6,
-        "dekat_grid": 17.7,
-        "range": 15,
-        "tanpa_ekstrem": 10
-      },
-      "zone": "dekat_grid",
-      "conditions": {
-        "trend_or_range": true,
-        "adx_ok": true,
-        "range_ok": true,
-        "minimum_score": true,
-        "grid_available": true
-      },
-      "hl": 211.52,
-      "hh": 214.04,
-      "atr": 0.577142857142854,
-      "bot_ready": true,
-      "ai_enabled": false,
-      "source": "trend-range-grid",
-      "candidate_24h_change_pct": 1.335
-    },
-    {
-      "timestamp": "2026-11-29T02:51:49.460644+00:00",
-      "symbol": "SNDK/USDT:USDT",
-      "direction": "LONG",
-      "label": "bullish",
-      "mode": "tren",
-      "adx": 36.9,
-      "range_atr": 4.24,
-      "entry_levels": [
-        {
-          "level": "S6",
-          "price": 85.516,
-          "tp": 86.01,
-          "tp_levels": [
-            86.01
-          ],
-          "sl": 85.353,
-          "risk_atr": 1.15,
-          "rr": 3.04,
-          "net_rr": 1.48,
-          "arah_level": 1
-        }
-      ],
-      "take_profit_fraction_per_level": 1.0,
-      "sl": 85.353,
-      "tp": 86.01,
-      "risk_atr": 1.15,
-      "rr": 3.04,
-      "net_rr": 1.48,
-      "score": 99,
-      "candle_timeframe": "5m",
-      "candle_timestamp": 1795920300000,
-      "score_components": {
-        "tren": 30,
-        "adx": 25.0,
-        "dekat_grid": 19.0,
-        "range": 15,
-        "tanpa_ekstrem": 10
-      },
-      "zone": "dekat_grid",
-      "conditions": {
-        "trend_or_range": true,
-        "adx_ok": true,
-        "range_ok": true,
-        "minimum_score": true,
-        "grid_available": true
-      },
-      "hl": 85.41,
-      "hh": 86.01,
-      "atr": 0.1414285714285717,
-      "bot_ready": true,
-      "ai_enabled": false,
-      "source": "trend-range-grid",
-      "candidate_24h_change_pct": 0.175
-    },
-    {
-      "timestamp": "2026-11-29T02:51:49.774785+00:00",
-      "symbol": "KORU/USDT:USDT",
-      "direction": "LONG",
-      "label": "bullish",
-      "mode": "tren",
-      "adx": 47.0,
-      "range_atr": 4.33,
-      "entry_levels": [
-        {
-          "level": "S6",
-          "price": 6.1034,
-          "tp": 6.171,
-          "tp_levels": [
-            6.171
-          ],
-          "sl": 6.0672,
-          "risk_atr": 1.65,
-          "rr": 1.87,
-          "net_rr": 1.39,
-          "arah_level": 1
-        }
-      ],
-      "take_profit_fraction_per_level": 1.0,
-      "sl": 6.0672,
-      "tp": 6.171,
-      "risk_atr": 1.65,
-      "rr": 1.87,
-      "net_rr": 1.39,
+      "rr": 2.14,
+      "net_rr": 1.01,
       "score": 98,
       "candle_timeframe": "5m",
-      "candle_timestamp": 1795920300000,
+      "candle_timestamp": 1796030400000,
       "score_components": {
         "tren": 30,
         "adx": 25.0,
-        "dekat_grid": 17.9,
+        "dekat_grid": 17.8,
         "range": 15,
         "tanpa_ekstrem": 10
       },
@@ -172,50 +62,105 @@
         "minimum_score": true,
         "grid_available": true
       },
-      "hl": 6.076,
-      "hh": 6.171,
-      "atr": 0.021928571428571457,
+      "hl": 59235.6,
+      "hh": 59588.5,
+      "atr": 109.90714285714317,
       "bot_ready": true,
       "ai_enabled": false,
       "source": "trend-range-grid",
-      "candidate_24h_change_pct": 1.814
+      "candidate_24h_change_pct": 0.922
     },
     {
-      "timestamp": "2026-11-29T02:51:54.801443+00:00",
-      "symbol": "DOT/USDT:USDT",
+      "timestamp": "2026-11-30T09:26:49.690545+00:00",
+      "symbol": "ETH/USDT:USDT",
+      "direction": "SHORT",
+      "label": "bearish",
+      "mode": "tren",
+      "adx": 29.76,
+      "range_atr": 3.11,
+      "entry_levels": [
+        {
+          "level": "R4",
+          "price": 1658.7,
+          "tp": 1650.2,
+          "tp_levels": [
+            1650.2
+          ],
+          "sl": 1662.8,
+          "risk_atr": 1.15,
+          "rr": 2.05,
+          "net_rr": 1.06,
+          "arah_level": -1
+        }
+      ],
+      "take_profit_fraction_per_level": 1.0,
+      "sl": 1662.8,
+      "tp": 1650.2,
+      "risk_atr": 1.15,
+      "rr": 2.05,
+      "net_rr": 1.06,
+      "score": 99,
+      "candle_timeframe": "5m",
+      "candle_timestamp": 1796030400000,
+      "score_components": {
+        "tren": 30,
+        "adx": 24.8,
+        "dekat_grid": 19.3,
+        "range": 15,
+        "tanpa_ekstrem": 10
+      },
+      "zone": "dekat_grid",
+      "conditions": {
+        "trend_or_range": true,
+        "adx_ok": true,
+        "range_ok": true,
+        "minimum_score": true,
+        "grid_available": true
+      },
+      "hl": 1650.22,
+      "hh": 1661.4,
+      "atr": 3.5914285714285534,
+      "bot_ready": true,
+      "ai_enabled": false,
+      "source": "trend-range-grid",
+      "candidate_24h_change_pct": 1.813
+    },
+    {
+      "timestamp": "2026-11-30T09:26:51.178436+00:00",
+      "symbol": "LTC/USDT:USDT",
       "direction": "LONG",
       "label": "sideways",
       "mode": "netral",
-      "adx": 19.46,
-      "range_atr": 8.0,
+      "adx": 13.4,
+      "range_atr": 7.45,
       "entry_levels": [
         {
-          "level": "S5",
-          "price": 0.63475,
-          "tp": 0.638,
+          "level": "S2",
+          "price": 43.34,
+          "tp": 43.54,
           "tp_levels": [
-            0.638
+            43.54
           ],
-          "sl": 0.6336,
+          "sl": 43.263,
           "risk_atr": 1.15,
-          "rr": 2.83,
-          "net_rr": 1.3,
+          "rr": 2.59,
+          "net_rr": 1.14,
           "arah_level": 1
         }
       ],
       "take_profit_fraction_per_level": 1.0,
-      "sl": 0.6336,
-      "tp": 0.638,
+      "sl": 43.263,
+      "tp": 43.54,
       "risk_atr": 1.15,
-      "rr": 2.83,
-      "net_rr": 1.3,
-      "score": 88,
+      "rr": 2.59,
+      "net_rr": 1.14,
+      "score": 89,
       "candle_timeframe": "5m",
-      "candle_timestamp": 1795920300000,
+      "candle_timestamp": 1796030400000,
       "score_components": {
         "tren": 30,
         "adx": 15,
-        "dekat_grid": 18.3,
+        "dekat_grid": 19.4,
         "range": 15,
         "tanpa_ekstrem": 10
       },
@@ -227,46 +172,300 @@
         "minimum_score": true,
         "grid_available": true
       },
-      "hl": 0.634,
-      "hh": 0.642,
-      "atr": 0.0010000000000000009,
+      "hl": 43.29,
+      "hh": 43.79,
+      "atr": 0.06714285714285596,
       "bot_ready": true,
       "ai_enabled": false,
       "source": "trend-range-grid",
-      "candidate_24h_change_pct": -3.776
+      "candidate_24h_change_pct": 0.533
+    },
+    {
+      "timestamp": "2026-11-30T09:26:51.844591+00:00",
+      "symbol": "SKHY/USDT:USDT",
+      "direction": "LONG",
+      "label": "bullish",
+      "mode": "tren",
+      "adx": 27.13,
+      "range_atr": 2.82,
+      "entry_levels": [
+        {
+          "level": "S1",
+          "price": 126.79,
+          "tp": 127.8,
+          "tp_levels": [
+            127.8
+          ],
+          "sl": 126.24,
+          "risk_atr": 1.15,
+          "rr": 1.8,
+          "net_rr": 1.2,
+          "arah_level": 1
+        }
+      ],
+      "take_profit_fraction_per_level": 1.0,
+      "sl": 126.24,
+      "tp": 127.8,
+      "risk_atr": 1.15,
+      "rr": 1.8,
+      "net_rr": 1.2,
+      "score": 95,
+      "candle_timeframe": "5m",
+      "candle_timestamp": 1796030400000,
+      "score_components": {
+        "tren": 30,
+        "adx": 22.1,
+        "dekat_grid": 17.6,
+        "range": 15,
+        "tanpa_ekstrem": 10
+      },
+      "zone": "dekat_grid",
+      "conditions": {
+        "trend_or_range": true,
+        "adx_ok": true,
+        "range_ok": true,
+        "minimum_score": true,
+        "grid_available": true
+      },
+      "hl": 126.43,
+      "hh": 127.8,
+      "atr": 0.48500000000000043,
+      "bot_ready": true,
+      "ai_enabled": false,
+      "source": "trend-range-grid",
+      "candidate_24h_change_pct": 5.605
+    },
+    {
+      "timestamp": "2026-11-30T09:26:53.219030+00:00",
+      "symbol": "XAG/USDT:USDT",
+      "direction": "LONG",
+      "label": "sideways",
+      "mode": "netral",
+      "adx": 15.25,
+      "range_atr": 9.87,
+      "entry_levels": [
+        {
+          "level": "S2",
+          "price": 44.015,
+          "tp": 44.38,
+          "tp_levels": [
+            44.38
+          ],
+          "sl": 43.915,
+          "risk_atr": 1.15,
+          "rr": 3.64,
+          "net_rr": 2.04,
+          "arah_level": 1
+        },
+        {
+          "level": "S1",
+          "price": 44.059,
+          "tp": 44.38,
+          "tp_levels": [
+            44.38
+          ],
+          "sl": 43.915,
+          "risk_atr": 1.65,
+          "rr": 2.23,
+          "net_rr": 1.36,
+          "arah_level": 1
+        }
+      ],
+      "take_profit_fraction_per_level": 1.0,
+      "sl": 43.915,
+      "tp": 44.38,
+      "risk_atr": 1.15,
+      "rr": 3.64,
+      "net_rr": 2.04,
+      "score": 90,
+      "candle_timeframe": "5m",
+      "candle_timestamp": 1796030400000,
+      "score_components": {
+        "tren": 30,
+        "adx": 15,
+        "dekat_grid": 19.9,
+        "range": 15,
+        "tanpa_ekstrem": 10
+      },
+      "zone": "dekat_grid",
+      "conditions": {
+        "trend_or_range": true,
+        "adx_ok": true,
+        "range_ok": true,
+        "minimum_score": true,
+        "grid_available": true
+      },
+      "hl": 43.95,
+      "hh": 44.81,
+      "atr": 0.08714285714285808,
+      "bot_ready": true,
+      "ai_enabled": false,
+      "source": "trend-range-grid",
+      "candidate_24h_change_pct": 0.709
+    },
+    {
+      "timestamp": "2026-11-30T09:26:53.454974+00:00",
+      "symbol": "CRCL/USDT:USDT",
+      "direction": "SHORT",
+      "label": "bearish",
+      "mode": "tren",
+      "adx": 21.61,
+      "range_atr": 3.84,
+      "entry_levels": [
+        {
+          "level": "R6",
+          "price": 49.961,
+          "tp": 49.51,
+          "tp_levels": [
+            49.51
+          ],
+          "sl": 50.128,
+          "risk_atr": 1.15,
+          "rr": 2.69,
+          "net_rr": 1.72,
+          "arah_level": -1
+        },
+        {
+          "level": "R5",
+          "price": 49.888,
+          "tp": 49.51,
+          "tp_levels": [
+            49.51
+          ],
+          "sl": 50.128,
+          "risk_atr": 1.65,
+          "rr": 1.57,
+          "net_rr": 1.06,
+          "arah_level": -1
+        }
+      ],
+      "take_profit_fraction_per_level": 1.0,
+      "sl": 50.128,
+      "tp": 49.51,
+      "risk_atr": 1.15,
+      "rr": 2.69,
+      "net_rr": 1.72,
+      "score": 89,
+      "candle_timeframe": "5m",
+      "candle_timestamp": 1796030400000,
+      "score_components": {
+        "tren": 30,
+        "adx": 16.6,
+        "dekat_grid": 17.4,
+        "range": 15,
+        "tanpa_ekstrem": 10
+      },
+      "zone": "dekat_grid",
+      "conditions": {
+        "trend_or_range": true,
+        "adx_ok": true,
+        "range_ok": true,
+        "minimum_score": true,
+        "grid_available": true
+      },
+      "hl": 49.51,
+      "hh": 50.07,
+      "atr": 0.14571428571428566,
+      "bot_ready": true,
+      "ai_enabled": false,
+      "source": "trend-range-grid",
+      "candidate_24h_change_pct": 1.746
+    },
+    {
+      "timestamp": "2026-11-30T09:26:54.010013+00:00",
+      "symbol": "LINK/USDT:USDT",
+      "direction": "SHORT",
+      "label": "bearish",
+      "mode": "tren",
+      "adx": 23.06,
+      "range_atr": 3.26,
+      "entry_levels": [
+        {
+          "level": "R4",
+          "price": 9.0511,
+          "tp": 9.001,
+          "tp_levels": [
+            9.001
+          ],
+          "sl": 9.074,
+          "risk_atr": 1.15,
+          "rr": 2.18,
+          "net_rr": 1.16,
+          "arah_level": -1
+        }
+      ],
+      "take_profit_fraction_per_level": 1.0,
+      "sl": 9.074,
+      "tp": 9.001,
+      "risk_atr": 1.15,
+      "rr": 2.18,
+      "net_rr": 1.16,
+      "score": 93,
+      "candle_timeframe": "5m",
+      "candle_timestamp": 1796030400000,
+      "score_components": {
+        "tren": 30,
+        "adx": 18.1,
+        "dekat_grid": 19.6,
+        "range": 15,
+        "tanpa_ekstrem": 10
+      },
+      "zone": "dekat_grid",
+      "conditions": {
+        "trend_or_range": true,
+        "adx_ok": true,
+        "range_ok": true,
+        "minimum_score": true,
+        "grid_available": true
+      },
+      "hl": 9.001,
+      "hh": 9.066,
+      "atr": 0.019928571428571677,
+      "bot_ready": true,
+      "ai_enabled": false,
+      "source": "trend-range-grid",
+      "candidate_24h_change_pct": -1.768
     }
   ],
   "rejected": [
     {
+      "symbol": "NVDA/USDT:USDT",
+      "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
+    },
+    {
       "symbol": "SPCX/USDT:USDT",
       "reason": "failed gates: valid_risk_reward_grid"
-    },
-    {
-      "symbol": "SKHY/USDT:USDT",
-      "reason": "failed gates: valid_risk_reward_grid"
-    },
-    {
-      "symbol": "BTC/USDT:USDT",
-      "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
-    },
-    {
-      "symbol": "NVDA/USDT:USDT",
-      "reason": "failed gates: valid_risk_reward_grid"
-    },
-    {
-      "symbol": "ETH/USDT:USDT",
-      "reason": "failed gates: valid_risk_reward_grid"
-    },
-    {
-      "symbol": "PEPE/USDT:USDT",
-      "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
     },
     {
       "symbol": "SOL/USDT:USDT",
       "reason": "failed gates: valid_risk_reward_grid"
     },
     {
+      "symbol": "ADA/USDT:USDT",
+      "reason": "failed gates: trend_or_range, adx_ok, minimum_score, grid_available, valid_risk_reward_grid"
+    },
+    {
+      "symbol": "SHIB/USDT:USDT",
+      "reason": "failed gates: valid_risk_reward_grid"
+    },
+    {
+      "symbol": "XAU/USDT:USDT",
+      "reason": "failed gates: valid_risk_reward_grid"
+    },
+    {
+      "symbol": "BNB/USDT:USDT",
+      "reason": "failed gates: valid_risk_reward_grid"
+    },
+    {
       "symbol": "XRP/USDT:USDT",
+      "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
+    },
+    {
+      "symbol": "CL/USDT:USDT",
+      "reason": "failed gates: valid_risk_reward_grid"
+    },
+    {
+      "symbol": "PEPE/USDT:USDT",
       "reason": "failed gates: valid_risk_reward_grid"
     },
     {
@@ -274,52 +473,24 @@
       "reason": "failed gates: valid_risk_reward_grid"
     },
     {
-      "symbol": "HYPE/USDT:USDT",
-      "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
-    },
-    {
-      "symbol": "BNB/USDT:USDT",
-      "reason": "failed gates: valid_risk_reward_grid"
-    },
-    {
       "symbol": "DOGE/USDT:USDT",
       "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
     },
     {
-      "symbol": "ADA/USDT:USDT",
+      "symbol": "COIN/USDT:USDT",
       "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
-    },
-    {
-      "symbol": "LINK/USDT:USDT",
-      "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
-    },
-    {
-      "symbol": "LTC/USDT:USDT",
-      "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
-    },
-    {
-      "symbol": "SHIB/USDT:USDT",
-      "reason": "failed gates: valid_risk_reward_grid"
     },
     {
       "symbol": "UNI/USDT:USDT",
-      "reason": "failed gates: valid_risk_reward_grid"
+      "reason": "failed gates: trend_or_range, adx_ok, minimum_score, grid_available, valid_risk_reward_grid"
     },
     {
-      "symbol": "AVAX/USDT:USDT",
-      "reason": "failed gates: valid_risk_reward_grid"
-    },
-    {
-      "symbol": "CRCL/USDT:USDT",
+      "symbol": "TRX/USDT:USDT",
       "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
     },
     {
-      "symbol": "COIN/USDT:USDT",
-      "reason": "failed gates: valid_risk_reward_grid"
-    },
-    {
-      "symbol": "MSTR/USDT:USDT",
-      "reason": "failed gates: valid_risk_reward_grid"
+      "symbol": "AAPL/USDT:USDT",
+      "reason": "failed gates: trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid"
     }
   ]
 }

@@ -1,88 +1,95 @@
-9# Bot-Tree
+# Bot-Tree
 
-Bot sinyal dan eksperimen trading futures USDT Bitget UTA. Strategi utama: **Trend Grid Sederhana** — long/short grid saat tren jelas (bullish/bearish), mode **netral** (range trade) saat sideways dengan range cukup lebar; grid berupa deret aritmatika otomatis berbasis ATR, satu SL untuk seluruh grid, dan filter Net RR setelah fee.
+Bot sinyal dan eksperimen trading **futures USDT Bitget UTA** (API v3).
 
-> **Status:** gunakan paper dan Demo saja. Eksekusi Live belum tersedia. Belum ada bukti bahwa strategi menghasilkan edge setelah biaya dan slippage; hasil uji singkat bukan jaminan keuntungan atau nasihat keuangan.
+Strategi utama: **Trend Grid Sederhana** — long/short grid saat tren jelas (bullish/bearish), mode **netral** (range) saat sideways dengan range cukup lebar. Grid = deret aritmatika berbasis ATR; satu SL untuk seluruh grid; filter **Net RR setelah fee**.
 
-## Fitur bot
+> **Status:** fokus **Demo Bitget**. Live belum diaktifkan di runner. Belum ada bukti edge setelah biaya dan slippage; ini eksperimen, bukan nasihat keuangan.
 
-- Penyaring universe berdasarkan volume, watchlist, blacklist, dan batas perubahan harga.
-- Klasifikasi: **bullish** (HH+HL, EMA9>EMA21, ADX ≥ `ADX_TREND_MIN`), **bearish** (LH+LL, EMA9<EMA21, ADX kuat), **sideways** (tidak ada tren dan ADX < `ADX_SIDEWAYS_MAX`). Kondisi campur (tren ambigu, ADX tinggi) di-skip.
-- **Grid deret aritmatika otomatis:** `jarak = GRID_SPACING_ATR × ATR`; long: `level_k = HL + (k+0.5)×jarak` (di bawah harga), short: `level_k = HH − (k+0.5)×jarak` (di atas harga). Jumlah level mengikuti jarak ATR (dalam `NEAR_ATR_MULT`×ATR dari harga); `GRID_MAX_LEVELS` hanya batas pengaman.
-- **Mode netral (sideways):** range = swing tertinggi/terendah dalam `SIDEWAYS_LOOKBACK` candle (minimal `SIDEWAYS_MIN_SWINGS` puncak & lembah, lebar ≥ `SIDEWAYS_RANGE_MIN_ATR`×ATR). Harga di bawah tengah range → long grid (TP di tengah/`SIDEWAYS_TP`), di atas tengah → short grid. Matikan dengan `SIDEWAYS_ENABLED=off`.
-- Satu SL untuk seluruh grid: `HL − SL_BUFFER_ATR×ATR` (long) / `HH + SL_BUFFER_ATR×ATR` (short). TP tren di HH (long) / HL (short).
-- Syarat masuk memakai **Net RR setelah fee**: `(Reward% − fee) / (Risk% + fee) ≥ RR_MIN`, dan risk antara `RISK_ATR_MIN`–`RISK_ATR_MAX` × ATR.
-- Risk gate: batas posisi terbuka, rugi harian, rugi beruntun, kill switch.
-- Keluar: TP, SL (struktur rusak), **time exit** posisi terisi (`MAX_HOLD_HOURS`), candle ekstrem melawan arah. **Limit yang belum terisi** dibatalkan otomatis: kedaluwarsa (`PENDING_TTL_MINUTES`), harga menjauh (`PENDING_CANCEL_ATR`×ATR), atau TP lewat tanpa fill.
-- Runner Demo: order yang ditolak jelas oleh exchange tidak meninggalkan entri; entri tanpa bukti di Bitget (ghost order) dibersihkan otomatis setelah `DEMO_GHOST_GRACE_SECONDS`; simbol yang tidak ada di market Demo dilewati.
-- `scanner.py` hanya simulasi **paper** (tidak mengirim order ke Bitget). Order ke akun Demo dikirim oleh `uji_demo_unified.py --send-demo`.
-- Simulasi paper dengan trade-through, partial fill, slippage, fee estimasi, TP/SL, dan state.
-- Signal engine formula-only; AI opsional.
+---
 
-## Pengaturan
+## Fitur
 
-Semua pengaturan strategi ada di **`config.py`** sebagai nilai default (bagian "Strategi", "Pengaman", dst.). `.env` dipakai untuk rahasia (API key, passphrase, token) dan mode, dan juga bisa **menimpa** pengaturan apa pun: tambahkan baris `NAMA=nilai` di `.env`. Lihat nilai aktif dengan `python config.py`.
+- Penyaring universe: volume, watchlist, blacklist, (opsional) filter RWA.
+- Klasifikasi tren dari struktur + EMA + ADX (semua parameter lewat `.env`):
+  - **bullish** → grid long
+  - **bearish** → grid short
+  - **sideways** → mode netral bila range ≥ ambang ATR
+- Grid ATR otomatis: `jarak = GRID_SPACING_ATR × ATR`
+- Risk gate: `MAX_OPEN_TOKENS`, rugi harian, rugi beruntun, kill switch
+- Runner **Demo murni** (tanpa Paper/Phase 6 di jalur uji):
+  - Prefilter simbol **future/swap** di market Demo
+  - Auto-bump notional ke minimum bursa (dengan hard cap)
+  - Order sesuai skema **Bitget UTA v3** (`marginMode=crossed`, preset TP/SL)
+  - Ghost order dibersihkan (state + skrip `bersihkan_ghost_demo.py`)
 
-## Troubleshooting: ghost order / entry tidak masuk
+Paper (`paper.py`, simulasi lokal) **opsional terpisah** — tidak wajib dan tidak digabung dengan loop Demo.
 
-- `python paper.py --status` menampilkan posisi paper. Jika ada posisi `filled=0` yang menggantung, jalankan `python paper.py --bersihkan` (hanya membatalkan yang belum terisi, tanpa PnL).
-- `reset_demo_data.py` hanya mereset state runner Demo (`demo_test_state.json`), **bukan** `state.json` milik paper/scanner. Untuk `state.json` pakai `python paper.py --reset --ya`.
-- **Tidak ada order di Bitget Demo padahal paper jalan:** jalankan `python cek_demo_siap.py` (tidak mengirim order). Ia menunjukkan per sinyal: ada/tidak di market Demo, ukuran order vs minimum bursa (5 USDT), dan alasan preflight menolak (spread, depth order book, funding, net bps). Penyebab umum: order di bawah minimum bursa (otomatis dinaikkan: `max(order, min bursa × DEMO_NOTIONAL_MIN_MULT)` selama ≤ `DEMO_NOTIONAL_CAP_PCT`% dari modal × leverage), token tidak ada di market Demo (universe otomatis dibatasi bila `DEMO_UNIVERSE_ONLY=on`), order book Demo tipis.
-- Entri Demo yang tertahan karena status submit "tidak pasti" dibersihkan otomatis bila Bitget tidak punya order/posisi untuk `client_oid` itu.
+---
 
-## Struktur folder
+## Alur yang benar (Demo)
+
+```text
+.env (MODE=demo)
+  → cek_koneksi / penyaring / signal_engine
+  → apply_v3_order_fix (sekali, jika belum)
+  → bersihkan ghost
+  → uji 1 order (demo_phase7 --send)
+  → DEMO_LOOP_EXECUTION_VERIFIED=on
+  → uji_demo.py --days 14 --send-demo --refresh
+```
+
+Jangan campur state Paper (`state.json`) dengan state Demo (`demo_test_state.json`).
+
+---
+
+## Troubleshooting cepat
+
+| Gejala | Penyebab umum | Perbaikan |
+|--------|----------------|-----------|
+| `40034 Parameter cross does not exist` | `marginMode: "cross"` (bukan v3) | `python apply_v3_order_fix.py` |
+| Order selalu ditolak / ghost | Submit gagal atau limit sisa di exchange | `python bersihkan_ghost_demo.py --cancel --clear-state` |
+| Runner masih menjalankan Paper | Unified lama | `python apply_strip_paper.py` |
+| CFG pending di `paper.py --status` | Ghost **Paper**, bukan Demo | Abaikan untuk uji Demo, atau kelola terpisah |
+
+Detail: lihat `BITGET_V3_ORDER_FIX.md`, `DEMO_ONLY.md`, `PATCH_DEMO_FIX.md`.
+
+---
+
+## Struktur folder (inti)
 
 ```text
 Bot-Tree/
-├── config.py              # baca semua parameter dari .env
-├── env.example            # contoh konfigurasi (salin ke .env)
-├── indikator.py           # klasifikasi tren + grid ATR
-├── penilai_ai.py          # rencana TP/SL, gate, snapshot
-├── signal_engine.py       # pipeline → signal.json
+├── config.py              # semua pengaturan dari .env
+├── env.example            # salin → .env
+├── indikator.py           # tren, ATR, grid
+├── signal_engine.py       # tulis signal.json
 ├── penyaring.py           # universe → daftar_40.json
-├── universe.py            # helper daftar_40 / watchlist
-├── data_pasar.py          # candle & exchange publik
-├── paper.py               # simulasi paper
-├── scanner.py             # siklus paper berulang
-├── state.py / state.json  # state bot
-├── risk.py                # risk gate
-├── bitget_orders.py       # sizing / order helper Bitget
-├── trade_costs.py         # fee & biaya
-├── cek_koneksi.py         # tes koneksi (tanpa order)
-├── cek_risk_universe.py   # cek risk + universe
-├── demo_phase7.py         # uji order Demo satu setup
-├── uji_paper_demo.py      # preflight paper/demo
-├── uji_demo_unified.py    # loop Demo terpadu
-├── reset_demo_data.py     # reset state Demo (aman)
-├── dashboard_server.py    # dashboard web (opsional)
-├── watchlist.json
-├── requirements.txt
-├── docs/phases/           # dokumentasi tahap lama
-├── archive/               # tes & skrip lama (tidak dihapus)
-└── Website/
+├── risk.py                # sizing + auto-bump notional
+├── bitget_orders.py       # validasi market / future-swap
+├── demo_phase7.py         # preflight + kirim 1 order Demo (UTA v3)
+├── uji_demo.py            # entrypoint Demo murni
+├── uji_demo_unified.py    # runner Demo (setelah strip paper)
+├── bersihkan_ghost_demo.py
+├── apply_v3_order_fix.py
+├── apply_strip_paper.py
+├── reset_demo_data.py
+├── cek_koneksi.py / cek_risk_universe.py / cek_demo_siap.py
+└── archive/               # skrip & dokumen lama (tidak dihapus)
 ```
+
+---
 
 ## Persyaratan
 
-- Python 3.10 atau lebih baru.
-- Paket di `requirements.txt`: `ccxt`, `python-dotenv`, `pandas`, `requests`.
-- Windows 10/11 (CMD) atau Termux Android.
-- Akun Bitget **UTA Demo** — API key dengan izin baca + trade saja (jangan aktifkan withdraw).
-- Jangan menaruh API key di source code atau commit `.env`.
+- Python 3.10+
+- `requirements.txt`: `ccxt`, `python-dotenv`, `pandas`, `requests`
+- Akun Bitget **UTA Demo** — API key baca + trade (jangan withdraw)
+- Jangan commit `.env` / API key
+
+---
 
 ## Instalasi
-
-### Windows (CMD)
-
-```bat
-cd /d "D:\Projek Aplikasi Ipeh\Bot Tree"
-py -3.12 -m venv venv
-call venv\Scripts\activate.bat
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-copy env.example .env
-notepad .env
-```
 
 ### Termux (Android)
 
@@ -98,9 +105,18 @@ pip install --no-deps ccxt
 pip install python-dotenv certifi requests aiohttp yarl typing_extensions
 cp env.example .env
 nano .env
-termux-wake-lock
-script -f log_sesi.txt
-exit
+```
+
+### Windows (CMD)
+
+```bat
+cd /d "path\to\Bot-Tree"
+py -3.12 -m venv venv
+call venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+copy env.example .env
+notepad .env
 ```
 
 Verifikasi:
@@ -109,54 +125,29 @@ Verifikasi:
 python -c "import ccxt, requests, dotenv; print('dependensi OK')"
 ```
 
-Urutan Uji Demo:
-```bash
-python cek_koneksi.py
-python penyaringan.py
-python cek_risk_universe.py
-python signal_engine.py
-python paper.py --status   
-# kalau ada orderan paper rm state.json
-# kalau ada orderan demo cek bitget dan python reset_demo_data.py --confirm RESET_DEMO_BERSIH
-
-python cek_demo_siap.py
-python uji_demo.py --days 14 --interval 300 --send-demo --refresh
-```
-
-
-## Konfigurasi `config.py` (strategi baru)
-
-## API Key data `env.example`. 
-
-Parameter penting:
-
-| Kelompok | Variabel | Default |
-|---|---|---|
-| Mode | `MODE` | `demo` atau `paper` |
-| Timeframe | `CANDLE_TIMEFRAME` | `5m` |
-| Modal | `MODAL_DEMO_USDT` | `40` |
-| Leverage | `LEVERAGE` | `4` |
-| Risk | `RISK_PER_SETUP_PCT` | `2.5` |
-| Tren | `ADX_PERIOD`, `ADX_TREND_MIN` | `14`, `20` |
-| Range | `RANGE_MIN_ATR`, `SIDEWAYS_RANGE_MIN_ATR` | `2.0`, `3.0` |
-| Grid | `GRID_SPACING_ATR`, `GRID_MAX_LEVELS` | `0.5`, `8` |
-| SL | `SL_BUFFER_ATR` | `0.4` |
-| Fee & RR | `FEE_ROUNDTRIP_PCT`, `RR_MIN` | `0.12`, `1.0` |
-| Risk ATR | `RISK_ATR_MIN`, `RISK_ATR_MAX` | `1.0`, `2.5` |
-| Candle ekstrem | `EXTREME_BODY_ATR` | `2.5` |
-| Hold | `MAX_HOLD_HOURS`, `PENDING_TTL_MINUTES` | `5`, `60` |
-
-Catatan: `dashboard_config.json` (lokal) bisa menimpa timeframe saat scanner dijalankan lewat dashboard. Hapus file itu atau ubah timeframe lewat dashboard bila ingin selalu mengikuti `.env`.
-
 ---
 
-## Langkah menjalankan (Paper → Demo)
+## Konfigurasi `.env` (penting)
 
-Jalankan dari folder project dengan **venv aktif**.
+Salin dari `env.example`. Parameter strategi **hanya** lewat `.env` (baca di `config.py`).
 
-### Langkah 0 — Siapkan `.env`
+| Kelompok | Variabel | Contoh / default |
+|----------|----------|------------------|
+| Mode | `MODE` | `demo` |
+| Demo | `DEMO_API`, `DEMO_CONFIRM` | `on`, `UJI_DEMO_SAYA_PAHAM` |
+| Loop | `DEMO_LOOP_EXECUTION_VERIFIED` | `off` → `on` setelah uji manual |
+| UTA | `BITGET_UTA` | `on` |
+| Timeframe | `CANDLE_TIMEFRAME` | `5m` |
+| Modal | `MODAL_DEMO_USDT` | `40` |
+| Leverage | `LEVERAGE` | `4`–`10` |
+| Risk | `RISK_PER_SETUP_PCT` | `2.5` |
+| Notional Demo | `DEMO_NOTIONAL_MIN_MULT`, `DEMO_NOTIONAL_CAP_PCT` | `1.2`, `50` |
+| Tren | `ADX_TREND_MIN`, `ADX_SIDEWAYS_MAX` | `18`–`20` |
+| Grid | `GRID_SPACING_ATR`, `SL_BUFFER_ATR` | `0.45`, `0.35` |
+| RR | `RR_MIN`, `FEE_ROUNDTRIP_PCT` | `1.1`, `0.12` |
+| AI | `USE_AI` | `off` (disarankan saat uji Demo) |
 
-Isi kredensial **Demo** saja (bukan Live):
+Contoh minimal Demo:
 
 ```dotenv
 MODE=demo
@@ -164,170 +155,153 @@ DRY_RUN=off
 DEMO_API=on
 DEMO_CONFIRM=UJI_DEMO_SAYA_PAHAM
 DEMO_LOOP_EXECUTION_VERIFIED=off
-BITGET_API_KEY=<Demo API key>
-BITGET_SECRET_KEY=<Demo secret>
-BITGET_PASSPHRASE=<Demo passphrase>
+BITGET_API_KEY=
+BITGET_SECRET_KEY=
+BITGET_PASSPHRASE=
 BITGET_UTA=on
 CANDLE_TIMEFRAME=5m
+USE_AI=off
 ```
-
-`DEMO_LOOP_EXECUTION_VERIFIED` biarkan `off` sampai uji manual order selesai.
 
 ---
 
-### Langkah 1 — Cek koneksi
+## Langkah menjalankan Demo
 
-Memeriksa ticker publik dan saldo (jika key terisi). **Tidak mengirim order.**
+Jalankan dari folder project dengan **venv aktif**.
+
+### 0 — Siapkan `.env` dan patch sekali
+
+```bash
+python apply_v3_order_fix.py    # marginMode crossed + TP/SL v3
+python apply_strip_paper.py      # runner tanpa Paper/Phase 6
+```
+
+### 1 — Cek koneksi
 
 ```bash
 python cek_koneksi.py
 ```
 
----
+Harus: mode demo, login API OK, saldo Demo terlihat.
 
-### Langkah 2 — Saring universe
-
-Membuat / memperbarui `daftar_40.json` dari volume, watchlist, dan filter.
+### 2 — Universe + risk
 
 ```bash
 python penyaring.py
-```
-
-Opsional — cek risk & keanggotaan universe:
-
-```bash
 python cek_risk_universe.py
 ```
 
----
-
-### Langkah 3 — Generate sinyal (strategi Trend Grid Sederhana)
-
-Membaca `daftar_40.json`, menganalisis candle, menulis `signal.json`.
+### 3 — Sinyal
 
 ```bash
 python signal_engine.py
+python -c "import json; s=json.load(open('signal.json')); print('bot_ready:', s.get('bot_ready_count')); print(s.get('rejection_counts'))"
 ```
 
-Periksa hasil:
+Jika `bot_ready_count=0`, longgarkan sedikit di `.env` (mis. `ADX_TREND_MIN`, `RISK_ATR_MIN`).
+
+### 4 — Bersihkan ghost (jika pernah gagal submit)
 
 ```bash
-python -c "import json; s=json.load(open('signal.json')); print('bot_ready:', s.get('bot_ready_count')); print('reject:', s.get('rejection_counts'))"
+python bersihkan_ghost_demo.py              # laporan
+python bersihkan_ghost_demo.py --cancel --clear-state
 ```
 
-Jika `bot_ready_count` masih 0, longgarkan sedikit di `.env` (mis. `ADX_TREND_MIN=15`, `RANGE_MIN_ATR=2.5`, `SCORE_MIN=35`) lalu ulangi langkah 3.
+### 5 — Uji satu order Demo (manual)
 
----
-
-### Langkah 4 — Paper (simulasi lokal, tanpa order exchange)
-
-```bash
-python paper.py --status
-python paper.py
-python paper.py --loop
-python scanner.py --sekali
-python scanner.py --interval 300
-```
-
----
-
-### Langkah 5 — Preflight Demo (tanpa mengirim order)
-
-Memeriksa fee, spread, depth, net bps, geometri TP/SL.
-
-```bash
-python uji_paper_demo.py --once --demo-preflight
-```
-
-Pastikan tidak ada penolakan kritis (spread terlalu lebar, depth kurang, net di bawah `DEMO_MIN_NET_BPS`).
-
----
-
-### Langkah 6 — Uji satu order Demo secara manual
-
-Hanya setelah langkah 1–5 aman. Ganti placeholder dengan angka setup nyata dari `signal.json`:
+Ganti angka dengan setup nyata dari `signal.json` / harga market:
 
 ```bash
 python demo_phase7.py BTC LONG ENTRY SL TP NOTIONAL --send
 ```
 
-Contoh konsep (jangan copy angka sembarangan):
+Contoh konsep saja:
 
 ```bash
 python demo_phase7.py BTC LONG 95000 94500 96000 20 --send
 ```
 
-Periksa di Bitget Demo: order ID, fill/partial, fee, TP/SL, cancel bila perlu.
+Periksa di **Bitget Demo**: order id, fill, TP/SL.  
+Jika muncul `40034 Parameter cross` → patch v3 belum diterapkan.
 
-Jika status submit tidak jelas → **hentikan**, rekonsiliasi manual, jangan retry buta.
+### 6 — Loop Demo
 
----
-
-### Langkah 7 — Loop Demo (setelah uji manual lulus)
-
-1. Ubah di `.env`:
+Setelah uji manual lulus, di `.env`:
 
 ```dotenv
 DEMO_LOOP_EXECUTION_VERIFIED=on
 ```
 
-2. Jalankan loop:
+Lalu:
 
 ```bash
-python uji_demo_unified.py --days 14 --interval 300 --send-demo --refresh
+python uji_demo.py --once --send-demo --refresh
+python uji_demo.py --days 14 --interval 300 --send-demo --refresh
 ```
 
 Tanpa mengirim order:
 
 ```bash
-python uji_demo_unified.py --once
+python uji_demo.py --once
 ```
 
-`Ctrl+C` hanya menghentikan proses lokal — order/posisi di exchange bisa tetap aktif.
+`Ctrl+C` hanya menghentikan proses lokal — order di exchange bisa tetap ada.
 
----
+### 7 — Reset state Demo (opsional)
 
-### Langkah 8 — Reset data Demo (opsional)
-
-Hanya jika runner sudah berhenti dan akun Demo bersih:
+Akun Demo harus bersih (tanpa posisi/order), lalu:
 
 ```bash
 python reset_demo_data.py --confirm RESET_DEMO_BERSIH
 ```
 
-Tool membuat backup di `demo_backups/` sebelum mereset state.
+Backup ada di `demo_backups/`.
 
 ---
 
-## Ringkasan perintah cepat
+## Ringkasan perintah
 
 | Tujuan | Perintah |
-|---|---|
+|--------|----------|
+| Patch order UTA v3 | `python apply_v3_order_fix.py` |
+| Runner tanpa Paper | `python apply_strip_paper.py` |
 | Koneksi | `python cek_koneksi.py` |
 | Universe | `python penyaring.py` |
 | Sinyal | `python signal_engine.py` |
-| Paper sekali | `python paper.py` |
-| Scanner | `python scanner.py --interval 300` |
-| Preflight Demo | `python uji_paper_demo.py --once --demo-preflight` |
-| Order Demo 1 setup | `python demo_phase7.py SYMBOL SIDE ENTRY SL TP NOTIONAL --send` |
-| Loop Demo | `python uji_demo_unified.py --days 14 --interval 300 --send-demo` |
-| Reset Demo | `python reset_demo_data.py --confirm RESET_DEMO_BERSIH` |
+| Ghost Demo | `python bersihkan_ghost_demo.py --cancel --clear-state` |
+| 1 order Demo | `python demo_phase7.py SYMBOL SIDE ENTRY SL TP NOTIONAL --send` |
+| Loop Demo | `python uji_demo.py --days 14 --interval 300 --send-demo --refresh` |
+| Reset state Demo | `python reset_demo_data.py --confirm RESET_DEMO_BERSIH` |
+
+---
+
+## Menuju Live (belum di runner default)
+
+Baru setelah Demo stabil (order masuk, TP/SL, cancel, rekonsiliasi):
+
+1. API key **live** (bukan Demo), izin trade tanpa withdraw  
+2. `MODE=live` + `LIVE_CONFIRM=SAYA_PAHAM_RISIKONYA`  
+3. Modal/risk kecil, `MAX_OPEN_TOKENS=1`  
+4. Jangan campur Paper dengan live  
+
+---
 
 ## File arsip
 
 | Lokasi | Isi |
-|---|---|
-| `docs/phases/` | Dokumentasi fase lama |
-| `archive/tests/` | Skrip `tes_*.py` lama |
-| `archive/scripts/` | AI selector lama & skrip eksperimen |
-| `archive/data_samples/` | Sample JSON / log lama |
+|--------|-----|
+| `archive/` | skrip/tes lama |
+| `docs/phases/` | catatan fase lama |
+| `PHASE6.md` / `PHASE7.md` | dokumentasi historis |
 
-File di arsip **tidak dihapus**.
+Isi arsip **tidak dihapus**; jalur uji Demo tidak bergantung padanya.
+
+---
 
 ## Peringatan
 
-- Ini eksperimen, bukan nasihat keuangan.
-- Paper ≠ eksekusi exchange; Demo ≠ Live.
-- Fee, funding, dan slippage dapat menghapus edge yang terlihat di uji singkat.
-- Jangan commit file `.env` atau kunci API.
+- Eksperimen, bukan nasihat keuangan.
+- Paper ≠ Demo ≠ Live.
+- Fee, funding, dan slippage bisa menghapus edge uji singkat.
+- Jangan commit `.env` atau API key.
 - Jangan aktifkan izin withdraw pada API key.

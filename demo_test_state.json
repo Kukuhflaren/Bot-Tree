@@ -1,41 +1,9 @@
 {
-  "active": {
-    "bt-8673309b8be244c0b9": {
-      "timestamp": "2026-11-30T09:27:06.962639+00:00",
-      "symbol": "BTC/USDT:USDT",
-      "direction": "SHORT",
-      "entry": 59506.0,
-      "sl": 59632.0,
-      "tp": 59236.0,
-      "notional": 5.9506,
-      "candle_timeframe": "5m",
-      "client_oid": "bt-8673309b8be244c0b9",
-      "order_observed": false,
-      "submission_uncertain": true,
-      "execution_guard": {
-        "best_bid": 59255.9,
-        "best_ask": 59256.2,
-        "mid": 59256.05,
-        "spread_bps": 0.05062774180790559,
-        "bid_depth_usdt": 45407480.432799995,
-        "ask_depth_usdt": 33012246.0408,
-        "buy_vwap": 59256.2,
-        "sell_vwap": 59255.9,
-        "estimated_round_trip_book_cost_bps": 0.05062774180790559,
-        "funding_rate": -3e-06,
-        "funding_cost_bps": 0.018750000000000003,
-        "gross_reward_bps": 45.37357577387158,
-        "entry_fee_bps": 6.0,
-        "exit_fee_bps": 6.0,
-        "estimated_net_bps": 33.304198032063674,
-        "minimum_net_bps": 15.0
-      }
-    }
-  },
+  "active": {},
   "started": "2026-11-29T01:44:15.960261+00:00",
-  "send_attempts": 387,
+  "send_attempts": 513,
   "opened_orders": 0,
-  "cycle_started_at": "2026-11-30T06:20:19.397281+00:00",
+  "cycle_started_at": "2026-11-30T23:44:59.183226+00:00",
   "pipeline_ready": true,
-  "cleared_at": "2026-11-29T03:23:43.144572+00:00"
+  "cleared_at": "2026-11-30T23:42:38.078472+00:00"
 }

@@ -53,7 +53,10 @@ def build_exchange() -> Any:
         "password": config.BITGET_PASSPHRASE,
         "enableRateLimit": True,
         "timeout": 20000,
-        "options": {"defaultType": "swap"},
+        "options": {
+            "defaultType": "swap",
+            "uta": True,
+        },
     })
     exchange.set_sandbox_mode(True)
     exchange.has["fetchCurrencies"] = False
@@ -252,7 +255,7 @@ def preflight(symbol: str, direction: str, entry: float, sl: float, tp: float,
         "takeProfitTriggerPrice": tp,
         "stopLossTriggerPrice": sl,
         "triggerType": "mark_price",
-        "marginMode": "cross",
+        "marginMode": "crossed",
         "posSide": "long" if direction == "LONG" else "short",
         "reduceOnly": False,
         "clientOid": "bt-" + uuid.uuid4().hex[:18],
@@ -283,17 +286,25 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
         float(plan["takeProfitTriggerPrice"]),
         float(plan["estimatedNotionalUSDT"]),
     )
+    # UTA v3: marginMode = crossed|isolated (bukan "cross")
+    # Preset TP/SL: takeProfit, stopLoss, tpTriggerBy, slTriggerBy
     params = {
         "uta": True,
-        "marginMode": plan["marginMode"],
         "posSide": plan["posSide"],
-        "reduceOnly": plan["reduceOnly"],
+        "reduceOnly": bool(plan.get("reduceOnly") or False),
         "postOnly": True,
-        "takeProfitTriggerPrice": str(plan["takeProfitTriggerPrice"]),
-        "stopLossTriggerPrice": str(plan["stopLossTriggerPrice"]),
-        "triggerType": plan["triggerType"],
         "clientOid": plan["clientOid"],
+        "takeProfit": str(plan["takeProfitTriggerPrice"]),
+        "stopLoss": str(plan["stopLossTriggerPrice"]),
+        "tpTriggerBy": "mark",
+        "slTriggerBy": "mark",
     }
+    mm = str(plan.get("marginMode") or "crossed").lower()
+    if mm in ("cross", "crossed"):
+        params["marginMode"] = "crossed"
+    elif mm == "isolated":
+        params["marginMode"] = "isolated"
+
     result = ex.create_order(
         plan["symbol"], plan["orderType"], plan["side"],
         plan["amountContracts"], plan["price"], params,

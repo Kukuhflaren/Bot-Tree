@@ -1,48 +1,23 @@
-Script started on 2026-12-01 11:37:19+07:00 [TERM="xterm-256color" TTY="/dev/pts/1" COLUMNS="119" LINES="40"]
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python cek_koneksi.py
+Script started on 2026-12-01 19:41:40+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="119" LINES="40"]
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython cek_koneksi.py[27mpython cek_koneksi.py
 [?2004lMode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
-Gagal ambil data publik: bitget GET https://api.bitget.com/api/v2/spot/public/coins
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m python [7mcek_koneksi.py[27mcek_koneksi.py
-[?2004lMode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
-Data publik OK. BTC terakhir: 60436.1
+Data publik OK. BTC terakhir: 61243.9
 Memakai lingkungan DEMO (wajib Demo API Key).
-Login API OK. Saldo (total, tidak nol): {'USDT': 50.0}
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python [7mcek_demo_siap.py[27mcek_demo_siap.py
-[?2004lMode=demo | modal Demo=40.0 USDT | leverage=10.0x | risk/setup=2.5%
-Notional per order (sebelum penyesuaian minimum) = 10.00 USDT | auto-bump ke min bursa x1.2, cap 50% dari modal x leverage
-Market Demo termuat: 81 simbol | sinyal: 10
-
-  OK NVDA/USDT:USDT         LONG  notional=9.11 USDT (min 5.00)
-  OK TSLA/USDT:USDT         LONG  notional=8.25 USDT (min 5.00)
-  Notional auto-bump ETH/USDT:USDT: 10.0000 → 19.8564 USDT (min bursa 16.5470 × 1.2, cap 200.0000)
-  OK ETH/USDT:USDT          LONG  notional=16.55 USDT (min 16.55)
-  OK SNDK/USDT:USDT         LONG  notional=9.81 USDT (min 5.00)
-  OK SKHY/USDT:USDT         LONG  notional=8.97 USDT (min 5.00)
-  OK HYPE/USDT:USDT         LONG  notional=9.34 USDT (min 5.00)
-  X META/USDT:USDT         LONG  Harga LONG marketable; post-only entry ditolak sebelum submit
-  X SAMSUNG/USDT:USDT      LONG  Spread 23.08 bps melebihi batas 10.00 bps
-  OK BCH/USDT:USDT          LONG  notional=8.47 USDT (min 5.00)
-  X CL/USDT:USDT           SHORT Harga SHORT marketable; post-only entry ditolak sebelum submit
-
-7 dari 10 sinyal lolos preflight Demo (belum ada order yang dikirim).
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m pt[Kython [7mai_pemakaian.json[27mai_pemakaian.json
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python prnyarinh[Kgan.py
-[?2004lpython: can't open file '/data/data/com.termux/files/home/Bot-Tree/prnyaringan.py': [Errno 2] No such file or directory
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python mv[K[K[K[K[K[K[K[K[Kmv [7mpaper_metrics.py[27mpaper_metrics.py archive/paper/
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m ls -la
-[?2004ltotal 640
-drwx------.  9 u0_a247 u0_a247   8192 Dec  1 11:40 [0m[01;34m.[0m
-drwx------. 10 u0_a247 u0_a247   3452 Dec  1 11:29 [01;34m..[0m
+Login API OK. Saldo (total, tidak nol): {'USDT': 50.0894182}
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m ls -la
+[?2004ltotal 644
+drwx------.  9 u0_a247 u0_a247   8192 Dec  1 19:39 [0m[01;34m.[0m
+drwx------. 10 u0_a247 u0_a247   3452 Dec  1 19:36 [01;34m..[0m
 -rw-------.  1 u0_a247 u0_a247   2245 Nov 28 22:26 .env
-drwx------.  7 u0_a247 u0_a247   3452 Dec  1 11:28 [01;34m.git[0m
+drwx------.  7 u0_a247 u0_a247   3452 Dec  1 19:36 [01;34m.git[0m
 -rw-------.  1 u0_a247 u0_a247     97 Nov 28 20:01 .gitignore
 -rw-------.  1 u0_a247 u0_a247     95 Nov 21 20:37 .gitkeep
 -rw-------.  1 u0_a247 u0_a247   1068 Nov 21 20:37 LICENSE
 -rw-------.  1 u0_a247 u0_a247   8656 Nov 30 22:15 README.md
 drwx------.  2 u0_a247 u0_a247   3452 Dec  1 11:28 [01;34mWebsite[0m
-drwx------.  2 u0_a247 u0_a247   3452 Dec  1 11:38 [01;34m__pycache__[0m
+drwx------.  2 u0_a247 u0_a247   3452 Dec  1 19:41 [01;34m__pycache__[0m
 -rw-------.  1 u0_a247 u0_a247   6989 Nov 28 19:48 ai_kelayakan.py
--rw-------.  1 u0_a247 u0_a247     53 Dec  1 06:44 ai_pemakaian.json
+-rw-------.  1 u0_a247 u0_a247     54 Dec  1 19:35 ai_pemakaian.json
 -rw-------.  1 u0_a247 u0_a247  12119 Nov 21 20:37 ai_pemilih.py
 drwx------.  8 u0_a247 u0_a247   3452 Dec  1 11:31 [01;34marchive[0m
 -rw-------.  1 u0_a247 u0_a247   6500 Nov 29 10:20 bersihkan_ghost_demo.py
@@ -52,29 +27,29 @@ drwx------.  8 u0_a247 u0_a247   3452 Dec  1 11:31 [01;34marchive[0m
 -rw-------.  1 u0_a247 u0_a247   9125 Nov 22 23:36 cek_kelayakan.py
 -rw-------.  1 u0_a247 u0_a247   1271 Nov 21 20:37 cek_koneksi.py
 -rw-------.  1 u0_a247 u0_a247   4768 Nov 27 16:49 cek_risk_universe.py
--rw-------.  1 u0_a247 u0_a247  10200 Nov 29 09:19 config.py
--rw-------.  1 u0_a247 u0_a247  15749 Dec  1 06:45 daftar_40.json
+-rw-------.  1 u0_a247 u0_a247  10308 Dec  1 19:35 config.py
+-rw-------.  1 u0_a247 u0_a247  15739 Dec  1 19:35 daftar_40.json
 -rw-------.  1 u0_a247 u0_a247   9789 Nov 25 23:24 daftar_ai.json
 -rw-------.  1 u0_a247 u0_a247  26528 Nov 28 19:48 dashboard_server.py
 -rw-------.  1 u0_a247 u0_a247   1019 Nov 21 20:37 data_pasar.py
-drwx------.  7 u0_a247 u0_a247   3452 Nov 29 08:44 [01;34mdemo_backups[0m
+drwx------.  9 u0_a247 u0_a247   3452 Dec  1 18:45 [01;34mdemo_backups[0m
 -rw-------.  1 u0_a247 u0_a247   4816 Dec  1 11:28 demo_journal.py
 -rw-------.  1 u0_a247 u0_a247   7706 Dec  1 11:28 demo_metrics.py
--rw-------.  1 u0_a247 u0_a247  16493 Dec  1 11:28 demo_phase7.py
--rw-------.  1 u0_a247 u0_a247    249 Dec  1 11:28 demo_test_state.json
--rw-------.  1 u0_a247 u0_a247 108100 Dec  1 06:35 demo_test_trades.jsonl
+-rw-------.  1 u0_a247 u0_a247  23894 Dec  1 19:35 demo_phase7.py
+-rw-------.  1 u0_a247 u0_a247   1525 Dec  1 19:35 demo_test_state.json
+-rw-------.  1 u0_a247 u0_a247 108909 Dec  1 19:35 demo_test_trades.jsonl
 drwx------.  3 u0_a247 u0_a247   3452 Nov 27 14:40 [01;34mdocs[0m
--rw-------.  1 u0_a247 u0_a247   1613 Nov 29 08:37 env.example
+-rw-------.  1 u0_a247 u0_a247   1640 Dec  1 19:35 env.example
 -rw-------.  1 u0_a247 u0_a247  14944 Nov 28 19:48 indikator.py
 -rw-------.  1 u0_a247 u0_a247  52226 Nov 29 00:59 log_penilai.jsonl
--rw-------.  1 u0_a247 u0_a247   2511 Dec  1 11:40 log_sesi.txt
+-rw-------.  1 u0_a247 u0_a247    518 Dec  1 19:42 log_sesi.txt
 -rw-------.  1 u0_a247 u0_a247  15079 Nov 29 00:59 penilai_ai.json
 -rw-------.  1 u0_a247 u0_a247  17702 Nov 28 19:48 penilai_ai.py
 -rw-------.  1 u0_a247 u0_a247   8601 Nov 29 08:37 penyaring.py
 -rw-------.  1 u0_a247 u0_a247     34 Nov 21 20:37 requirements.txt
 -rw-------.  1 u0_a247 u0_a247   2732 Nov 25 20:15 reset_demo_data.py
--rw-------.  1 u0_a247 u0_a247   4915 Nov 28 22:57 risk.py
--rw-------.  1 u0_a247 u0_a247  18146 Dec  1 06:45 signal.json
+-rw-------.  1 u0_a247 u0_a247   5095 Dec  1 19:35 risk.py
+-rw-------.  1 u0_a247 u0_a247  18322 Dec  1 19:35 signal.json
 -rw-------.  1 u0_a247 u0_a247   7233 Nov 28 19:48 signal_engine.py
 -rw-------.  1 u0_a247 u0_a247    388 Nov 29 10:24 state.json
 -rw-------.  1 u0_a247 u0_a247   2696 Nov 21 20:37 state.py
@@ -82,354 +57,81 @@ drwx------.  3 u0_a247 u0_a247   3452 Nov 27 14:40 [01;34mdocs[0m
 -rw-------.  1 u0_a247 u0_a247    509 Dec  1 11:28 uji_demo.py
 -rw-------.  1 u0_a247 u0_a247  54461 Dec  1 11:28 uji_demo_unified.py
 -rw-------.  1 u0_a247 u0_a247   4393 Nov 21 20:37 universe.py
-drwx------.  5 u0_a247 u0_a247   3452 Nov 23 23:00 [01;34mvenv[0m
+drwx------.  5 u0_a247 u0_a247   3452 Dec  1 19:39 [01;34mvenv[0m
 -rw-------.  1 u0_a247 u0_a247    218 Nov 25 23:24 watchlist.json
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python [7mcek_koneksi.py[27mcek_koneksi.py
-[?2004lMode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
-Data publik OK. BTC terakhir: 60447.8
-Memakai lingkungan DEMO (wajib Demo API Key).
-Login API OK. Saldo (total, tidak nol): {'USDT': 50.0}
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python [7mpenyaring.py[27mpenyaring.py
-[?2004lUniverse dibatasi ke market Demo: 41 dari 902 ticker.
-Total ticker: 41 | lolos saring: 38 | mode watchlist: prefer (3 simbol)
-Dibuang — blacklist: 0 | luar watchlist(only): 0 | saham/ETF/RWA: 0 | volume rendah: 2 | data kosong: 0
-
-BULLISH (20)
-  No Simbol                    Harga   Ubah24j  Vol24j(Juta)  RasioVol    Skor  W
-   1 BTC/USDT:USDT           60426.3     0.30%        3601.4     1.30x  590.37  *
-   2 SPCX/USDT:USDT           138.33     3.52%          50.6     1.33x  359.34  *
-   3 NVDA/USDT:USDT           154.17     2.45%         125.6     0.92x  285.24  *
-   4 ETH/USDT:USDT           1697.92     1.27%        1252.8     1.24x  507.58   
-   5 MSTR/USDT:USDT            84.83     2.55%          53.9     1.63x  445.11   
-   6 BNB/USDT:USDT            564.32     1.52%          10.8     1.89x  385.35   
-   7 SNDK/USDT:USDT            91.49     1.02%         130.5     1.19x  372.28   
-   8 TSLA/USDT:USDT           413.59     1.25%          22.2     1.57x  367.83   
-   9 CRCL/USDT:USDT            50.64     0.28%          26.9     1.35x  327.34   
-  10 SOL/USDT:USDT             73.61     2.49%         134.0     1.00x  313.12   
-  11 SAMSUNG/USDT:USDT         147.68     4.40%          18.2     1.45x  298.17   
-  12 COIN/USDT:USDT           108.96     0.36%          16.2     1.31x  290.47   
-  13 HYPE/USDT:USDT           69.316     4.09%          46.3     1.11x  288.37   
-  14 DOGE/USDT:USDT          0.06019     4.51%          20.8     1.36x  278.56   
-  15 ADA/USDT:USDT            0.1514     4.85%          17.5     1.43x  263.78   
-  16 XRP/USDT:USDT             0.952     1.01%          78.3     0.82x  238.07   
-  17 BCH/USDT:USDT             214.9     1.98%           4.1     1.41x  227.39   
-  18 SKHY/USDT:USDT           134.66     7.82%          79.7     1.38x  204.59   
-  19 GOOGL/USDT:USDT          297.06     6.21%          19.0     1.33x  194.54   
-  20 SHIB/USDT:USDT        3.754e-06     4.02%           4.5     1.17x  192.22   
-
-BEARISH (6)
-  No Simbol                    Harga   Ubah24j  Vol24j(Juta)  RasioVol    Skor  W
-   1 XAU/USDT:USDT           3646.34    -0.87%         245.7     0.94x  319.45   
-   2 XAG/USDT:USDT             43.69    -1.71%         106.2     0.97x  292.61   
-   3 AAPL/USDT:USDT           354.27    -1.51%           7.9     1.23x  233.52   
-   4 TRX/USDT:USDT           0.28752    -3.36%           1.6     1.77x  213.85   
-   5 CL/USDT:USDT             83.838    -0.48%          30.1     0.86x  212.07   
-   6 META/USDT:USDT           634.54    -0.46%           4.4     1.18x  194.65   
-
-Catatan: daftar kurang 14 dari target 40.
-
-Tersimpan di daftar_40.json
-Kolom W=* artinya token ada di watchlist (diprioritaskan).
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python [7mcek_kelayakan.py[27mcek_kelayakan.py
-[?2004lMemeriksa 26 token unik dari daftar_40.json (3 token watchlist di urutan teratas).
-* = token watchlist
-Mode demo: modal dibaca dari MODAL_DEMO_USDT = 40.0 USDT
-Alokasi 2.5% -> margin per setup 1.000 USDT -> notional 10.000 USDT @ 10x
-TP: Support/Resistance | SL: 35% ATR | RISK_ATR boleh 1.0 - 2.5
-
-*BTC     harga 60442.4    ATR5m 0.190% | buffer SL 0.067% = 0.3 ATR (ok) | order min ~6.04 USDT (margin 0.60) -> CUKUP
-         margin minimum: 1 level 0.60 USDT (2% modal) | 2 level 1.21 (3%) | 3 level 1.81 (5%)
-*SPCX    harga 138.35     ATR5m 0.192% | buffer SL 0.067% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
-*NVDA    harga 154.13     ATR5m 0.278% | buffer SL 0.097% = 0.4 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- ETH     harga 1698.17    ATR5m 0.270% | buffer SL 0.095% = 0.4 ATR (ok) | order min ~16.98 USDT (margin 1.70) -> TIDAK CUKUP
-         margin minimum: 1 level 1.70 USDT (4% modal) | 2 level 3.40 (8%) | 3 level 5.09 (13%)
- MSTR    harga 84.85      ATR5m 0.317% | buffer SL 0.111% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- BNB     harga 564.47     ATR5m 0.180% | buffer SL 0.063% = 0.3 ATR (ok) | order min ~5.64 USDT (margin 0.56) -> CUKUP
-         margin minimum: 1 level 0.56 USDT (1% modal) | 2 level 1.13 (3%) | 3 level 1.69 (4%)
- SNDK    harga 91.46      ATR5m 0.465% | buffer SL 0.163% = 0.4 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- TSLA    harga 413.63     ATR5m 0.105% | buffer SL 0.037% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- CRCL    harga 50.62      ATR5m 0.257% | buffer SL 0.090% = 0.4 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- SOL     harga 73.667     ATR5m 0.227% | buffer SL 0.079% = 0.3 ATR (ok) | order min ~7.37 USDT (margin 0.74) -> CUKUP
-         margin minimum: 1 level 0.74 USDT (2% modal) | 2 level 1.47 (4%) | 3 level 2.21 (6%)
- SAMSUNG harga 147.64     ATR5m 0.428% | buffer SL 0.150% = 0.4 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- COIN    harga 108.99     ATR5m 0.245% | buffer SL 0.086% = 0.4 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- HYPE    harga 69.332     ATR5m 0.355% | buffer SL 0.124% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- DOGE    harga 0.06022    ATR5m 0.240% | buffer SL 0.084% = 0.4 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- ADA     harga 0.1515     ATR5m 0.259% | buffer SL 0.091% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- XRP     harga 0.9527     ATR5m 0.225% | buffer SL 0.079% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- BCH     harga 215.09     ATR5m 0.208% | buffer SL 0.073% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- SKHY    harga 134.64     ATR5m 0.457% | buffer SL 0.160% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- GOOGL   harga 297.07     ATR5m 0.164% | buffer SL 0.057% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- SHIB    harga 3.759e-06  ATR5m 0.257% | buffer SL 0.090% = 0.4 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- XAU     harga 3644.75    ATR5m 0.150% | buffer SL 0.053% = 0.3 ATR (ok) | order min ~36.45 USDT (margin 3.64) -> TIDAK CUKUP
-         margin minimum: 1 level 3.64 USDT (9% modal) | 2 level 7.29 (18%) | 3 level 10.93 (27%)
- XAG     harga 43.65      ATR5m 0.242% | buffer SL 0.085% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- AAPL    harga 354.25     ATR5m 0.054% | buffer SL 0.019% = 0.4 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- TRX     harga 0.28752    ATR5m 0.134% | buffer SL 0.047% = 0.4 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- CL      harga 83.818     ATR5m 0.144% | buffer SL 0.050% = 0.3 ATR (ok) | order min ~5.00 USDT (margin 0.50) -> CUKUP
-         margin minimum: 1 level 0.50 USDT (1% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- META    harga 634.54     ATR5m 0.101% | buffer SL 0.035% = 0.4 ATR (ok) | order min ~6.35 USDT (margin 0.63) -> CUKUP
-         margin minimum: 1 level 0.63 USDT (2% modal) | 2 level 1.27 (3%) | 3 level 1.90 (5%)
-
-RINGKASAN (26 token)
-  Ukuran setup memenuhi order minimum : 24 dari 26
-  Buffer SL <= RISK_ATR_MAX           : 26 dari 26
-
-YANG PERLU DIPERBAIKI
-  1. UKURAN ORDER di bawah minimum bursa
-     Token yang gagal: ETH, XAU
-     Sekarang: margin 1.00 USDT -> notional 10.00 USDT. Butuh minimal 3.64 USDT margin per level (token terberat).
-     Pilih salah satu:
-     a. Naikkan RISK_PER_SETUP_PCT di .env menjadi minimal 11.0% (1 level) atau 32.9% (3 level).
-        Sudah termasuk cadangan 20% karena nilai order minimum ikut harga token.
-     b. Atau naikkan modal menjadi minimal ~175 USDT (1 level) atau ~525 USDT (3 level), dengan alokasi tetap 2.5%.
-        Ingat: modal dibaca dari MODAL_DEMO_USDT saat MODE=demo, dan dari MODAL_LIVE_USDT saat MODE=live.
-     c. Atau leverage ~44x. TIDAK disarankan: risiko likuidasi naik.
-     d. Atau pilih token dengan minimum lebih kecil: SPCX (margin 0.50), NVDA (margin 0.50), MSTR (margin 0.50)
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m puthon [K[K[K[K[K[K[Kpython [7mcek_risk_universe.py[27mcek_risk_universe.py
-[?2004l=== Cek Fondasi risk & universe ===
-
-1. Parameter risk
-  [OK] MAX_OPEN_TOKENS=1
-  [OK] RISK_PER_SETUP_PCT=2.5% modal
-  [OK] RISK_ATR_MIN=1.0 | RISK_ATR_MAX=2.5
-  [OK] RR_MIN=1.0 | Candle=5m
-  [OK] TP=S/R | SL=35% ATR
-  [OK] MAX_DAILY_LOSS=2.0 | MAX_CONSECUTIVE=3
-  [OK] KILL_SWITCH=False | DRY_RUN=False | MODE=demo
-
-2. Ukuran posisi (satu setup)
-  [OK] Modal 40.0 -> margin 1.0 USDT (2.5% alokasi margin, bukan rugi di SL) -> notional ~= 10.0 USDT @ 10.0x
-
-3. boleh_order_baru()
-  [OK] state kosong -> ok
-  [OK] 1 token terbuka -> ditolak (Sudah 1 token terbuka (maks 1))
-  [OK] daily loss limit -> ditolak (Rugi harian -2.00 USDT menyentuh batas -2.0)
-  [OK] consecutive losses -> ditolak (Rugi beruntun 3 (maks 3))
-
-4. Universe
-  [OK] WATCHLIST_MODE=prefer | 3 simbol diprioritaskan (bukan dibatasi)
-  [OK] TOKEN_BLACKLIST kosong (eksperimen — tidak ada yang ditolak blacklist)
-  [OK] EXCLUDE_RWA=off (saham/ETF boleh masuk daftar)
-  [OK] prefer: BTC naik ke depan meski skor lebih rendah
-
-5. Geometri risk
-  [OK] risk_atr 0.3 + RR 14.9 ditolak (risk_atr 0.30 < min 1.0)
-  [OK] risk_atr 1.2 + RR 1.5 lolos
-
-=== Hasil ===
-risk + universe Aman.
-Urutan lanjut: penyaring -> (opsional AI) -> penilai_ai -> paper/scanner.
-Cek: python cek_kelayakan.py atau python ai_kelayakan.py --pakai-ai
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python [7mcek_demo_siap.py[27mcek_demo_siap.py
-[?2004lMode=demo | modal Demo=40.0 USDT | leverage=10.0x | risk/setup=2.5%
-Notional per order (sebelum penyesuaian minimum) = 10.00 USDT | auto-bump ke min bursa x1.2, cap 50% dari modal x leverage
-Market Demo termuat: 81 simbol | sinyal: 10
-
-  OK NVDA/USDT:USDT         LONG  notional=9.11 USDT (min 5.00)
-  OK TSLA/USDT:USDT         LONG  notional=8.25 USDT (min 5.00)
-  Notional auto-bump ETH/USDT:USDT: 10.0000 → 19.8564 USDT (min bursa 16.5470 × 1.2, cap 200.0000)
-  OK ETH/USDT:USDT          LONG  notional=16.55 USDT (min 16.55)
-  OK SNDK/USDT:USDT         LONG  notional=9.81 USDT (min 5.00)
-  OK SKHY/USDT:USDT         LONG  notional=8.97 USDT (min 5.00)
-  OK HYPE/USDT:USDT         LONG  notional=9.34 USDT (min 5.00)
-  X META/USDT:USDT         LONG  Harga LONG marketable; post-only entry ditolak sebelum submit
-  X SAMSUNG/USDT:USDT      LONG  Spread 17.62 bps melebihi batas 10.00 bps
-  OK BCH/USDT:USDT          LONG  notional=8.47 USDT (min 5.00)
-  X CL/USDT:USDT           SHORT Harga SHORT marketable; post-only entry ditolak sebelum submit
-
-7 dari 10 sinyal lolos preflight Demo (belum ada order yang dikirim).
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m pyr[Kthon [7mbersihkan_ghost_demo.py[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cbersihkan_ghost_demo.py
-[?2004l=== BERSIHKAN GHOST DEMO ===
-MODE=demo | DRY_RUN=False
-Paper TIDAK disentuh (state.json / paper_trades.jsonl).
-
-Exchange Demo: 0 posisi | 0 open order
-
-demo_test_state active: 0 entri
-
-Hanya laporan. Untuk membersihkan:
-
-Catatan: ghost di Paper (CFG pending dll) → python paper.py --status
-  itu BUKAN Demo. Abaikan saat uji Demo, atau tutup manual di paper.
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python [7mreset_demo_data.py[27mreset_demo_data.py
-[?2004l[1;34musage: [0m[1;35mreset_demo_data.py[0m [[32m-h[0m] [36m--confirm [33m{RESET_DEMO_BERSIH}[0m
-reset_demo_data.py: error: the following arguments are required: --confirm
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python [7mreset_demo_data.py[27mreset_demo_data.py [K --confirm RESET_DEMO_BERSIH
-[?2004lState Demo direset. Backup state/jurnal: /data/data/com.termux/files/home/Bot-Tree/demo_backups/20261201T044539.610192Z
-Jurnal demo_test_trades.jsonl tetap dipertahankan.
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m PUTHON [K[K[K[K[K[K[Kpython [7msignal_engine.py[27msignal_engine.py
-[?2004lSignals: 9/26 bot-ready -> signal.json
-Rejection counts (gate failures may overlap):
-  trend_or_range: 14
-  adx_ok: 14
-  range_ok: 14
-  minimum_score: 14
-  grid_available: 14
-  valid_risk_reward_grid: 17
-  extreme_candle: 0
-  displayed_universe_membership: 0
-  data_or_runtime_error: 0
-AI disabled; no orders are submitted.
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python [7muji_demo.py[27muji_demo.py __days 14[K[K[K[K[K[K[K[K[K--days1[K 14 --interval 200 _[K--send-demo --refresh
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython uji_demo.py --days 7 --interval 200 --send-demo --refresh[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython uji_demo.py --days 7 --interval 200 --send-demo --refresh
 [?2004l=== UJI TERPADU BOT-TREE ===
 Mode=demo | DRY_RUN=False | Candle=5m
 TP=struktur (HH/HL; sideways=mid) | SL=0.4xATR di luar HL/HH
 Mode: Demo murni (Paper tidak dijalankan).
 Gate pengiriman Demo: LOLOS
-Pipeline cek_koneksi.py: OK
-Mode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
-Data publik OK. BTC terakhir: 60417.0
-Memakai lingkungan DEMO (wajib Demo API Key).
-Login API OK. Saldo (total, tidak nol): {'USDT': 50.0}
-Pipeline penyaring.py: OK
-USDT:USDT            0.1512     4.42%          17.4     1.42x  288.34   
-  16 XRP/USDT:USDT            0.9517     0.70%          78.4     0.82x  238.38   
-  17 BCH/USDT:USDT            214.77     1.83%           4.1     1.41x  227.52   
-  18 SKHY/USDT:USDT           134.62     7.39%          79.7     1.38x  216.67   
-  19 GOOGL/USDT:USDT          296.83     6.19%          19.0     1.33x  195.14   
-  20 SHIB/USDT:USDT        3.753e-06     3.82%           4.5     1.17x  193.15   
-
-BEARISH (6)
-  No Simbol                    Harga   Ubah24j  Vol24j(Juta)  RasioVol    Skor  W
-   1 XAU/USDT:USDT           3646.13    -0.92%         245.7     0.94x  319.49   
-   2 XAG/USDT:USDT              43.7    -1.75%         106.1     0.97x  292.40   
-   3 AAPL/USDT:USDT           354.25    -1.48%           7.9     1.23x  233.41   
-   4 TRX/USDT:USDT           0.28716    -3.48%           1.6     1.77x  213.99   
-   5 CL/USDT:USDT             83.818    -0.47%          30.1     0.86x  211.93   
-   6 META/USDT:USDT           634.32    -0.44%           4.4     1.18x  194.63   
-
-Catatan: daftar kurang 14 dari target 40.
-
-Tersimpan di daftar_40.json
-Kolom W=* artinya token ada di watchlist (diprioritaskan).
-Pipeline cek_risk_universe.py: OK
-RISK_PER_SETUP_PCT=2.5% modal
-  [OK] RISK_ATR_MIN=1.0 | RISK_ATR_MAX=2.5
-  [OK] RR_MIN=1.0 | Candle=5m
-  [OK] TP=S/R | SL=35% ATR
-  [OK] MAX_DAILY_LOSS=2.0 | MAX_CONSECUTIVE=3
-  [OK] KILL_SWITCH=False | DRY_RUN=False | MODE=demo
-
-2. Ukuran posisi (satu setup)
-  [OK] Modal 40.0 -> margin 1.0 USDT (2.5% alokasi margin, bukan rugi di SL) -> notional ~= 10.0 USDT @ 10.0x
-
-3. boleh_order_baru()
-  [OK] state kosong -> ok
-  [OK] 1 token terbuka -> ditolak (Sudah 1 token terbuka (maks 1))
-  [OK] daily loss limit -> ditolak (Rugi harian -2.00 USDT menyentuh batas -2.0)
-  [OK] consecutive losses -> ditolak (Rugi beruntun 3 (maks 3))
-
-4. Universe
-  [OK] WATCHLIST_MODE=prefer | 3 simbol diprioritaskan (bukan dibatasi)
-  [OK] TOKEN_BLACKLIST kosong (eksperimen — tidak ada yang ditolak blacklist)
-  [OK] EXCLUDE_RWA=off (saham/ETF boleh masuk daftar)
-  [OK] prefer: BTC naik ke depan meski skor lebih rendah
-
-5. Geometri risk
-  [OK] risk_atr 0.3 + RR 14.9 ditolak (risk_atr 0.30 < min 1.0)
-  [OK] risk_atr 1.2 + RR 1.5 lolos
-
-=== Hasil ===
-risk + universe Aman.
-Urutan lanjut: penyaring -> (opsional AI) -> penilai_ai -> paper/scanner.
-Cek: python cek_kelayakan.py atau python ai_kelayakan.py --pakai-ai
-Pipeline cek_kelayakan.py: OK
-% modal) | 2 level 1.00 (2%) | 3 level 1.50 (4%)
- META    harga 634.59     ATR5m 0.082% | buffer SL 0.029% = 0.3 ATR (ok) | order min ~6.35 USDT (margin 0.63) -> CUKUP
-         margin minimum: 1 level 0.63 USDT (2% modal) | 2 level 1.27 (3%) | 3 level 1.90 (5%)
-
-RINGKASAN (26 token)
-  Ukuran setup memenuhi order minimum : 24 dari 26
-  Buffer SL <= RISK_ATR_MAX           : 26 dari 26
-
-YANG PERLU DIPERBAIKI
-  1. UKURAN ORDER di bawah minimum bursa
-     Token yang gagal: ETH, XAU
-     Sekarang: margin 1.00 USDT -> notional 10.00 USDT. Butuh minimal 3.65 USDT margin per level (token terberat).
-     Pilih salah satu:
-     a. Naikkan RISK_PER_SETUP_PCT di .env menjadi minimal 11.0% (1 level) atau 32.9% (3 level).
-        Sudah termasuk cadangan 20% karena nilai order minimum ikut harga token.
-     b. Atau naikkan modal menjadi minimal ~175 USDT (1 level) atau ~525 USDT (3 level), dengan alokasi tetap 2.5%.
-        Ingat: modal dibaca dari MODAL_DEMO_USDT saat MODE=demo, dan dari MODAL_LIVE_USDT saat MODE=live.
-     c. Atau leverage ~44x. TIDAK disarankan: risiko likuidasi naik.
-     d. Atau pilih token dengan minimum lebih kecil: SPCX (margin 0.50), NVDA (margin 0.50), MSTR (margin 0.50)
-Pipeline signal_engine.py: OK
-Signals: 9/26 bot-ready -> signal.json
-Rejection counts (gate failures may overlap):
-  trend_or_range: 14
-  adx_ok: 14
-  range_ok: 14
-  minimum_score: 14
-  grid_available: 14
-  valid_risk_reward_grid: 17
-  extreme_candle: 0
-  displayed_universe_membership: 0
-  data_or_runtime_error: 0
-AI disabled; no orders are submitted.
-Pipeline AI kelayakan (opsional): OK
-nd_or_range. | Risiko=Ketidakpastian arah tren jangka pendek.
-AAPL     TOLAK SHORT harga=354.29 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid | AI=TOLAK: Skor rendah (10) dan gagal pada gate tren serta ketersediaan grid. | Risiko=Aset tidak memenuhi kriteria otomatisasi bot.
-TRX      TOLAK SHORT harga=0.28732 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid | AI=TOLAK: Skor gagal total (10) dan tidak lolos gate teknis. | Risiko=Potensi terjebak dalam rentang harga sempit.
-CL       TOLAK SHORT harga=83.776 skor=68 grid=1/2 RR=2.92 gate=trend_or_range | AI=TUNGGU: Skor 68 dengan RR menarik di 2.92, tetapi masih terkendala gate trend_or_range. | Risiko=Volatilitas komoditas yang tinggi.
-META     TOLAK SHORT harga=634.59 skor=10 grid=0/0 RR=None gate=trend_or_range, adx_ok, range_ok, minimum_score, grid_available, valid_risk_reward_grid | AI=TOLAK: Skor gagal di angka 10 dan tidak memenuhi syarat dasar bot. | Risiko=Struktur pasar tidak valid untuk entry.
-
-Ringkasan formula: 6/26 layak. AI tidak dapat mengubah gate, skor, atau keputusan layak_bot.
+  Akuntansi trade bt-8f817dadd6b0416e83 belum lengkap; entry baru tetap diblokir.
 Refresh penyaring.py: OK
-USDT:USDT            0.1512     4.42%          17.4     1.42x  287.68   
-  16 XRP/USDT:USDT            0.9514     0.71%          78.4     0.82x  238.45   
-  17 BCH/USDT:USDT            214.82     1.88%           4.1     1.41x  227.52   
-  18 SKHY/USDT:USDT           134.71     7.48%          79.7     1.38x  213.87   
-  19 GOOGL/USDT:USDT          296.78     6.17%          19.0     1.33x  195.76   
-  20 SHIB/USDT:USDT         3.75e-06     3.71%           4.5     1.17x  193.11   
+NG/USDT:USDT         148.01     3.47%          16.1     1.28x  283.59   
+  14 XAG/USDT:USDT              44.4     1.30%          96.1     0.88x  261.22   
+  15 ADA/USDT:USDT             0.151     5.23%          17.3     1.41x  242.26   
+  16 XRP/USDT:USDT            0.9562     1.82%          78.8     0.83x  239.71   
+  17 CRCL/USDT:USDT            51.95     5.57%          27.0     1.35x  236.42   
+  18 BCH/USDT:USDT            215.64     3.22%           4.0     1.40x  224.30   
+  19 GOOGL/USDT:USDT          296.45     5.90%          19.9     1.38x  215.56   
+  20 COIN/USDT:USDT           111.75     4.91%          13.8     1.12x  195.04   
 
-BEARISH (6)
+BEARISH (4)
   No Simbol                    Harga   Ubah24j  Vol24j(Juta)  RasioVol    Skor  W
-   1 XAU/USDT:USDT           3645.56    -0.94%         245.7     0.94x  319.38   
-   2 XAG/USDT:USDT             43.68    -1.78%         106.1     0.97x  292.48   
-   3 AAPL/USDT:USDT           354.26    -1.47%           7.9     1.23x  233.82   
-   4 TRX/USDT:USDT           0.28711    -3.48%           1.6     1.77x  213.93   
-   5 CL/USDT:USDT             83.828    -0.47%          30.1     0.86x  211.93   
-   6 META/USDT:USDT           634.32    -0.44%           4.4     1.18x  194.63   
+   1 TRX/USDT:USDT           0.29149    -1.94%           1.9     2.08x  266.18   
+   2 AMZN/USDT:USDT           255.29    -1.05%           6.2     1.30x  233.25   
+   3 AAPL/USDT:USDT            352.3    -1.71%           7.2     1.12x  207.44   
+   4 CL/USDT:USDT             83.994    -0.01%          24.5     0.70x  166.78   
 
-Catatan: daftar kurang 14 dari target 40.
+Catatan: daftar kurang 16 dari target 40.
 
 Tersimpan di daftar_40.json
 Kolom W=* artinya token ada di watchlist (diprioritaskan).
 Refresh signal_engine.py: OK
-Signals: 9/26 bot-ready -> signal.json
+Signals: 9/24 bot-ready -> signal.json
 Rejection counts (gate failures may overlap):
-  trend_or_range: 14
-  adx_ok: 14
-  range_ok: 14
-  minimum_score: 14
-  grid_available: 14
-  valid_risk_reward_grid: 17
+  trend_or_range: 13
+  adx_ok: 13
+  range_ok: 13
+  minimum_score: 13
+  grid_available: 13
+  valid_risk_reward_grid: 15
   extreme_candle: 0
   displayed_universe_membership: 0
   data_or_runtime_error: 0
 AI disabled; no orders are submitted.
 === DEMO ===
-  Demo ORDER terkirim: BTC/USDT:USDT LONG entry=60352.0 sl=60225.0 tp=60627.0 notional=6.0352 clientOid=bt-8f817dadd6b0416e83
+  Akuntansi trade bt-8f817dadd6b0416e83 belum lengkap; entry baru tetap diblokir.
   Demo trades=0 closedPnL=0 maxDD=0.0%
   Tidur 200 detik...
 
+Refresh penyaring.py: OK
+USDT:USDT             44.34     1.07%          96.2     0.88x  261.47   
+  14 CRCL/USDT:USDT            51.92     5.42%          27.0     1.35x  242.02   
+  15 XRP/USDT:USDT            0.9556     1.76%          78.7     0.83x  239.62   
+  16 ADA/USDT:USDT            0.1511     5.30%          17.2     1.41x  237.53   
+  17 BCH/USDT:USDT            215.56     3.27%           4.0     1.39x  224.06   
+  18 GOOGL/USDT:USDT          296.39     5.89%          19.9     1.38x  215.98   
+  19 META/USDT:USDT           638.48     0.49%           4.4     1.17x  191.37   
+  20 MSTR/USDT:USDT            86.96     9.04%          52.5     1.59x  190.93   
+
+BEARISH (4)
+  No Simbol                    Harga   Ubah24j  Vol24j(Juta)  RasioVol    Skor  W
+   1 SNDK/USDT:USDT            91.63    -0.11%         122.6     1.12x  346.70   
+   2 TRX/USDT:USDT           0.29136    -1.95%           1.9     2.08x  266.58   
+   3 AMZN/USDT:USDT           255.39    -1.06%           6.3     1.32x  237.66   
+   4 AAPL/USDT:USDT            352.3    -1.62%           7.2     1.12x  207.83   
+
+Catatan: daftar kurang 16 dari target 40.
+
+Tersimpan di daftar_40.json
+Kolom W=* artinya token ada di watchlist (diprioritaskan).
+^C
+Uji dihentikan oleh operator.
+
+Hasil akhir:
+Demo journal : demo_test_trades.jsonl
+Demo state   : demo_test_state.json
+Tidak ada perintah Live dipanggil.
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m go[Kiy[Kt add .
+[?2004l

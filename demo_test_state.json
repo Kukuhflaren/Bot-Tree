@@ -37,7 +37,9 @@
       "filled": true,
       "first_filled_at": "2026-12-01T06:17:05.367091+00:00",
       "filled_contracts": 0.0001,
-      "entry_average": 60352.0
+      "entry_average": 60352.0,
+      "cancel_status": "filled_during_cancel",
+      "accounting_pending": true
     }
   },
   "started": "2026-12-01T04:45:39.630613+00:00",

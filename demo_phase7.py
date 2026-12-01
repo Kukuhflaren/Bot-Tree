@@ -264,11 +264,106 @@ def preflight(symbol: str, direction: str, entry: float, sl: float, tp: float,
     return plan
 
 
-def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
-    """Kirim 1 order limit Demo ke Bitget UTA v3 + preset TP/SL.
+def _symbol_id(ex: Any, symbol: str) -> str:
+    market = ex.market(symbol)
+    return str(market.get("id") or symbol.replace("/USDT:USDT", "USDT").replace("/", ""))
 
-    Tidak memakai mapping CCXT untuk takeProfit (sering jadi string kosong → 40019).
-    Memanggil endpoint UTA place-order secara native dengan takeProfit/stopLoss terisi.
+
+def _call_uta(ex: Any, method_names: tuple[str, ...], body: dict[str, Any]) -> tuple[Any, str, list[str]]:
+    """Coba beberapa nama method CCXT private UTA; return (raw, method, errors)."""
+    errors: list[str] = []
+    for name in method_names:
+        fn = getattr(ex, name, None)
+        if not callable(fn):
+            continue
+        try:
+            return fn(body), name, errors
+        except Exception as exc:
+            errors.append(f"{name}: {type(exc).__name__}: {exc}")
+    return None, "", errors
+
+
+def attach_tpsl(
+    ex: Any,
+    symbol: str,
+    pos_side: str,
+    take_profit: float,
+    stop_loss: float,
+    client_oid: str | None = None,
+) -> dict[str, Any]:
+    """Pasang TP/SL penuh pada posisi yang sudah ada (UTA place-strategy-order type=tpsl).
+
+    Wajib dipanggil SETELAH entry terisi / posisi terbuka. Preset di place-order
+    sering tidak menempel di Demo Bitget.
+    """
+    if take_profit <= 0 or stop_loss <= 0:
+        raise RuntimeError("TP/SL tidak valid untuk attach_tpsl")
+    symbol_id = _symbol_id(ex, symbol)
+    tp_s = ex.price_to_precision(symbol, take_profit)
+    sl_s = ex.price_to_precision(symbol, stop_loss)
+    oid = (client_oid or ("bt-tpsl-" + uuid.uuid4().hex[:12]))[:32]
+
+    # Docs contoh: category usdt-futures; place-order memakai USDT-FUTURES — coba keduanya.
+    bodies = []
+    for cat in ("USDT-FUTURES", "usdt-futures"):
+        bodies.append({
+            "category": cat,
+            "symbol": symbol_id,
+            "type": "tpsl",
+            "tpslMode": "full",
+            "posSide": pos_side,
+            "takeProfit": str(tp_s),
+            "stopLoss": str(sl_s),
+            "tpTriggerBy": "mark",
+            "slTriggerBy": "mark",
+            "tpOrderType": "market",
+            "slOrderType": "market",
+            "clientOid": oid,
+        })
+
+    methods = (
+        "privateUtaPostTradePlaceStrategyOrder",
+        "private_uta_post_trade_place_strategy_order",
+        "privatePostTradePlaceStrategyOrder",
+        "private_post_trade_place_strategy_order",
+    )
+    errors: list[str] = []
+    for body in bodies:
+        raw, method, errs = _call_uta(ex, methods, body)
+        errors.extend(errs)
+        if raw is not None:
+            return {
+                "ok": True,
+                "method": method,
+                "body": body,
+                "response": raw,
+                "takeProfit": float(tp_s),
+                "stopLoss": float(sl_s),
+            }
+
+    # Fallback request generik
+    for body in bodies:
+        try:
+            raw = ex.request("trade/place-strategy-order", "private", "POST", body)
+            return {
+                "ok": True,
+                "method": "request:trade/place-strategy-order",
+                "body": body,
+                "response": raw,
+                "takeProfit": float(tp_s),
+                "stopLoss": float(sl_s),
+            }
+        except Exception as exc:
+            errors.append(f"request: {type(exc).__name__}: {exc}")
+
+    return {"ok": False, "errors": errors[-8:], "takeProfit": float(tp_s), "stopLoss": float(sl_s)}
+
+
+def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
+    """Kirim entry limit Demo, lalu WAJIB pasang TP/SL via strategy order.
+
+    Bitget Demo sering mengabaikan preset takeProfit/stopLoss di place-order
+    (riwayat order menampilkan --/--). Strategy type=tpsl menempel ke posisi.
     """
     accepted, reason = _demo_config_ok()
     if not accepted:
@@ -277,7 +372,6 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
     ex = build_exchange()
     ex.load_markets()
     symbol = plan["symbol"]
-    market = ex.market(symbol)
     direction = "LONG" if plan["side"] == "buy" else "SHORT"
     guard = _execution_guard(
         ex,
@@ -295,31 +389,27 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
 
     price = ex.price_to_precision(symbol, float(plan["price"]))
     amount = ex.amount_to_precision(symbol, float(plan["amountContracts"]))
-    tp_s = ex.price_to_precision(symbol, tp)
-    sl_s = ex.price_to_precision(symbol, sl)
-    symbol_id = market.get("id") or symbol.replace("/USDT:USDT", "USDT").replace("/", "")
+    symbol_id = _symbol_id(ex, symbol)
+    pos_side = plan["posSide"]
 
-    body = {
+    # --- 1) ENTRY saja (tanpa mengandalkan preset TP/SL di place-order) ---
+    entry_body = {
         "category": "USDT-FUTURES",
         "symbol": symbol_id,
         "orderType": "limit",
         "qty": str(amount),
         "price": str(price),
         "side": plan["side"],
-        "posSide": plan["posSide"],
+        "posSide": pos_side,
         "timeInForce": "post_only",
         "clientOid": plan["clientOid"],
         "marginMode": "crossed",
         "reduceOnly": "no",
-        "takeProfit": str(tp_s),
-        "stopLoss": str(sl_s),
-        "tpTriggerBy": "mark",
-        "slTriggerBy": "mark",
     }
 
     raw = None
     method_used = None
-    errors = []
+    errors: list[str] = []
     for name in (
         "privateUtaPostTradePlaceOrder",
         "private_uta_post_trade_place_order",
@@ -329,18 +419,17 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
         if not callable(fn):
             continue
         try:
-            raw = fn(body)
+            raw = fn(entry_body)
             method_used = name
             break
         except Exception as exc:
             errors.append(f"{name}: {type(exc).__name__}: {exc}")
 
+    result: dict[str, Any]
     if raw is None:
-        # Fallback terakhir: create_order TANPA takeProfit (hindari 40019),
-        # lalu coba pasang strategy TPSL terpisah.
         params = {
             "uta": True,
-            "posSide": plan["posSide"],
+            "posSide": pos_side,
             "reduceOnly": False,
             "postOnly": True,
             "clientOid": plan["clientOid"],
@@ -352,82 +441,118 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
                 float(amount), float(price), params,
             )
             method_used = "create_order_entry_only"
-            tpsl_body = {
-                "category": "USDT-FUTURES",
-                "symbol": symbol_id,
-                "type": "tpsl",
-                "posSide": plan["posSide"],
-                "takeProfit": str(tp_s),
-                "stopLoss": str(sl_s),
-                "tpTriggerBy": "mark",
-                "slTriggerBy": "mark",
-                "clientOid": (plan["clientOid"] + "tp")[:32],
-            }
-            tpsl_raw = None
-            for name in (
-                "privateUtaPostTradePlaceStrategyOrder",
-                "private_uta_post_trade_place_strategy_order",
-            ):
-                fn = getattr(ex, name, None)
-                if callable(fn):
-                    try:
-                        tpsl_raw = fn(tpsl_body)
-                        break
-                    except Exception as exc:
-                        errors.append(f"{name}: {type(exc).__name__}: {exc}")
-            return {
-                **result,
-                "executionGuard": guard,
-                "botManagedTp": tp,
-                "botManagedSl": sl,
-                "presetTpSlOnExchange": bool(tpsl_raw),
-                "tpslResponse": tpsl_raw,
-                "utaMethod": method_used,
-                "utaWarnings": errors,
-            }
         except Exception as exc:
             errors.append(f"create_order: {type(exc).__name__}: {exc}")
             raise RuntimeError(
-                "Gagal kirim order Demo UTA. Detail: " + " | ".join(errors[-5:])
+                "Gagal kirim entry Demo. Detail: " + " | ".join(errors[-5:])
             ) from exc
+    else:
+        data = raw.get("data", raw) if isinstance(raw, dict) else raw
+        order_id = None
+        client_oid = plan["clientOid"]
+        if isinstance(data, dict):
+            order_id = data.get("orderId") or data.get("ordId")
+            client_oid = data.get("clientOid") or client_oid
+        result = {
+            "id": order_id,
+            "clientOrderId": client_oid,
+            "info": raw,
+            "symbol": symbol,
+            "side": plan["side"],
+            "type": plan["orderType"],
+            "price": float(price),
+            "amount": float(amount),
+        }
 
-    # Normalisasi response mirip CCXT
-    data = raw.get("data", raw) if isinstance(raw, dict) else raw
-    order_id = None
-    client_oid = plan["clientOid"]
-    if isinstance(data, dict):
-        order_id = data.get("orderId") or data.get("ordId")
-        client_oid = data.get("clientOid") or client_oid
+    # --- 2) Tunggu sebentar agar fill/posisi terlihat di Demo ---
+    time.sleep(1.5)
+
+    # --- 3) Pasang TP/SL strategy (ini yang menampilkan harga pemicu di Bitget) ---
+    tpsl = attach_tpsl(
+        ex,
+        symbol,
+        pos_side,
+        tp,
+        sl,
+        client_oid=(str(plan["clientOid"]) + "tp")[:32],
+    )
+    # Jika posisi belum terisi, strategy bisa gagal — retry sekali
+    if not tpsl.get("ok"):
+        time.sleep(2.0)
+        tpsl = attach_tpsl(
+            ex,
+            symbol,
+            pos_side,
+            tp,
+            sl,
+            client_oid=(str(plan["clientOid"]) + "t2")[:32],
+        )
+
     return {
-        "id": order_id,
-        "clientOrderId": client_oid,
-        "info": raw,
-        "symbol": symbol,
-        "side": plan["side"],
-        "type": plan["orderType"],
-        "price": float(price),
-        "amount": float(amount),
+        **result,
         "executionGuard": guard,
         "botManagedTp": tp,
         "botManagedSl": sl,
-        "presetTpSlOnExchange": True,
+        "presetTpSlOnExchange": bool(tpsl.get("ok")),
+        "tpslResponse": tpsl,
         "utaMethod": method_used,
-        "takeProfit": float(tp_s),
-        "stopLoss": float(sl_s),
+        "utaWarnings": errors,
+        "takeProfit": tp,
+        "stopLoss": sl,
     }
 
 
-
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Phase 7 guarded Bitget Demo preflight")
-    parser.add_argument("symbol", help="Base symbol or CCXT symbol, for example BTC or BTC/USDT:USDT")
-    parser.add_argument("direction", choices=("LONG", "SHORT"))
-    parser.add_argument("entry", type=float)
-    parser.add_argument("sl", type=float)
-    parser.add_argument("tp", type=float)
-    parser.add_argument("notional", type=float, help="Estimated notional USDT")
-    parser.add_argument("--send", action="store_true", help="Send one Demo order; all hard gates still apply")
+    parser = argparse.ArgumentParser(description="Phase 7 guarded Bitget Demo preflight / attach TP-SL")
+    parser.add_argument("symbol", nargs="?", help="Base symbol atau CCXT, mis. BTC atau BTC/USDT:USDT")
+    parser.add_argument("direction", nargs="?", choices=("LONG", "SHORT"))
+    parser.add_argument("entry", nargs="?", type=float)
+    parser.add_argument("sl", nargs="?", type=float)
+    parser.add_argument("tp", nargs="?", type=float)
+    parser.add_argument("notional", nargs="?", type=float, help="Notional USDT (untuk --send)")
+    parser.add_argument("--send", action="store_true", help="Kirim entry + pasang TP/SL")
+    parser.add_argument(
+        "--attach-tpsl",
+        action="store_true",
+        help="Hanya pasang TP/SL pada posisi yang sudah ada: SYMBOL DIRECTION TP SL",
+    )
     args = parser.parse_args()
+
+    if args.attach_tpsl:
+        if not args.symbol or not args.direction or args.entry is None or args.sl is None:
+            # interpret: symbol direction tp sl  (entry slot = tp, sl slot = sl)
+            raise SystemExit(
+                "Pakai: python demo_phase7.py BTC LONG 60627 60225 --attach-tpsl\n"
+                "  argumen: SYMBOL DIRECTION TP SL --attach-tpsl"
+            )
+        # Untuk --attach-tpsl: entry=TP, sl=SL (urutan ramah: TP lalu SL di CLI sering tertukar)
+        # Konvensi jelas: python demo_phase7.py SYMBOL DIRECTION TP SL --attach-tpsl
+        # mapping: entry->tp, sl->sl  (tp arg tidak dipakai)
+        tp_val = float(args.entry)
+        sl_val = float(args.sl)
+        accepted, reason = _demo_config_ok()
+        if not accepted:
+            raise SystemExit(reason)
+        ex = build_exchange()
+        ex.load_markets()
+        sym = ccxt_symbol(args.symbol)
+        pos = "long" if args.direction == "LONG" else "short"
+        # Jika user kirim 5 angka, prioritaskan args.tp sebagai TP
+        if args.tp is not None and args.notional is None:
+            # form: SYMBOL DIR TP SL  -> entry=TP, sl=SL, tp=None notional=None  OK
+            pass
+        if args.tp is not None and args.notional is not None:
+            # form full — jangan dipakai untuk attach
+            tp_val = float(args.tp)
+            sl_val = float(args.sl)
+        out = attach_tpsl(ex, sym, pos, tp_val, sl_val)
+        print(json.dumps(out, indent=2, ensure_ascii=False, default=str))
+        if not out.get("ok"):
+            raise SystemExit(1)
+        return
+
+    if args.symbol is None or args.direction is None or args.entry is None or args.sl is None or args.tp is None or args.notional is None:
+        parser.error("untuk preflight/send: SYMBOL DIRECTION ENTRY SL TP NOTIONAL [--send]")
 
     plan = preflight(args.symbol, args.direction, args.entry, args.sl, args.tp, args.notional)
     print(json.dumps({"preflight": plan}, indent=2, ensure_ascii=False))
@@ -435,9 +560,17 @@ def main() -> None:
     if not args.send:
         print("No exchange order sent. Re-run with --send only after demo-key configuration and manual review.")
         return
-    print("Sending one order to the Bitget sandbox only...")
+    print("Sending entry + attach TP/SL to Bitget Demo...")
     response = send_demo_order(plan)
-    print(json.dumps(response, indent=2, ensure_ascii=False))
+    print(json.dumps(response, indent=2, ensure_ascii=False, default=str))
+    if not response.get("presetTpSlOnExchange"):
+        print(
+            "PERINGATAN: entry mungkin berhasil tetapi TP/SL strategy gagal. "
+            "Cek tpslResponse.errors lalu jalankan:\n"
+            f"  python demo_phase7.py {args.symbol} {args.direction} {args.tp} {args.sl} --attach-tpsl"
+        )
+
+
 
 
 if __name__ == "__main__":

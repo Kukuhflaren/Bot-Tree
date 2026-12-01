@@ -1,137 +1,44 @@
-Script started on 2026-12-01 19:41:40+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="119" LINES="40"]
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython cek_koneksi.py[27mpython cek_koneksi.py
-[?2004lMode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
-Data publik OK. BTC terakhir: 61243.9
-Memakai lingkungan DEMO (wajib Demo API Key).
-Login API OK. Saldo (total, tidak nol): {'USDT': 50.0894182}
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m ls -la
-[?2004ltotal 644
-drwx------.  9 u0_a247 u0_a247   8192 Dec  1 19:39 [0m[01;34m.[0m
-drwx------. 10 u0_a247 u0_a247   3452 Dec  1 19:36 [01;34m..[0m
--rw-------.  1 u0_a247 u0_a247   2245 Nov 28 22:26 .env
-drwx------.  7 u0_a247 u0_a247   3452 Dec  1 19:36 [01;34m.git[0m
--rw-------.  1 u0_a247 u0_a247     97 Nov 28 20:01 .gitignore
--rw-------.  1 u0_a247 u0_a247     95 Nov 21 20:37 .gitkeep
--rw-------.  1 u0_a247 u0_a247   1068 Nov 21 20:37 LICENSE
--rw-------.  1 u0_a247 u0_a247   8656 Nov 30 22:15 README.md
-drwx------.  2 u0_a247 u0_a247   3452 Dec  1 11:28 [01;34mWebsite[0m
-drwx------.  2 u0_a247 u0_a247   3452 Dec  1 19:41 [01;34m__pycache__[0m
--rw-------.  1 u0_a247 u0_a247   6989 Nov 28 19:48 ai_kelayakan.py
--rw-------.  1 u0_a247 u0_a247     54 Dec  1 19:35 ai_pemakaian.json
--rw-------.  1 u0_a247 u0_a247  12119 Nov 21 20:37 ai_pemilih.py
-drwx------.  8 u0_a247 u0_a247   3452 Dec  1 11:31 [01;34marchive[0m
--rw-------.  1 u0_a247 u0_a247   6500 Nov 29 10:20 bersihkan_ghost_demo.py
--rw-------.  1 u0_a247 u0_a247   8319 Nov 28 22:57 bitget_orders.py
--rw-------.  1 u0_a247 u0_a247  27436 Dec  1 11:28 bot-tree-dashboard.html
--rw-------.  1 u0_a247 u0_a247   2951 Nov 29 08:37 cek_demo_siap.py
--rw-------.  1 u0_a247 u0_a247   9125 Nov 22 23:36 cek_kelayakan.py
--rw-------.  1 u0_a247 u0_a247   1271 Nov 21 20:37 cek_koneksi.py
--rw-------.  1 u0_a247 u0_a247   4768 Nov 27 16:49 cek_risk_universe.py
--rw-------.  1 u0_a247 u0_a247  10308 Dec  1 19:35 config.py
--rw-------.  1 u0_a247 u0_a247  15739 Dec  1 19:35 daftar_40.json
--rw-------.  1 u0_a247 u0_a247   9789 Nov 25 23:24 daftar_ai.json
--rw-------.  1 u0_a247 u0_a247  26528 Nov 28 19:48 dashboard_server.py
--rw-------.  1 u0_a247 u0_a247   1019 Nov 21 20:37 data_pasar.py
-drwx------.  9 u0_a247 u0_a247   3452 Dec  1 18:45 [01;34mdemo_backups[0m
--rw-------.  1 u0_a247 u0_a247   4816 Dec  1 11:28 demo_journal.py
--rw-------.  1 u0_a247 u0_a247   7706 Dec  1 11:28 demo_metrics.py
--rw-------.  1 u0_a247 u0_a247  23894 Dec  1 19:35 demo_phase7.py
--rw-------.  1 u0_a247 u0_a247   1525 Dec  1 19:35 demo_test_state.json
--rw-------.  1 u0_a247 u0_a247 108909 Dec  1 19:35 demo_test_trades.jsonl
-drwx------.  3 u0_a247 u0_a247   3452 Nov 27 14:40 [01;34mdocs[0m
--rw-------.  1 u0_a247 u0_a247   1640 Dec  1 19:35 env.example
--rw-------.  1 u0_a247 u0_a247  14944 Nov 28 19:48 indikator.py
--rw-------.  1 u0_a247 u0_a247  52226 Nov 29 00:59 log_penilai.jsonl
--rw-------.  1 u0_a247 u0_a247    518 Dec  1 19:42 log_sesi.txt
--rw-------.  1 u0_a247 u0_a247  15079 Nov 29 00:59 penilai_ai.json
--rw-------.  1 u0_a247 u0_a247  17702 Nov 28 19:48 penilai_ai.py
--rw-------.  1 u0_a247 u0_a247   8601 Nov 29 08:37 penyaring.py
--rw-------.  1 u0_a247 u0_a247     34 Nov 21 20:37 requirements.txt
--rw-------.  1 u0_a247 u0_a247   2732 Nov 25 20:15 reset_demo_data.py
--rw-------.  1 u0_a247 u0_a247   5095 Dec  1 19:35 risk.py
--rw-------.  1 u0_a247 u0_a247  18322 Dec  1 19:35 signal.json
--rw-------.  1 u0_a247 u0_a247   7233 Nov 28 19:48 signal_engine.py
--rw-------.  1 u0_a247 u0_a247    388 Nov 29 10:24 state.json
--rw-------.  1 u0_a247 u0_a247   2696 Nov 21 20:37 state.py
--rw-------.  1 u0_a247 u0_a247   4407 Nov 29 08:37 trade_costs.py
--rw-------.  1 u0_a247 u0_a247    509 Dec  1 11:28 uji_demo.py
--rw-------.  1 u0_a247 u0_a247  54461 Dec  1 11:28 uji_demo_unified.py
--rw-------.  1 u0_a247 u0_a247   4393 Nov 21 20:37 universe.py
-drwx------.  5 u0_a247 u0_a247   3452 Dec  1 19:39 [01;34mvenv[0m
--rw-------.  1 u0_a247 u0_a247    218 Nov 25 23:24 watchlist.json
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython uji_demo.py --days 7 --interval 200 --send-demo --refresh[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython uji_demo.py --days 7 --interval 200 --send-demo --refresh
-[?2004l=== UJI TERPADU BOT-TREE ===
-Mode=demo | DRY_RUN=False | Candle=5m
-TP=struktur (HH/HL; sideways=mid) | SL=0.4xATR di luar HL/HH
-Mode: Demo murni (Paper tidak dijalankan).
-Gate pengiriman Demo: LOLOS
-  Akuntansi trade bt-8f817dadd6b0416e83 belum lengkap; entry baru tetap diblokir.
-Refresh penyaring.py: OK
-NG/USDT:USDT         148.01     3.47%          16.1     1.28x  283.59   
-  14 XAG/USDT:USDT              44.4     1.30%          96.1     0.88x  261.22   
-  15 ADA/USDT:USDT             0.151     5.23%          17.3     1.41x  242.26   
-  16 XRP/USDT:USDT            0.9562     1.82%          78.8     0.83x  239.71   
-  17 CRCL/USDT:USDT            51.95     5.57%          27.0     1.35x  236.42   
-  18 BCH/USDT:USDT            215.64     3.22%           4.0     1.40x  224.30   
-  19 GOOGL/USDT:USDT          296.45     5.90%          19.9     1.38x  215.56   
-  20 COIN/USDT:USDT           111.75     4.91%          13.8     1.12x  195.04   
+Script started on 2026-12-01 20:30:59+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="119" LINES="89"]
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git[K[K[K[K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git[K[K[Kpython grid_runner.py --loop --intervql 30
+[?2004l[1;34musage: [0m[1;35mgrid_runner.py[0m [[32m-h[0m] [[36m--state [33mSTATE[0m] [[36m--dry-run[0m] ([36m--init[0m | [36m--once[0m | [36m--loop[0m | [36m--status[0m | [36m--stop[0m)
+                      [[36m--symbol [33mSYMBOL[0m] [[36m--mode [33m{neutral,long,short}[0m] [[36m--low [33mLOW[0m] [[36m--high [33mHIGH[0m] [[36m--grids [33mGRIDS[0m]
+                      [[36m--atr [33mATR[0m] [[36m--interval [33mINTERVAL[0m] [[36m--auto[0m]
+grid_runner.py: error: unrecognized arguments: --intervql 30
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m grid[K[K[K[Kpython grid_runner.py --loop --auto --interval[K[Kal 30
+[?2004lTidak ada sesi grid aktif. Jalankan --init dulu.
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python grid_runner --init
+[?2004lpython: can't open file '/data/data/com.termux/files/home/Bot-Tree/grid_runner': [Errno 2] No such file or directory
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m pt[Kython grid_runner.py --init
+[?2004lTraceback (most recent call last):
+  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m221[0m, in [35m<module>[0m
+    raise SystemExit([31mmain[0m[1;31m()[0m)
+                     [31m~~~~[0m[1;31m^^[0m
+  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m208[0m, in [35mmain[0m
+    return cmd_init(args)
+  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m66[0m, in [35mcmd_init[0m
+    proposal = grid_engine.proposal_sesi_dari_candle(candles, grid_count=grids)
+  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_engine.py"[0m, line [35m106[0m, in [35mproposal_sesi_dari_candle[0m
+    atr_val = float([31matr_list[0m[1;31m[-1][0m) if atr_list else 0.0
+                    [31m~~~~~~~~[0m[1;31m^^^^[0m
+[1;35mTypeError[0m: [35m'float' object is not subscriptable[0m
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python grid_runner.py --status
+[?2004lgrid[idle]  mode=neutral range=0.0-0.0 levels=0 open=0 filled_pending=0 inv=0.0 pnl=0.0 cycles=0
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python grid_runner.py --loop --interval 30
+[?2004lTidak ada sesi grid aktif. Jalankan --init dulu.
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython grid_runner.py --init --symbol BTC[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython grid_runner.py --init --symbol BTC
+[?2004lTraceback (most recent call last):
+  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m221[0m, in [35m<module>[0m
+    raise SystemExit([31mmain[0m[1;31m()[0m)
+                     [31m~~~~[0m[1;31m^^[0m
+  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m208[0m, in [35mmain[0m
+    return cmd_init(args)
+  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m66[0m, in [35mcmd_init[0m
+    proposal = grid_engine.proposal_sesi_dari_candle(candles, grid_count=grids)
+  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_engine.py"[0m, line [35m106[0m, in [35mproposal_sesi_dari_candle[0m
+    atr_val = float([31matr_list[0m[1;31m[-1][0m) if atr_list else 0.0
+                    [31m~~~~~~~~[0m[1;31m^^^^[0m
+[1;35mTypeError[0m: [35m'float' object is not subscriptable[0m
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m exit
+[?2004lexit
 
-BEARISH (4)
-  No Simbol                    Harga   Ubah24j  Vol24j(Juta)  RasioVol    Skor  W
-   1 TRX/USDT:USDT           0.29149    -1.94%           1.9     2.08x  266.18   
-   2 AMZN/USDT:USDT           255.29    -1.05%           6.2     1.30x  233.25   
-   3 AAPL/USDT:USDT            352.3    -1.71%           7.2     1.12x  207.44   
-   4 CL/USDT:USDT             83.994    -0.01%          24.5     0.70x  166.78   
-
-Catatan: daftar kurang 16 dari target 40.
-
-Tersimpan di daftar_40.json
-Kolom W=* artinya token ada di watchlist (diprioritaskan).
-Refresh signal_engine.py: OK
-Signals: 9/24 bot-ready -> signal.json
-Rejection counts (gate failures may overlap):
-  trend_or_range: 13
-  adx_ok: 13
-  range_ok: 13
-  minimum_score: 13
-  grid_available: 13
-  valid_risk_reward_grid: 15
-  extreme_candle: 0
-  displayed_universe_membership: 0
-  data_or_runtime_error: 0
-AI disabled; no orders are submitted.
-=== DEMO ===
-  Akuntansi trade bt-8f817dadd6b0416e83 belum lengkap; entry baru tetap diblokir.
-  Demo trades=0 closedPnL=0 maxDD=0.0%
-  Tidur 200 detik...
-
-Refresh penyaring.py: OK
-USDT:USDT             44.34     1.07%          96.2     0.88x  261.47   
-  14 CRCL/USDT:USDT            51.92     5.42%          27.0     1.35x  242.02   
-  15 XRP/USDT:USDT            0.9556     1.76%          78.7     0.83x  239.62   
-  16 ADA/USDT:USDT            0.1511     5.30%          17.2     1.41x  237.53   
-  17 BCH/USDT:USDT            215.56     3.27%           4.0     1.39x  224.06   
-  18 GOOGL/USDT:USDT          296.39     5.89%          19.9     1.38x  215.98   
-  19 META/USDT:USDT           638.48     0.49%           4.4     1.17x  191.37   
-  20 MSTR/USDT:USDT            86.96     9.04%          52.5     1.59x  190.93   
-
-BEARISH (4)
-  No Simbol                    Harga   Ubah24j  Vol24j(Juta)  RasioVol    Skor  W
-   1 SNDK/USDT:USDT            91.63    -0.11%         122.6     1.12x  346.70   
-   2 TRX/USDT:USDT           0.29136    -1.95%           1.9     2.08x  266.58   
-   3 AMZN/USDT:USDT           255.39    -1.06%           6.3     1.32x  237.66   
-   4 AAPL/USDT:USDT            352.3    -1.62%           7.2     1.12x  207.83   
-
-Catatan: daftar kurang 16 dari target 40.
-
-Tersimpan di daftar_40.json
-Kolom W=* artinya token ada di watchlist (diprioritaskan).
-^C
-Uji dihentikan oleh operator.
-
-Hasil akhir:
-Demo journal : demo_test_trades.jsonl
-Demo state   : demo_test_state.json
-Tidak ada perintah Live dipanggil.
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m go[Kiy[Kt add .
-[?2004l
+Script done on 2026-12-01 20:37:05+07:00 [COMMAND_EXIT_CODE="1"]

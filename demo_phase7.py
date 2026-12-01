@@ -216,7 +216,7 @@ def preflight(symbol: str, direction: str, entry: float, sl: float, tp: float,
     ex = build_exchange() if _demo_config_ok()[0] else ccxt.bitget({
         "enableRateLimit": True,
         "timeout": 20000,
-        "options": {"defaultType": "swap"},
+        "options": {"defaultType": "swap", "uta": True},
     })
     ex.load_markets()
     sym = ccxt_symbol(symbol)
@@ -265,11 +265,10 @@ def preflight(symbol: str, direction: str, entry: float, sl: float, tp: float,
 
 
 def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
-    """Send one Demo order only after all preflight gates pass.
+    """Kirim 1 order limit Demo ke Bitget UTA v3 + preset TP/SL.
 
-    This intentionally never switches to live MODE. CCXT parameter names are
-    kept as explicit UTA TP/SL trigger fields; verify and adapt only from the
-    repository's official-demo test after the returned exchange schema is seen.
+    Tidak memakai mapping CCXT untuk takeProfit (sering jadi string kosong → 40019).
+    Memanggil endpoint UTA place-order secara native dengan takeProfit/stopLoss terisi.
     """
     accepted, reason = _demo_config_ok()
     if not accepted:
@@ -277,39 +276,146 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
 
     ex = build_exchange()
     ex.load_markets()
+    symbol = plan["symbol"]
+    market = ex.market(symbol)
     direction = "LONG" if plan["side"] == "buy" else "SHORT"
     guard = _execution_guard(
         ex,
-        plan["symbol"],
+        symbol,
         direction,
         float(plan["price"]),
         float(plan["takeProfitTriggerPrice"]),
         float(plan["estimatedNotionalUSDT"]),
     )
-    # UTA v3: marginMode = crossed|isolated (bukan "cross")
-    # Preset TP/SL: takeProfit, stopLoss, tpTriggerBy, slTriggerBy
-    params = {
-        "uta": True,
+
+    tp = float(plan["takeProfitTriggerPrice"])
+    sl = float(plan["stopLossTriggerPrice"])
+    if tp <= 0 or sl <= 0:
+        raise RuntimeError("TP/SL plan tidak valid")
+
+    price = ex.price_to_precision(symbol, float(plan["price"]))
+    amount = ex.amount_to_precision(symbol, float(plan["amountContracts"]))
+    tp_s = ex.price_to_precision(symbol, tp)
+    sl_s = ex.price_to_precision(symbol, sl)
+    symbol_id = market.get("id") or symbol.replace("/USDT:USDT", "USDT").replace("/", "")
+
+    body = {
+        "category": "USDT-FUTURES",
+        "symbol": symbol_id,
+        "orderType": "limit",
+        "qty": str(amount),
+        "price": str(price),
+        "side": plan["side"],
         "posSide": plan["posSide"],
-        "reduceOnly": bool(plan.get("reduceOnly") or False),
-        "postOnly": True,
+        "timeInForce": "post_only",
         "clientOid": plan["clientOid"],
-        "takeProfit": str(plan["takeProfitTriggerPrice"]),
-        "stopLoss": str(plan["stopLossTriggerPrice"]),
+        "marginMode": "crossed",
+        "reduceOnly": "no",
+        "takeProfit": str(tp_s),
+        "stopLoss": str(sl_s),
         "tpTriggerBy": "mark",
         "slTriggerBy": "mark",
     }
-    mm = str(plan.get("marginMode") or "crossed").lower()
-    if mm in ("cross", "crossed"):
-        params["marginMode"] = "crossed"
-    elif mm == "isolated":
-        params["marginMode"] = "isolated"
 
-    result = ex.create_order(
-        plan["symbol"], plan["orderType"], plan["side"],
-        plan["amountContracts"], plan["price"], params,
-    )
-    return {**result, "executionGuard": guard}
+    raw = None
+    method_used = None
+    errors = []
+    for name in (
+        "privateUtaPostTradePlaceOrder",
+        "private_uta_post_trade_place_order",
+        "privatePostTradePlaceOrder",
+    ):
+        fn = getattr(ex, name, None)
+        if not callable(fn):
+            continue
+        try:
+            raw = fn(body)
+            method_used = name
+            break
+        except Exception as exc:
+            errors.append(f"{name}: {type(exc).__name__}: {exc}")
+
+    if raw is None:
+        # Fallback terakhir: create_order TANPA takeProfit (hindari 40019),
+        # lalu coba pasang strategy TPSL terpisah.
+        params = {
+            "uta": True,
+            "posSide": plan["posSide"],
+            "reduceOnly": False,
+            "postOnly": True,
+            "clientOid": plan["clientOid"],
+            "marginMode": "crossed",
+        }
+        try:
+            result = ex.create_order(
+                symbol, plan["orderType"], plan["side"],
+                float(amount), float(price), params,
+            )
+            method_used = "create_order_entry_only"
+            tpsl_body = {
+                "category": "USDT-FUTURES",
+                "symbol": symbol_id,
+                "type": "tpsl",
+                "posSide": plan["posSide"],
+                "takeProfit": str(tp_s),
+                "stopLoss": str(sl_s),
+                "tpTriggerBy": "mark",
+                "slTriggerBy": "mark",
+                "clientOid": (plan["clientOid"] + "tp")[:32],
+            }
+            tpsl_raw = None
+            for name in (
+                "privateUtaPostTradePlaceStrategyOrder",
+                "private_uta_post_trade_place_strategy_order",
+            ):
+                fn = getattr(ex, name, None)
+                if callable(fn):
+                    try:
+                        tpsl_raw = fn(tpsl_body)
+                        break
+                    except Exception as exc:
+                        errors.append(f"{name}: {type(exc).__name__}: {exc}")
+            return {
+                **result,
+                "executionGuard": guard,
+                "botManagedTp": tp,
+                "botManagedSl": sl,
+                "presetTpSlOnExchange": bool(tpsl_raw),
+                "tpslResponse": tpsl_raw,
+                "utaMethod": method_used,
+                "utaWarnings": errors,
+            }
+        except Exception as exc:
+            errors.append(f"create_order: {type(exc).__name__}: {exc}")
+            raise RuntimeError(
+                "Gagal kirim order Demo UTA. Detail: " + " | ".join(errors[-5:])
+            ) from exc
+
+    # Normalisasi response mirip CCXT
+    data = raw.get("data", raw) if isinstance(raw, dict) else raw
+    order_id = None
+    client_oid = plan["clientOid"]
+    if isinstance(data, dict):
+        order_id = data.get("orderId") or data.get("ordId")
+        client_oid = data.get("clientOid") or client_oid
+    return {
+        "id": order_id,
+        "clientOrderId": client_oid,
+        "info": raw,
+        "symbol": symbol,
+        "side": plan["side"],
+        "type": plan["orderType"],
+        "price": float(price),
+        "amount": float(amount),
+        "executionGuard": guard,
+        "botManagedTp": tp,
+        "botManagedSl": sl,
+        "presetTpSlOnExchange": True,
+        "utaMethod": method_used,
+        "takeProfit": float(tp_s),
+        "stopLoss": float(sl_s),
+    }
+
 
 
 def main() -> None:

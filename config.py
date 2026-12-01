@@ -220,3 +220,19 @@ def ringkasan() -> None:
 
 if __name__ == "__main__":
     ringkasan()
+
+# --- Grid State Machine (grid_runner.py) ---
+GRID_SESSION_SYMBOL = os.getenv("GRID_SESSION_SYMBOL", "BTC")
+GRID_MODE = os.getenv("GRID_MODE", "neutral")
+GRID_COUNT = _i("GRID_COUNT", 10)
+GRID_RANGE_PCT = _f("GRID_RANGE_PCT", 2.0)
+GRID_RANGE_ATR = _f("GRID_RANGE_ATR", 0.0)
+GRID_RANGE_BREAK_PCT = _f("GRID_RANGE_BREAK_PCT", 0.3)
+_grid_inv = os.getenv("GRID_INVESTMENT_USDT", "").strip()
+try:
+    _modal_demo = float(os.getenv("MODAL_DEMO_USDT", os.getenv("MODAL_USDT", "40")))
+except ValueError:
+    _modal_demo = 40.0
+GRID_INVESTMENT_USDT = float(_grid_inv) if _grid_inv else _modal_demo
+GRID_LOOP_INTERVAL_SEC = _i("GRID_LOOP_INTERVAL_SEC", 30)
+

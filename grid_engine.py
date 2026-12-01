@@ -16,6 +16,8 @@ from typing import Any
 
 import config
 import grid_state as gs
+import indikator
+import indikator
 
 
 def _cfg(name: str, default: Any) -> Any:
@@ -87,6 +89,91 @@ def size_per_level(investment_usdt: float, grid_count: int, price: float) -> flo
     notional = max(notional, min_n)
     return notional / price
 
+
+
+def proposal_sesi_dari_candle(c: list[dict], *, grid_count: int | None = None) -> dict[str, Any]:
+    """Dari candle: mode + price_low/high memakai klasifikasi_tren, ATR, swing.
+
+    ok=False jika label campur / data kurang (jangan init sesi).
+    """
+    if not c or len(c) < 40:
+        return {"ok": False, "alasan": "candle kurang dari 40"}
+
+    tren = indikator.klasifikasi_tren(c)
+    label = tren.get("label") or "campur"
+    last = float(c[-1]["c"])
+    atr_list = indikator.atr(c, 14)
+    atr_val = float(atr_list[-1]) if atr_list else 0.0
+    ph, pl = indikator.swing(c)
+
+    mode = "neutral"
+    hl = hh = None
+    alasan = [f"tren={label}", f"ADX={float(tren.get('adx') or 0):.1f}"]
+
+    if label == "bullish":
+        mode = "long"
+        if len(ph) >= 1 and len(pl) >= 1:
+            hl, hh = indikator.batas_range(c, 1, ph, pl)
+            alasan.append("range HL/HH tren bullish")
+    elif label == "bearish":
+        mode = "short"
+        if len(ph) >= 1 and len(pl) >= 1:
+            hl, hh = indikator.batas_range(c, -1, ph, pl)
+            alasan.append("range HH/HL tren bearish")
+    elif label == "sideways":
+        mode = "neutral"
+        r = indikator.batas_range_sideways(c, ph, pl)
+        if r is not None:
+            hl, hh = r
+            alasan.append("range swing sideways")
+        else:
+            alasan.append("swing sideways kurang; fallback ATR/pct")
+    else:
+        return {
+            "ok": False,
+            "alasan": f"pasar {label}: tidak start grid ({tren.get('alasan')})",
+            "tren": tren,
+            "last_price": last,
+            "atr": atr_val,
+        }
+
+    range_atr_mult = float(getattr(config, "GRID_RANGE_ATR", 0) or 0)
+    range_pct = float(getattr(config, "GRID_RANGE_PCT", 2.0) or 2.0)
+    if range_atr_mult > 0 and atr_val > 0:
+        half = atr_val * range_atr_mult
+    else:
+        half = last * (range_pct / 100.0)
+
+    if hl is None or hh is None or hh <= hl:
+        hl, hh = last - half, last + half
+        alasan.append("range ATR/pct fallback")
+    elif (hh - hl) < half:
+        mid = (hl + hh) / 2.0
+        hl, hh = mid - half, mid + half
+        alasan.append("range diperlebar ke minimum ATR/pct")
+
+    if mode == "neutral" and (last <= hl or last >= hh):
+        hl, hh = last - half, last + half
+        alasan.append("koreksi harga di luar range")
+
+    min_range = atr_val * float(getattr(config, "SIDEWAYS_RANGE_MIN_ATR", 2.0) or 2.0) if atr_val > 0 else 0.0
+    if min_range > 0 and (hh - hl) < min_range:
+        mid = (hl + hh) / 2.0
+        hl, hh = mid - min_range / 2.0, mid + min_range / 2.0
+        alasan.append("range >= SIDEWAYS_RANGE_MIN_ATR")
+
+    gc = int(grid_count or getattr(config, "GRID_COUNT", 10))
+    return {
+        "ok": True,
+        "mode": mode,
+        "price_low": float(hl),
+        "price_high": float(hh),
+        "last_price": last,
+        "atr": atr_val,
+        "grid_count": gc,
+        "tren": tren,
+        "alasan": "; ".join(alasan),
+    }
 
 def init_session(
     symbol: str,

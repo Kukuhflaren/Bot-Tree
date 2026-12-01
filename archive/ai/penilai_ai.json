@@ -1,0 +1,607 @@
+{
+  "snapshot": [
+    {
+      "simbol": "NVDA",
+      "candle_timeframe": "5m",
+      "candle_timestamp": 1795888200000,
+      "arah": "RANGE",
+      "arah_trade": -1,
+      "mode": "netral",
+      "label": "sideways",
+      "harga": 147.91,
+      "atr": 0.154286,
+      "hl": 146.8,
+      "hh": 148.37,
+      "atr_persen": 0.104,
+      "adx": 16.0,
+      "range_atr": 10.0,
+      "ubah_24j_persen": -1.74,
+      "volume_24j_juta": 59.1,
+      "rasio_volume": 0.304,
+      "skor_bot": 88,
+      "zona": "dekat_grid",
+      "lonjakan_ekstrem": false,
+      "komponen": {
+        "tren": 30,
+        "adx": 15,
+        "dekat_grid": 18.5,
+        "range": 15,
+        "tanpa_ekstrem": 10
+      },
+      "rsi": 50.1,
+      "syarat": {
+        "trend_or_range": true,
+        "adx_ok": true,
+        "range_ok": true,
+        "minimum_score": true,
+        "grid_available": true
+      },
+      "tp_fraction_per_level": 1.0,
+      "titik_grid": [
+        {
+          "titik": "R1",
+          "harga": 147.95,
+          "jarak_persen": 0.0241,
+          "tp": 147.59,
+          "tp_levels": [
+            147.59
+          ],
+          "sl": 148.43,
+          "risiko_sl_persen": 0.328,
+          "reward_persen": 0.244,
+          "rr": 0.742,
+          "net_rr": 0.276,
+          "risk_atr": 3.15,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.28 < 1.0",
+            "risk_atr 3.15 > 2.5"
+          ]
+        },
+        {
+          "titik": "R2",
+          "harga": 148.02,
+          "jarak_persen": 0.0763,
+          "tp": 147.59,
+          "tp_levels": [
+            147.59
+          ],
+          "sl": 148.43,
+          "risiko_sl_persen": 0.276,
+          "reward_persen": 0.296,
+          "rr": 1.07,
+          "net_rr": 0.444,
+          "risk_atr": 2.65,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.44 < 1.0",
+            "risk_atr 2.65 > 2.5"
+          ]
+        },
+        {
+          "titik": "R3",
+          "harga": 148.1,
+          "jarak_persen": 0.128,
+          "tp": 147.59,
+          "tp_levels": [
+            147.59
+          ],
+          "sl": 148.43,
+          "risiko_sl_persen": 0.224,
+          "reward_persen": 0.348,
+          "rr": 1.55,
+          "net_rr": 0.662,
+          "risk_atr": 2.15,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.66 < 1.0"
+          ]
+        },
+        {
+          "titik": "R4",
+          "harga": 148.18,
+          "jarak_persen": 0.181,
+          "tp": 147.59,
+          "tp_levels": [
+            147.59
+          ],
+          "sl": 148.43,
+          "risiko_sl_persen": 0.172,
+          "reward_persen": 0.4,
+          "rr": 2.33,
+          "net_rr": 0.958,
+          "risk_atr": 1.65,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.96 < 1.0"
+          ]
+        },
+        {
+          "titik": "R5",
+          "harga": 148.25,
+          "jarak_persen": 0.233,
+          "tp": 147.59,
+          "tp_levels": [
+            147.59
+          ],
+          "sl": 148.43,
+          "risiko_sl_persen": 0.12,
+          "reward_persen": 0.451,
+          "rr": 3.77,
+          "net_rr": 1.38,
+          "risk_atr": 1.15,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": true,
+          "tolak": []
+        },
+        {
+          "titik": "R6",
+          "harga": 148.33,
+          "jarak_persen": 0.285,
+          "tp": 147.59,
+          "tp_levels": [
+            147.59
+          ],
+          "sl": 148.43,
+          "risiko_sl_persen": 0.0676,
+          "reward_persen": 0.503,
+          "rr": 7.44,
+          "net_rr": 2.04,
+          "risk_atr": 0.65,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "risk_atr 0.65 < 1.0"
+          ]
+        }
+      ],
+      "titik_valid": 1,
+      "rr_terbaik": 3.77,
+      "net_rr_terbaik": 1.38,
+      "risk_atr_min_valid": 1.15,
+      "layak_bot_final": true
+    },
+    {
+      "simbol": "SKDD",
+      "candle_timeframe": "5m",
+      "candle_timestamp": 1795888200000,
+      "arah": "RANGE",
+      "arah_trade": 1,
+      "mode": "netral",
+      "label": "sideways",
+      "harga": 9.799,
+      "atr": 0.0148571,
+      "hl": 9.752,
+      "hh": 9.882,
+      "atr_persen": 0.152,
+      "adx": 8.4,
+      "range_atr": 8.8,
+      "ubah_24j_persen": 0.051,
+      "volume_24j_juta": 3.4,
+      "rasio_volume": 0.318,
+      "skor_bot": 87,
+      "zona": "dekat_grid",
+      "lonjakan_ekstrem": false,
+      "komponen": {
+        "tren": 30,
+        "adx": 15,
+        "dekat_grid": 17.2,
+        "range": 15,
+        "tanpa_ekstrem": 10
+      },
+      "rsi": 46.2,
+      "syarat": {
+        "trend_or_range": true,
+        "adx_ok": true,
+        "range_ok": true,
+        "minimum_score": true,
+        "grid_available": true
+      },
+      "tp_fraction_per_level": 1.0,
+      "titik_grid": [
+        {
+          "titik": "S1",
+          "harga": 9.7929,
+          "jarak_persen": 0.0627,
+          "tp": 9.817,
+          "tp_levels": [
+            9.817
+          ],
+          "sl": 9.7461,
+          "risiko_sl_persen": 0.478,
+          "reward_persen": 0.247,
+          "rr": 0.516,
+          "net_rr": 0.212,
+          "risk_atr": 3.15,
+          "arah_level": 1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.21 < 1.0",
+            "risk_atr 3.15 > 2.5"
+          ]
+        },
+        {
+          "titik": "S2",
+          "harga": 9.7854,
+          "jarak_persen": 0.138,
+          "tp": 9.817,
+          "tp_levels": [
+            9.817
+          ],
+          "sl": 9.7461,
+          "risiko_sl_persen": 0.402,
+          "reward_persen": 0.323,
+          "rr": 0.802,
+          "net_rr": 0.388,
+          "risk_atr": 2.65,
+          "arah_level": 1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.39 < 1.0",
+            "risk_atr 2.65 > 2.5"
+          ]
+        },
+        {
+          "titik": "S3",
+          "harga": 9.778,
+          "jarak_persen": 0.214,
+          "tp": 9.817,
+          "tp_levels": [
+            9.817
+          ],
+          "sl": 9.7461,
+          "risiko_sl_persen": 0.327,
+          "reward_persen": 0.399,
+          "rr": 1.22,
+          "net_rr": 0.624,
+          "risk_atr": 2.15,
+          "arah_level": 1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.62 < 1.0"
+          ]
+        },
+        {
+          "titik": "S4",
+          "harga": 9.7706,
+          "jarak_persen": 0.29,
+          "tp": 9.817,
+          "tp_levels": [
+            9.817
+          ],
+          "sl": 9.7461,
+          "risiko_sl_persen": 0.251,
+          "reward_persen": 0.475,
+          "rr": 1.89,
+          "net_rr": 0.958,
+          "risk_atr": 1.65,
+          "arah_level": 1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.96 < 1.0"
+          ]
+        },
+        {
+          "titik": "S5",
+          "harga": 9.7631,
+          "jarak_persen": 0.366,
+          "tp": 9.817,
+          "tp_levels": [
+            9.817
+          ],
+          "sl": 9.7461,
+          "risiko_sl_persen": 0.175,
+          "reward_persen": 0.552,
+          "rr": 3.15,
+          "net_rr": 1.46,
+          "risk_atr": 1.15,
+          "arah_level": 1,
+          "sl_salah_sisi": false,
+          "valid": true,
+          "tolak": []
+        },
+        {
+          "titik": "S6",
+          "harga": 9.7557,
+          "jarak_persen": 0.442,
+          "tp": 9.817,
+          "tp_levels": [
+            9.817
+          ],
+          "sl": 9.7461,
+          "risiko_sl_persen": 0.099,
+          "reward_persen": 0.628,
+          "rr": 6.35,
+          "net_rr": 2.32,
+          "risk_atr": 0.65,
+          "arah_level": 1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "risk_atr 0.65 < 1.0"
+          ]
+        }
+      ],
+      "titik_valid": 1,
+      "rr_terbaik": 3.15,
+      "net_rr_terbaik": 1.46,
+      "risk_atr_min_valid": 1.15,
+      "layak_bot_final": true
+    },
+    {
+      "simbol": "SPCX",
+      "candle_timeframe": "5m",
+      "candle_timestamp": 1795888200000,
+      "arah": "RANGE",
+      "arah_trade": -1,
+      "mode": "netral",
+      "label": "sideways",
+      "harga": 132.17,
+      "atr": 0.0835714,
+      "hl": 131.81,
+      "hh": 132.43,
+      "atr_persen": 0.0632,
+      "adx": 11.0,
+      "range_atr": 7.4,
+      "ubah_24j_persen": -0.974,
+      "volume_24j_juta": 10.1,
+      "rasio_volume": 0.261,
+      "skor_bot": 88,
+      "zona": "dekat_grid",
+      "lonjakan_ekstrem": false,
+      "komponen": {
+        "tren": 30,
+        "adx": 15,
+        "dekat_grid": 17.6,
+        "range": 15,
+        "tanpa_ekstrem": 10
+      },
+      "rsi": 47.7,
+      "syarat": {
+        "trend_or_range": true,
+        "adx_ok": true,
+        "range_ok": true,
+        "minimum_score": true,
+        "grid_available": true
+      },
+      "tp_fraction_per_level": 1.0,
+      "titik_grid": [
+        {
+          "titik": "R1",
+          "harga": 132.2,
+          "jarak_persen": 0.0228,
+          "tp": 132.12,
+          "tp_levels": [
+            132.12
+          ],
+          "sl": 132.46,
+          "risiko_sl_persen": 0.199,
+          "reward_persen": 0.0606,
+          "rr": 0.305,
+          "net_rr": 0.0,
+          "risk_atr": 3.15,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.00 < 1.0",
+            "risk_atr 3.15 > 2.5"
+          ]
+        },
+        {
+          "titik": "R2",
+          "harga": 132.24,
+          "jarak_persen": 0.0544,
+          "tp": 132.12,
+          "tp_levels": [
+            132.12
+          ],
+          "sl": 132.46,
+          "risiko_sl_persen": 0.167,
+          "reward_persen": 0.0922,
+          "rr": 0.551,
+          "net_rr": 0.0,
+          "risk_atr": 2.65,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.00 < 1.0",
+            "risk_atr 2.65 > 2.5"
+          ]
+        },
+        {
+          "titik": "R3",
+          "harga": 132.28,
+          "jarak_persen": 0.0861,
+          "tp": 132.12,
+          "tp_levels": [
+            132.12
+          ],
+          "sl": 132.46,
+          "risiko_sl_persen": 0.136,
+          "reward_persen": 0.124,
+          "rr": 0.911,
+          "net_rr": 0.0148,
+          "risk_atr": 2.15,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.01 < 1.0"
+          ]
+        },
+        {
+          "titik": "R4",
+          "harga": 132.33,
+          "jarak_persen": 0.118,
+          "tp": 132.12,
+          "tp_levels": [
+            132.12
+          ],
+          "sl": 132.46,
+          "risiko_sl_persen": 0.104,
+          "reward_persen": 0.155,
+          "rr": 1.49,
+          "net_rr": 0.158,
+          "risk_atr": 1.65,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.16 < 1.0"
+          ]
+        },
+        {
+          "titik": "R5",
+          "harga": 132.37,
+          "jarak_persen": 0.149,
+          "tp": 132.12,
+          "tp_levels": [
+            132.12
+          ],
+          "sl": 132.46,
+          "risiko_sl_persen": 0.0726,
+          "reward_persen": 0.187,
+          "rr": 2.57,
+          "net_rr": 0.347,
+          "risk_atr": 1.15,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.35 < 1.0"
+          ]
+        },
+        {
+          "titik": "R6",
+          "harga": 132.41,
+          "jarak_persen": 0.181,
+          "tp": 132.12,
+          "tp_levels": [
+            132.12
+          ],
+          "sl": 132.46,
+          "risiko_sl_persen": 0.041,
+          "reward_persen": 0.218,
+          "rr": 5.32,
+          "net_rr": 0.611,
+          "risk_atr": 0.65,
+          "arah_level": -1,
+          "sl_salah_sisi": false,
+          "valid": false,
+          "tolak": [
+            "RR net 0.61 < 1.0",
+            "risk_atr 0.65 < 1.0"
+          ]
+        }
+      ],
+      "titik_valid": 0,
+      "rr_terbaik": null,
+      "net_rr_terbaik": null,
+      "risk_atr_min_valid": null,
+      "layak_bot_final": false
+    },
+    {
+      "simbol": "BTC",
+      "candle_timeframe": "5m",
+      "candle_timestamp": 1795888200000,
+      "arah": "RANGE",
+      "arah_trade": 0,
+      "mode": "skip",
+      "label": "campur",
+      "harga": 59378.0,
+      "atr": 93.9071,
+      "hl": null,
+      "hh": null,
+      "atr_persen": 0.158,
+      "adx": 27.0,
+      "range_atr": 0.0,
+      "ubah_24j_persen": -0.699,
+      "volume_24j_juta": 1440.0,
+      "rasio_volume": 0.408,
+      "skor_bot": 10,
+      "zona": "tanpa_grid",
+      "lonjakan_ekstrem": false,
+      "komponen": {
+        "tren": 0,
+        "adx": 0,
+        "dekat_grid": 0,
+        "range": 0,
+        "tanpa_ekstrem": 10
+      },
+      "rsi": 44.6,
+      "syarat": {
+        "trend_or_range": false,
+        "adx_ok": false,
+        "range_ok": false,
+        "minimum_score": false,
+        "grid_available": false
+      },
+      "tp_fraction_per_level": 1.0,
+      "titik_grid": [],
+      "titik_valid": 0,
+      "rr_terbaik": null,
+      "net_rr_terbaik": null,
+      "risk_atr_min_valid": null,
+      "layak_bot_final": false
+    }
+  ],
+  "jawaban": {
+    "ringkasan": "Analisis bot scalping pada 4 token menunjukkan variasi kelayakan setup grid berdasarkan aturan risk ATR dan net RR.",
+    "hasil": [
+      {
+        "simbol": "NVDA",
+        "verdict": "MASUK",
+        "keyakinan": 4,
+        "alasan": "Skor bot 88, titik R5 valid dengan net_rr 1.38 dan risk_atr 1.15.",
+        "risiko": "Fluktuasi harga mendekati level stop loss.",
+        "titik_layak": [
+          "R5"
+        ]
+      },
+      {
+        "simbol": "SKDD",
+        "verdict": "MASUK",
+        "keyakinan": 4,
+        "alasan": "Skor bot 87, titik S5 valid dengan net_rr 1.46 dan risk_atr 1.15.",
+        "risiko": "Volatilitas rendah pada kisaran harga sempit.",
+        "titik_layak": [
+          "S5"
+        ]
+      },
+      {
+        "simbol": "SPCX",
+        "verdict": "TOLAK",
+        "keyakinan": 1,
+        "alasan": "Skor bot 88 tetapi tidak ada titik grid valid karena net_rr di bawah 1.0.",
+        "risiko": "Imbal hasil bersih terlalu kecil untuk biaya.",
+        "titik_layak": []
+      },
+      {
+        "simbol": "BTC",
+        "verdict": "TOLAK",
+        "keyakinan": 1,
+        "alasan": "Skor bot hanya 10 dan grid_available bernilai false tanpa titik valid.",
+        "risiko": "Kondisi pasar tidak sesuai untuk strategi grid.",
+        "titik_layak": []
+      }
+    ]
+  },
+  "token": 4860,
+  "ai_enabled": true
+}

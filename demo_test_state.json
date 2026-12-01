@@ -10,7 +10,7 @@
       "notional": 6.0352,
       "candle_timeframe": "5m",
       "client_oid": "bt-8f817dadd6b0416e83",
-      "order_observed": false,
+      "order_observed": true,
       "submission_uncertain": false,
       "execution_guard": {
         "best_bid": 60429.0,
@@ -30,12 +30,19 @@
         "estimated_net_bps": 33.20380128235244,
         "minimum_net_bps": 15.0
       },
-      "exchange_order_id": "1511520824827727873"
+      "exchange_order_id": "1511520824827727873",
+      "exchange_order_status": "open",
+      "order_filled_contracts": 0.0,
+      "order_average_price": null,
+      "filled": true,
+      "first_filled_at": "2026-12-01T06:17:05.367091+00:00",
+      "filled_contracts": 0.0001,
+      "entry_average": 60352.0
     }
   },
   "started": "2026-12-01T04:45:39.630613+00:00",
   "send_attempts": 1,
   "opened_orders": 1,
   "cycle_started_at": "2026-12-01T04:48:49.036856+00:00",
-  "pipeline_ready": true
+  "pipeline_ready": false
 }

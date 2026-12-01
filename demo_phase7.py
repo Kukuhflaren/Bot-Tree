@@ -392,7 +392,9 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
     symbol_id = _symbol_id(ex, symbol)
     pos_side = plan["posSide"]
 
-    # --- 1) ENTRY saja (tanpa mengandalkan preset TP/SL di place-order) ---
+    # --- 1) ENTRY + preset TP/SL di place-order (untuk order belum terisi) ---
+    tp_s = ex.price_to_precision(symbol, tp)
+    sl_s = ex.price_to_precision(symbol, sl)
     entry_body = {
         "category": "USDT-FUTURES",
         "symbol": symbol_id,
@@ -405,6 +407,13 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
         "clientOid": plan["clientOid"],
         "marginMode": "crossed",
         "reduceOnly": "no",
+        # Preset TP/SL (native UTA — jangan lewat mapping CCXT unified)
+        "takeProfit": str(tp_s),
+        "stopLoss": str(sl_s),
+        "tpTriggerBy": "mark",
+        "slTriggerBy": "mark",
+        "tpOrderType": "market",
+        "slOrderType": "market",
     }
 
     raw = None
@@ -425,7 +434,28 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
         except Exception as exc:
             errors.append(f"{name}: {type(exc).__name__}: {exc}")
 
+    # Jika native menolak karena takeProfit, coba entry tanpa TP lalu modify/strategy
+    if raw is None and any("takeProfit" in e or "40019" in e for e in errors):
+        body2 = {k: v for k, v in entry_body.items()
+                 if k not in ("takeProfit", "stopLoss", "tpTriggerBy", "slTriggerBy", "tpOrderType", "slOrderType")}
+        for name in (
+            "privateUtaPostTradePlaceOrder",
+            "private_uta_post_trade_place_order",
+            "privatePostTradePlaceOrder",
+        ):
+            fn = getattr(ex, name, None)
+            if not callable(fn):
+                continue
+            try:
+                raw = fn(body2)
+                method_used = name + "_no_preset_tpsl"
+                break
+            except Exception as exc:
+                errors.append(f"{name}/no-tpsl: {type(exc).__name__}: {exc}")
+
     result: dict[str, Any]
+    order_id = None
+    client_oid = plan["clientOid"]
     if raw is None:
         params = {
             "uta": True,
@@ -441,6 +471,8 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
                 float(amount), float(price), params,
             )
             method_used = "create_order_entry_only"
+            order_id = result.get("id")
+            client_oid = result.get("clientOrderId") or client_oid
         except Exception as exc:
             errors.append(f"create_order: {type(exc).__name__}: {exc}")
             raise RuntimeError(
@@ -448,8 +480,6 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
             ) from exc
     else:
         data = raw.get("data", raw) if isinstance(raw, dict) else raw
-        order_id = None
-        client_oid = plan["clientOid"]
         if isinstance(data, dict):
             order_id = data.get("orderId") or data.get("ordId")
             client_oid = data.get("clientOid") or client_oid
@@ -464,41 +494,68 @@ def send_demo_order(plan: dict[str, Any]) -> dict[str, Any]:
             "amount": float(amount),
         }
 
-    # --- 2) Tunggu sebentar agar fill/posisi terlihat di Demo ---
-    time.sleep(1.5)
+    # --- 2) Modify-order: tempel TP/SL ke order yang masih open (belum terisi) ---
+    modify_resp = None
+    if order_id or client_oid:
+        mod_body = {
+            "category": "USDT-FUTURES",
+            "symbol": symbol_id,
+            "takeProfit": str(tp_s),
+            "stopLoss": str(sl_s),
+            "tpTriggerBy": "mark",
+            "slTriggerBy": "mark",
+            "tpOrderType": "market",
+            "slOrderType": "market",
+        }
+        if order_id:
+            mod_body["orderId"] = str(order_id)
+        else:
+            mod_body["clientOid"] = str(client_oid)
+        for name in (
+            "privateUtaPostTradeModifyOrder",
+            "private_uta_post_trade_modify_order",
+            "privatePostTradeModifyOrder",
+        ):
+            fn = getattr(ex, name, None)
+            if not callable(fn):
+                continue
+            try:
+                modify_resp = fn(mod_body)
+                break
+            except Exception as exc:
+                errors.append(f"{name}: {type(exc).__name__}: {exc}")
+        if modify_resp is None:
+            try:
+                modify_resp = ex.request("trade/modify-order", "private", "POST", mod_body)
+            except Exception as exc:
+                errors.append(f"modify-order: {type(exc).__name__}: {exc}")
 
-    # --- 3) Pasang TP/SL strategy (ini yang menampilkan harga pemicu di Bitget) ---
+    # --- 3) Strategy TPSL (berhasil hanya jika posisi sudah ada / order terisi) ---
+    time.sleep(1.2)
     tpsl = attach_tpsl(
-        ex,
-        symbol,
-        pos_side,
-        tp,
-        sl,
+        ex, symbol, pos_side, tp, sl,
         client_oid=(str(plan["clientOid"]) + "tp")[:32],
     )
-    # Jika posisi belum terisi, strategy bisa gagal — retry sekali
     if not tpsl.get("ok"):
         time.sleep(2.0)
         tpsl = attach_tpsl(
-            ex,
-            symbol,
-            pos_side,
-            tp,
-            sl,
+            ex, symbol, pos_side, tp, sl,
             client_oid=(str(plan["clientOid"]) + "t2")[:32],
         )
 
+    preset_ok = bool(modify_resp) or bool(tpsl.get("ok")) or ("no_preset_tpsl" not in (method_used or ""))
     return {
         **result,
         "executionGuard": guard,
         "botManagedTp": tp,
         "botManagedSl": sl,
-        "presetTpSlOnExchange": bool(tpsl.get("ok")),
+        "presetTpSlOnExchange": preset_ok,
+        "modifyResponse": modify_resp,
         "tpslResponse": tpsl,
         "utaMethod": method_used,
-        "utaWarnings": errors,
-        "takeProfit": tp,
-        "stopLoss": sl,
+        "utaWarnings": errors[-12:],
+        "takeProfit": float(tp_s),
+        "stopLoss": float(sl_s),
     }
 
 

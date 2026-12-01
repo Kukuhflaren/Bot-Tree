@@ -1,4 +1,4 @@
-"""Runner Demo Bitget murni (tanpa Paper / Phase 6).
+"""Runner Demo Bitget murni (tanpa Paper).
 
 Paper dan Demo punya state/journal terpisah — tidak digabung.
 Tanpa --send-demo: preflight saja. Dengan --send-demo: order ke akun Demo.
@@ -22,8 +22,8 @@ from pathlib import Path
 import config
 import bitget_orders
 import demo_phase7
-import paper_journal  # util JSONL generik (journal Demo)
-import paper_metrics  # util ringkasan event
+import demo_journal  # util JSONL generik (journal Demo)
+import demo_metrics  # util ringkasan event
 import risk
 
 
@@ -425,10 +425,10 @@ def _funding_cashflow_usdt(exchange, active: dict, until_ms: int) -> float:
 
 
 def _ensure_open_journal(active: dict, trade_id: str, journal: str) -> None:
-    existing = paper_journal.read_events(journal)
+    existing = demo_journal.read_events(journal)
     if any(event.get("event") == "opened" and event.get("trade_id") == trade_id for event in existing):
         return
-    paper_journal.append_event({
+    demo_journal.append_event({
         "event": "opened",
         "trade_id": trade_id,
         "timestamp": active.get("timestamp"),
@@ -681,7 +681,7 @@ def close_demo_trade(exchange, active: dict, trade_id: str, journal: str) -> boo
         "mode": "demo",
         "candle_timeframe": active.get("candle_timeframe"),
     }
-    paper_journal.append_event(payload, journal)
+    demo_journal.append_event(payload, journal)
     return True
 
 
@@ -765,7 +765,7 @@ def reconcile_demo_state(
             close_demo_trade(exchange, item, trade_id, journal)
             known_closed = {
                 event.get("trade_id")
-                for event in paper_journal.read_events(journal)
+                for event in demo_journal.read_events(journal)
                 if event.get("event") == "closed"
             }
             if trade_id in known_closed:
@@ -789,7 +789,7 @@ def reconcile_demo_state(
                     f"  Ghost order dibersihkan: {item.get('symbol')} ({trade_id}) tidak ada di Bitget "
                     f"(tidak ada order terbuka/selesai/posisi)."
                 )
-                paper_journal.append_event({
+                demo_journal.append_event({
                     "event": "ghost_cleared", "trade_id": trade_id, "timestamp": now_iso(),
                     "symbol": item.get("symbol"), "mode": "demo",
                     "alasan": "tidak ada order/posisi di exchange setelah masa tunggu",
@@ -810,7 +810,7 @@ def reconcile_demo_state(
             close_demo_trade(exchange, item, trade_id, journal)
             known_closed = {
                 event.get("trade_id")
-                for event in paper_journal.read_events(journal)
+                for event in demo_journal.read_events(journal)
                 if event.get("event") == "closed"
             }
             if trade_id in known_closed:
@@ -840,7 +840,7 @@ def has_untracked_activity(
 
 def demo_risk_state(journal: str, open_positions: dict[str, dict]) -> dict:
     closed = [
-        event for event in paper_journal.read_events(journal)
+        event for event in demo_journal.read_events(journal)
         if event.get("event") == "closed"
     ]
     today = datetime.now(timezone.utc).date().isoformat()
@@ -876,9 +876,9 @@ def load_demo_state() -> dict:
     return state
 
 
-def print_phase6_metrics(state: dict, journal: str) -> dict:
-    events = paper_journal.read_events(journal)
-    return paper_metrics.summarize_events(
+def print_demo_metrics(state: dict, journal: str) -> dict:
+    events = demo_journal.read_events(journal)
+    return demo_metrics.summarize_events(
         events,
         initial_capital=float(state.get("modal_awal") or config.MODAL_USDT),
         min_trades=30,
@@ -890,7 +890,7 @@ def print_phase6_metrics(state: dict, journal: str) -> dict:
 
 def main() -> None:
     os.chdir(BASE_DIR)
-    parser = argparse.ArgumentParser(description="Uji Demo Bitget murni (tanpa Paper/Phase 6)")
+    parser = argparse.ArgumentParser(description="Uji Demo Bitget murni (tanpa Paper)")
     parser.add_argument("--days", type=float, default=14, help="Durasi loop Demo")
     parser.add_argument("--interval", type=int, default=300, help="Detik antar putaran")
     parser.add_argument("--once", action="store_true", help="Satu putaran lalu keluar")
@@ -906,7 +906,7 @@ def main() -> None:
     print("=== UJI TERPADU BOT-TREE ===")
     print(f"Mode={config.MODE} | DRY_RUN={config.DRY_RUN} | Candle={config.CANDLE_TIMEFRAME}")
     print(f"TP=struktur (HH/HL; sideways={config.SIDEWAYS_TP}) | SL={config.SL_BUFFER_ATR:g}xATR di luar HL/HH")
-    print("Mode: Demo murni (Paper/Phase 6 tidak dijalankan).")
+    print("Mode: Demo murni (Paper tidak dijalankan).")
 
     if args.send_demo:
         accepted, reason = demo_gate()
@@ -1126,7 +1126,7 @@ def main() -> None:
                                     item["exchange_order_id"] = str(result.get("id") or "")
                                     write_json(DEMO_STATE, demo_state)
                                     demo_state["opened_orders"] += 1
-                                    paper_journal.append_event({
+                                    demo_journal.append_event({
                                         "event": "order_submitted",
                                         "trade_id": trade_id,
                                         "timestamp": now_iso(),
@@ -1155,9 +1155,9 @@ def main() -> None:
                                     break             # status order tidak pasti: berhenti, tunggu rekonsiliasi
 
                 write_json(DEMO_STATE, demo_state)
-                demo_events = paper_journal.read_events(DEMO_JOURNAL)
+                demo_events = demo_journal.read_events(DEMO_JOURNAL)
                 if demo_events:
-                    report = paper_metrics.summarize_events(
+                    report = demo_metrics.summarize_events(
                         demo_events, initial_capital=float(config.MODAL_DEMO_USDT),
                     )
                     print(

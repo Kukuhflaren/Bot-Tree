@@ -1,54 +1,33 @@
 # Perbaikan order Bitget UTA v3
 
-## Akar masalah (dari log_sesi.txt)
+## Error di log
 
-```
-ExchangeError: bitget {"code":"40034","msg":"Parameter cross does not exist"}
-```
+1. `40034 Parameter cross does not exist` — `marginMode: "cross"` salah; harus `crossed`.
+2. `40019 Parameter takeProfit cannot be empty` — CCXT mengirim key `takeProfit` kosong jika diberi string biasa.
 
-Indikator / penyaring / sinyal **OK**. Order Demo gagal di `create_order`.
-
-## Penyebab
-
-`demo_phase7.send_demo_order` mengirim:
-
-```json
-"marginMode": "cross"
-```
-
-Di **Bitget UTA API v3** nilai yang sah adalah:
-
-- `crossed` (full margin)
-- `isolated`
-
-Bukan `cross` (itu gaya v2 / CCXT klasik).
-
-Dokumentasi migrasi UTA juga menekankan field order v3 memakai `category`, `posSide`, `qty`, dan preset TP/SL bernama `takeProfit` / `stopLoss`.
-
-## Perbaikan di `demo_phase7.py`
-
-1. `options.uta = True` pada client CCXT
-2. `marginMode` → `crossed` (mapping otomatis dari `cross`)
-3. Preset TP/SL: `takeProfit`, `stopLoss`, `tpTriggerBy=mark`, `slTriggerBy=mark`
-
-## Uji setelah pull
+## Solusi di `demo_phase7.py`
 
 ```bash
-git pull origin main
+python apply_v3_order_fix.py
+```
+
+- `options.uta = True`
+- `marginMode = crossed`
+- **Entry limit saja** (post-only); **tidak** mengirim `takeProfit`/`stopLoss` string lewat CCXT
+- TP/SL tetap di plan + `demo_state` → keluar dikelola bot (time-exit / rekonsiliasi)
+
+## Uji
+
+```bash
 python bersihkan_ghost_demo.py --cancel --clear-state
-python demo_phase7.py BTC LONG 90000 89000 92000 10 --send
-# atau
+python demo_phase7.py BTC LONG ENTRY SL TP 10 --send
 python uji_demo.py --once --send-demo --refresh
 ```
 
-Harapan: tidak ada lagi `40034` / `Parameter cross does not exist`.
-
-## Paper
-
-Jalur Demo tidak memerlukan Paper/Phase 6. Jalankan:
+## Rapihkan file
 
 ```bash
-python apply_strip_paper.py
+python rapihkan_repo.py
 ```
 
-agar `uji_demo_unified.py` tidak memanggil paper.
+Memindah paper/phase6/tes/duplikat ke `archive/` (tidak dihapus).

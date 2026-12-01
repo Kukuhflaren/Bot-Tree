@@ -1,33 +1,25 @@
-# Perbaikan order Bitget UTA v3
+# Perbaikan order Bitget UTA v3 + hapus Paper
 
-## Error di log
+## Error log
+- `40034 Parameter cross does not exist` → marginMode harus `crossed`
+- `40019 Parameter takeProfit cannot be empty` → CCXT mengosongkan string takeProfit
 
-1. `40034 Parameter cross does not exist` — `marginMode: "cross"` salah; harus `crossed`.
-2. `40019 Parameter takeProfit cannot be empty` — CCXT mengirim key `takeProfit` kosong jika diberi string biasa.
+## Perbaikan `demo_phase7.py`
+Kirim order lewat endpoint UTA native (`privateUtaPostTradePlaceOrder`) dengan body:
+- marginMode=crossed
+- takeProfit / stopLoss / tpTriggerBy=mark / slTriggerBy=mark (string harga terisi)
 
-## Solusi di `demo_phase7.py`
+Fallback: entry-only `create_order`, lalu coba `place-strategy-order` type=tpsl.
 
-```bash
-python apply_v3_order_fix.py
-```
-
-- `options.uta = True`
-- `marginMode = crossed`
-- **Entry limit saja** (post-only); **tidak** mengirim `takeProfit`/`stopLoss` string lewat CCXT
-- TP/SL tetap di plan + `demo_state` → keluar dikelola bot (time-exit / rekonsiliasi)
+## Paper dihilangkan
+- `paper.py`, `paper_phase6.py`, `paper_trades.jsonl` dihapus dari root
+- `demo_journal.py` + `demo_metrics.py` menggantikan util journal
+- `paper_journal.py` / `paper_metrics.py` hanya shim ke demo_*
 
 ## Uji
-
 ```bash
+git pull origin main
 python bersihkan_ghost_demo.py --cancel --clear-state
 python demo_phase7.py BTC LONG ENTRY SL TP 10 --send
 python uji_demo.py --once --send-demo --refresh
 ```
-
-## Rapihkan file
-
-```bash
-python rapihkan_repo.py
-```
-
-Memindah paper/phase6/tes/duplikat ke `archive/` (tidak dihapus).

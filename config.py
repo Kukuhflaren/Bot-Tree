@@ -177,6 +177,7 @@ DEMO_SIGNAL_TRY = _i("DEMO_SIGNAL_TRY", 5)                # jumlah sinyal terata
 DEMO_UNIVERSE_ONLY = _onoff("DEMO_UNIVERSE_ONLY", "on")   # MODE=demo: universe hanya token yang ada di market Demo Bitget
 # Auto-bump notional: max(risk_notional, min_bursa x DEMO_NOTIONAL_MIN_MULT)
 # Cap keras: tidak boleh melebihi DEMO_NOTIONAL_CAP_PCT% dari (modal x leverage)
+DEMO_MIN_NOTIONAL_USDT = _f("DEMO_MIN_NOTIONAL_USDT", 10)  # minimum notional bot (USDT), di atas/min bursa
 DEMO_NOTIONAL_MIN_MULT = _f("DEMO_NOTIONAL_MIN_MULT", 1.2)
 DEMO_NOTIONAL_CAP_PCT = _f("DEMO_NOTIONAL_CAP_PCT", 50)
 

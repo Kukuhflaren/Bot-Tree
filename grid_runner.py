@@ -2,7 +2,9 @@
 """Runner State Machine Grid (Demo Bitget).
 
 Contoh:
-  python grid_runner.py --symbol BTC --init
+  python grid_runner.py --init --symbol BTC
+  python grid_runner.py --init --auto
+  python grid_runner.py --init --symbol BTC --mode long --low 60000 --high 62000
   python grid_runner.py --once
   python grid_runner.py --loop --interval 30
   python grid_runner.py --status
@@ -19,6 +21,7 @@ from typing import Any
 import ccxt
 
 import config
+import data_pasar
 import demo_phase7
 import grid_engine
 import grid_state as gs
@@ -46,24 +49,65 @@ def cmd_init(args: argparse.Namespace) -> int:
     ex = _exchange()
     symbol = demo_phase7.ccxt_symbol(args.symbol or getattr(config, "GRID_SESSION_SYMBOL", "BTC"))
     last = _last_price(ex, symbol)
-    atr = None
-    if args.atr:
-        atr = float(args.atr)
+
+    mode = args.mode
+    low = args.low
+    high = args.high
+    grids = args.grids
+    atr_arg = float(args.atr) if args.atr else None
+    proposal = None
+
+    # Default: otomatis dari indikator jika mode/low/high tidak semua diisi manual
+    auto = bool(args.auto) or (mode is None and low is None and high is None)
+    if auto:
+        tf = getattr(config, "CANDLE_TIMEFRAME", "5m")
+        pub = data_pasar.exchange_publik()
+        candles = data_pasar.ambil_candle(pub, symbol, tf=tf, limit=300)
+        proposal = grid_engine.proposal_sesi_dari_candle(candles, grid_count=grids)
+        print("Proposal indikator:")
+        print(json.dumps({
+            "ok": proposal.get("ok"),
+            "mode": proposal.get("mode"),
+            "price_low": proposal.get("price_low"),
+            "price_high": proposal.get("price_high"),
+            "last_price": proposal.get("last_price"),
+            "atr": proposal.get("atr"),
+            "alasan": proposal.get("alasan"),
+            "tren": (proposal.get("tren") or {}).get("label"),
+            "adx": (proposal.get("tren") or {}).get("adx"),
+        }, indent=2, ensure_ascii=False))
+        if not proposal.get("ok"):
+            print("Init dibatalkan:", proposal.get("alasan"))
+            return 1
+        mode = mode or proposal["mode"]
+        low = low if low is not None else proposal["price_low"]
+        high = high if high is not None else proposal["price_high"]
+        grids = grids or proposal.get("grid_count")
+        atr_arg = atr_arg if atr_arg is not None else proposal.get("atr")
+        last = float(proposal.get("last_price") or last)
+
     state = grid_engine.init_session(
         symbol,
         last,
-        mode=args.mode,
-        price_low=args.low,
-        price_high=args.high,
-        grid_count=args.grids,
-        atr=atr,
+        mode=mode,
+        price_low=low,
+        price_high=high,
+        grid_count=grids,
+        atr=atr_arg,
     )
+    if proposal:
+        state.setdefault("meta", {})["proposal"] = {
+            "alasan": proposal.get("alasan"),
+            "tren": proposal.get("tren"),
+            "atr": proposal.get("atr"),
+        }
     if not args.dry_run:
         state = grid_engine.place_initial_orders(ex, state)
     gs.simpan(state, args.state)
     print(gs.ringkasan(state))
     print(json.dumps({
         "status": state.get("status"),
+        "mode": state.get("mode"),
         "price_low": state.get("price_low"),
         "price_high": state.get("price_high"),
         "spacing": state.get("spacing"),
@@ -156,6 +200,8 @@ def main() -> int:
     p.add_argument("--grids", type=int, default=None)
     p.add_argument("--atr", type=float, default=None)
     p.add_argument("--interval", type=int, default=None)
+    p.add_argument("--auto", action="store_true",
+                   help="init dari klasifikasi_tren+ATR+swing (default jika mode/low/high kosong)")
 
     args = p.parse_args()
     if args.init:

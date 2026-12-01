@@ -46,6 +46,8 @@ def adjust_notional_for_exchange_min(
     req = max(0.0, float(requested_notional))
     cap = hard_cap_notional(modal_usdt)
     min_n = float(min_notional) if min_notional is not None else 0.0
+    bot_floor = float(getattr(config, "DEMO_MIN_NOTIONAL_USDT", 10) or 0)
+    min_n = max(min_n, bot_floor)  # minimum bot (default 10 USDT) atau min bursa, ambil yang lebih besar
     target = req
     bumped = False
     if min_n > 0:

@@ -1,93 +1,87 @@
 # Bot-Tree
 
-Bot sinyal dan eksperimen trading **futures USDT Bitget UTA** (API v3).
+Bot **hybrid grid + trend** untuk futures USDT **Bitget UTA** (API v3), fokus **Demo**.
 
-Strategi utama: **Trend Grid Sederhana** — long/short grid saat tren jelas (bullish/bearish), mode **netral** (range) saat sideways dengan range cukup lebar. Grid = deret aritmatika berbasis ATR; satu SL untuk seluruh grid; filter **Net RR setelah fee**.
+Bot membaca kondisi pasar (regime), lalu memilih modul yang aktif:
 
-> **Status:** fokus **Demo Bitget**. Live belum diaktifkan di runner. Belum ada bukti edge setelah biaya dan slippage; ini eksperimen, bukan nasihat keuangan.
+| Regime | Modul | Perilaku |
+|--------|-------|----------|
+| `RANGE` | **GRID** | grid netral otomatis (limit post-only, order pasangan setelah fill) |
+| `TREND_UP` / `TREND_DOWN` | **TREND** | entri searah tren, trailing stop ATR |
+| `HIGH_VOL` | **FLAT** | tidak ada modul aktif, posisi ditutup |
 
----
-
-## Fitur
-
-- Penyaring universe: volume, watchlist, blacklist, (opsional) filter RWA.
-- Klasifikasi tren dari struktur + EMA + ADX (semua parameter lewat `.env`):
-  - **bullish** → grid long
-  - **bearish** → grid short
-  - **sideways** → mode netral bila range ≥ ambang ATR
-- Grid ATR otomatis: `jarak = GRID_SPACING_ATR × ATR`
-- Risk gate: `MAX_OPEN_TOKENS`, rugi harian, rugi beruntun, kill switch
-- Runner **Demo murni** (tanpa Paper/Phase 6 di jalur uji):
-  - Prefilter simbol **future/swap** di market Demo
-  - Auto-bump notional ke minimum bursa (dengan hard cap)
-  - Order sesuai skema **Bitget UTA v3** (`marginMode=crossed`, preset TP/SL)
-  - Ghost order dibersihkan (state + skrip `bersihkan_ghost_demo.py`)
-
-Paper (`paper.py`, simulasi lokal) **opsional terpisah** — tidak wajib dan tidak digabung dengan loop Demo.
+> **Status:** logika sudah diuji **offline** (exchange tiruan + candle sintetis). **Belum terbukti di Bitget Demo asli**,
+> terutama format order native UTA dan `fetch_order`. Belum ada bukti edge setelah fee dan slippage.
+> Ini eksperimen, bukan nasihat keuangan. Live tidak diaktifkan di runner.
 
 ---
 
-## Alur yang benar (Demo)
+## Arsitektur
 
 ```text
-.env (MODE=demo)
-  → cek_koneksi / penyaring / signal_engine
-  → apply_v3_order_fix (sekali, jika belum)
-  → bersihkan ghost
-  → uji 1 order (demo_phase7 --send)
-  → DEMO_LOOP_EXECUTION_VERIFIED=on
-  → uji_demo.py --days 14 --send-demo --refresh
+hybrid_runner.py  (poll tiap HY_POLL detik)
+  ├─ candle TERTUTUP -> hybrid_engine.classify_regimes (ADX/ATR/EMA + hysteresis)
+  ├─ TransitionManager: EXIT instan, ENTER butuh N bar konfirmasi + cooldown
+  │     (dihitung per candle tertutup, bukan per poll)
+  ├─ KillSwitch (max drawdown) + batas rugi harian -> stop semua + tutup posisi
+  ├─ GRID  -> grid_engine / grid_manager / grid_health
+  └─ TREND -> trend_module + order market UTA (hybrid_exec)
 ```
 
-Jangan campur state Paper (`state.json`) dengan state Demo (`demo_test_state.json`).
+### Tiga loop grid
+
+| Loop | Interval | Tugas |
+|------|----------|-------|
+| **A: sesi** | 15–60 menit | candle 5m, klasifikasi tren + ATR + swing, putuskan `init` / `stop` / `restart` / diam. Tidak mikro-manage fill |
+| **B: engine** | 15–60 detik | rekonsiliasi order, fill -> pasang order pasangan, harga tembus range + buffer ATR -> cancel semua, tutup posisi, stop |
+| **C: kesehatan** | tiap N step B | kill switch, max daily loss, ghost order, level tersangkut, kegagalan place/pair (semua di-log) |
+
+Di mode hybrid, keputusan Loop A diambil oleh `TransitionManager`. `grid_manager.py` menjalankan Loop A+B+C sendiri tanpa hybrid.
+
+### Aturan grid
+
+- Satu garis harga = maksimal satu order. Fill BUY di garis `i` -> SELL (close, `reduceOnly`) di garis `i+1`. Fill SELL di garis `i` -> BUY di garis `i-1`.
+- Setelah order close terisi, order pembuka dipasang lagi di garis asal.
+- Fill **diverifikasi** lewat `fetch_order`. Kegagalan fetch tidak pernah dianggap fill.
+- Mode hedge: setiap order membawa `posSide` leg yang benar. Atur `GRID_POS_MODE=hedge|oneway` sesuai akun.
+- **Fee-aware:** jumlah level otomatis dikurangi bila jarak level < `trade_costs.min_grid_spacing_pct()` atau notional per level < minimum bursa (`bitget_orders`) / `risk.hard_cap_notional`.
 
 ---
 
-## Troubleshooting cepat
-
-| Gejala | Penyebab umum | Perbaikan |
-|--------|----------------|-----------|
-| `40034 Parameter cross does not exist` | `marginMode: "cross"` (bukan v3) | `python apply_v3_order_fix.py` |
-| Order selalu ditolak / ghost | Submit gagal atau limit sisa di exchange | `python bersihkan_ghost_demo.py --cancel --clear-state` |
-| Runner masih menjalankan Paper | Unified lama | `python apply_strip_paper.py` |
-| CFG pending di `paper.py --status` | Ghost **Paper**, bukan Demo | Abaikan untuk uji Demo, atau kelola terpisah |
-
-Detail: lihat `BITGET_V3_ORDER_FIX.md`, `DEMO_ONLY.md`, `PATCH_DEMO_FIX.md`.
-
----
-
-## Struktur folder (inti)
+## Struktur file
 
 ```text
 Bot-Tree/
-├── config.py              # semua pengaturan dari .env
-├── env.example            # salin → .env
-├── indikator.py           # tren, ATR, grid
-├── signal_engine.py       # tulis signal.json
-├── penyaring.py           # universe → daftar_40.json
-├── risk.py                # sizing + auto-bump notional
-├── bitget_orders.py       # validasi market / future-swap
-├── demo_phase7.py         # preflight + kirim 1 order Demo (UTA v3)
-├── uji_demo.py            # entrypoint Demo murni
-├── uji_demo_unified.py    # runner Demo (setelah strip paper)
-├── bersihkan_ghost_demo.py
-├── apply_v3_order_fix.py
-├── apply_strip_paper.py
-├── reset_demo_data.py
-├── cek_koneksi.py / cek_risk_universe.py / cek_demo_siap.py
-└── archive/               # skrip & dokumen lama (tidak dihapus)
+├── hybrid_runner.py     # entrypoint hybrid (regime -> GRID/TREND/FLAT)
+├── hybrid_engine.py     # regime classifier, TransitionManager, KillSwitch
+├── hybrid_config.py     # parameter hybrid (HY_*) + validasi fee-awareness
+├── hybrid_exec.py       # adapter ke config/data_pasar/demo_phase7/bitget_orders/risk/trade_costs
+├── trend_module.py      # sinyal trend, sizing, trailing stop (tanpa order)
+├── grid_manager.py      # entrypoint grid mandiri: Loop A + B + C, --status, --stop
+├── grid_engine.py       # state machine grid, order, flatten, ghost sweep
+├── grid_health.py       # Loop C
+├── grid_state.py        # simpan/muat grid_session.json + log_event
+├── config.py            # semua pengaturan dari .env
+├── env.example          # salin -> .env
+├── indikator.py         # tren, ATR, ADX, swing, range
+├── data_pasar.py        # candle publik
+├── risk.py              # sizing, hard cap notional
+├── trade_costs.py       # fee roundtrip, spacing minimum, biaya order book
+├── bitget_orders.py     # resolve simbol, cek swap, minimum notional
+├── demo_phase7.py       # guard konfigurasi Demo, exchange Demo, uji 1 order
+├── penyaring.py / universe.py   # filter universe (opsional, belum tersambung ke Loop A)
+├── cek_koneksi.py       # tes koneksi (hanya baca)
+├── watchlist.json
+└── archive/             # skrip, data, dan dokumen lama (tidak dihapus)
 ```
 
 ---
 
 ## Persyaratan
 
-- Python 3.10+
-- `requirements.txt`: `ccxt`, `python-dotenv`, `pandas`, `requests`
-- Akun Bitget **UTA Demo** — API key baca + trade (jangan withdraw)
-- Jangan commit `.env` / API key
-
----
+- Python 3.10+, `requirements.txt`: `ccxt`, `python-dotenv`, `pandas`, `requests`
+- Akun Bitget **UTA Demo**, API key baca + trade (**tanpa** withdraw)
+- Jangan commit `.env` atau API key
 
 ## Instalasi
 
@@ -96,13 +90,11 @@ Bot-Tree/
 ```bash
 pkg update && pkg upgrade -y
 pkg install python git nano python-cryptography -y
-cd ~
-# git clone https://github.com/Kukuhflaren/Bot-Tree.git
-cd Bot-Tree
+git clone https://github.com/Kukuhflaren/Bot-Tree.git && cd Bot-Tree
 python -m venv --system-site-packages venv
 source venv/bin/activate
 pip install --no-deps ccxt
-pip install python-dotenv certifi requests aiohttp yarl typing_extensions
+pip install python-dotenv certifi requests aiohttp yarl typing_extensions pandas
 cp env.example .env
 nano .env
 ```
@@ -113,195 +105,120 @@ nano .env
 cd /d "path\to\Bot-Tree"
 py -3.12 -m venv venv
 call venv\Scripts\activate.bat
-python -m pip install --upgrade pip
 pip install -r requirements.txt
 copy env.example .env
 notepad .env
 ```
 
-Verifikasi:
-
-```bash
-python -c "import ccxt, requests, dotenv; print('dependensi OK')"
-```
-
 ---
 
-## Konfigurasi `.env` (penting)
+## Konfigurasi `.env`
 
-Salin dari `env.example`. Parameter strategi **hanya** lewat `.env` (baca di `config.py`).
+Salin dari `env.example`. Parameter strategi hanya lewat `.env` (dibaca `config.py` dan `hybrid_config.py`).
 
-| Kelompok | Variabel | Contoh / default |
-|----------|----------|------------------|
-| Mode | `MODE` | `demo` |
-| Demo | `DEMO_API`, `DEMO_CONFIRM` | `on`, `UJI_DEMO_SAYA_PAHAM` |
-| Loop | `DEMO_LOOP_EXECUTION_VERIFIED` | `off` → `on` setelah uji manual |
-| UTA | `BITGET_UTA` | `on` |
-| Timeframe | `CANDLE_TIMEFRAME` | `5m` |
-| Modal | `MODAL_DEMO_USDT` | `40` |
-| Leverage | `LEVERAGE` | `4`–`10` |
-| Risk | `RISK_PER_SETUP_PCT` | `2.5` |
-| Notional Demo | `DEMO_NOTIONAL_MIN_MULT`, `DEMO_NOTIONAL_CAP_PCT` | `1.2`, `50` |
-| Tren | `ADX_TREND_MIN`, `ADX_SIDEWAYS_MAX` | `18`–`20` |
-| Grid | `GRID_SPACING_ATR`, `SL_BUFFER_ATR` | `0.45`, `0.35` |
-| RR | `RR_MIN`, `FEE_ROUNDTRIP_PCT` | `1.1`, `0.12` |
-| AI | `USE_AI` | `off` (disarankan saat uji Demo) |
-
-Contoh minimal Demo:
+Syarat agar order Demo boleh dikirim (`demo_phase7._demo_config_ok`):
 
 ```dotenv
 MODE=demo
 DRY_RUN=off
 DEMO_API=on
 DEMO_CONFIRM=UJI_DEMO_SAYA_PAHAM
-DEMO_LOOP_EXECUTION_VERIFIED=off
 BITGET_API_KEY=
 BITGET_SECRET_KEY=
 BITGET_PASSPHRASE=
 BITGET_UTA=on
-CANDLE_TIMEFRAME=5m
-USE_AI=off
 ```
+
+| Kelompok | Variabel | Default |
+|----------|----------|---------|
+| Modal | `MODAL_DEMO_USDT`, `LEVERAGE` | `40`, `10` |
+| Notional | `DEMO_NOTIONAL_MIN_MULT`, `DEMO_NOTIONAL_CAP_PCT`, `DEMO_MIN_NOTIONAL_USDT` | `1.2`, `50`, `10` |
+| Biaya | `DEMO_MAKER_FEE_BPS`, `DEMO_TAKER_FEE_BPS`, `DEMO_MIN_NET_BPS` | `6`, `6`, `15` |
+| Grid | `GRID_COUNT`, `GRID_RANGE_PCT`, `GRID_BREAK_ATR`, `GRID_FLATTEN_ON_BREAK`, `GRID_POS_MODE`, `GRID_INVESTMENT_USDT` | `10`, `2.0`, `0.5`, `on`, `hedge`, `40` |
+| Loop grid | `GRID_LOOP_INTERVAL_SEC`, `GRID_SESSION_INTERVAL_SEC`, `GRID_COOLDOWN_MIN`, `GRID_MIN_SESSION_MIN`, `GRID_HEALTH_EVERY`, `GRID_MAX_CONSEC_ERRORS` | `30`, `900`, `30`, `30`, `2`, `5` |
+| Pengaman | `KILL_SWITCH`, `MAX_DAILY_LOSS_USDT` | `off`, `2` |
+| Hybrid | `HY_ADX_TREND`, `HY_ADX_RANGE`, `HY_ATR_HIGH`, `HY_ATR_RESTORE`, `HY_CONFIRM`, `HY_COOLDOWN` | `25`, `20`, `0.85`, `0.70`, `3`, `6` |
+| Hybrid grid/trend | `HY_GRID_LEVELS`, `HY_GRID_SPACING`, `HY_EMA_FAST`, `HY_EMA_SLOW`, `HY_ATR_STOP`, `HY_TRAIL_ATR`, `HY_RISK_TREND`, `HY_LEVERAGE` | `5`, `0.012`, `20`, `50`, `2.5`, `3.0`, `0.008`, `5` |
+| Hybrid proteksi | `HY_MAX_DD`, `HY_DAILY_DD`, `HY_POLL`, `HY_GRANULARITY`, `HY_DRY_RUN` | `0.20`, `0.05`, `60`, `15m`, `1` |
+
+> `HY_ATR_HIGH=0.85` berarti `HIGH_VOL` aktif sekitar 15% waktu (persentil), dan tiap kali itu grid ditutup.
+> Pertimbangkan 0.92–0.95 setelah mengukur lewat dry-run.
 
 ---
 
-## Langkah menjalankan Demo
+## Langkah menjalankan
 
-Jalankan dari folder project dengan **venv aktif**.
-
-### 0 — Siapkan `.env` dan patch sekali
+Jalankan dari folder project dengan venv aktif.
 
 ```bash
-python apply_v3_order_fix.py    # marginMode crossed + TP/SL v3
-python apply_strip_paper.py      # runner tanpa Paper/Phase 6
-```
-
-### 1 — Cek koneksi
-
-```bash
+# 1. koneksi (hanya baca)
 python cek_koneksi.py
-```
 
-Harus: mode demo, login API OK, saldo Demo terlihat.
+# 2. validasi konfigurasi hybrid + fee-awareness
+python hybrid_config.py
 
-### 2 — Universe + risk
+# 3. dry-run hybrid: hitung regime dan keputusan, TANPA order
+python hybrid_runner.py --symbol BTC --once --dry-run
 
-```bash
-python penyaring.py
-python cek_risk_universe.py
-```
-
-### 3 — Sinyal
-
-```bash
-python signal_engine.py
-python -c "import json; s=json.load(open('signal.json')); print('bot_ready:', s.get('bot_ready_count')); print(s.get('rejection_counts'))"
-```
-
-Jika `bot_ready_count=0`, longgarkan sedikit di `.env` (mis. `ADX_TREND_MIN`, `RISK_ATR_MIN`).
-
-### 4 — Bersihkan ghost (jika pernah gagal submit)
-
-```bash
-python bersihkan_ghost_demo.py              # laporan
-python bersihkan_ghost_demo.py --cancel --clear-state
-```
-
-### 5 — Uji satu order Demo (manual)
-
-Ganti angka dengan setup nyata dari `signal.json` / harga market:
-
-```bash
+# 4. (opsional) uji 1 order Demo manual, ganti angka dengan harga nyata
 python demo_phase7.py BTC LONG ENTRY SL TP NOTIONAL --send
+
+# 5. hybrid ke Demo
+python hybrid_runner.py --symbol BTC --loop --demo --interval 60
+
+# atau grid saja (Loop A + B + C)
+python grid_manager.py --decide-only --symbol BTC   # lihat keputusan Loop A
+python grid_manager.py --run --symbol BTC
+python grid_manager.py --status
+python grid_manager.py --stop                        # cancel order + tutup posisi + stop sesi
 ```
 
-Contoh konsep saja:
+`Ctrl+C` hanya menghentikan proses lokal. **Order grid tetap ada di exchange**; gunakan `grid_manager.py --stop`.
 
-```bash
-python demo_phase7.py BTC LONG 95000 94500 96000 20 --send
-```
+### File runtime (tidak di-commit)
 
-Periksa di **Bitget Demo**: order id, fill, TP/SL.  
-Jika muncul `40034 Parameter cross` → patch v3 belum diterapkan.
-
-### 6 — Loop Demo
-
-Setelah uji manual lulus, di `.env`:
-
-```dotenv
-DEMO_LOOP_EXECUTION_VERIFIED=on
-```
-
-Lalu:
-
-```bash
-python uji_demo.py --once --send-demo --refresh
-python uji_demo.py --days 14 --interval 300 --send-demo --refresh
-```
-
-Tanpa mengirim order:
-
-```bash
-python uji_demo.py --once
-```
-
-`Ctrl+C` hanya menghentikan proses lokal — order di exchange bisa tetap ada.
-
-### 7 — Reset state Demo (opsional)
-
-Akun Demo harus bersih (tanpa posisi/order), lalu:
-
-```bash
-python reset_demo_data.py --confirm RESET_DEMO_BERSIH
-```
-
-Backup ada di `demo_backups/`.
+| File | Isi |
+|------|-----|
+| `grid_session.json` | state sesi grid (level, status, inventory, PnL) |
+| `grid_log.jsonl` | log kejadian: `fill`, `cycle_selesai`, `place_gagal`, `health`, `ghost_order`, `grid_stop`, dst. |
+| `hybrid_state.json` | transisi, kill switch, posisi trend, hari berjalan |
 
 ---
 
-## Ringkasan perintah
+## Troubleshooting
 
-| Tujuan | Perintah |
-|--------|----------|
-| Patch order UTA v3 | `python apply_v3_order_fix.py` |
-| Runner tanpa Paper | `python apply_strip_paper.py` |
-| Koneksi | `python cek_koneksi.py` |
-| Universe | `python penyaring.py` |
-| Sinyal | `python signal_engine.py` |
-| Ghost Demo | `python bersihkan_ghost_demo.py --cancel --clear-state` |
-| 1 order Demo | `python demo_phase7.py SYMBOL SIDE ENTRY SL TP NOTIONAL --send` |
-| Loop Demo | `python uji_demo.py --days 14 --interval 300 --send-demo --refresh` |
-| Reset state Demo | `python reset_demo_data.py --confirm RESET_DEMO_BERSIH` |
+| Gejala | Penyebab umum | Perbaikan |
+|--------|---------------|-----------|
+| `Konfigurasi Demo ditolak` | syarat Demo di atas belum lengkap | lengkapi `.env` |
+| `place_gagal` di `grid_log.jsonl` | format order native UTA ditolak | baca pesan `native:` dan `ccxt:` di log, kirim ke pengembang |
+| `range terlalu sempit ... fee-aware` | jarak level < biaya | lebarkan range / kurangi level / cek `DEMO_*_FEE_BPS` |
+| `modal terlalu kecil` | notional per level < minimum bursa | naikkan `GRID_INVESTMENT_USDT` atau `LEVERAGE`, kurangi `GRID_COUNT` |
+| `error_step` beruntun lalu sesi ERROR | jaringan/API gagal berulang | cek koneksi; sesi dibersihkan otomatis |
+| posisi `hedge` salah | `GRID_POS_MODE` tidak sama dengan akun | samakan dengan mode posisi akun Bitget |
+| `ghost_order` | order grid di exchange tidak ada di state | dibatalkan otomatis oleh Loop C |
 
 ---
 
-## Menuju Live (belum di runner default)
+## Pengujian dan batasan
 
-Baru setelah Demo stabil (order masuk, TP/SL, cancel, rekonsiliasi):
+Diuji dengan exchange tiruan: siklus grid netral/long/short, error API tidak jadi fill palsu, range break + tutup posisi,
+inventory state sama dengan posisi exchange, transisi hybrid per bar, kill switch tetap berlaku setelah halt.
 
-1. API key **live** (bukan Demo), izin trade tanpa withdraw  
-2. `MODE=live` + `LIVE_CONFIRM=SAYA_PAHAM_RISIKONYA`  
-3. Modal/risk kecil, `MAX_OPEN_TOKENS=1`  
-4. Jangan campur Paper dengan live  
+Belum diuji: order dan `fetch_order` di Bitget Demo asli, perilaku saat partial fill, funding, dan edge setelah biaya.
+Jalankan sesi kecil di Demo dan periksa `grid_log.jsonl` sebelum percaya hasilnya.
 
----
+## Menuju Live
 
-## File arsip
+Belum didukung runner. Baru dipertimbangkan setelah Demo stabil (order masuk, cancel, tutup posisi, rekonsiliasi):
+API key live tanpa withdraw, `MODE=live` + `LIVE_CONFIRM`, modal kecil.
 
-| Lokasi | Isi |
-|--------|-----|
-| `archive/` | skrip/tes lama |
-| `docs/phases/` | catatan fase lama |
-| `PHASE6.md` / `PHASE7.md` | dokumentasi historis |
+## Arsip
 
-Isi arsip **tidak dihapus**; jalur uji Demo tidak bergantung padanya.
-
----
+Skrip scalping/Trend-Grid lama (`uji_demo*.py`, `signal_engine.py`, `grid_runner.py` lama), data contoh, backup, dan dokumen fase
+ada di [`archive/`](archive/README.md). Tidak dihapus dan jalur aktif tidak bergantung padanya.
 
 ## Peringatan
 
 - Eksperimen, bukan nasihat keuangan.
-- Paper ≠ Demo ≠ Live.
-- Fee, funding, dan slippage bisa menghapus edge uji singkat.
-- Jangan commit `.env` atau API key.
-- Jangan aktifkan izin withdraw pada API key.
+- Demo bukan Live. Fee, funding, dan slippage bisa menghapus edge uji singkat.
+- Jangan commit `.env` atau API key. Jangan aktifkan izin withdraw.

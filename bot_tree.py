@@ -27,7 +27,7 @@ import ccxt
 import math
 import warnings
 
-from dotemv import load_dotenv
+from dotenv import load_dotenv
 
 load_dotenv()  # membaca file .env di folder yang sama
 warnings.filterwarnings ('ignore')
@@ -79,10 +79,6 @@ CFG = {
     "secret": os.getenv("BITGET_DEMO_SECRET", ""),
     "passphrase": os.getenv("BITGET_DEMO_PASS", ""),
 
-		# Bitget credentials live (set via env)
-    "api_key": os.getenv("BITGET_API_KEY", ""),
-    "secret": os.getenv("BITGET_SECRET_KEY", ""),
-    "passphrase": os.getenv("BITGET_PASSPHRASE", ""),
 
     "bitget_uta": True,
 
@@ -266,11 +262,6 @@ CFG = {
     "grid_min_session_min": 30.0,
     "grid_atr_change_pct": 50.0,
 }
-
-cfg = CFG
-config = CFG
-HYBRID = CFG
-
 
 class OrderPlanError(ValueError):
     """Raised when an order plan cannot be safely constructed within budget/limits."""
@@ -838,7 +829,8 @@ def roundtrip_cost_pct(entry_is_maker, exit_is_maker, cfg=CFG):
     return (entry_fee + exit_fee + slip * 2) / 10_000
 
 
-def min_grid_spacing(cfg=CFG, safety_mult=2.0):
+def min_grid_spacing(cfg=none, safety_mult=2.0):
+    cfg = cfg or CFG
     """
     Grid spacing minimal agar setiap cycle profit setelah fee.
     Grid: entry maker, exit maker (limit post-only).
@@ -866,7 +858,7 @@ def validate_fee_awareness():
 
     base = fee_roundtrip_pct()
     min_spacing = base * 2.0
-    actual = HYBRID['grid_spacing']
+    actual = CFG['grid_spacing']
 
     print(f"[fee-check] roundtrip cost = {base:.4%}")
     print(f"[fee-check] min spacing    = {min_spacing:.4%} (2×)")
@@ -877,8 +869,8 @@ def validate_fee_awareness():
     return ok
 
     min_ok = fee_roundtrip_pct() * 2
-    ok = HYBRID['grid_spacing_default'] >= min_ok
-    print(f'[fee-check] spacing={HYBRID["grid_spacing_default"]:.2%} '
+    ok = CFG['grid_spacing_default'] >= min_ok
+    print(f'[fee-check] spacing={CFG["grid_spacing_default"]:.2%} '
           f'min={min_ok:.2%} → {"OK" if ok else "TERLALU RAPAT"}')
     return ok
 
@@ -923,9 +915,6 @@ def objective(trial):
     # CONSTRAINT: grid spacing harus > 2x round-trip fee
     if cfg['grid_spacing'] < min_grid_spacing(cfg, safety_mult=1.5):
         return -999   # reject
-
-    curve, trades, _ = backtest(df_opt, cfg)
-    m = metrics(curve, trades, cfg)
 
     # Constraint DD
     if m['max_dd'] < -cfg['max_total_dd']:

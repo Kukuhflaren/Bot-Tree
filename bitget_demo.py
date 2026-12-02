@@ -34,25 +34,47 @@ CFG = {
     'slippage_bps': 3,           # asumsi demo slippage
 
     # Strategi hybrid (parameter akan dioptimasi)
+		# Regime thresolds (hysteresis)
     'adx_trend': 25,
     'adx_range': 20,
     'atr_pctile_high': 0.85,
+		'atr_pctile_restore' : 0.70,
+
+		# Transition - EXIT instan, ENTER konfirnasi
     'confirmation_bars': 3,
     'cooldown_bars': 6,
+
+		# Trend module
     'ema_fast': 20,
     'ema_slow': 50,
     'atr_stop_mult': 2.5,
     'trail_atr_mult': 3.0,
-    'grid_levels': 5,
-    'grid_spacing': 0.012,       # 1.2% — harus > fee round-trip
+		'risk_per_trade_trend' : 0.008,
+
+		# Grid module — WAJIB > roundtrip fee × 2
+    'grid_spacing_min': 0.008,   # 0.8%
+    'grid_spacing_default': 0.012,
     'qty_per_grid_pct': 0.04,
+    'grid_levels': 5,
     'max_inventory_pct': 0.40,
+
     'range_lookback': 200,
     'range_buffer_pct': 0.03,
     'risk_per_trade': 0.008,
     'max_total_dd': 0.20,
     'bars_per_year': 24 * 365,
+
+   # Kill switch
+    'max_total_dd': 0.20,
 }
+
+def validate_fee_awareness():
+    from trade_costs import fee_roundtrip_pct 
+    min_ok = fee_roundtrip_pct() * 2
+    ok = HYBRID['grid_spacing_default'] >= min_ok
+    print(f'[fee-check] spacing={HYBRID["grid_spacing_default"]:.2%} '
+          f'min={min_ok:.2%} → {"OK" if ok else "TERLALU RAPAT"}')
+    return ok
 
 
 # ═══════════════════════════════════════════════════════════

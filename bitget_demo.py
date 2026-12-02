@@ -7,19 +7,22 @@ Semua pair USDT-FUTURES di Bitget.
 import base64, hashlib, hmac, json, time, os, re, sys
 
 from decimal import Decimal, ROUND_CEILING
-from typing import Any
-from dataclasses import dataclass
+from typing import Any, Dict, List
+from dataclasses import dataclass, field
 
 import requests
 import pandas as pd
 import numpy as np
+import matplotlib.pyplot as plt
 import optuna
 import ccxt
 import math
+import warnings
 
 from dotemv import load_dotenv
 
 load_dotenv()  # membaca file .env di folder yang sama
+warnings.filterwarnings ('ignore')
 
 def _siapkan_konsol() -> None:
     """Windows memakai cp1252 saat stdout di-pipe. UTF-8 mencegah UnicodeEncodeError pada log."""
@@ -36,28 +39,27 @@ def _siapkan_konsol() -> None:
 _siapkan_konsol()
 
 
-# ═══════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════
 # CONFIG — semua bisa diubah (os.getenv hanya untuk api_key, secret, passphrase)
-# ═══════════════════════════════════════════════════════════
-_MODE = "demo"
-if _MODE not in ("demo", "live"):
-    raise SystemExit("MODE harus demo, atau live.")
-
-_MODAL_DEMO_USDT = 40.0
-_MODAL_LIVE_USDT = 40.0
-_MODAL_USDT = _MODAL_LIVE_USDT 
-if _MODE == "live" else _MODAL_DEMO_USDT
-
-_GRID_INV = ""
-
-_GRID_INVESTMENT_USDT = float(_GRID_INV) 
-if _GRID_INV else _MODAL_DEMO_USDT
-
+# ═══════════════════════════════════════════════════
 CFG = {
+     _MODE = "demo"
+          if _MODE not in ("demo", "live"):
+              raise SystemExit("MODE harus demo, atau live.")
+
+     _MODAL_DEMO_USDT = 40.0
+     _MODAL_LIVE_USDT = 40.0
+     _MODAL_USDT = _MODAL_LIVE_USDT 
+          if _MODE == "live" else _MODAL_DEMO_USDT
+
+     _GRID_INV = ""
+
+     _GRID_INVESTMENT_USDT = float(_GRID_INV) 
+         if _GRID_INV else _MODAL_DEMO_USDT
 
     "base_url':'https://api.bitget.com",   
  
-    # ---------------------------------------------------------------- mode
+    # ---------------------------------------------- mode
     # Mode: demo (akun demo Bitget) | live (uang asli)
     "mode": _MODE,
     "candle_timeframe": "5m",
@@ -73,10 +75,9 @@ CFG = {
     "secret": os.getenv("BITGET_SECRET_KEY", ""),
     "passphrase": os.getenv("BITGET_PASSPHRASE", ""),
 
-
     "bitget_uta": True,
 
-    # ---------------------------------------------------------------- demo
+    # --------------------------------------------- demo
     "demo_api": True,
     "demo_confirm": "UJI_DEMO_SAYA_PAHAM",
 
@@ -96,7 +97,7 @@ CFG = {
     "paper_slippage_sl": True,
     "paper_slippage_limit_gap": True,
 
-    # ---------------------------------------------------------------- AI (opsional)
+    # -------------------------------------- AI (opsional)
     "ai_enabled": False,
     
     "ai_provider": "gemini",
@@ -113,7 +114,7 @@ CFG = {
     "ai_max_calls_per_day": 24,
     "ai_max_tokens_per_hari": 30000,
 
-    # ---------------------------------------------------------------- Modal & Risk
+    # ------------------------------------ Modal & Risk
     "modal_demo_usdt": _MODAL_DEMO_USDT,
 
     "modal_live_usdt": _MODAL_LIVE_USDT,
@@ -123,7 +124,7 @@ CFG = {
     "leverage": 10.0,
     "risk_per_setup_pct": 2.5,
 
-    # ------------------------------------------------ Strategi Trend Grid Sederhana
+    # ---------------------- Strategi Trend Grid Sederhana
     "ema_fast": 9,
     "ema_slow": 21,
 
@@ -180,7 +181,7 @@ CFG = {
     'max_total_dd': 0.20,
     'bars_per_year': 24 * 365,
 
-    # ----------------------------------------------------- Kompatibilitas lama
+    # ------------------------------ Kompatibilitas lama
     "tp_percent": 0.25,
     "sl_points": 0.0,
     "tp_mode": "struktur",
@@ -192,7 +193,7 @@ CFG = {
     "near_sr_percent": 0.5,
     "near_mode": "atr",
 
-    # ---------------------------------------------------------------- Pengaman
+    # ----------------------------------------- Pengaman
     "max_daily_loss_usdt": 2.0,
     "max_open_tokens": 10,
 
@@ -217,7 +218,7 @@ CFG = {
     "demo_notional_min_mult": 1.2,
     "demo_notional_cap_pct": 50.0,
 
-    # -------------------------------------------------------- Penyaring / universe
+    # -------------------------- Penyaring / universe
     "penyaring_vol_min_usdt": 1_000_000.0,
     "penyaring_top_volume": 100,
     "jumlah_per_sisi": 20,
@@ -230,7 +231,7 @@ CFG = {
     "watchlist_file": "watchlist.json",
     "token_blacklist": [],
 
-    # --------------------------------------------- Grid State Machine (grid_runner.py)
+    # ----------------- Grid State Machine (grid_runner.py)
     "grid_count": 100,
     "grid_range_pct": 2.0,
     "grid_range_atr": 0.0,
@@ -238,7 +239,7 @@ CFG = {
     "grid_investment_usdt": _GRID_INVESTMENT_USDT,
     "grid_loop_interval_sec": 30,
 
-    # ------------------------------------------------ Grid: Loop A / Loop B / Loop C
+    # ---------------------- Grid: Loop A / Loop B / Loop C
     "grid_pos_mode": "hedge",
     "grid_break_atr": 0.5,
     "grid_flatten_on_break": True,
@@ -253,9 +254,9 @@ CFG = {
 
 
 
-# ═══════════════════════════════════════════════════════════
-# BITGET UTA v3 CLIENT
-# ═══════════════════════════════════════════════════════════
+# ════════════════════════════════════════════════════
+# DATA BITGET UTA v3 CLIENT
+# ════════════════════════════════════════════════════
 class BitgetClient:
     def __init__(self, cfg=CFG):[
         self.cfg = cfg
@@ -297,398 +298,8 @@ class BitgetClient:
             return reply.get('data')
         raise RuntimeError(f'HTTP {r.status_code} {reply.get("code")}: {reply.get("msg")}')
 
-# -------------------------------------------------------- indikator dasar
-def ema(nilai, n):
-    k = 2 / (n + 1)
-    e = nilai[0]
-    hasil = []
-    for x in nilai:
-        e = x * k + e * (1 - k)
-        hasil.append(e)
-    return hasil
 
-
-def rsi_seri(closes, n=14):
-    rs = [None] * len(closes)
-    g = l = 0.0
-    for i in range(1, len(closes)):
-        d = closes[i] - closes[i - 1]
-        if i <= n:
-            g += max(d, 0) / n
-            l += max(-d, 0) / n
-        else:
-            g = (g * (n - 1) + max(d, 0)) / n
-            l = (l * (n - 1) + max(-d, 0)) / n
-        if i >= n:
-            rs[i] = 100.0 if l == 0 else 100 - 100 / (1 + g / l)
-    return rs
-
-
-def atr(c, n=14):
-    tr = []
-    for i in range(1, len(c)):
-        tr.append(max(
-            c[i]["h"] - c[i]["l"],
-            abs(c[i]["h"] - c[i - 1]["c"]),
-            abs(c[i]["l"] - c[i - 1]["c"]),
-        ))
-    if len(tr) < n:
-        return sum(tr) / len(tr) if tr else 0.0
-    return sum(tr[-n:]) / n
-
-
-def pivot(c, w=3):
-    """Daftar nilai puncak dan lembah (tanpa indeks). Dipertahankan untuk kompatibilitas."""
-    ph, pl = [], []
-    for i in range(w, len(c) - w):
-        H = L = True
-        for j in range(1, w + 1):
-            if c[i]["h"] <= c[i - j]["h"] or c[i]["h"] <= c[i + j]["h"]:
-                H = False
-            if c[i]["l"] >= c[i - j]["l"] or c[i]["l"] >= c[i + j]["l"]:
-                L = False
-        if H:
-            ph.append(c[i]["h"])
-        if L:
-            pl.append(c[i]["l"])
-    return ph, pl
-
-TREN_W = int(cfg.get("struct_pivot_w", 4))
-
-def swing(c, w=TREN_W):
-    """Puncak dan lembah beserta indeks: ([(idx, harga)], [(idx, harga)])."""
-    ph, pl = [], []
-    for i in range(w, len(c) - w):
-        H = L = True
-        for j in range(1, w + 1):
-            if c[i]["h"] < c[i - j]["h"] or c[i]["h"] <= c[i + j]["h"]:
-                H = False
-            if c[i]["l"] > c[i - j]["l"] or c[i]["l"] >= c[i + j]["l"]:
-                L = False
-        if H:
-            ph.append((i, c[i]["h"]))
-        if L:
-            pl.append((i, c[i]["l"]))
-    return ph, pl
-
-
-def adx(c, n=14):
-    """Average Directional Index (Wilder). Nilai ADX terakhir (0-100)."""
-    if len(c) < n + 2:
-        return 0.0
-    plus_dm, minus_dm, tr_list = [], [], []
-    for i in range(1, len(c)):
-        up = c[i]["h"] - c[i - 1]["h"]
-        down = c[i - 1]["l"] - c[i]["l"]
-        plus_dm.append(up if up > down and up > 0 else 0.0)
-        minus_dm.append(down if down > up and down > 0 else 0.0)
-        tr_list.append(max(
-            c[i]["h"] - c[i]["l"],
-            abs(c[i]["h"] - c[i - 1]["c"]),
-            abs(c[i]["l"] - c[i - 1]["c"]),
-        ))
-
-    def wilder_smooth(data, period):
-        if len(data) < period:
-            return []
-        out = [sum(data[:period])]
-        for i in range(period, len(data)):
-            out.append(out[-1] - (out[-1] / period) + data[i])
-        return out
-
-    atr_s = wilder_smooth(tr_list, n)
-    plus_s = wilder_smooth(plus_dm, n)
-    minus_s = wilder_smooth(minus_dm, n)
-    if not atr_s or not plus_s or not minus_s:
-        return 0.0
-
-    dx = []
-    for a, p, m in zip(atr_s, plus_s, minus_s):
-        if a <= 0:
-            dx.append(0.0)
-            continue
-        plus_di = 100.0 * p / a
-        minus_di = 100.0 * m / a
-        denom = plus_di + minus_di
-        dx.append(0.0 if denom == 0 else 100.0 * abs(plus_di - minus_di) / denom)
-
-    if len(dx) < n:
-        return sum(dx) / len(dx) if dx else 0.0
-    adx_val = sum(dx[:n]) / n
-    for i in range(n, len(dx)):
-        adx_val = ((adx_val * (n - 1)) + dx[i]) / n
-    return adx_val
-
-
-def klaster(level, toleransi):
-    hasil, grup = [], []
-    for x in sorted(level):
-        if grup and x - grup[-1] > toleransi:
-            hasil.append(sum(grup) / len(grup))
-            grup = []
-        grup.append(x)
-    if grup:
-        hasil.append(sum(grup) / len(grup))
-    return hasil
-
-
-# ------------------------------------------------------------- klasifikasi tren
-def klasifikasi_tren(c):
-    """arah: 1=bullish, -1=bearish, 0=bukan tren (sideways atau campur)."""
-    kosong = {
-        "arah": 0, "label": "campur", "adx": 0.0, "struktur": 0, "ema_bias": 0,
-        "puncak": [], "lembah": [], "alasan": "data kurang",
-    }
-    if len(c) < 40:
-        return kosong
-
-    cl = [x["c"] for x in c]
-    e_cepat = ema(cl, int(cfg["ema_fast"]))
-    e_lambat = ema(cl, int(cfg["ema_slow"]))
-    adx_val = adx(c, int(cfg["adx_period"]))
-    adx_min = float(cfg["adx_trend_min"])
-    adx_side = float(cfg["adx_sideways_max"])
-
-    ph, pl = swing(c, TREN_W)
-    struktur = 0
-    if len(ph) >= 2 and len(pl) >= 2:
-        if ph[-1][1] > ph[-2][1] and pl[-1][1] > pl[-2][1]:
-            struktur = 1   # HH + HL
-        elif ph[-1][1] < ph[-2][1] and pl[-1][1] < pl[-2][1]:
-            struktur = -1  # LH + LL
-    ema_bias = 1 if e_cepat[-1] > e_lambat[-1] else (-1 if e_cepat[-1] < e_lambat[-1] else 0)
-
-    arah, alasan = 0, []
-    if struktur == 0:
-        alasan.append("struktur campur")
-    if struktur != 0 and ema_bias != struktur:
-        alasan.append("EMA berlawanan struktur")
-    if adx_val < adx_min:
-        alasan.append(f"ADX {adx_val:.1f} < {adx_min:g}")
-    if struktur != 0 and ema_bias == struktur and adx_val >= adx_min:
-        arah = struktur
-
-    if arah > 0:
-        label = "bullish"
-    elif arah < 0:
-        label = "bearish"
-    elif adx_val < adx_side:
-        label = "sideways"
-    else:
-        label = "campur"
-
-    return {
-        "arah": arah, "label": label, "adx": adx_val,
-        "struktur": struktur, "ema_bias": ema_bias,
-        "puncak": ph[-2:], "lembah": pl[-2:],
-        "alasan": ", ".join(alasan) or "ok",
-    }
-
-
-# ---------------------------------------------------------------- HL / HH dan grid
-def batas_range(c, arah, ph, pl):
-    """(HL, HH) untuk arah tren. HL = dasar grid, HH = puncak grid."""
-    if arah > 0:
-        i_hl, hl = pl[-1]
-        hh = max(ph[-1][1], max(x["h"] for x in c[i_hl:]))
-        return hl, hh
-    i_hh, hh = ph[-1]
-    hl = min(pl[-1][1], min(x["l"] for x in c[i_hh:]))
-    return hl, hh
-
-
-def batas_range_sideways(c, ph, pl):
-    """(HL, HH) range sideways dari swing dalam sideways_lookback candle terakhir."""
-    awal = max(0, len(c) - int(cfg["sideways_lookback"]))
-    ph_w = [p for i, p in ph if i >= awal]
-    pl_w = [p for i, p in pl if i >= awal]
-    n_min = int(cfg["sideways_min_swings"])
-    if len(ph_w) < n_min or len(pl_w) < n_min:
-        return None
-    return min(pl_w), max(ph_w)
-
-
-def bangun_grid(arah, harga, hl, hh, atr_val, batas_atas=None, batas_bawah=None):
-    """Grid deret aritmatika otomatis: jarak = grid_spacing_atr x ATR."""
-    if arah == 0 or atr_val <= 0 or hh <= hl:
-        return []
-    jarak = float(cfg["grid_spacing_atr"]) * atr_val
-    if jarak <= 0:
-        return []
-    near = float(cfg["near_atr_mult"]) * atr_val
-    maks = int(cfg["grid_max_levels"])
-
-    level, k = [], 0
-    if arah > 0:
-        atas = min(hh, harga, batas_atas if batas_atas is not None else hh)
-        while True:
-            h = hl + (k + 0.5) * jarak
-            if h >= atas:
-                break
-            if harga - h <= near:
-                level.append(h)
-            k += 1
-            if k > 10_000:
-                break
-        level.sort(reverse=True)
-        prefix = "S"
-    else:
-        bawah = max(hl, harga, batas_bawah if batas_bawah is not None else hl)
-        while True:
-            h = hh - (k + 0.5) * jarak
-            if h <= bawah:
-                break
-            if h - harga <= near:
-                level.append(h)
-            k += 1
-            if k > 10_000:
-                break
-        level.sort()
-        prefix = "R"
-    level = level[:maks]
-    return [(f"{prefix}{i + 1}", h) for i, h in enumerate(level)]
-
-
-# ---------------------------------------------------------------- analisis utama
-def analisis(c, arah=None, near_pct=None, score_min=None, near_mode=None,
-             near_atr_mult=None, c30=None):
-    """Analisis satu token menggunakan parameter dari CFG."""
-    score_min = float(cfg["score_min"] if score_min is None else score_min)
-    tren = klasifikasi_tren(c)
-    arah_det = tren["arah"]
-    label = tren["label"]
-    harga = c[-1]["c"] if c else 0.0
-    atr_val = atr(c, int(cfg["atr_period"])) if c else 0.0
-    adx_val = tren["adx"]
-    ts = c[-1]["t"] if c else None
-
-    ph = pl = []
-    if len(c) >= 40:
-        ph, pl = swing(c, TREN_W)
-
-    mode, arah_trade = "skip", 0
-    hl = hh = mid = None
-    grid = []
-    range_min = float(cfg["range_min_atr"])
-
-    if arah_det != 0 and ph and pl:
-        mode, arah_trade = "tren", arah_det
-        hl, hh = batas_range(c, arah_det, ph, pl)
-        mid = (hl + hh) / 2
-        grid = bangun_grid(arah_det, harga, hl, hh, atr_val)
-    elif label == "sideways" and bool(CFG["sideways_enabled"]) and ph and pl:
-        batas = batas_range_sideways(c, ph, pl)
-        range_min = float(cfg["sideways_range_min_atr"])
-        if batas is not None:
-            hl, hh = batas
-            mid = (hl + hh) / 2
-            if hl < harga < hh:
-                mode = "netral"
-                arah_trade = 1 if harga < mid else -1
-                if arah_trade > 0:
-                    grid = bangun_grid(1, harga, hl, hh, atr_val, batas_atas=mid)
-                else:
-                    grid = bangun_grid(-1, harga, hl, hh, atr_val, batas_bawah=mid)
-
-    range_atr = ((hh - hl) / atr_val) if (hh is not None and atr_val > 0) else 0.0
-
-    ekstrem = False
-    if c and atr_val > 0:
-        body = abs(c[-1]["c"] - c[-1]["o"])
-        ekstrem = body > float(cfg["extreme_body_atr"]) * atr_val
-
-    if mode == "tren":
-        cocok_petunjuk = arah in (None, 0) or arah == arah_det
-        adx_ok = adx_val >= float(cfg["adx_trend_min"])
-    elif mode == "netral":
-        cocok_petunjuk = True
-        adx_ok = adx_val < float(cfg["adx_sideways_max"])
-    else:
-        cocok_petunjuk, adx_ok = False, False
-
-    jarak_atr = None
-    if grid and atr_val > 0:
-        jarak_atr = min(abs(harga - h) for _, h in grid) / atr_val
-
-    syarat = [
-        mode in ("tren", "netral") and cocok_petunjuk,
-        adx_ok,
-        range_atr >= range_min,
-        False,
-        bool(grid),
-    ]
-
-    near_max = max(float(cfg["near_atr_mult"]), 0.1)
-    s_tren = 30 if syarat[0] else 0
-    s_adx = (15 + min(10.0, max(0.0, adx_val - float(cfg["adx_trend_min"])))) if (syarat[1] and mode == "tren") else (15 if syarat[1] else 0)
-    s_dekat = 20 * max(0.0, 1 - jarak_atr / near_max) if (grid and jarak_atr is not None) else 0
-    s_range = 15 if syarat[2] else 0
-    s_tenang = 0 if ekstrem else 10
-    rincian = [
-        (n, round(v, 1))
-        for n, v in (
-            ("tren", s_tren),
-            ("adx", s_adx),
-            ("dekat_grid", s_dekat),
-            ("range", s_range),
-            ("tanpa_ekstrem", s_tenang),
-        )
-    ]
-    mentah = int(round(s_tren + s_adx + s_dekat + s_range + s_tenang))
-    syarat[3] = mentah >= score_min
-    layak = all(syarat) and not ekstrem
-
-    if not grid:
-        zona = "tanpa_grid"
-    elif jarak_atr is not None and jarak_atr <= 1.0:
-        zona = "dekat_grid"
-    else:
-        zona = "dalam_jangkauan"
-
-    cl = [x["c"] for x in c]
-    rsi_all = rsi_seri(cl) if len(cl) > 15 else []
-    rsi_val = rsi_all[-1] if rsi_all else None
-
-    return {
-        "arah": arah_det,
-        "mode": mode,
-        "arah_trade": arah_trade,
-        "label": label,
-        "harga": harga,
-        "atr": atr_val,
-        "adx": adx_val,
-        "HL": hl,
-        "HH": hh,
-        "mid": mid,
-        "range_atr": range_atr,
-        "grid": grid,
-        "syarat": syarat,
-        "layak": layak,
-        "ekstrem": ekstrem,
-        "mentah": mentah,
-        "skor": mentah,
-        "zona": zona,
-        "rincian": rincian,
-        "rsi": rsi_val,
-        "candle_timestamp": ts,
-        "jarak_atr": jarak_atr,
-        "jarak_sr": (min(abs(harga - h) for _, h in grid) / harga * 100) if (grid and harga) else 0.0,
-        "dasar": [
-            tren["struktur"] != 0,
-            tren["ema_bias"] != 0 and tren["ema_bias"] == tren["struktur"],
-            adx_val >= float(CFG["adx_trend_min"]),
-        ],
-        "layak_persen": bool(layak),
-        "layak_atr": bool(layak),
-        "tren_info": {
-            "tren": tren["struktur"],
-            "puncak": [p for _, p in tren["puncak"]],
-            "lembah": [p for _, p in tren["lembah"]],
-        },
-        "alasan_tren": tren["alasan"],
-    }
-
-# ─── Market data ───
+# ─––––––––––––––––––––––––── Market data ───
     def get_instruments(self, category='USDT-FUTURES'):
         return self._request('GET', '/api/v3/market/instruments', {'category': category})
 
@@ -721,7 +332,7 @@ def analisis(c, arah=None, near_pct=None, score_min=None, near_mode=None,
          
          raise RuntimeError(" | ".join(galat))
 
-# ─── Account ───
+# ───–––––––––––––––––––––––– Account ───
     def get_settings(self):
         return self._request('GET', '/api/v3/account/settings')
 
@@ -730,7 +341,7 @@ def analisis(c, arah=None, near_pct=None, score_min=None, near_mode=None,
         body = {'category': 'USDT-FUTURES', 'symbol': symbol, 'leverage': str(lev)}
         return self._request('POST', '/api/v3/account/set-leverage', body=body)
 
-# ─── Trading ───
+# ───––––––––––––––––––––––––– Trading ───
     def place_order(self, symbol, side, pos_side, order_type, qty,
                     price=None, time_in_force='gtc', client_oid=None,
                     reduce_only='no'):
@@ -803,10 +414,12 @@ def market_min_notional(market: dict[str, Any], price: float) -> Decimal | None:
 
 
 def is_swap_future_market(market: dict[str, Any] | None) -> tuple[bool, str]:
+
     """True hanya untuk kontrak futures/swap (USDT-M), bukan spot/margin.
 
     CCXT Bitget USDT-M biasanya: type='swap', swap=True, linear=True.
     """
+
     if not market:
         return False, "market kosong"
     if market.get("active") is False:
@@ -826,7 +439,9 @@ def is_swap_future_market(market: dict[str, Any] | None) -> tuple[bool, str]:
 
 
 def resolve_symbol_market(exchange: Any, symbol: str) -> tuple[str | None, dict[str, Any] | None, str]:
+
     """Cari market di exchange.markets; coba normalisasi simbol Bitget swap."""
+
     markets = getattr(exchange, "markets", None) or {}
     if not markets:
         return None, None, "exchange.markets belum di-load"
@@ -958,9 +573,9 @@ def assert_submission_disabled() -> None:
     )
 
 
-# ═══════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════
 # FEE-AWARE CALCULATOR — ini inti "tidak rugi karena fee"
-# ═══════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════
 
 def _levels_depth(levels: list, contract_size: float) -> float:
     total = 0.0
@@ -1102,9 +717,9 @@ def validate_grid_config(cfg=CFG):
     return ok
 
 
-# ═══════════════════════════════════════════════════════════
+# ════════════════════════════════════════════════════
 # Fee-Aware Objective
-# ═══════════════════════════════════════════════════════════
+# ════════════════════════════════════════════════════
 def objective(trial):
     cfg = CFG.copy()
 
@@ -1138,9 +753,9 @@ def objective(trial):
 # study.optimize(objective, n_trials=200)
 # best = study.best_params
 
-# ═══════════════════════════════════════════════════════════
-# STRATEGI HYBRID (logic sama seperti sebelumnya, fee-aware)
-# ═══════════════════════════════════════════════════════════
+# ════════════════════════════════════════════════════
+# INDIKATOR 
+# ════════════════════════════════════════════════════
 def add_indicators(df, cfg=CFG):
     df = df.copy()
     tr = np.maximum(df['high'] - df['low'],
@@ -1164,7 +779,388 @@ def add_indicators(df, cfg=CFG):
     df['range_high'] = df['high'].rolling(N).max()
     df['range_low']  = df['low'].rolling(N).min()
     return df
+# ---------------------- indikator dasar EMA, RSI,ATR,Pivot,Swing,ADX,Claster
+def ema(nilai, n):
+    k = 2 / (n + 1)
+    e = nilai[0]
+    hasil = []
+    for x in nilai:
+        e = x * k + e * (1 - k)
+        hasil.append(e)
+    return hasil
 
+def rsi_seri(closes, n=14):
+    rs = [None] * len(closes)
+    g = l = 0.0
+    for i in range(1, len(closes)):
+        d = closes[i] - closes[i - 1]
+        if i <= n:
+            g += max(d, 0) / n
+            l += max(-d, 0) / n
+        else:
+            g = (g * (n - 1) + max(d, 0)) / n
+            l = (l * (n - 1) + max(-d, 0)) / n
+        if i >= n:
+            rs[i] = 100.0 if l == 0 else 100 - 100 / (1 + g / l)
+    return rs
+
+def atr(c, n=14):
+    tr = []
+    for i in range(1, len(c)):
+        tr.append(max(
+            c[i]["h"] - c[i]["l"],
+            abs(c[i]["h"] - c[i - 1]["c"]),
+            abs(c[i]["l"] - c[i - 1]["c"]),
+        ))
+    if len(tr) < n:
+        return sum(tr) / len(tr) if tr else 0.0
+    return sum(tr[-n:]) / n
+
+
+def pivot(c, w=3):
+    """Daftar nilai puncak dan lembah (tanpa indeks). Dipertahankan untuk kompatibilitas."""
+    ph, pl = [], []
+    for i in range(w, len(c) - w):
+        H = L = True
+        for j in range(1, w + 1):
+            if c[i]["h"] <= c[i - j]["h"] or c[i]["h"] <= c[i + j]["h"]:
+                H = False
+            if c[i]["l"] >= c[i - j]["l"] or c[i]["l"] >= c[i + j]["l"]:
+                L = False
+        if H:
+            ph.append(c[i]["h"])
+        if L:
+            pl.append(c[i]["l"])
+    return ph, pl
+
+TREN_W = int(cfg.get("struct_pivot_w", 4))
+
+def swing(c, w=TREN_W):
+    """Puncak dan lembah beserta indeks: ([(idx, harga)], [(idx, harga)])."""
+    ph, pl = [], []
+    for i in range(w, len(c) - w):
+        H = L = True
+        for j in range(1, w + 1):
+            if c[i]["h"] < c[i - j]["h"] or c[i]["h"] <= c[i + j]["h"]:
+                H = False
+            if c[i]["l"] > c[i - j]["l"] or c[i]["l"] >= c[i + j]["l"]:
+                L = False
+        if H:
+            ph.append((i, c[i]["h"]))
+        if L:
+            pl.append((i, c[i]["l"]))
+    return ph, pl
+
+def adx(c, n=14):
+    """Average Directional Index (Wilder). Nilai ADX terakhir (0-100)."""
+    if len(c) < n + 2:
+        return 0.0
+    plus_dm, minus_dm, tr_list = [], [], []
+    for i in range(1, len(c)):
+        up = c[i]["h"] - c[i - 1]["h"]
+        down = c[i - 1]["l"] - c[i]["l"]
+        plus_dm.append(up if up > down and up > 0 else 0.0)
+        minus_dm.append(down if down > up and down > 0 else 0.0)
+        tr_list.append(max(
+            c[i]["h"] - c[i]["l"],
+            abs(c[i]["h"] - c[i - 1]["c"]),
+            abs(c[i]["l"] - c[i - 1]["c"]),
+        ))
+
+    def wilder_smooth(data, period):
+        if len(data) < period:
+            return []
+        out = [sum(data[:period])]
+        for i in range(period, len(data)):
+            out.append(out[-1] - (out[-1] / period) + data[i])
+        return out
+
+    atr_s = wilder_smooth(tr_list, n)
+    plus_s = wilder_smooth(plus_dm, n)
+    minus_s = wilder_smooth(minus_dm, n)
+    if not atr_s or not plus_s or not minus_s:
+        return 0.0
+
+    dx = []
+    for a, p, m in zip(atr_s, plus_s, minus_s):
+        if a <= 0:
+            dx.append(0.0)
+            continue
+        plus_di = 100.0 * p / a
+        minus_di = 100.0 * m / a
+        denom = plus_di + minus_di
+        dx.append(0.0 if denom == 0 else 100.0 * abs(plus_di - minus_di) / denom)
+
+    if len(dx) < n:
+        return sum(dx) / len(dx) if dx else 0.0
+    adx_val = sum(dx[:n]) / n
+    for i in range(n, len(dx)):
+        adx_val = ((adx_val * (n - 1)) + dx[i]) / n
+    return adx_val
+
+def klaster(level, toleransi):
+    hasil, grup = [], []
+    for x in sorted(level):
+        if grup and x - grup[-1] > toleransi:
+            hasil.append(sum(grup) / len(grup))
+            grup = []
+        grup.append(x)
+    if grup:
+        hasil.append(sum(grup) / len(grup))
+    return hasil
+
+# ------------------------------------- klasifikasi tren
+def klasifikasi_tren(c):
+    """arah: 1=bullish, -1=bearish, 0=bukan tren (sideways atau campur)."""
+    kosong = {
+        "arah": 0, "label": "campur", "adx": 0.0, "struktur": 0, "ema_bias": 0,
+        "puncak": [], "lembah": [], "alasan": "data kurang",
+    }
+    if len(c) < 40:
+        return kosong
+
+    cl = [x["c"] for x in c]
+    e_cepat = ema(cl, int(cfg["ema_fast"]))
+    e_lambat = ema(cl, int(cfg["ema_slow"]))
+    adx_val = adx(c, int(cfg["adx_period"]))
+    adx_min = float(cfg["adx_trend_min"])
+    adx_side = float(cfg["adx_sideways_max"])
+
+    ph, pl = swing(c, TREN_W)
+    struktur = 0
+    if len(ph) >= 2 and len(pl) >= 2:
+        if ph[-1][1] > ph[-2][1] and pl[-1][1] > pl[-2][1]:
+            struktur = 1   # HH + HL
+        elif ph[-1][1] < ph[-2][1] and pl[-1][1] < pl[-2][1]:
+            struktur = -1  # LH + LL
+    ema_bias = 1 if e_cepat[-1] > e_lambat[-1] else (-1 if e_cepat[-1] < e_lambat[-1] else 0)
+
+    arah, alasan = 0, []
+    if struktur == 0:
+        alasan.append("struktur campur")
+    if struktur != 0 and ema_bias != struktur:
+        alasan.append("EMA berlawanan struktur")
+    if adx_val < adx_min:
+        alasan.append(f"ADX {adx_val:.1f} < {adx_min:g}")
+    if struktur != 0 and ema_bias == struktur and adx_val >= adx_min:
+        arah = struktur
+
+    if arah > 0:
+        label = "bullish"
+    elif arah < 0:
+        label = "bearish"
+    elif adx_val < adx_side:
+        label = "sideways"
+    else:
+        label = "campur"
+
+    return {
+        "arah": arah, "label": label, "adx": adx_val,
+        "struktur": struktur, "ema_bias": ema_bias,
+        "puncak": ph[-2:], "lembah": pl[-2:],
+        "alasan": ", ".join(alasan) or "ok",
+    }
+
+# ------------------------------- HL / HH dan grid
+def batas_range(c, arah, ph, pl):
+    """(HL, HH) untuk arah tren. HL = dasar grid, HH = puncak grid."""
+    if arah > 0:
+        i_hl, hl = pl[-1]
+        hh = max(ph[-1][1], max(x["h"] for x in c[i_hl:]))
+        return hl, hh
+    i_hh, hh = ph[-1]
+    hl = min(pl[-1][1], min(x["l"] for x in c[i_hh:]))
+    return hl, hh
+
+def batas_range_sideways(c, ph, pl):
+    """(HL, HH) range sideways dari swing dalam sideways_lookback candle terakhir."""
+    awal = max(0, len(c) - int(cfg["sideways_lookback"]))
+    ph_w = [p for i, p in ph if i >= awal]
+    pl_w = [p for i, p in pl if i >= awal]
+    n_min = int(cfg["sideways_min_swings"])
+    if len(ph_w) < n_min or len(pl_w) < n_min:
+        return None
+    return min(pl_w), max(ph_w)
+
+# ----------------------------------------- Grid Builder
+def bangun_grid(arah, harga, hl, hh, atr_val, batas_atas=None, batas_bawah=None):
+    """Grid deret aritmatika otomatis: jarak = grid_spacing_atr x ATR."""
+    if arah == 0 or atr_val <= 0 or hh <= hl:
+        return []
+    jarak = float(cfg["grid_spacing_atr"]) * atr_val
+    if jarak <= 0:
+        return []
+    near = float(cfg["near_atr_mult"]) * atr_val
+    maks = int(cfg["grid_max_levels"])
+
+    level, k = [], 0
+    if arah > 0:
+        atas = min(hh, harga, batas_atas if batas_atas is not None else hh)
+        while True:
+            h = hl + (k + 0.5) * jarak
+            if h >= atas:
+                break
+            if harga - h <= near:
+                level.append(h)
+            k += 1
+            if k > 10_000:
+                break
+        level.sort(reverse=True)
+        prefix = "S"
+    else:
+        bawah = max(hl, harga, batas_bawah if batas_bawah is not None else hl)
+        while True:
+            h = hh - (k + 0.5) * jarak
+            if h <= bawah:
+                break
+            if h - harga <= near:
+                level.append(h)
+            k += 1
+            if k > 10_000:
+                break
+        level.sort()
+        prefix = "R"
+    level = level[:maks]
+    return [(f"{prefix}{i + 1}", h) for i, h in enumerate(level)]
+
+# ----------------------------------------- analisis utama
+def analisis(c, arah=None, near_pct=None, score_min=None, near_mode=None,
+             near_atr_mult=None, c30=None):
+    """Analisis satu token menggunakan parameter dari CFG."""
+    score_min = float(cfg["score_min"] if score_min is None else score_min)
+    tren = klasifikasi_tren(c)
+    arah_det = tren["arah"]
+    label = tren["label"]
+    harga = c[-1]["c"] if c else 0.0
+    atr_val = atr(c, int(cfg["atr_period"])) if c else 0.0
+    adx_val = tren["adx"]
+    ts = c[-1]["t"] if c else None
+
+    ph = pl = []
+    if len(c) >= 40:
+        ph, pl = swing(c, TREN_W)
+
+    mode, arah_trade = "skip", 0
+    hl = hh = mid = None
+    grid = []
+    range_min = float(cfg["range_min_atr"])
+
+    if arah_det != 0 and ph and pl:
+        mode, arah_trade = "tren", arah_det
+        hl, hh = batas_range(c, arah_det, ph, pl)
+        mid = (hl + hh) / 2
+        grid = bangun_grid(arah_det, harga, hl, hh, atr_val)
+    elif label == "sideways" and bool(CFG["sideways_enabled"]) and ph and pl:
+        batas = batas_range_sideways(c, ph, pl)
+        range_min = float(cfg["sideways_range_min_atr"])
+        if batas is not None:
+            hl, hh = batas
+            mid = (hl + hh) / 2
+            if hl < harga < hh:
+                mode = "netral"
+                arah_trade = 1 if harga < mid else -1
+                if arah_trade > 0:
+                    grid = bangun_grid(1, harga, hl, hh, atr_val, batas_atas=mid)
+                else:
+                    grid = bangun_grid(-1, harga, hl, hh, atr_val, batas_bawah=mid)
+
+    range_atr = ((hh - hl) / atr_val) if (hh is not None and atr_val > 0) else 0.0
+
+    ekstrem = False
+    if c and atr_val > 0:
+        body = abs(c[-1]["c"] - c[-1]["o"])
+        ekstrem = body > float(cfg["extreme_body_atr"]) * atr_val
+
+    if mode == "tren":
+        cocok_petunjuk = arah in (None, 0) or arah == arah_det
+        adx_ok = adx_val >= float(cfg["adx_trend_min"])
+    elif mode == "netral":
+        cocok_petunjuk = True
+        adx_ok = adx_val < float(cfg["adx_sideways_max"])
+    else:
+        cocok_petunjuk, adx_ok = False, False
+
+    jarak_atr = None
+    if grid and atr_val > 0:
+        jarak_atr = min(abs(harga - h) for _, h in grid) / atr_val
+
+    syarat = [
+        mode in ("tren", "netral") and cocok_petunjuk,
+        adx_ok,
+        range_atr >= range_min,
+        False,
+        bool(grid),
+    ]
+
+    near_max = max(float(cfg["near_atr_mult"]), 0.1)
+    s_tren = 30 if syarat[0] else 0
+    s_adx = (15 + min(10.0, max(0.0, adx_val - float(cfg["adx_trend_min"])))) if (syarat[1] and mode == "tren") else (15 if syarat[1] else 0)
+    s_dekat = 20 * max(0.0, 1 - jarak_atr / near_max) if (grid and jarak_atr is not None) else 0
+    s_range = 15 if syarat[2] else 0
+    s_tenang = 0 if ekstrem else 10
+    rincian = [
+        (n, round(v, 1))
+        for n, v in (
+            ("tren", s_tren),
+            ("adx", s_adx),
+            ("dekat_grid", s_dekat),
+            ("range", s_range),
+            ("tanpa_ekstrem", s_tenang),
+        )
+    ]
+    mentah = int(round(s_tren + s_adx + s_dekat + s_range + s_tenang))
+    syarat[3] = mentah >= score_min
+    layak = all(syarat) and not ekstrem
+
+    if not grid:
+        zona = "tanpa_grid"
+    elif jarak_atr is not None and jarak_atr <= 1.0:
+        zona = "dekat_grid"
+    else:
+        zona = "dalam_jangkauan"
+
+    cl = [x["c"] for x in c]
+    rsi_all = rsi_seri(cl) if len(cl) > 15 else []
+    rsi_val = rsi_all[-1] if rsi_all else None
+
+    return {
+        "arah": arah_det,
+        "mode": mode,
+        "arah_trade": arah_trade,
+        "label": label,
+        "harga": harga,
+        "atr": atr_val,
+        "adx": adx_val,
+        "HL": hl,
+        "HH": hh,
+        "mid": mid,
+        "range_atr": range_atr,
+        "grid": grid,
+        "syarat": syarat,
+        "layak": layak,
+        "ekstrem": ekstrem,
+        "mentah": mentah,
+        "skor": mentah,
+        "zona": zona,
+        "rincian": rincian,
+        "rsi": rsi_val,
+        "candle_timestamp": ts,
+        "jarak_atr": jarak_atr,
+        "jarak_sr": (min(abs(harga - h) for _, h in grid) / harga * 100) if (grid and harga) else 0.0,
+        "dasar": [
+            tren["struktur"] != 0,
+            tren["ema_bias"] != 0 and tren["ema_bias"] == tren["struktur"],
+            adx_val >= float(CFG["adx_trend_min"]),
+        ],
+        "layak_persen": bool(layak),
+        "layak_atr": bool(layak),
+        "tren_info": {
+            "tren": tren["struktur"],
+            "puncak": [p for _, p in tren["puncak"]],
+            "lembah": [p for _, p in tren["lembah"]],
+        },
+        "alasan_tren": tren["alasan"],
+    }
 
 def classify_regimes(df, cfg=CFG):
     reg = ['RANGE'] * len(df)
@@ -1191,9 +1187,14 @@ def classify_regimes(df, cfg=CFG):
     df['regime'] = reg
     return df
 
-
+# ----------------------------------------- Grid Backtest Engine
 def backtest(df, cfg=CFG):
-    """Backtest fee-aware. Entry grid maker, exit grid maker; trend taker."""
+    """Grid dengan limit order fill simulation.
+    - BUY terisi jika bar_low <= level (dan level belum terisi)
+    - SELL terisi jika bar_high >= level dan ada posisi BUY di level bawahnya
+    - Regime filter: hanya trade saat regime == 'RANGE'
+    """
+
     fee_maker = cfg['maker_bps'] / 10_000
     fee_taker = cfg['taker_bps'] / 10_000
     slip      = cfg['slippage_bps'] / 10_000
@@ -1249,7 +1250,7 @@ def backtest(df, cfg=CFG):
             curve.append({'ts': row['ts'], 'eq': cash, 'module': 'HALTED'})
             continue
 
-        # ── transition manager ──
+        # ──–––––––––––––––  regime transition manager: exit all position ──
         if regime != pending_reg:
             pending_reg, pending_cnt = regime, 1
         else:
@@ -1258,7 +1259,7 @@ def backtest(df, cfg=CFG):
         required = ('TREND' if regime in ('TREND_UP', 'TREND_DOWN')
                     else 'GRID' if regime == 'RANGE' else None)
 
-        # EXIT instan
+        # –––––––––– EXIT instan
         if cur_module and cur_module != required:
             # grid flatten SEKARANG
             if cur_module == 'GRID':
@@ -1269,7 +1270,8 @@ def backtest(df, cfg=CFG):
                     pnl_transition += pnl - f
                     trades.append({'module': 'GRID', 'pnl': pnl - f, 'reason': 'regime'})
                 grid_pos.clear(); grid_buys, grid_sells = [], []
-            # trend exit
+
+            # –––––––––––– trend exit
             if cur_module == 'TREND' and trend_pos != 0:
                 pnl = ((px - trend_entry) * trend_pos if trend_pos > 0
                        else (trend_entry - px) * abs(trend_pos))
@@ -1280,7 +1282,7 @@ def backtest(df, cfg=CFG):
             cur_module = None
             last_switch = i
 
-        # ACTIVATE dengan konfirmasi + cooldown
+        # –––––––––––––– ACTIVATE dengan konfirmasi + cooldown
         if required and cur_module is None:
             if pending_cnt >= cfg['confirmation_bars'] and i - last_switch >= cfg['cooldown_bars']:
                 cur_module = required
@@ -1340,7 +1342,7 @@ def backtest(df, cfg=CFG):
                 grid_buys = [l for l in gb if l < px]
                 grid_sells = [l for l in gs if l > px]
 
-            # BUY fill (limit maker)
+            # –––––––– BUY fill (limit maker)
             for lvl in grid_buys:
                 if lvl in grid_pos: continue
                 if row['low'] <= lvl:
@@ -1351,7 +1353,7 @@ def backtest(df, cfg=CFG):
                     cash -= qty * lvl * fee_maker
                     grid_pos[lvl] = qty
 
-            # SELL fill (limit maker)
+            # –––––––––– SELL fill (limit maker)
             for lvl in list(grid_pos.keys()):
                 target = lvl * (1 + cfg['grid_spacing'])
                 if row['high'] >= target:
@@ -1371,20 +1373,30 @@ def backtest(df, cfg=CFG):
         'pnl_trend': pnl_trend, 'pnl_grid': pnl_grid, 'pnl_transition': pnl_transition
     }
 
-
+# ════════════════════════════════════════════════════
+# METRICS (grid-specific)
+# ════════════════════════════════════════════════════
 def metrics(curve, trades, cfg=CFG):
     eq = curve['eq'].values
     ret = np.diff(eq) / eq[:-1]
     bpy = cfg['bars_per_year']
+
     init = cfg['initial_capital']
+
     total = eq[-1]/init - 1
     years = len(ret)/bpy
     cagr = (eq[-1]/init)**(1/years)-1 if years > 0 else 0
     sharpe = ret.mean()/(ret.std()+1e-9)*np.sqrt(bpy)
+
     peak = np.maximum.accumulate(eq)
     mdd = ((eq-peak)/peak).min()
+
+    # –––––––– Grid-specific metrics
+    buys = [f for f in fills if f.side == 'BUY']
+    sells = [f for f in fills if f.side == 'SELL']
     wins = [t for t in trades if t['pnl'] > 0]
     losses = [t for t in trades if t['pnl'] <= 0]
+
     gw = sum(t['pnl'] for t in wins); gl = abs(sum(t['pnl'] for t in losses))
     return {
         'total_return': total, 'cagr': cagr, 'sharpe': sharpe, 'max_dd': mdd,
@@ -1392,11 +1404,29 @@ def metrics(curve, trades, cfg=CFG):
         'win_rate': len(wins)/len(trades) if trades else 0,
         'profit_factor': gw/gl if gl > 0 else float('inf'),
         'avg_trade': np.mean([t['pnl'] for t in trades]) if trades else 0,
+    
+    # –––––––––– Utilisasi inventory
+    max_inventory = curve['open_positions'].max()
+    time_in_market = (curve['open_positions'] > 0).mean()
+
+    return {
+        'total_return': total_return,
+        'cagr': cagr,
+        'sharpe': sharpe,
+        'max_dd': max_dd,
+        'total_buys': len(buys),
+        'total_sells': len(sells),
+        'cycles_completed': len(cycle_pnls),
+        'winning_cycles': len([p for p in cycle_pnls if p > 0]),
+        'avg_profit_per_cycle': avg_profit_per_cycle,
+        'profit_per_cycle_pct': profit_per_cycle_pct,
+        'max_inventory_levels': int(max_inventory),
+        'time_in_market': time_in_market,
     }
 
-# ═══════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════
 # Demo Trading Execution Loop
-# ═══════════════════════════════════════════════════════════
+# ════════════════════════════════════════════════════
 def run_demo_loop(symbols, interval_sec=60):
     """
     Loop demo: fetch candles → sinyal → place order ke Bitget demo.
@@ -1448,6 +1478,7 @@ def run_demo_loop(symbols, interval_sec=60):
                             client_oid=f'trend_{int(time.time())}')
 
             elif regime == 'RANGE':
+
                 # grid limit orders (maker)
                 sp = CFG['grid_spacing']
                 for k in range(1, CFG['grid_levels']+1):
@@ -1457,3 +1488,129 @@ def run_demo_loop(symbols, interval_sec=60):
                     # (dipotong untuk ringkas — sama seperti backtest logic)
 
         time.sleep(interval_sec)
+
+# ════════════════════════════════════════════════════
+# VISUAL REPORT
+# ════════════════════════════════════════════════════
+def plot_grid_report(df, curve, fills, metrics, save='grid_report.png'):
+    fig, axes = plt.subplots(3, 1, figsize=(16, 12),
+                              gridspec_kw={'height_ratios': [2.5, 1, 1]})
+
+    # Panel 1: Price + grid fills + regime shading
+    ax = axes[0]
+    mask = df['ts'].isin(curve['ts'])
+    plot_df = df[mask].reset_index(drop=True)
+    curve_r = curve.reset_index(drop=True)
+
+    ax.plot(plot_df['ts'], plot_df['close'], color='black', lw=0.8, label='Price')
+
+    # Shade TREND regime
+    trend_mask = curve_r['regime'] == 'TREND'
+    for i in range(len(curve_r)-1):
+        if trend_mask.iloc[i]:
+            ax.axvspan(curve_r['ts'].iloc[i], curve_r['ts'].iloc[i+1],
+                       color='red', alpha=0.08)
+
+    # Plot fills
+    buy_fills = [f for f in fills if f.side == 'BUY']
+    sell_fills = [f for f in fills if f.side == 'SELL']
+    if buy_fills:
+        ax.scatter([f.ts for f in buy_fills], [f.level for f in buy_fills],
+                   marker='^', color='green', s=30, alpha=0.7, label=f'BUY ({len(buy_fills)})', zorder=5)
+    if sell_fills:
+        ax.scatter([f.ts for f in sell_fills], [f.level for f in sell_fills],
+                   marker='v', color='red', s=30, alpha=0.7, label=f'SELL ({len(sell_fills)})', zorder=5)
+
+    ax.set_title(f"Grid Strategy | {metrics['cycles_completed']} cycles | "
+                 f"Return {metrics['total_return']:.1%} | "
+                 f"Sharpe {metrics['sharpe']:.2f} | "
+                 f"MaxDD {metrics['max_dd']:.1%}",
+                 fontsize=12, fontweight='bold')
+    ax.set_ylabel("Price ($)")
+    ax.legend(loc='upper left', fontsize=9)
+    ax.grid(alpha=0.3)
+
+    # Panel 2: Equity
+    axes[1].plot(curve['ts'], curve['equity'], color='#1f77b4', lw=1.3)
+    axes[1].axhline(CONFIG['initial_capital'], color='gray', ls='--', alpha=0.6)
+    axes[1].fill_between(curve['ts'], CONFIG['initial_capital'], curve['equity'],
+                          where=curve['equity'] >= CONFIG['initial_capital'],
+                          color='green', alpha=0.15)
+    axes[1].fill_between(curve['ts'], CONFIG['initial_capital'], curve['equity'],
+                          where=curve['equity'] < CONFIG['initial_capital'],
+                          color='red', alpha=0.15)
+    axes[1].set_ylabel("Equity ($)")
+    axes[1].grid(alpha=0.3)
+
+    # Panel 3: Inventory depth + drawdown
+    ax3 = axes[2]
+    ax3.fill_between(curve['ts'], curve['open_positions'], 0,
+                      color='#ff7f0e', alpha=0.4, label='Open Grid Positions')
+    ax3.set_ylabel("Active Grid Levels", color='#ff7f0e')
+    ax3.set_xlabel("Time")
+    ax3.grid(alpha=0.3)
+
+    ax3b = ax3.twinx()
+    eq = curve['equity'].values
+    dd = (eq - np.maximum.accumulate(eq)) / np.maximum.accumulate(eq) * 100
+    ax3b.plot(curve['ts'], dd, color='#d62728', lw=0.9, alpha=0.7, label='Drawdown %')
+    ax3b.set_ylabel("Drawdown (%)", color='#d62728')
+
+    plt.tight_layout()
+    plt.savefig(save, dpi=110, bbox_inches='tight')
+    plt.close()
+    print(f"  → Chart saved: {save}")
+
+
+# ════════════════════════════════════════════════════
+# MAIN + PERBANDINGAN "TANPA FILTER"
+# ════════════════════════════════════════════════════
+def main():
+    print("=" * 65)
+    print(" GRID STRATEGY — FULL PIPELINE")
+    print("=" * 65)
+
+    print("\n[1/5] Loading data...")
+    df = load_data()
+
+    print("\n[2/5] Computing indicators + regime...")
+    df = add_indicators(df)
+    regime_counts = df['regime'].value_counts()
+    print(f"  RANGE: {regime_counts.get('RANGE', 0)} bars "
+          f"({regime_counts.get('RANGE', 0)/len(df):.1%})")
+    print(f"  TREND: {regime_counts.get('TREND', 0)} bars "
+          f"({regime_counts.get('TREND', 0)/len(df):.1%})")
+
+    print("\n[3/5] Backtest — WITH regime filter...")
+    curve_f, fills_f, cycles_f = backtest_grid(df, use_regime_filter=True)
+    metrics_f = compute_grid_metrics(curve_f, fills_f, cycles_f)
+
+    print("\n[4/5] Backtest — WITHOUT regime filter (pembanding)...")
+    curve_n, fills_n, cycles_n = backtest_grid(df, use_regime_filter=False)
+    metrics_n = compute_grid_metrics(curve_n, fills_n, cycles_n)
+
+    print("\n" + "═" * 65)
+    print(" PERBANDINGAN: DENGAN vs TANPA REGIME FILTER")
+    print("═" * 65)
+    keys = ['total_return', 'sharpe', 'max_dd', 'cycles_completed',
+            'avg_profit_per_cycle', 'profit_per_cycle_pct',
+            'max_inventory_levels', 'time_in_market']
+    print(f"  {'Metric':<25s} {'WITH filter':>15s} {'WITHOUT':>15s}")
+    print("  " + "─" * 57)
+    for k in keys:
+        v_f, v_n = metrics_f[k], metrics_n[k]
+        if k in ('total_return', 'max_dd', 'profit_per_cycle_pct', 'time_in_market'):
+            print(f"  {k:<25s} {v_f:>14.2%} {v_n:>14.2%}")
+        elif isinstance(v_f, float):
+            print(f"  {k:<25s} {v_f:>14.4f} {v_n:>14.4f}")
+        else:
+            print(f"  {k:<25s} {v_f:>14} {v_n:>14}")
+
+    print("\n[5/5] Generating report...")
+    plot_grid_report(df, curve_f, fills_f, metrics_f, save='grid_report_filtered.png')
+
+    return df, curve_f, fills_f, metrics_f, curve_n, metrics_n
+
+
+if __name__ == '__main__':
+    results = main()

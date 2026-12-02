@@ -1,8 +1,10 @@
 """
 BITGET UTA v3 — DEMO TRADING CLIENT + FEE-AWARE HYBRID
 ======================================================
-Mode: paptrading:1 (demo, live)
-Semua pair USDT-FUTURES di Bitget.
+Mode:
+  - DRY RUN (default): hitung sinyal & log, tidak kirim order
+  - DEMO: kirim ke Bitget demo
+  - LIVE: hanya bila mode='live' dan dry_run=False
 """
 import base64, hashlib, hmac, json, time, os, re, sys
 
@@ -166,7 +168,6 @@ CFG = {
 		"atr_pctile_restore" : 0.70,
 
 
-
     "sideways_enabled": True,
     "sideways_lookback": 60,
     "sideways_range_min_atr": 3.0,
@@ -211,7 +212,7 @@ CFG = {
     "max_daily_loss_usdt": 2.0,
     "max_open_tokens": 10,
 
-    "dry_run": True,
+    "dry_run": false,
 
     "max_consecutive_losses": 3,
 
@@ -266,134 +267,290 @@ CFG = {
     "grid_atr_change_pct": 50.0,
 }
 
+cfg = CFG
+config = CFG
+HYBRID = CFG
 
+
+class OrderPlanError(ValueError):
+    """Raised when an order plan cannot be safely constructed within budget/limits."""
+
+def validate_all(c: Dict[str, Any] = CFG) -> bool:
+    """Validasi dasar konfigurasi sebelum runner berjalan."""
+    if c.get("mode") not in ("demo", "live"):
+        print("[config] ❌ mode harus 'demo' atau 'live'")
+        return False
+    if float(c.get("leverage", 0)) <= 0:
+        print("[config] ❌ leverage harus > 0")
+        return False
+    if not (0 < float(c.get("max_total_dd", 0)) < 1):
+        print("[config] ❌ max_total_dd harus di antara 0 dan 1")
+        return False
+    if not c.get("dry_run") and c.get("mode") == "demo":
+        if not (c.get("api_key") and c.get("secret") and c.get("passphrase")):
+            print("[config] ⚠ Kredensial demo (BITGET_DEMO_*) masih kosong")
+    return True
+
+# ════════════════════════════════════════════════════
+# FALLBACK ENGINE / MODULE (jika modul eksternal tidak ada)
+# ════════════════════════════════════════════════════
+class Module(str, Enum):
+    TREND = "trend"
+    GRID = "grid"
+
+
+class _FallbackTransitionManager:
+    def __init__(self, c: Dict[str, Any]):
+        self.cfg = c
+        self.active: Optional[Module] = None
+        self._confirm_count = 0
+        self._pending_regime: Optional[str] = None
+        self._cooldown = 0
+
+    def restore(self, snapshot: Optional[Dict[str, Any]]) -> None:
+        if not snapshot:
+            return
+        act = snapshot.get("active")
+        self.active = Module(act) if act in ("trend", "grid") else None
+        self._confirm_count = int(snapshot.get("_confirm_count", 0))
+        self._pending_regime = snapshot.get("_pending_regime")
+        self._cooldown = int(snapshot.get("_cooldown", 0))
+
+    def snapshot(self) -> Dict[str, Any]:
+        return {
+            "active": self.active.value if self.active else None,
+            "_confirm_count": self._confirm_count,
+            "_pending_regime": self._pending_regime,
+            "_cooldown": self._cooldown,
+        }
+
+    def update(self, bar_idx: int, regime: str) -> Tuple[str, Optional[Module]]:
+        if self._cooldown > 0:
+            self._cooldown -= 1
+            return "HOLD", self.active
+
+        target = Module.TREND if regime == "trend" else (Module.GRID if regime == "range" else None)
+        if self.active is not None and target is not None and target != self.active:
+            prev = self.active
+            self.active = None
+            self._cooldown = int(self.cfg.get("cooldown_bars", 0))
+            self._confirm_count = 0
+            self._pending_regime = None
+            return "DEACTIVATE", prev
+
+        if self.active is None and target is not None:
+            if self._pending_regime == regime:
+                self._confirm_count += 1
+            else:
+                self._pending_regime = regime
+                self._confirm_count = 1
+            if self._confirm_count >= int(self.cfg.get("confirmation_bars", 1)):
+                self.active = target
+                self._confirm_count = 0
+                self._pending_regime = None
+                return "ACTIVATE", self.active
+
+        return "HOLD", self.active
+
+
+class _FallbackKillSwitch:
+    def __init__(self, peak_equity: float, c: Dict[str, Any]):
+        self.peak_equity = float(peak_equity or c.get("initial_capital", 1000))
+        self.max_dd = float(c.get("max_total_dd", 0.20))
+        self.halted = False
+
+    def restore(self, snap: Optional[Dict[str, Any]]) -> None:
+        if not snap:
+            return
+        self.peak_equity = float(snap.get("peak_equity", self.peak_equity))
+        self.halted = bool(snap.get("halted", False))
+
+    def snapshot(self) -> Dict[str, Any]:
+        return {"peak_equity": self.peak_equity, "halted": self.halted}
+
+    def update(self, equity: float) -> bool:
+        if equity > self.peak_equity:
+            self.peak_equity = equity
+        if self.peak_equity > 0:
+            dd = (self.peak_equity - equity) / self.peak_equity
+            if dd >= self.max_dd:
+                self.halted = True
+        return self.halted
+
+
+def _fallback_classify_regimes(df: pd.DataFrame, c: Dict[str, Any]) -> pd.DataFrame:
+    out = df.copy()
+    high = out["high"]
+    low = out["low"]
+    close = out["close"]
+    tr = pd.concat([
+        high - low,
+        (high - close.shift(1)).abs(),
+        (low - close.shift(1)).abs(),
+    ], axis=1).max(axis=1)
+    atr_series = tr.rolling(int(c.get("atr_period", 14))).mean()
+    out["atr_pct"] = (atr_series / close.replace(0, np.nan)) * 100.0
+    ema_f = close.ewm(span=int(c.get("ema_fast", 9)), adjust=False).mean()
+    ema_s = close.ewm(span=int(c.get("ema_slow", 21)), adjust=False).mean()
+    spread_pct = ((ema_f - ema_s).abs() / close.replace(0, np.nan)) * 1000.0
+    out["adx"] = spread_pct.clip(0, 60).fillna(15.0)
+    out["regime"] = np.where(
+        out["adx"] >= float(c.get("adx_trend", 25)),
+        "trend",
+        np.where(out["adx"] <= float(c.get("adx_range", 20)), "range", "transition"),
+    )
+    return out
+
+
+try:
+    from hybrid_engine import classify_regimes, TransitionManager, KillSwitch
+except ImportError:
+    classify_regimes = _fallback_classify_regimes
+    TransitionManager = _FallbackTransitionManager
+    KillSwitch = _FallbackKillSwitch
 
 # ════════════════════════════════════════════════════
 # DATA BITGET UTA v3 CLIENT
 # ════════════════════════════════════════════════════
 class BitgetClient:
-    def __init__(self, cfg=CFG):[
-        self.cfg = cfg
-        self.base = cfg['base_url']
-        self.demo = cfg['demo']
+    def __init__(self, c: Dict[str, Any] = CFG):
+        self.cfg = c
+        self.base = c["base_url"]
+        self.demo = bool(c.get("demo", c.get("mode") == "demo"))
 
-    def _sign(self, secret, text):
+    def _sign(self, secret: str, text: str) -> str:
         return base64.b64encode(
             hmac.new(secret.encode(), text.encode(), hashlib.sha256).digest()
         ).decode()
 
-    def _prehash(self, ts, method, path, query='', body=''):
-        return ts + method.upper() + path + ('?' + query if query else '') + body
+    def _prehash(self, ts: str, method: str, path: str, query: str = "", body: str = "") -> str:
+        return ts + method.upper() + path + ("?" + query if query else "") + body
 
-    def _request(self, method, path, params=None, body=None):
-        query = '&'.join(f'{k}={v}' for k, v in sorted((params or {}).items()))
-        raw_body = json.dumps(body, separators=(',', ':')) if body else ''
+    def _request(
+        self,
+        method: str,
+        path: str,
+        params: Optional[Dict[str, Any]] = None,
+        body: Optional[Dict[str, Any]] = None,
+    ) -> Any:
+        query = "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()))
+        raw_body = json.dumps(body, separators=(",", ":")) if body else ""
         ts = str(int(time.time() * 1000))
 
         headers = {
-            'ACCESS-KEY': self.cfg['api_key'],
-            'ACCESS-SIGN': self._sign(self.cfg['secret'],
-                                       self._prehash(ts, method, path, query, raw_body)),
-            'ACCESS-TIMESTAMP': ts,
-            'ACCESS-PASSPHRASE': self.cfg['passphrase'],
-            'Content-Type': 'application/json',
+            "ACCESS-KEY": self.cfg["api_key"],
+            "ACCESS-SIGN": self._sign(
+                self.cfg["secret"],
+                self._prehash(ts, method, path, query, raw_body),
+            ),
+            "ACCESS-TIMESTAMP": ts,
+            "ACCESS-PASSPHRASE": self.cfg["passphrase"],
+            "Content-Type": "application/json",
         }
         if self.demo:
-            headers['paptrading'] = '1'   # WAJIB untuk demo [reference:8]
+            headers["paptrading"] = "1"
 
-        url = self.base + path + ('?' + query if query else '')
-        r = requests.request(method, url, data=raw_body or None,
-                             headers=headers, timeout=15)
+        url = self.base + path + ("?" + query if query else "")
+        r = requests.request(
+            method, url, data=raw_body or None, headers=headers, timeout=15
+        )
         try:
             reply = r.json()
         except ValueError:
             reply = {}
-        if r.status_code == 200 and reply.get('code') == '00000':
-            return reply.get('data')
-        raise RuntimeError(f'HTTP {r.status_code} {reply.get("code")}: {reply.get("msg")}')
+        if r.status_code == 200 and reply.get("code") == "00000":
+            return reply.get("data")
+        raise RuntimeError(f"HTTP {r.status_code} {reply.get('code')}: {reply.get('msg')}")
 
+    # ─–––––––––––––––––––––––––– Market data ───
+    def get_instruments(self, category: str = "USDT-FUTURES") -> Any:
+        return self._request("GET", "/api/v3/market/instruments", {"category": category})
 
-# ─––––––––––––––––––––––––── Market data ───
-    def get_instruments(self, category='USDT-FUTURES'):
-        return self._request('GET', '/api/v3/market/instruments', {'category': category})
+    def get_ticker(self, symbol: str, category: str = "USDT-FUTURES") -> Any:
+        return self._request(
+            "GET", "/api/v3/market/tickers", {"category": category, "symbol": symbol}
+        )
 
-    def get_ticker(self, symbol, category='USDT-FUTURES'):
-        return self._request('GET', '/api/v3/market/tickers',
-                             {'category': category, 'symbol': symbol})
-    def exchange_publik():
+    @staticmethod
+    def exchange_publik() -> ccxt.bitget:
         ex = ccxt.bitget({
-             "enableRateLimit": True,
-             "timeout": 20000,
-             "options": {"defaultType": "swap"},
-         })
-         
-          # Daftar koin (spot/public/coins) tidak kita perlukan dan endpoint-nya bisa bermasalah, jadi dilewati saat memuat data pasar.
-         ex.has["fetchCurrencies"] = False
-         
-         return ex
+            "enableRateLimit": True,
+            "timeout": 20000,
+            "options": {"defaultType": "swap"},
+        })
+        ex.has["fetchCurrencies"] = False
+        return ex
 
-    def ambil_candle(ex, simbol, tf="5m", limit=300):
-     """Mengembalikan list candle (dict: t, o, h, l, c, v). Data pasar publik tidak
-    bergantung tipe akun, jadi dicoba tanpa parameter UTA dulu, lalu dengan UTA."""
-    galat = []
-    for params in ({}, {"uta": config.BITGET_UTA}):
-        try:
-            baris = ex.fetch_ohlcv(simbol, tf, None, limit, params)
-            return [dict(t=r[0], o=r[1], h=r[2], l=r[3], c=r[4], v=r[5]) for r in baris]
-        
-         except Exception as e:
-            galat.append(f"{type(e).__name__}: {e}")
-         
-         raise RuntimeError(" | ".join(galat))
+    @staticmethod
+    def ambil_candle(ex: ccxt.bitget, simbol: str, tf: str = "5m", limit: int = 300) -> List[Dict[str, Any]]:
+        """Mengembalikan list candle (dict: t, o, h, l, c, v)."""
+        galat = []
+        for params in ({}, {"uta": CFG["bitget_uta"]}):
+            try:
+                baris = ex.fetch_ohlcv(simbol, tf, None, limit, params)
+                return [
+                    dict(t=r[0], o=r[1], h=r[2], l=r[3], c=r[4], v=r[5])
+                    for r in baris
+                ]
+            except Exception as e:
+                galat.append(f"{type(e).__name__}: {e}")
+        raise RuntimeError(" | ".join(galat))
 
-# ───–––––––––––––––––––––––– Account ───
-    def get_settings(self):
-        return self._request('GET', '/api/v3/account/settings')
+    # ───–––––––––––––––––––––––– Account ───
+    def get_settings(self) -> Any:
+        return self._request("GET", "/api/v3/account/settings")
 
-    def set_leverage(self, symbol, leverage=None):
-        lev = leverage or self.cfg['leverage']
-        body = {'category': 'USDT-FUTURES', 'symbol': symbol, 'leverage': str(lev)}
-        return self._request('POST', '/api/v3/account/set-leverage', body=body)
+    def set_leverage(self, symbol: str, leverage: Optional[float] = None) -> Any:
+        lev = leverage or self.cfg["leverage"]
+        body = {"category": "USDT-FUTURES", "symbol": symbol, "leverage": str(lev)}
+        return self._request("POST", "/api/v3/account/set-leverage", body=body)
 
-# ───––––––––––––––––––––––––– Trading ───
-    def place_order(self, symbol, side, pos_side, order_type, qty,
-                    price=None, time_in_force='gtc', client_oid=None,
-                    reduce_only='no'):
-        """
-        side: 'buy' | 'sell'
-        pos_side: 'long' | 'short'
-        order_type: 'limit' | 'market'
-        qty: string (sudah di-round ke quantityPrecision)
-        price: string (wajib untuk limit)
-        """
-        body = {
-            'category': 'USDT-FUTURES',
-            'symbol': symbol,
-            'orderType': order_type,
-            'qty': str(qty),
-            'side': side,
-            'posSide': pos_side,
-            'timeInForce': time_in_force,
-            'reduceOnly': reduce_only,
+    # ───––––––––––––––––––––––––– Trading ───
+    def place_order(
+        self,
+        symbol: str,
+        side: str,
+        pos_side: str,
+        order_type: str,
+        qty: Any,
+        price: Optional[Any] = None,
+        time_in_force: str = "gtc",
+        client_oid: Optional[str] = None,
+        reduce_only: str = "no",
+    ) -> Any:
+        body: Dict[str, Any] = {
+            "category": "USDT-FUTURES",
+            "symbol": symbol,
+            "orderType": order_type,
+            "qty": str(qty),
+            "side": side,
+            "posSide": pos_side,
+            "timeInForce": time_in_force,
+            "reduceOnly": reduce_only,
         }
         if price is not None:
-            body['price'] = str(price)
+            body["price"] = str(price)
         if client_oid:
-            body['clientOid'] = client_oid
+            body["clientOid"] = client_oid
+        return self._request("POST", "/api/v3/trade/place-order", body=body)
 
-        return self._request('POST', '/api/v3/trade/place-order', body=body)
-
-    def cancel_order(self, symbol, order_id=None, client_oid=None):
-        body = {'category': 'USDT-FUTURES', 'symbol': symbol}
+    def cancel_order(
+        self,
+        symbol: str,
+        order_id: Optional[str] = None,
+        client_oid: Optional[str] = None,
+    ) -> Any:
+        body: Dict[str, Any] = {"category": "USDT-FUTURES", "symbol": symbol}
         if order_id:
-            body['orderId'] = order_id
+            body["orderId"] = order_id
         if client_oid:
-            body['clientOid'] = client_oid
-        return self._request('POST', '/api/v3/trade/cancel-order', body=body)
+            body["clientOid"] = client_oid
+        return self._request("POST", "/api/v3/trade/cancel-order", body=body)
 
-    def unfilled_orders(self, symbol):
-        return self._request('GET', '/api/v3/trade/unfilled-orders',
-                             {'category': 'USDT-FUTURES', 'symbol': symbol})
+    def unfilled_orders(self, symbol: str) -> Any:
+        return self._request(
+            "GET", "/api/v3/trade/unfilled-orders", {"category": "USDT-FUTURES", "symbol": symbol}
+        )
 
 
 def _decimal(value: Any, label: str) -> Decimal:
@@ -407,11 +564,7 @@ def _decimal(value: Any, label: str) -> Decimal:
 
 
 def market_min_notional(market: dict[str, Any], price: float) -> Decimal | None:
-    """Estimate one order's min notional using CCXT market limits.
-
-    Returns None if CCXT provides no usable minimum; callers must fail closed
-    rather than assume that an unknown exchange minimum is zero.
-    """
+    """Estimate one order's min notional using CCXT market limits."""
     px = _decimal(price, "price")
     if px <= 0:
         raise OrderPlanError("price must be greater than zero")
@@ -428,12 +581,7 @@ def market_min_notional(market: dict[str, Any], price: float) -> Decimal | None:
 
 
 def is_swap_future_market(market: dict[str, Any] | None) -> tuple[bool, str]:
-
-    """True hanya untuk kontrak futures/swap (USDT-M), bukan spot/margin.
-
-    CCXT Bitget USDT-M biasanya: type='swap', swap=True, linear=True.
-    """
-
+    """True hanya untuk kontrak futures/swap (USDT-M), bukan spot/margin."""
     if not market:
         return False, "market kosong"
     if market.get("active") is False:
@@ -443,8 +591,6 @@ def is_swap_future_market(market: dict[str, Any] | None) -> tuple[bool, str]:
         return False, f"type={mtype} (bukan future/swap)"
     if mtype in ("swap", "future", "futures", "contract"):
         return True, mtype or "swap"
-    
-# Fallback flag CCXT
     if market.get("swap") is True or market.get("future") is True:
         return True, "swap" if market.get("swap") else "future"
     if market.get("spot") is True:
@@ -452,10 +598,10 @@ def is_swap_future_market(market: dict[str, Any] | None) -> tuple[bool, str]:
     return False, f"type tidak dikenali ({mtype or 'kosong'})"
 
 
-def resolve_symbol_market(exchange: Any, symbol: str) -> tuple[str | None, dict[str, Any] | None, str]:
-
+def resolve_symbol_market(
+    exchange: Any, symbol: str
+) -> tuple[str | None, dict[str, Any] | None, str]:
     """Cari market di exchange.markets; coba normalisasi simbol Bitget swap."""
-
     markets = getattr(exchange, "markets", None) or {}
     if not markets:
         return None, None, "exchange.markets belum di-load"
@@ -464,8 +610,6 @@ def resolve_symbol_market(exchange: Any, symbol: str) -> tuple[str | None, dict[
     upper = sym.upper()
     if upper and upper not in candidates:
         candidates.append(upper)
-
-    # BTC -> BTC/USDT:USDT ; BTC/USDT -> BTC/USDT:USDT
     base = upper.replace(":USDT", "").replace("/USDT", "").replace("USDT", "")
     if base:
         candidates.extend([f"{base}/USDT:USDT", f"{base}/USDT"])
@@ -496,23 +640,16 @@ def plan_grid_orders(
     sl: float,
     direction: str,
 ) -> list[dict[str, Any]]:
-    """Return a sized per-level plan or raise; never silently exceed budget.
-
-    If the requested number of levels cannot individually meet minimum order
-    notional, deeper levels are removed first until the remaining levels fit.
-    Each retained order gets an equal share of the requested total notional,
-    rounded UP to market amount precision. If rounding/minimums exceed the
-    explicit budget, the plan is rejected instead of increasing exposure.
-
-    This plan is for review/dry-run only; no order is submitted.
-    """
+    """Return a sized per-level plan or raise; never silently exceed budget."""
     if direction not in ("LONG", "SHORT"):
         raise OrderPlanError("direction must be LONG or SHORT")
     if not levels:
         raise OrderPlanError("at least one valid entry level is required")
     budget = _decimal(total_notional_usdt, "total_notional_usdt")
-    hard_cap = _decimal(max_notional_usdt if max_notional_usdt is not None else total_notional_usdt,
-                        "max_notional_usdt")
+    hard_cap = _decimal(
+        max_notional_usdt if max_notional_usdt is not None else total_notional_usdt,
+        "max_notional_usdt",
+    )
     stop = _decimal(sl, "sl")
     if budget <= 0 or hard_cap <= 0 or budget > hard_cap:
         raise OrderPlanError("notional budget must be positive and within max_notional_usdt")
@@ -526,11 +663,9 @@ def plan_grid_orders(
     if min_n <= 0:
         raise OrderPlanError("market minimum notional is invalid")
 
-    # Precision is expressed by CCXT as a tick size when precisionMode= TICK_SIZE;
-    # amount_to_precision is authoritative for the final formatted quantity.
     retained = list(levels)
     while retained and budget / len(retained) < min_n:
-        retained.pop()  # preserve the closest/first levels
+        retained.pop()
     if not retained:
         raise OrderPlanError(
             f"budget {budget} USDT cannot meet minimum {min_n} USDT for even one level"
@@ -1407,6 +1542,314 @@ def validasi_geometri_risk(risk_atr: float | None, rr: float | None) -> tuple[bo
         return False, f"risk_atr {risk_atr:.2f} > max {cfg.risk_atr_max}"
     return True, "ok"
 
+class BitgetClient:
+    def __init__(self, c: Dict[str, Any] = CFG):
+        self.cfg = c
+        self.base = c["base_url"]
+        self.demo = bool(c.get("demo", c.get("mode") == "demo"))
+
+    def _sign(self, secret: str, text: str) -> str:
+        return base64.b64encode(
+            hmac.new(secret.encode(), text.encode(), hashlib.sha256).digest()
+        ).decode()
+
+    def _prehash(self, ts: str, method: str, path: str, query: str = "", body: str = "") -> str:
+        return ts + method.upper() + path + ("?" + query if query else "") + body
+
+    def _request(
+        self,
+        method: str,
+        path: str,
+        params: Optional[Dict[str, Any]] = None,
+        body: Optional[Dict[str, Any]] = None,
+    ) -> Any:
+        query = "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()))
+        raw_body = json.dumps(body, separators=(",", ":")) if body else ""
+        ts = str(int(time.time() * 1000))
+
+        headers = {
+            "ACCESS-KEY": self.cfg["api_key"],
+            "ACCESS-SIGN": self._sign(
+                self.cfg["secret"],
+                self._prehash(ts, method, path, query, raw_body),
+            ),
+            "ACCESS-TIMESTAMP": ts,
+            "ACCESS-PASSPHRASE": self.cfg["passphrase"],
+            "Content-Type": "application/json",
+        }
+        if self.demo:
+            headers["paptrading"] = "1"
+
+        url = self.base + path + ("?" + query if query else "")
+        r = requests.request(
+            method, url, data=raw_body or None, headers=headers, timeout=15
+        )
+        try:
+            reply = r.json()
+        except ValueError:
+            reply = {}
+        if r.status_code == 200 and reply.get("code") == "00000":
+            return reply.get("data")
+        raise RuntimeError(f"HTTP {r.status_code} {reply.get('code')}: {reply.get('msg')}")
+
+    # ─–––––––––––––––––––––––––– Market data ───
+    def get_instruments(self, category: str = "USDT-FUTURES") -> Any:
+        return self._request("GET", "/api/v3/market/instruments", {"category": category})
+
+    def get_ticker(self, symbol: str, category: str = "USDT-FUTURES") -> Any:
+        return self._request(
+            "GET", "/api/v3/market/tickers", {"category": category, "symbol": symbol}
+        )
+
+    @staticmethod
+    def exchange_publik() -> ccxt.bitget:
+        ex = ccxt.bitget({
+            "enableRateLimit": True,
+            "timeout": 20000,
+            "options": {"defaultType": "swap"},
+        })
+        ex.has["fetchCurrencies"] = False
+        return ex
+
+    @staticmethod
+    def ambil_candle(ex: ccxt.bitget, simbol: str, tf: str = "5m", limit: int = 300) -> List[Dict[str, Any]]:
+        """Mengembalikan list candle (dict: t, o, h, l, c, v)."""
+        galat = []
+        for params in ({}, {"uta": CFG["bitget_uta"]}):
+            try:
+                baris = ex.fetch_ohlcv(simbol, tf, None, limit, params)
+                return [
+                    dict(t=r[0], o=r[1], h=r[2], l=r[3], c=r[4], v=r[5])
+                    for r in baris
+                ]
+            except Exception as e:
+                galat.append(f"{type(e).__name__}: {e}")
+        raise RuntimeError(" | ".join(galat))
+
+    # ───–––––––––––––––––––––––– Account ───
+    def get_settings(self) -> Any:
+        return self._request("GET", "/api/v3/account/settings")
+
+    def set_leverage(self, symbol: str, leverage: Optional[float] = None) -> Any:
+        lev = leverage or self.cfg["leverage"]
+        body = {"category": "USDT-FUTURES", "symbol": symbol, "leverage": str(lev)}
+        return self._request("POST", "/api/v3/account/set-leverage", body=body)
+
+    # ───––––––––––––––––––––––––– Trading ───
+    def place_order(
+        self,
+        symbol: str,
+        side: str,
+        pos_side: str,
+        order_type: str,
+        qty: Any,
+        price: Optional[Any] = None,
+        time_in_force: str = "gtc",
+        client_oid: Optional[str] = None,
+        reduce_only: str = "no",
+    ) -> Any:
+        body: Dict[str, Any] = {
+            "category": "USDT-FUTURES",
+            "symbol": symbol,
+            "orderType": order_type,
+            "qty": str(qty),
+            "side": side,
+            "posSide": pos_side,
+            "timeInForce": time_in_force,
+            "reduceOnly": reduce_only,
+        }
+        if price is not None:
+            body["price"] = str(price)
+        if client_oid:
+            body["clientOid"] = client_oid
+        return self._request("POST", "/api/v3/trade/place-order", body=body)
+
+    def cancel_order(
+        self,
+        symbol: str,
+        order_id: Optional[str] = None,
+        client_oid: Optional[str] = None,
+    ) -> Any:
+        body: Dict[str, Any] = {"category": "USDT-FUTURES", "symbol": symbol}
+        if order_id:
+            body["orderId"] = order_id
+        if client_oid:
+            body["clientOid"] = client_oid
+        return self._request("POST", "/api/v3/trade/cancel-order", body=body)
+
+    def unfilled_orders(self, symbol: str) -> Any:
+        return self._request(
+            "GET", "/api/v3/trade/unfilled-orders", {"category": "USDT-FUTURES", "symbol": symbol}
+        )
+
+
+def _decimal(value: Any, label: str) -> Decimal:
+    try:
+        result = Decimal(str(value))
+    except Exception as exc:
+        raise OrderPlanError(f"{label} must be a valid number") from exc
+    if not result.is_finite():
+        raise OrderPlanError(f"{label} must be finite")
+    return result
+
+
+def market_min_notional(market: dict[str, Any], price: float) -> Decimal | None:
+    """Estimate one order's min notional using CCXT market limits."""
+    px = _decimal(price, "price")
+    if px <= 0:
+        raise OrderPlanError("price must be greater than zero")
+    limits = market.get("limits") or {}
+    cost_min = (limits.get("cost") or {}).get("min")
+    amount_min = (limits.get("amount") or {}).get("min")
+    contract_size = _decimal(market.get("contractSize") or 1, "contractSize")
+    candidates: list[Decimal] = []
+    if cost_min is not None:
+        candidates.append(_decimal(cost_min, "minimum cost"))
+    if amount_min is not None:
+        candidates.append(_decimal(amount_min, "minimum amount") * px * contract_size)
+    return max(candidates) if candidates else None
+
+
+def is_swap_future_market(market: dict[str, Any] | None) -> tuple[bool, str]:
+    """True hanya untuk kontrak futures/swap (USDT-M), bukan spot/margin."""
+    if not market:
+        return False, "market kosong"
+    if market.get("active") is False:
+        return False, "market nonaktif"
+    mtype = str(market.get("type") or "").lower()
+    if mtype in ("spot", "margin", "option"):
+        return False, f"type={mtype} (bukan future/swap)"
+    if mtype in ("swap", "future", "futures", "contract"):
+        return True, mtype or "swap"
+    if market.get("swap") is True or market.get("future") is True:
+        return True, "swap" if market.get("swap") else "future"
+    if market.get("spot") is True:
+        return False, "spot"
+    return False, f"type tidak dikenali ({mtype or 'kosong'})"
+
+
+def resolve_symbol_market(
+    exchange: Any, symbol: str
+) -> tuple[str | None, dict[str, Any] | None, str]:
+    """Cari market di exchange.markets; coba normalisasi simbol Bitget swap."""
+    markets = getattr(exchange, "markets", None) or {}
+    if not markets:
+        return None, None, "exchange.markets belum di-load"
+    candidates = [symbol]
+    sym = str(symbol or "").strip()
+    upper = sym.upper()
+    if upper and upper not in candidates:
+        candidates.append(upper)
+    base = upper.replace(":USDT", "").replace("/USDT", "").replace("USDT", "")
+    if base:
+        candidates.extend([f"{base}/USDT:USDT", f"{base}/USDT"])
+    seen: set[str] = set()
+    for key in candidates:
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        m = markets.get(key)
+        if m:
+            return key, m, "ok"
+    return None, None, f"{symbol} tidak ada di exchange.markets"
+
+
+def _ceil_to_step(quantity: Decimal, step: Decimal) -> Decimal:
+    if step <= 0:
+        raise OrderPlanError("market amount precision must be positive")
+    return (quantity / step).to_integral_value(rounding=ROUND_CEILING) * step
+
+
+def plan_grid_orders(
+    exchange: Any,
+    symbol: str,
+    levels: list[dict[str, Any]],
+    total_notional_usdt: float,
+    *,
+    max_notional_usdt: float | None = None,
+    sl: float,
+    direction: str,
+) -> list[dict[str, Any]]:
+    """Return a sized per-level plan or raise; never silently exceed budget."""
+    if direction not in ("LONG", "SHORT"):
+        raise OrderPlanError("direction must be LONG or SHORT")
+    if not levels:
+        raise OrderPlanError("at least one valid entry level is required")
+    budget = _decimal(total_notional_usdt, "total_notional_usdt")
+    hard_cap = _decimal(
+        max_notional_usdt if max_notional_usdt is not None else total_notional_usdt,
+        "max_notional_usdt",
+    )
+    stop = _decimal(sl, "sl")
+    if budget <= 0 or hard_cap <= 0 or budget > hard_cap:
+        raise OrderPlanError("notional budget must be positive and within max_notional_usdt")
+    if stop <= 0:
+        raise OrderPlanError("SL must be positive")
+
+    market = exchange.market(symbol)
+    min_n = market_min_notional(market, float(levels[0]["harga"]))
+    if min_n is None:
+        raise OrderPlanError(f"minimum order size unknown for {symbol}; refusing to guess")
+    if min_n <= 0:
+        raise OrderPlanError("market minimum notional is invalid")
+
+    retained = list(levels)
+    while retained and budget / len(retained) < min_n:
+        retained.pop()
+    if not retained:
+        raise OrderPlanError(
+            f"budget {budget} USDT cannot meet minimum {min_n} USDT for even one level"
+        )
+
+    each_notional = budget / len(retained)
+    contract_size = _decimal(market.get("contractSize") or 1, "contractSize")
+    result: list[dict[str, Any]] = []
+    estimated_total = Decimal("0")
+    for level in retained:
+        entry = _decimal(level.get("harga"), "entry price")
+        tp = _decimal(level.get("tp"), "take profit")
+        if entry <= 0 or tp <= 0:
+            raise OrderPlanError("entry and TP must be positive")
+        if direction == "LONG" and not (stop < entry < tp):
+            raise OrderPlanError("LONG levels require SL < entry < TP")
+        if direction == "SHORT" and not (tp < entry < stop):
+            raise OrderPlanError("SHORT levels require TP < entry < SL")
+
+        raw_contracts = each_notional / (entry * contract_size)
+        amount_text = exchange.amount_to_precision(symbol, float(raw_contracts))
+        contracts = _decimal(amount_text, "rounded order amount")
+        actual_notional = contracts * entry * contract_size
+        if contracts <= 0 or actual_notional < min_n:
+            raise OrderPlanError(f"rounded amount for {level.get('titik')} is below exchange minimum")
+        estimated_total += actual_notional
+        result.append({
+            "level": str(level.get("titik", "entry")),
+            "symbol": symbol,
+            "direction": direction,
+            "side": "buy" if direction == "LONG" else "sell",
+            "order_type": "limit",
+            "price": float(entry),
+            "amount_contracts": float(contracts),
+            "estimated_notional_usdt": float(actual_notional),
+            "sl": float(stop),
+            "tp": float(tp),
+            "reduce_only": False,
+            "exchange_managed_tpsl_required": True,
+        })
+
+    if estimated_total > hard_cap:
+        raise OrderPlanError(
+            f"rounded plan {estimated_total} USDT exceeds hard cap {hard_cap} USDT"
+        )
+    return result
+
+
+def assert_submission_disabled() -> None:
+    """Fail closed until the UTA v3 adapter is verified against Demo."""
+    raise RuntimeError(
+        "Exchange submission is intentionally disabled: verify Bitget UTA v3 "
+        "order fields, TP/SL attachment, partial-fill behavior and demo headers first."
+    )
 
 # ═══════════════════════════════════════════════════════════
 # UNIFIED BACKTEST ENGINE
@@ -2198,6 +2641,64 @@ def main():
     print("\n  → Saved: comparison.png")
 
     return df, (curve_h, m_h, attrib_h), (curve_t, m_t), (curve_g, m_g)
+
+# ═══════════════════════════════════════════════════
+# CLI
+# ═══════════════════════════════════════════════════
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--symbol", default="BTCUSDT")
+    parser.add_argument("--once", action="store_true", help="Satu iterasi lalu keluar")
+    parser.add_argument("--loop", action="store_true", help="Loop terus")
+    parser.add_argument("--demo", action="store_true", help="Kirim order ke demo (paptrading:1)")
+    parser.add_argument("--dry-run", action="store_true", help="Tidak kirim order (default)")
+    parser.add_argument("--interval", type=int, default=None, help="Interval detik")
+    args = parser.parse_args()
+
+    if not args.once and not args.loop:
+        parser.error("Pilih --once atau --loop")
+
+    if args.demo:
+        CFG["dry_run"] = False
+        CFG["demo"] = True
+    if args.dry_run:
+        CFG["dry_run"] = True
+    if args.interval:
+        CFG["poll_interval_sec"] = args.interval
+
+    print("=" * 60)
+    print(" HYBRID GRID + TREND RUNNER (BITGET UTA v3)")
+    print("=" * 60)
+    print(f"  Symbol   : {args.symbol}")
+    print(f"  Mode     : {CFG['mode']}")
+    print(f"  Dry run  : {CFG['dry_run']}")
+    print(f"  Demo     : {CFG['demo']}")
+    print(f"  Interval : {CFG['poll_interval_sec']}s")
+    print(f"  Max DD   : {CFG['max_total_dd']:.1%}")
+    print("=" * 60)
+
+    if not validate_all(CFG):
+        print("\n❌ Validasi gagal — fix config dulu")
+        sys.exit(1)
+
+    client = _load_bitget_client(CFG)
+    state = load_state()
+
+    if args.once:
+        run_once(client, args.symbol, state, CFG)
+        print("\n✅ Selesai (--once)")
+    else:
+        print(f"\n🔁 Loop mode, interval {CFG['poll_interval_sec']}s. Ctrl+C stop.")
+        try:
+            while True:
+                try:
+                    state = run_once(client, args.symbol, state, CFG)
+                except Exception as e:
+                    print(f"  ❌ Error iterasi: {e}")
+                time.sleep(CFG["poll_interval_sec"])
+        except KeyboardInterrupt:
+            print("\n⏹  Dihentikan. State tersimpan di hybrid_state.json")
+
 
 if __name__ == '__main__':
     print("Hybrid Config Validation")

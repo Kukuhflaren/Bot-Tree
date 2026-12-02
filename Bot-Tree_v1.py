@@ -14,15 +14,15 @@ Fitur:
   - CLI: --scan, --once, --loop, --pause, --close-all, --status
 
 Usage:
-  python bot.py --test              # test koneksi + validasi
-  python bot.py --scan              # scan universe, tampilkan ranking
-  python bot.py --once --dry-run    # 1 siklus, tidak kirim order
-  python bot.py --once --demo       # 1 siklus, kirim ke demo
-  python bot.py --loop --demo       # loop, kirim ke demo
-  python bot.py --status            # lihat state saat ini
-  python bot.py --pause             # pause trading (state flag)
-  python bot.py --resume            # resume
-  python bot.py --close-all --demo  # flatten semua posisi sekarang
+  python Bot-Tree_v1.py --test              # test koneksi + validasi
+  python Bot-Tree_v1.py --scan              # scan universe, tampilkan ranking
+  python Bot-Tree_v1.py --once --dry-run    # 1 siklus, tidak kirim order
+  python Bot-Tree_v1.py --once --demo       # 1 siklus, kirim ke demo
+  python Bot-Tree_v1.py --loop --demo       # loop, kirim ke demo
+  python Bot-Tree_v1.py --status            # lihat state saat ini
+  python Bot-Tree_v1.py --pause             # pause trading (state flag)
+  python Bot-Tree_v1.py --resume            # resume
+  python Bot-Tree_v1.py --close-all --demo  # flatten semua posisi sekarang
 """
 import argparse
 import base64
@@ -38,6 +38,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import requests
+
+
 
 # ═══════════════════════════════════════════════════════════════
 # LOAD .env (tanpa dependency python-dotenv)

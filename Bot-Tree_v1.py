@@ -139,7 +139,6 @@ CFG = {
 STATE_FILE = Path('bot_state.json')
 JOURNAL_FILE = Path('bot_journal.jsonl')
 
-
 # ═══════════════════════════════════════════════════════════════
 # BITGET UTA v3 CLIENT
 # ═══════════════════════════════════════════════════════════════
@@ -312,7 +311,6 @@ class BitgetClient:
         side = 'sell' if pos_side == 'long' else 'buy'
         return self.place_order(symbol, side, pos_side, 'market', qty, reduce_only=True)
 
-
 # ═══════════════════════════════════════════════════════════════
 # INDICATORS
 # ═══════════════════════════════════════════════════════════════
@@ -404,7 +402,6 @@ def validate_fee(cfg):
     print(f"  actual spacing = {actual:.4%}")
     print(f"  fee-aware      = {'✅ OK' if ok else '❌ terlalu rapat'}")
     return ok
-
 
 # ═══════════════════════════════════════════════════════════════
 # SCREENER — pilih token otomatis
@@ -525,16 +522,17 @@ def screen_symbol(client, symbol, cfg, inst_cache, strategy='auto'):
     return r
 
 
-def scan_universe(client, cfg, strategy='auto', max_symbols=1):
+def scan_universe(client, cfg, strategy='auto', max_symbols=1, inst_cache=None):
     """Scan semua USDT-Futures, return list simbol terpilih + detail."""
     print(f"\n[SCAN] strategy={strategy}, max={max_symbols}")
-    try:
-        insts = client.get_instruments()
-    except Exception as e:
-        print(f"  ❌ instruments: {e}")
-        return []
+    if inst_cache is None:
+        try:
+            insts = client.get_instruments()
+        except Exception as e:
+            print(f"  ❌ instruments: {e}")
+            return []
+        inst_cache = {i.get('symbol'): i for i in insts if i.get('symbol')}
 
-    inst_cache = {i.get('symbol'): i for i in insts if i.get('symbol')}
     blacklist = {s.strip() for s in cfg['screener_blacklist'] if s.strip()}
 
     candidates = [s for s in inst_cache
@@ -628,7 +626,7 @@ def build_grid_levels(center, rlo, rhi, cfg):
 
 
 # ═══════════════════════════════════════════════════════════════
-# PRECISION
+# PRECISION & CACHE
 # ═══════════════════════════════════════════════════════════════
 def get_precision(inst):
     if not inst:
@@ -652,20 +650,35 @@ def rnd(v, prec):
     return float(f'{v:.{prec}f}')
 
 
+def get_instruments_cached(client, cycle_cache=None, force=False):
+    """Ambil instruments sekali per siklus dan simpan di dict cache."""
+    if cycle_cache is not None and not force and 'inst_cache' in cycle_cache:
+        return cycle_cache['inst_cache']
+    insts = client.get_instruments()
+    inst_cache = {i.get('symbol'): i for i in insts if i.get('symbol')}
+    if cycle_cache is not None:
+        cycle_cache['inst_cache'] = inst_cache
+    return inst_cache
+
+
 # ═══════════════════════════════════════════════════════════════
-# STATE
+# STATE & EXCHANGE RECONCILIATION
 # ═══════════════════════════════════════════════════════════════
 def load_state():
     if STATE_FILE.exists():
         try:
-            return json.loads(STATE_FILE.read_text())
+            st = json.loads(STATE_FILE.read_text())
+            if isinstance(st, dict):
+                st['_needs_exchange_sync'] = True
+                return st
         except Exception:
             pass
-    return {}
+    return {'_needs_exchange_sync': True}
 
 
 def save_state(state):
-    STATE_FILE.write_text(json.dumps(state, indent=2, default=str))
+    to_save = {k: v for k, v in state.items() if not str(k).startswith('_')}
+    STATE_FILE.write_text(json.dumps(to_save, indent=2, default=str))
 
 
 def log_journal(event):
@@ -673,6 +686,198 @@ def log_journal(event):
     with JOURNAL_FILE.open('a') as f:
         f.write(line + '\n')
     print(f"  📓 {event.get('event')} {event.get('symbol', '')}")
+
+
+def _pos_qty(pos):
+    for key in ('total', 'available', 'size', 'holdVol'):
+        val = pos.get(key)
+        if val is not None and val != '':
+            try:
+                q = abs(float(val))
+                if q > 0:
+                    return q
+            except (TypeError, ValueError):
+                continue
+    return 0.0
+
+
+def _pos_side(pos):
+    raw = str(pos.get('holdSide') or pos.get('posSide') or '').lower()
+    if raw in ('long', 'short'):
+        return raw
+    try:
+        amt = float(pos.get('total') or pos.get('size') or 0)
+        return 'long' if amt >= 0 else 'short'
+    except (TypeError, ValueError):
+        return 'long'
+
+
+def sync_from_exchange(client, state, cfg, inst_cache=None):
+    """
+    Sinkronkan posisi terbuka dan order aktif dari exchange saat start/restart.
+    Exchange menjadi sumber kebenaran untuk posisi & order terbuka.
+    """
+    print("  🔄 SYNC state dari exchange (positions & open orders)...")
+    positions = client.get_positions()
+    open_orders = client.get_open_orders()
+
+    pos_by_sym = {}
+    for p in positions:
+        sym = p.get('symbol')
+        qty = _pos_qty(p)
+        if not sym or qty <= 0:
+            continue
+        side = _pos_side(p)
+        entry = 0.0
+        for ek in ('openAvgPrice', 'avgOpenPrice', 'averageOpenPrice', 'openPriceAvg', 'entryPrice'):
+            if p.get(ek) not in (None, ''):
+                try:
+                    entry = float(p[ek])
+                    break
+                except (TypeError, ValueError):
+                    pass
+        pos_by_sym.setdefault(sym, []).append({
+            'side': side,
+            'qty': qty,
+            'entry': entry,
+        })
+
+    orders_by_sym = {}
+    for o in open_orders:
+        sym = o.get('symbol')
+        if not sym:
+            continue
+        orders_by_sym.setdefault(sym, []).append(o)
+
+    sym_states = state.setdefault('sym_state', {})
+    active_syms = list(state.get('symbols') or [])
+
+    # Pastikan simbol dengan posisi/order terbuka di exchange ikut dipantau
+    for sym in set(pos_by_sym.keys()) | set(orders_by_sym.keys()):
+        if sym not in active_syms:
+            active_syms.append(sym)
+        sym_states.setdefault(sym, {})
+
+    all_known_syms = set(sym_states.keys()) | set(pos_by_sym.keys()) | set(orders_by_sym.keys())
+
+    for sym in sorted(all_known_syms):
+        ss = sym_states.setdefault(sym, {})
+        s_pos = pos_by_sym.get(sym, [])
+        s_ord = orders_by_sym.get(sym, [])
+        tm = ss.setdefault('tm', {
+            'active': 'FLAT',
+            'pending_regime': None,
+            'pending_count': 0,
+            'last_switch_bar': -999,
+        })
+
+        # Pisahkan order open buy grid vs reduce-only TP sell
+        buy_orders = []
+        tp_orders = []
+        for o in s_ord:
+            side = str(o.get('side') or '').lower()
+            ro = str(o.get('reduceOnly') or '').lower() in ('yes', 'true', '1')
+            px = 0.0
+            try:
+                px = float(o.get('price') or 0)
+            except (TypeError, ValueError):
+                pass
+            qty = 0.0
+            try:
+                qty = float(o.get('qty') or o.get('size') or 0)
+            except (TypeError, ValueError):
+                pass
+            item = {
+                'order_id': o.get('orderId'),
+                'price': px,
+                'qty': qty,
+                'side': side,
+                'reduce_only': ro,
+            }
+            if side == 'buy' and not ro:
+                buy_orders.append(item)
+            elif side == 'sell' and ro:
+                tp_orders.append(item)
+
+        # Rekonsiliasi GRID vs TREND
+        if buy_orders or tp_orders:
+            tm['active'] = 'GRID'
+            grid = ss.get('grid') or {'buy_levels': [], 'sell_levels': [], 'tp_levels': []}
+            existing_by_oid = {
+                lvl.get('order_id'): lvl
+                for lvl in grid.get('buy_levels', [])
+                if lvl.get('order_id')
+            }
+            rebuilt_buys = []
+            for bo in buy_orders:
+                oid = bo['order_id']
+                prev_lvl = existing_by_oid.get(oid)
+                rebuilt_buys.append({
+                    'price': bo['price'] or (prev_lvl['price'] if prev_lvl else 0.0),
+                    'qty': bo['qty'] or (prev_lvl['qty'] if prev_lvl else 0.0),
+                    'order_id': oid,
+                    'filled': False,
+                })
+
+            # Jika ada posisi long terbuka & ada TP sell aktif, tandai level terkait sebagai filled
+            long_pos = next((p for p in s_pos if p['side'] == 'long'), None)
+            rebuilt_tps = []
+            sp = cfg['grid_spacing']
+            for tpo in tp_orders:
+                entry_est = tpo['price'] / (1 + sp) if (1 + sp) > 0 else tpo['price']
+                rebuilt_tps.append({
+                    'entry': entry_est,
+                    'price': tpo['price'],
+                    'qty': tpo['qty'],
+                    'order_id': tpo['order_id'],
+                })
+
+            if long_pos and not rebuilt_tps and not rebuilt_buys:
+                # Posisi long ada di exchange tetapi order TP hilang setelah restart
+                tp_px = long_pos['entry'] * (1 + sp) if long_pos['entry'] > 0 else 0.0
+                if tp_px > 0:
+                    rebuilt_tps.append({
+                        'entry': long_pos['entry'],
+                        'price': tp_px,
+                        'qty': long_pos['qty'],
+                        'order_id': None,
+                    })
+
+            grid['buy_levels'] = rebuilt_buys
+            grid['tp_levels'] = rebuilt_tps
+            ss['grid'] = grid
+            ss['trend'] = None
+        elif s_pos:
+            primary = s_pos[0]
+            tm['active'] = 'TREND'
+            prev_trend = ss.get('trend') or {}
+            ss['trend'] = {
+                'side': primary['side'],
+                'entry': primary['entry'] if primary['entry'] > 0 else prev_trend.get('entry', 0.0),
+                'qty': primary['qty'],
+                'stop': prev_trend.get('stop', 0.0),
+                'bar': prev_trend.get('bar', 0),
+                'synced_from_exchange': True,
+            }
+            ss['grid'] = None
+        else:
+            # Tidak ada posisi maupun order aktif di exchange
+            if tm.get('active') != 'FLAT' or ss.get('trend') or ss.get('grid'):
+                tm['active'] = 'FLAT'
+            ss['trend'] = None
+            ss['grid'] = None
+
+        print(f"    • {sym}: pos={len(s_pos)}, open_orders={len(s_ord)}, module={tm['active']}")
+
+    state['symbols'] = active_syms
+    state['_needs_exchange_sync'] = False
+    log_journal({
+        'event': 'exchange_sync',
+        'positions_count': len(positions),
+        'open_orders_count': len(open_orders),
+        'symbols': active_syms,
+    })
+    return state
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -706,7 +911,7 @@ def exec_action(client, symbol, action, payload, inst, dry_run):
             return None
 
     if action == 'cancel_all':
-        print(f"    → CANCEL ALL")
+        print("    → CANCEL ALL")
         if dry_run:
             return True
         try:
@@ -804,6 +1009,14 @@ def grid_sync_fills(client, symbol, state, cfg, inst, dry_run):
         if oid and oid in open_ids:
             remaining.append(tp)
             continue
+        if oid is None and not dry_run:
+            # Order TP belum sempat terpasang sebelum restart -> pasang sekarang
+            r = exec_action(client, symbol, 'grid_sell',
+                             {'price': tp['price'], 'qty': tp['qty']}, inst, dry_run)
+            if r is not None:
+                tp['order_id'] = r.get('orderId') if isinstance(r, dict) else None
+                remaining.append(tp)
+            continue
         pnl = (tp['price'] - tp['entry']) * tp['qty']
         print(f"    🔵 TP filled @ {tp['price']:.2f} pnl=${pnl:.2f}")
         log_journal({'event': 'grid_cycle_complete', 'symbol': symbol,
@@ -831,6 +1044,21 @@ def run_step(client, state, cfg, dry_run):
         print("  ⏸  PAUSED — skip")
         return state
 
+    # Cache instruments sekali per siklus
+    cycle_cache = {}
+    try:
+        inst_cache = get_instruments_cached(client, cycle_cache)
+    except Exception as e:
+        print(f"  ⚠ gagal cache instruments: {e}")
+        inst_cache = {}
+
+    # Sinkronisasi posisi & order aktif dari exchange saat start/restart
+    if state.get('_needs_exchange_sync'):
+        try:
+            state = sync_from_exchange(client, state, cfg, inst_cache)
+        except Exception as e:
+            print(f"  ⚠ sync exchange gagal: {e}")
+
     # Rescan?
     bar_count = state.get('bar_count', 0)
     need_scan = (
@@ -841,7 +1069,8 @@ def run_step(client, state, cfg, dry_run):
     if need_scan:
         print("  🔍 RESCAN universe")
         picked = scan_universe(client, cfg, strategy='auto',
-                                max_symbols=cfg['screener_max_symbols'])
+                                max_symbols=cfg['screener_max_symbols'],
+                                inst_cache=inst_cache)
         state['symbols'] = picked
         state['bar_count'] = 0
         log_journal({'event': 'rescan', 'picked': picked})
@@ -868,9 +1097,10 @@ def run_step(client, state, cfg, dry_run):
     if dd < -cfg['max_total_dd']:
         print(f"  🚨 KILL SWITCH portfolio DD {dd:.2%}")
         for sym in symbols:
-            exec_action(client, sym, 'cancel_all', {}, None, dry_run)
+            inst = inst_cache.get(sym)
+            exec_action(client, sym, 'cancel_all', {}, inst, dry_run)
             for side in ('long', 'short'):
-                exec_action(client, sym, 'close_trend', {'side': side}, None, dry_run)
+                exec_action(client, sym, 'close_trend', {'side': side}, inst, dry_run)
         state['symbols'] = []
         state['halted'] = True
         log_journal({'event': 'killswitch', 'dd': dd})
@@ -887,7 +1117,7 @@ def run_step(client, state, cfg, dry_run):
         try:
             sym_state = state.setdefault('sym_state', {}).setdefault(symbol, {})
             sym_state['equity'] = per_sym
-            sym_state = _trade_symbol(client, symbol, sym_state, cfg, dry_run)
+            sym_state = _trade_symbol(client, symbol, sym_state, cfg, dry_run, inst_cache)
             state['sym_state'][symbol] = sym_state
         except Exception as e:
             print(f"  ❌ {symbol}: {e}")
@@ -898,9 +1128,10 @@ def run_step(client, state, cfg, dry_run):
     return state
 
 
-def _trade_symbol(client, symbol, sym_state, cfg, dry_run):
+def _trade_symbol(client, symbol, sym_state, cfg, dry_run, inst_cache=None):
     """Trade 1 simbol: fetch → regime → transition → action."""
     print(f"\n  ── {symbol} ──")
+    inst = (inst_cache or {}).get(symbol)
 
     try:
         raw = client.get_candles(symbol)
@@ -922,12 +1153,7 @@ def _trade_symbol(client, symbol, sym_state, cfg, dry_run):
         print(f"    ⏭ bar {cur_ts} sudah diproses")
         # Tetap sync grid
         if sym_state.get('tm', {}).get('active') == 'GRID':
-            try:
-                inst = next((i for i in client.get_instruments()
-                             if i.get('symbol') == symbol), None)
-                sym_state = grid_sync_fills(client, symbol, sym_state, cfg, inst, dry_run)
-            except Exception:
-                pass
+            sym_state = grid_sync_fills(client, symbol, sym_state, cfg, inst, dry_run)
         return sym_state
 
     df = enrich_indicators(df, cfg)
@@ -939,9 +1165,6 @@ def _trade_symbol(client, symbol, sym_state, cfg, dry_run):
 
     print(f"    close={latest['close']:.2f} regime={regime} "
           f"adx={latest['adx']:.1f} atr%={latest['atr_pct']:.2f} eq={equity:.2f}")
-
-    inst = next((i for i in client.get_instruments()
-                 if i.get('symbol') == symbol), None)
 
     # Transition
     tm = sym_state.get('tm') or {'active': 'FLAT', 'pending_regime': None,
@@ -990,7 +1213,7 @@ def _trade_symbol(client, symbol, sym_state, cfg, dry_run):
                                       'side': side, 'entry': float(row['close']),
                                       'qty': qty, 'stop': stop})
             else:
-                print(f"    ⚠ tidak ada cross EMA bar ini")
+                print("    ⚠ tidak ada cross EMA bar ini")
 
         elif module == 'GRID':
             buys, sells = build_grid_levels(
@@ -1052,7 +1275,6 @@ def _trade_symbol(client, symbol, sym_state, cfg, dry_run):
 
     sym_state['last_ts'] = cur_ts
     return sym_state
-
 
 # ═══════════════════════════════════════════════════════════════
 # TEST CONNECTION
@@ -1172,27 +1394,24 @@ def main():
 
     if args.close_all:
         st = load_state()
+        try:
+            inst_cache = get_instruments_cached(client)
+        except Exception:
+            inst_cache = {}
         for sym in st.get('symbols', []):
             print(f"Closing {sym}")
-            exec_action(client, sym, 'cancel_all', {}, None, dry_run)
+            inst = inst_cache.get(sym)
+            exec_action(client, sym, 'cancel_all', {}, inst, dry_run)
             for side in ('long', 'short'):
-                exec_action(client, sym, 'close_trend', {'side': side}, None, dry_run)
+                exec_action(client, sym, 'close_trend', {'side': side}, inst, dry_run)
         st['symbols'] = []
         save_state(st)
         print("✅ all closed")
         sys.exit(0)
 
-    # Set leverage + margin (prep)
-    try:
-        if CFG['symbols'] if 'symbols' in CFG else None:
-            pass  # noop
-    except Exception:
-        pass
-
     state = load_state()
 
     if args.once:
-        # Prep leverage untuk simbol yang akan di-scan nanti
         run_step(client, state, CFG, dry_run)
         print("\n✅ Selesai (--once)")
     elif args.loop:

@@ -1,44 +1,50 @@
-Script started on 2026-12-01 20:30:59+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="119" LINES="89"]
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git[K[K[K[K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git[K[K[Kpython grid_runner.py --loop --intervql 30
-[?2004l[1;34musage: [0m[1;35mgrid_runner.py[0m [[32m-h[0m] [[36m--state [33mSTATE[0m] [[36m--dry-run[0m] ([36m--init[0m | [36m--once[0m | [36m--loop[0m | [36m--status[0m | [36m--stop[0m)
-                      [[36m--symbol [33mSYMBOL[0m] [[36m--mode [33m{neutral,long,short}[0m] [[36m--low [33mLOW[0m] [[36m--high [33mHIGH[0m] [[36m--grids [33mGRIDS[0m]
-                      [[36m--atr [33mATR[0m] [[36m--interval [33mINTERVAL[0m] [[36m--auto[0m]
-grid_runner.py: error: unrecognized arguments: --intervql 30
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m grid[K[K[K[Kpython grid_runner.py --loop --auto --interval[K[Kal 30
-[?2004lTidak ada sesi grid aktif. Jalankan --init dulu.
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python grid_runner --init
-[?2004lpython: can't open file '/data/data/com.termux/files/home/Bot-Tree/grid_runner': [Errno 2] No such file or directory
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m pt[Kython grid_runner.py --init
-[?2004lTraceback (most recent call last):
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m221[0m, in [35m<module>[0m
-    raise SystemExit([31mmain[0m[1;31m()[0m)
-                     [31m~~~~[0m[1;31m^^[0m
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m208[0m, in [35mmain[0m
-    return cmd_init(args)
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m66[0m, in [35mcmd_init[0m
-    proposal = grid_engine.proposal_sesi_dari_candle(candles, grid_count=grids)
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_engine.py"[0m, line [35m106[0m, in [35mproposal_sesi_dari_candle[0m
-    atr_val = float([31matr_list[0m[1;31m[-1][0m) if atr_list else 0.0
-                    [31m~~~~~~~~[0m[1;31m^^^^[0m
-[1;35mTypeError[0m: [35m'float' object is not subscriptable[0m
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python grid_runner.py --status
-[?2004lgrid[idle]  mode=neutral range=0.0-0.0 levels=0 open=0 filled_pending=0 inv=0.0 pnl=0.0 cycles=0
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python grid_runner.py --loop --interval 30
-[?2004lTidak ada sesi grid aktif. Jalankan --init dulu.
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython grid_runner.py --init --symbol BTC[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython grid_runner.py --init --symbol BTC
-[?2004lTraceback (most recent call last):
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m221[0m, in [35m<module>[0m
-    raise SystemExit([31mmain[0m[1;31m()[0m)
-                     [31m~~~~[0m[1;31m^^[0m
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m208[0m, in [35mmain[0m
-    return cmd_init(args)
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_runner.py"[0m, line [35m66[0m, in [35mcmd_init[0m
-    proposal = grid_engine.proposal_sesi_dari_candle(candles, grid_count=grids)
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/grid_engine.py"[0m, line [35m106[0m, in [35mproposal_sesi_dari_candle[0m
-    atr_val = float([31matr_list[0m[1;31m[-1][0m) if atr_list else 0.0
-                    [31m~~~~~~~~[0m[1;31m^^^^[0m
-[1;35mTypeError[0m: [35m'float' object is not subscriptable[0m
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m exit
-[?2004lexit
-
-Script done on 2026-12-01 20:37:05+07:00 [COMMAND_EXIT_CODE="1"]
+Script started on 2026-12-02 07:53:22+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="119" LINES="40"]
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python hybrid_config.py
+[?2004lHybrid Config Validation
+==================================================
+[fee-check] WARN: trade_costs.py tidak ditemukan, pakai asumsi maker 2bps + taker 6bps + slip 3bps
+[fee-check] roundtrip cost = 0.1400%
+[fee-check] min spacing    = 0.2800% (2×)
+[fee-check] actual spacing = 1.2000%
+[fee-check] status = ✅ OK
+[validate] max_total_dd=20.0% → OK
+[validate] confirmation_bars=3 → OK
+[validate] grid_spacing=1.20% → OK
+==================================================
+RESULT: ✅ READY
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m pytjon hybtid_runner.py --symv[Kbl[Kol BTCUSDT --once --dry-run
+[?2004lNo command pytjon found, did you mean:
+ Command python in package python
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python h[Kcekh[K_koneksi.py
+[?2004lMode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
+Gagal ambil data publik: bitget GET https://api.bitget.com/api/v2/spot/public/coins
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m pytbon cek_koneksi.py
+[?2004lNo command pytbon found, did you mean:
+ Command python in package python
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python cekh[K_koneksi.py
+[?2004lMode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
+Data publik OK. BTC terakhir: 59741.8
+Memakai lingkungan DEMO (wajib Demo API Key).
+Login API OK. Saldo (total, tidak nol): {'USDT': 50.0894182}
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python hybrid_runner.py --symbl[Kol aab[K[K[KBTCUSDT --onc3 _[K-[K[K[Ke --dry-run
+[?2004l============================================================
+ HYBRID GRID + TREND RUNNER
+============================================================
+  Symbol   : BTCUSDT
+  Dry run  : True
+  Demo     : True
+  Interval : 60s
+  Max DD   : 20.0%
+============================================================
+[fee-check] WARN: trade_costs.py tidak ditemukan, pakai asumsi maker 2bps + taker 6bps + slip 3bps
+[fee-check] roundtrip cost = 0.1400%
+[fee-check] min spacing    = 0.2800% (2×)
+[fee-check] actual spacing = 1.2000%
+[fee-check] status = ✅ OK
+[validate] max_total_dd=20.0% → OK
+[validate] confirmation_bars=3 → OK
+[validate] grid_spacing=1.20% → OK
+[runner] ❌ Gagal load Bitget client: bitget_orders.client tidak ada
+[runner] Cek: apakah config.py atau bitget_orders.py menyediakan fungsi get_client() / instance client?
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m +[K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m +git[K[K[K[Kgit add .
+[?2004l

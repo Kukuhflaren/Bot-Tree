@@ -1,72 +1,261 @@
 """
 BITGET UTA v3 — DEMO TRADING CLIENT + FEE-AWARE HYBRID
 ======================================================
-Mode: paptrading:1 (demo, uang virtual)
+Mode: paptrading:1 (demo, live)
 Semua pair USDT-FUTURES di Bitget.
 """
-import base64, hashlib, hmac, json, time, os, re
+import base64, hashlib, hmac, json, time, os, re, sys
+
 from decimal import Decimal, ROUND_DOWN
 from dataclasses import dataclass
+
 import requests
 import pandas as pd
 import numpy as np
 import optuna
 
+from dotemv import load_dotenv
+
+load_dotenv()  # membaca file .env di folder yang sama
+
 # ═══════════════════════════════════════════════════════════
 # CONFIG — semua bisa diubah
 # ═══════════════════════════════════════════════════════════
 CFG = {
-    # Bitget credentials (set via env)
-    'api_key':     os.getenv('BITGET_DEMO_KEY', ''),
-    'secret':      os.getenv('BITGET_DEMO_SECRET', ''),
-    'passphrase':  os.getenv('BITGET_DEMO_PASS', ''),
+import os
+import sys
 
-    'base_url':    'https://api.bitget.com',
-    'demo':        True,        # paptrading:1
 
-    # Modal & leverage — bebas diubah
-    'initial_capital': 1_000,   # USD
-    'leverage':        5,        # 1x–125x (sesuai pair)
+def _siapkan_konsol() -> None:
+    """Windows memakai cp1252 saat stdout di-pipe. UTF-8 mencegah UnicodeEncodeError pada log."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            continue
 
-    # Fee (Bitget standard)
-    'maker_bps': 2,              # 0.02%
-    'taker_bps': 6,              # 0.06%
-    'slippage_bps': 3,           # asumsi demo slippage
 
-    # Strategi hybrid (parameter akan dioptimasi)
-		# Regime thresolds (hysteresis)
-    'adx_trend': 25,
-    'adx_range': 20,
-    'atr_pctile_high': 0.85,
-		'atr_pctile_restore' : 0.70,
+_siapkan_konsol()
 
-		# Transition - EXIT instan, ENTER konfirnasi
-    'confirmation_bars': 3,
-    'cooldown_bars': 6,
 
-		# Trend module
-    'ema_fast': 20,
-    'ema_slow': 50,
-    'atr_stop_mult': 2.5,
-    'trail_atr_mult': 3.0,
-		'risk_per_trade_trend' : 0.008,
+# ═══════════════════════════════════════════════════════════
+# CONFIG — semua bisa diubah (os.getenv hanya untuk api_key, secret, passphrase)
+# ═══════════════════════════════════════════════════════════
+_MODE = "demo"
+if _MODE not in ("demo", "live"):
+    raise SystemExit("MODE harus demo, atau live.")
 
-		# Grid module — WAJIB > roundtrip fee × 2
-    'grid_spacing_min': 0.008,   # 0.8%
-    'grid_spacing_default': 0.012,
-    'qty_per_grid_pct': 0.04,
-    'grid_levels': 5,
-    'max_inventory_pct': 0.40,
+_MODAL_DEMO_USDT = 40.0
+_MODAL_LIVE_USDT = 40.0
+_MODAL_USDT = _MODAL_LIVE_USDT 
+if _MODE == "live" else _MODAL_DEMO_USDT
 
+_GRID_INV = ""
+
+_GRID_INVESTMENT_USDT = float(_GRID_INV) 
+if _GRID_INV else _MODAL_DEMO_USDT
+
+CFG = {
+
+    "base_url':'https://api.bitget.com",   
+ 
+    # ---------------------------------------------------------------- mode
+    # Mode: demo (akun demo Bitget) | live (uang asli)
+    "mode": _MODE,
+    "candle_timeframe": "5m",
+    "candle_limit": 300,
+
+    # Bitget credentials demo (set via env)
+    "api_key": os.getenv("BITGET_DEMO_KEY", ""),
+    "secret": os.getenv("BITGET_DEMO_SECRET", ""),
+    "passphrase": os.getenv("BITGET_DEMO_PASS", ""),
+
+		# Bitget credentials live (set via env)
+    "api_key": os.getenv("BITGET_API_KEY", ""),
+    "secret": os.getenv("BITGET_SECRET_KEY", ""),
+    "passphrase": os.getenv("BITGET_PASSPHRASE", ""),
+
+
+    "bitget_uta": True,
+
+    # ---------------------------------------------------------------- demo
+    "demo_api": True,
+    "demo_confirm": "UJI_DEMO_SAYA_PAHAM",
+
+    "demo_loop_execution_verified": True,
+
+    "demo_maker_fee_bps": 6.0,
+    "demo_taker_fee_bps": 6.0,
+    "demo_min_net_bps": 15.0,
+    "demo_max_spread_bps": 10.0,
+
+    "demo_min_book_depth_multiple": 5.0,
+    "demo_book_max_age_seconds": 3.0,
+    "demo_book_future_tolerance_seconds": 2.0,
+
+    "paper_fill_through_bps": 1.0,
+    "paper_fill_participation_pct": 1.0,
+    "paper_slippage_sl": True,
+    "paper_slippage_limit_gap": True,
+
+    # ---------------------------------------------------------------- AI (opsional)
+    "ai_enabled": False,
+    
+    "ai_provider": "gemini",
+  
+    "ai_keys": {
+        "gemini": os.getenv("GEMINI_API_KEY", ""),
+        "claude": os.getenv("ANTHROPIC_API_KEY", ""),
+        "grok": os.getenv("XAI_API_KEY", ""),
+        "gpt": os.getenv("OPENAI_API_KEY", ""),
+    },
+
+    "ai_model": "gemini-3.5-flash-lite",
+
+    "ai_max_calls_per_day": 24,
+    "ai_max_tokens_per_hari": 30000,
+
+    # ---------------------------------------------------------------- Modal & Risk
+    "modal_demo_usdt": _MODAL_DEMO_USDT,
+
+    "modal_live_usdt": _MODAL_LIVE_USDT,
+
+    "modal_usdt": _MODAL_USDT,
+
+    "leverage": 10.0,
+    "risk_per_setup_pct": 2.5,
+
+    # ------------------------------------------------ Strategi Trend Grid Sederhana
+    "ema_fast": 9,
+    "ema_slow": 21,
+
+    "atr_period": 14,
+    "adx_period": 14,
+    "struct_pivot_w": 4,
+
+    "adx_trend": 25,
+    "adx_range": 20,
+
+    "atr_stop_mult": 2.5,
+    "trail_atr_mult": 3.0,
+		"risk_per_trade_trend" : 0.008,
+
+    "atr_pctile_high": 0.85,
+		"atr_pctile_restore" : 0.70,
+
+    "adx_trend_min": 20.0,
+    "adx_sideways_max": 20.0,
+
+    "range_min_atr": 2.0,
+    "extreme_body_atr": 2.5,
+
+    "sideways_enabled": True,
+    "sideways_lookback": 60,
+    "sideways_range_min_atr": 3.0,
+    "sideways_min_swings": 2,
+    "sideways_tp": "mid",
+
+    "grid_spacing_atr": 0.5,
+    "grid_max_levels": 8,
+    "grid_spacing_min": 0.008,        # 0.8%
+    "grid_spacing_default": 0.012,
+    "qty_per_grid_pct": 0.04,
+    "grid_levels": 5,
+    "max_inventory_pct": 0.40,
+
+    "confirmation_bars": 3,
+    "cooldown_bars": 6,
+
+    "near_atr_mult": 3.0,
+    "sl_buffer_atr": 0.4,
+
+    "tp_fraction_per_level": 1.0,
+    "fee_roundtrip_pct": 0.12,
+
+    "rr_min": 1.0,
+    "risk_atr_min": 1.0,
+    "risk_atr_max": 2.5,
+ 
     'range_lookback': 200,
     'range_buffer_pct': 0.03,
-    'risk_per_trade': 0.008,
+   
     'max_total_dd': 0.20,
     'bars_per_year': 24 * 365,
 
-   # Kill switch
-    'max_total_dd': 0.20,
+    # ----------------------------------------------------- Kompatibilitas lama
+    "tp_percent": 0.25,
+    "sl_points": 0.0,
+    "tp_mode": "struktur",
+    "tp_method": "sr",
+    "tp_atr_percent": 100.0,
+    "sl_method": "atr",
+    "sl_atr_percent": 35.0,
+    "score_min": 40.0,
+    "near_sr_percent": 0.5,
+    "near_mode": "atr",
+
+    # ---------------------------------------------------------------- Pengaman
+    "max_daily_loss_usdt": 2.0,
+    "max_open_tokens": 10,
+
+    "dry_run": True,
+
+    "max_consecutive_losses": 3,
+
+    "kill_switch": False,
+
+    "max_hold_hours": 7.0,
+    "pending_ttl_minutes": 60.0,
+
+    "pending_cancel_atr": 5.0,
+
+    "demo_ghost_grace_seconds": 180.0,
+
+    "demo_signal_try": 5,
+
+    "demo_universe_only": True,
+
+    "demo_min_notional_usdt": 10.0,
+    "demo_notional_min_mult": 1.2,
+    "demo_notional_cap_pct": 50.0,
+
+    # -------------------------------------------------------- Penyaring / universe
+    "penyaring_vol_min_usdt": 1_000_000.0,
+    "penyaring_top_volume": 100,
+    "jumlah_per_sisi": 20,
+    "ubah_maks_skor": 20.0,
+    "ubah_ideal_skor": 4.0,
+
+    "exclude_rwa": True,
+
+    "watchlist_mode": "prefer",
+    "watchlist_file": "watchlist.json",
+    "token_blacklist": [],
+
+    # --------------------------------------------- Grid State Machine (grid_runner.py)
+    "grid_count": 100,
+    "grid_range_pct": 2.0,
+    "grid_range_atr": 0.0,
+    "grid_range_break_pct": 0.3,
+    "grid_investment_usdt": _GRID_INVESTMENT_USDT,
+    "grid_loop_interval_sec": 30,
+
+    # ------------------------------------------------ Grid: Loop A / Loop B / Loop C
+    "grid_pos_mode": "hedge",
+    "grid_break_atr": 0.5,
+    "grid_flatten_on_break": True,
+    "grid_max_consec_errors": 5,
+    "grid_health_every": 2,
+    "grid_session_interval_sec": 900,
+
+    "grid_cooldown_min": 30.0,
+    "grid_min_session_min": 30.0,
+    "grid_atr_change_pct": 50.0,
 }
+
 
 def validate_fee_awareness():
     from trade_costs import fee_roundtrip_pct 

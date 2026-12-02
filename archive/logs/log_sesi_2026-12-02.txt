@@ -1,50 +1,0 @@
-Script started on 2026-12-02 07:53:22+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="119" LINES="40"]
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python hybrid_config.py
-[?2004lHybrid Config Validation
-==================================================
-[fee-check] WARN: trade_costs.py tidak ditemukan, pakai asumsi maker 2bps + taker 6bps + slip 3bps
-[fee-check] roundtrip cost = 0.1400%
-[fee-check] min spacing    = 0.2800% (2×)
-[fee-check] actual spacing = 1.2000%
-[fee-check] status = ✅ OK
-[validate] max_total_dd=20.0% → OK
-[validate] confirmation_bars=3 → OK
-[validate] grid_spacing=1.20% → OK
-==================================================
-RESULT: ✅ READY
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m pytjon hybtid_runner.py --symv[Kbl[Kol BTCUSDT --once --dry-run
-[?2004lNo command pytjon found, did you mean:
- Command python in package python
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python h[Kcekh[K_koneksi.py
-[?2004lMode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
-Gagal ambil data publik: bitget GET https://api.bitget.com/api/v2/spot/public/coins
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m pytbon cek_koneksi.py
-[?2004lNo command pytbon found, did you mean:
- Command python in package python
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python cekh[K_koneksi.py
-[?2004lMode: demo | UTA: True | DRY_RUN: False | Modal: 40.0 USDT
-Data publik OK. BTC terakhir: 59741.8
-Memakai lingkungan DEMO (wajib Demo API Key).
-Login API OK. Saldo (total, tidak nol): {'USDT': 50.0894182}
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python hybrid_runner.py --symbl[Kol aab[K[K[KBTCUSDT --onc3 _[K-[K[K[Ke --dry-run
-[?2004l============================================================
- HYBRID GRID + TREND RUNNER
-============================================================
-  Symbol   : BTCUSDT
-  Dry run  : True
-  Demo     : True
-  Interval : 60s
-  Max DD   : 20.0%
-============================================================
-[fee-check] WARN: trade_costs.py tidak ditemukan, pakai asumsi maker 2bps + taker 6bps + slip 3bps
-[fee-check] roundtrip cost = 0.1400%
-[fee-check] min spacing    = 0.2800% (2×)
-[fee-check] actual spacing = 1.2000%
-[fee-check] status = ✅ OK
-[validate] max_total_dd=20.0% → OK
-[validate] confirmation_bars=3 → OK
-[validate] grid_spacing=1.20% → OK
-[runner] ❌ Gagal load Bitget client: bitget_orders.client tidak ada
-[runner] Cek: apakah config.py atau bitget_orders.py menyediakan fungsi get_client() / instance client?
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m +[K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m +git[K[K[K[Kgit add .
-[?2004l

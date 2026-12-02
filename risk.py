@@ -1,4 +1,4 @@
-"""Fase A: modul risk terpusat.
+"""modul risk terpusat.
 
 Semua keputusan "boleh order baru?" dan "berapa besar posisi?" lewat sini.
 Tidak memanggil exchange. State dibaca dari dict / file state.json nanti.

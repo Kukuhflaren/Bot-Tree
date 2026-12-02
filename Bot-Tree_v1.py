@@ -8,10 +8,13 @@ Fitur:
   - Screener otomatis (volume, spread, ATR, ADX)
   - Regime classifier (RANGE/TREND/HIGH_VOL)
   - Hybrid grid + trend, transisi asimetris
+  - Proteksi Grid: batas max_inventory_pct & auto-flatten saat range break
   - Fee-aware validation
+  - Telemetri jaringan (latency_ms, stale feed > 60s) + exponential backoff & jitter
   - Kill switch + manual override
-  - State persistence, crash-safe
-  - CLI: --scan, --once, --loop, --pause, --close-all, --status
+  - State persistence, crash-safe + sinkronisasi posisi/order exchange saat restart
+  - Cache instruments per siklus
+  - CLI: --test, --scan, --once, --loop, --pause, --close-all, --status
 
 Usage:
   python Bot-Tree_v1.py --test              # test koneksi + validasi
@@ -30,6 +33,7 @@ import hashlib
 import hmac
 import json
 import os
+import random
 import sys
 import time
 from datetime import datetime
@@ -39,14 +43,12 @@ import numpy as np
 import pandas as pd
 import requests
 
-
-
 # ═══════════════════════════════════════════════════════════════
 # LOAD .env (tanpa dependency python-dotenv)
 # ═══════════════════════════════════════════════════════════════
 _ENV = Path('.env')
 if _ENV.exists():
-    for _line in _ENV.read_text().splitlines():
+    for _line in _ENV.read_text(encoding='utf-8').splitlines():
         _line = _line.strip()
         if not _line or _line.startswith('#') or '=' not in _line:
             continue
@@ -116,20 +118,26 @@ CFG = {
     'trail_atr_mult': float(_env('TRAIL_ATR_MULT', default='3.0')),
     'risk_per_trade': float(_env('RISK_PER_TRADE', default='0.008')),
 
-    # ─── Grid ───
+    # ─── Grid & Range Protection ───
     'grid_levels': int(_env('GRID_LEVELS', default='5')),
     'grid_spacing': float(_env('GRID_SPACING', default='0.012')),
     'qty_per_grid_pct': float(_env('GRID_QTY_PCT', default='0.04')),
     'max_inventory_pct': float(_env('GRID_MAX_INV', default='0.40')),
     'range_lookback': int(_env('RANGE_LOOKBACK', default='200')),
     'range_buffer_pct': float(_env('RANGE_BUFFER', default='0.03')),
+    'grid_break_buffer_pct': float(_env('GRID_BREAK_BUFFER', default='0.005')),  # +0.5% di luar range bounds -> auto flatten
 
     # ─── Kill switch ───
     'max_total_dd': float(_env('MAX_DD', default='0.20')),
 
-    # ─── Market data ───
+    # ─── Market data & Telemetri ───
     'granularity': _env('GRANULARITY', default='15m'),
     'candle_limit': int(_env('CANDLE_LIMIT', default='300')),
+    'feed_stale_sec': float(_env('FEED_STALE_SEC', default='60')),
+    'latency_warn_ms': float(_env('LATENCY_WARN_MS', default='1000')),
+    'http_max_retries': int(_env('HTTP_MAX_RETRIES', default='4')),
+    'http_backoff_base_sec': float(_env('HTTP_BACKOFF_BASE_SEC', default='0.5')),
+    'http_backoff_max_sec': float(_env('HTTP_BACKOFF_MAX_SEC', default='16.0')),
 
     # ─── Loop ───
     'poll_interval_sec': int(_env('POLL_INTERVAL', default='60')),
@@ -139,71 +147,168 @@ CFG = {
 STATE_FILE = Path('bot_state.json')
 JOURNAL_FILE = Path('bot_journal.jsonl')
 
+
+def granularity_to_seconds(granularity: str) -> int:
+    """Konversi string timeframe Bitget (mis. '5m', '15m', '1h') ke detik."""
+    g = str(granularity or '15m').strip()
+    if not g:
+        return 900
+    unit = g[-1]
+    try:
+        val = int(g[:-1])
+    except ValueError:
+        return 900
+    mult = {'s': 1, 'm': 60, 'h': 3600, 'H': 3600, 'd': 86400, 'D': 86400}.get(unit, 60)
+    return val * mult
+
+
+def log_journal(event):
+    line = json.dumps({'ts': datetime.now().isoformat(), **event}, default=str)
+    with JOURNAL_FILE.open('a', encoding='utf-8') as f:
+        f.write(line + '\n')
+    print(f"  📓 {event.get('event')} {event.get('symbol', '')}")
+
+
 # ═══════════════════════════════════════════════════════════════
-# BITGET UTA v3 CLIENT
+# BITGET UTA v3 CLIENT (TELEMETRI + EXPONENTIAL BACKOFF & JITTER)
 # ═══════════════════════════════════════════════════════════════
 class BitgetClient:
     def __init__(self, cfg):
         self.cfg = cfg
         self.demo = cfg['mode'] == 'demo'
         self.session = requests.Session()
+        self.telemetry = {
+            'total_requests': 0,
+            'retry_count': 0,
+            'slow_requests': 0,
+            'last_latency_ms': 0.0,
+            'max_latency_ms': 0.0,
+            'avg_latency_ms': 0.0,
+            'last_error': None,
+        }
 
     def _sign(self, ts, method, path, query='', body=''):
         msg = ts + method.upper() + path + ('?' + query if query else '') + body
         mac = hmac.new(self.cfg['secret'].encode(), msg.encode(), hashlib.sha256)
         return base64.b64encode(mac.digest()).decode()
 
-    def _request(self, method, path, params=None, body=None):
-        ts = str(int(time.time() * 1000))
+    def _sleep_backoff(self, attempt: int, reason: str, path: str):
+        base = float(self.cfg.get('http_backoff_base_sec', 0.5))
+        cap = float(self.cfg.get('http_backoff_max_sec', 16.0))
+        exp_delay = min(cap, base * (2 ** attempt))
+        jitter = random.uniform(0.0, max(0.1, exp_delay * 0.5))
+        delay = min(cap, exp_delay + jitter)
+        self.telemetry['retry_count'] += 1
+        print(f"    ⏳ Retry {attempt + 1} ({path}) dalam {delay:.2f}s — {reason}")
+        time.sleep(delay)
+
+    def _record_latency(self, method: str, path: str, latency_ms: float):
+        n = self.telemetry['total_requests']
+        prev_avg = self.telemetry['avg_latency_ms']
+        self.telemetry['last_latency_ms'] = round(latency_ms, 2)
+        self.telemetry['max_latency_ms'] = round(max(self.telemetry['max_latency_ms'], latency_ms), 2)
+        self.telemetry['avg_latency_ms'] = round(((prev_avg * (n - 1)) + latency_ms) / max(n, 1), 2)
+
+        warn_ms = float(self.cfg.get('latency_warn_ms', 1000.0))
+        if latency_ms > warn_ms:
+            self.telemetry['slow_requests'] += 1
+            print(f"    ⚠️ ALERT LATENCY: {method.upper()} {path} = {latency_ms:.0f}ms (> {warn_ms:.0f}ms)")
+            log_journal({
+                'event': 'alert_high_latency',
+                'method': method.upper(),
+                'path': path,
+                'latency_ms': round(latency_ms, 2),
+                'threshold_ms': warn_ms,
+            })
+
+    def _request(self, method, path, params=None, body=None, retryable=True):
         query = '&'.join(f'{k}={v}' for k, v in (params or {}).items())
         body_str = json.dumps(body, separators=(',', ':')) if body else ''
-
-        headers = {
-            'ACCESS-KEY': self.cfg['api_key'],
-            'ACCESS-SIGN': self._sign(ts, method, path, query, body_str),
-            'ACCESS-TIMESTAMP': ts,
-            'ACCESS-PASSPHRASE': self.cfg['passphrase'],
-            'Content-Type': 'application/json',
-            'locale': 'en-US',
-        }
-        if self.demo:
-            headers['paptrading'] = '1'
-
         url = self.cfg['base_url'] + path + ('?' + query if query else '')
-        try:
-            if method.upper() == 'GET':
-                r = self.session.get(url, headers=headers, timeout=15)
-            elif method.upper() == 'POST':
-                r = self.session.post(url, headers=headers, data=body_str, timeout=15)
-            else:
-                raise ValueError(f'Method {method} tidak didukung')
-        except requests.RequestException as e:
-            raise RuntimeError(f'Network error: {e}')
+        max_retries = int(self.cfg.get('http_max_retries', 4)) if retryable else 0
 
-        try:
-            data = r.json()
-        except ValueError:
-            raise RuntimeError(f'HTTP {r.status_code}: {r.text[:200]}')
+        last_exc = None
+        for attempt in range(max_retries + 1):
+            ts = str(int(time.time() * 1000))
+            headers = {
+                'ACCESS-KEY': self.cfg['api_key'],
+                'ACCESS-SIGN': self._sign(ts, method, path, query, body_str),
+                'ACCESS-TIMESTAMP': ts,
+                'ACCESS-PASSPHRASE': self.cfg['passphrase'],
+                'Content-Type': 'application/json',
+                'locale': 'en-US',
+            }
+            if self.demo:
+                headers['paptrading'] = '1'
 
-        if r.status_code != 200:
-            raise RuntimeError(f'HTTP {r.status_code}: {data.get("msg", r.text[:150])}')
-        if data.get('code') != '00000':
-            raise RuntimeError(f'API {data.get("code")}: {data.get("msg", "unknown")}')
-        return data.get('data')
+            self.telemetry['total_requests'] += 1
+            t0 = time.perf_counter()
+            try:
+                if method.upper() == 'GET':
+                    r = self.session.get(url, headers=headers, timeout=15)
+                elif method.upper() == 'POST':
+                    r = self.session.post(url, headers=headers, data=body_str, timeout=15)
+                else:
+                    raise ValueError(f'Method {method} tidak didukung')
+            except requests.RequestException as e:
+                latency_ms = (time.perf_counter() - t0) * 1000.0
+                self._record_latency(method, path, latency_ms)
+                last_exc = RuntimeError(f'Network error: {e}')
+                self.telemetry['last_error'] = str(last_exc)
+                if attempt < max_retries:
+                    self._sleep_backoff(attempt, str(e), path)
+                    continue
+                raise last_exc
+
+            latency_ms = (time.perf_counter() - t0) * 1000.0
+            self._record_latency(method, path, latency_ms)
+
+            # Retry pada rate limit (429) atau gangguan server exchange (5xx)
+            if r.status_code in (429, 500, 502, 503, 504):
+                last_exc = RuntimeError(f'HTTP {r.status_code}: {r.text[:150]}')
+                self.telemetry['last_error'] = str(last_exc)
+                if attempt < max_retries:
+                    self._sleep_backoff(attempt, f'HTTP {r.status_code}', path)
+                    continue
+                raise last_exc
+
+            try:
+                data = r.json()
+            except ValueError:
+                raise RuntimeError(f'HTTP {r.status_code}: {r.text[:200]}')
+
+            if r.status_code != 200:
+                raise RuntimeError(f'HTTP {r.status_code}: {data.get("msg", r.text[:150])}')
+
+            code = str(data.get('code', ''))
+            if code != '00000':
+                # Beberapa kode transient Bitget (too many requests / system busy) layak di-retry
+                if code in ('40014', '429', '50000', '50001') and attempt < max_retries:
+                    last_exc = RuntimeError(f'API {code}: {data.get("msg", "unknown")}')
+                    self.telemetry['last_error'] = str(last_exc)
+                    self._sleep_backoff(attempt, f'API {code}', path)
+                    continue
+                raise RuntimeError(f'API {code}: {data.get("msg", "unknown")}')
+
+            return data.get('data')
+
+        if last_exc:
+            raise last_exc
+        return None
 
     # ─── Market ───
     def get_instruments(self):
         return self._request('GET', '/api/v3/market/instruments',
-                              {'category': 'USDT-FUTURES'}) or []
+                             {'category': 'USDT-FUTURES'}) or []
 
     def get_ticker(self, symbol):
         d = self._request('GET', '/api/v3/market/tickers',
-                           {'category': 'USDT-FUTURES', 'symbol': symbol})
+                          {'category': 'USDT-FUTURES', 'symbol': symbol})
         return d[0] if d else None
 
     def get_tickers_all(self):
         return self._request('GET', '/api/v3/market/tickers',
-                              {'category': 'USDT-FUTURES'}) or []
+                             {'category': 'USDT-FUTURES'}) or []
 
     def get_candles(self, symbol, granularity=None, limit=None):
         gran = granularity or self.cfg['granularity']
@@ -279,12 +384,12 @@ class BitgetClient:
             body['price'] = str(price)
         if client_oid:
             body['clientOid'] = client_oid
-        return self._request('POST', '/api/v3/trade/place-order', body=body)
+        return self._request('POST', '/api/v3/trade/place-order', body=body, retryable=False)
 
     def cancel_all(self, symbol):
         try:
             return self._request('POST', '/api/v3/trade/cancel-symbol-order',
-                                  body={'category': 'USDT-FUTURES', 'symbol': symbol})
+                                 body={'category': 'USDT-FUTURES', 'symbol': symbol})
         except RuntimeError:
             for o in self.get_open_orders(symbol):
                 try:
@@ -310,6 +415,41 @@ class BitgetClient:
             return None
         side = 'sell' if pos_side == 'long' else 'buy'
         return self.place_order(symbol, side, pos_side, 'market', qty, reduce_only=True)
+
+
+# ═══════════════════════════════════════════════════════════════
+# FEED FRESHNESS CHECK (STALE > 60s)
+# ═══════════════════════════════════════════════════════════════
+def check_feed_freshness(symbol: str, last_candle_ms: float, ticker: dict | None, cfg: dict) -> tuple[bool, float, str]:
+    """
+    Cek apakah data market segar.
+    - Jika ticker punya ts, cek umur ticker <= feed_stale_sec (default 60s).
+    - Cek juga bar candle terakhir tidak tertinggal > (interval_candle + feed_stale_sec).
+    Return: (is_fresh, age_sec, detail)
+    """
+    now_sec = time.time()
+    stale_limit = float(cfg.get('feed_stale_sec', 60.0))
+
+    if ticker:
+        for k in ('ts', 'timestamp', 'uTime', 'cTime'):
+            raw_ts = ticker.get(k)
+            if raw_ts not in (None, ''):
+                try:
+                    t_sec = float(raw_ts) / 1000.0 if float(raw_ts) > 1e11 else float(raw_ts)
+                    ticker_age = max(0.0, now_sec - t_sec)
+                    if ticker_age > stale_limit:
+                        return False, ticker_age, f'ticker stale {ticker_age:.1f}s > {stale_limit:.0f}s'
+                    return True, ticker_age, f'ticker age {ticker_age:.1f}s'
+                except (TypeError, ValueError):
+                    pass
+
+    candle_sec = float(last_candle_ms) / 1000.0
+    bar_period = granularity_to_seconds(cfg.get('granularity', '15m'))
+    candle_lag = max(0.0, (now_sec - candle_sec) - bar_period)
+    if candle_lag > stale_limit:
+        return False, candle_lag, f'candle lag {candle_lag:.1f}s > {stale_limit:.0f}s'
+    return True, candle_lag, f'candle lag {candle_lag:.1f}s'
+
 
 # ═══════════════════════════════════════════════════════════════
 # INDICATORS
@@ -402,6 +542,7 @@ def validate_fee(cfg):
     print(f"  actual spacing = {actual:.4%}")
     print(f"  fee-aware      = {'✅ OK' if ok else '❌ terlalu rapat'}")
     return ok
+
 
 # ═══════════════════════════════════════════════════════════════
 # SCREENER — pilih token otomatis
@@ -607,7 +748,7 @@ def update_transition(tm, bar_idx, regime, cfg):
 
 
 # ═══════════════════════════════════════════════════════════════
-# GRID PLAN
+# GRID PLAN & PROTEKSI INVENTORY / RANGE BREAK
 # ═══════════════════════════════════════════════════════════════
 def build_grid_levels(center, rlo, rhi, cfg):
     sp = cfg['grid_spacing']
@@ -623,6 +764,80 @@ def build_grid_levels(center, rlo, rhi, cfg):
         if spx <= hi:
             sells.append(spx)
     return sorted(buys, reverse=True), sorted(sells)
+def grid_inventory_notional(grid: dict) -> tuple[float, float]:
+    """
+    Hitung (filled_notional, pending_buy_notional) berdasarkan state grid aktif.
+    """
+    filled_notional = 0.0
+    for tp in grid.get('tp_levels', []):
+        filled_notional += float(tp.get('entry', 0.0)) * float(tp.get('qty', 0.0))
+
+    # Fallback jika buy sudah filled tapi tp_levels belum tercatat
+    if filled_notional <= 0:
+        for lvl in grid.get('buy_levels', []):
+            if lvl.get('filled'):
+                filled_notional += float(lvl.get('price', 0.0)) * float(lvl.get('qty', 0.0))
+
+    pending_notional = 0.0
+    for lvl in grid.get('buy_levels', []):
+        if lvl.get('order_id') and not lvl.get('filled'):
+            pending_notional += float(lvl.get('price', 0.0)) * float(lvl.get('qty', 0.0))
+
+    return filled_notional, pending_notional
+
+
+def check_grid_range_break(client, symbol, sym_state, latest_row, bar_idx, cfg, inst, dry_run) -> bool:
+    """
+    Flatten otomatis jika harga menembus batas range_low / range_high grid
+    di luar transisi regime (proteksi crash / breakout mendadak).
+    Return True jika range-break terpicu dan grid di-flatten.
+    """
+    grid = sym_state.get('grid')
+    tm = sym_state.get('tm') or {}
+    if tm.get('active') != 'GRID' or not grid:
+        return False
+
+    bounds = grid.get('bounds') or {}
+    rlo = float(bounds.get('range_low') or latest_row.get('range_low') or 0.0)
+    rhi = float(bounds.get('range_high') or latest_row.get('range_high') or 0.0)
+    if rlo <= 0 or rhi <= 0:
+        return False
+
+    buf = float(cfg.get('range_buffer_pct', 0.03)) + float(cfg.get('grid_break_buffer_pct', 0.005))
+    lower_break = rlo * (1.0 - buf)
+    upper_break = rhi * (1.0 + buf)
+
+    close_px = float(latest_row['close'])
+    low_px = float(latest_row['low'])
+    high_px = float(latest_row['high'])
+
+    break_reason = None
+    if close_px < lower_break or low_px < lower_break:
+        break_reason = f'downside_break (px={min(close_px, low_px):.2f} < {lower_break:.2f})'
+    elif close_px > upper_break or high_px > upper_break:
+        break_reason = f'upside_break (px={max(close_px, high_px):.2f} > {upper_break:.2f})'
+
+    if not break_reason:
+        return False
+
+    print(f"    🚨 GRID RANGE-BREAK FLATTEN: {break_reason}")
+    exec_action(client, symbol, 'cancel_all', {}, inst, dry_run)
+    exec_action(client, symbol, 'close_trend', {'side': 'long'}, inst, dry_run)
+
+    tm['active'] = 'FLAT'
+    tm['last_switch_bar'] = bar_idx
+    sym_state['tm'] = tm
+    sym_state['grid'] = None
+    sym_state['trend'] = None
+
+    log_journal({
+        'event': 'grid_range_break_flatten',
+        'symbol': symbol,
+        'reason': break_reason,
+        'lower_break': lower_break,
+        'upper_break': upper_break,
+    })
+    return True
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -667,7 +882,7 @@ def get_instruments_cached(client, cycle_cache=None, force=False):
 def load_state():
     if STATE_FILE.exists():
         try:
-            st = json.loads(STATE_FILE.read_text())
+            st = json.loads(STATE_FILE.read_text(encoding='utf-8'))
             if isinstance(st, dict):
                 st['_needs_exchange_sync'] = True
                 return st
@@ -678,14 +893,7 @@ def load_state():
 
 def save_state(state):
     to_save = {k: v for k, v in state.items() if not str(k).startswith('_')}
-    STATE_FILE.write_text(json.dumps(to_save, indent=2, default=str))
-
-
-def log_journal(event):
-    line = json.dumps({'ts': datetime.now().isoformat(), **event}, default=str)
-    with JOURNAL_FILE.open('a') as f:
-        f.write(line + '\n')
-    print(f"  📓 {event.get('event')} {event.get('symbol', '')}")
+    STATE_FILE.write_text(json.dumps(to_save, indent=2, default=str), encoding='utf-8')
 
 
 def _pos_qty(pos):
@@ -752,7 +960,6 @@ def sync_from_exchange(client, state, cfg, inst_cache=None):
     sym_states = state.setdefault('sym_state', {})
     active_syms = list(state.get('symbols') or [])
 
-    # Pastikan simbol dengan posisi/order terbuka di exchange ikut dipantau
     for sym in set(pos_by_sym.keys()) | set(orders_by_sym.keys()):
         if sym not in active_syms:
             active_syms.append(sym)
@@ -771,7 +978,6 @@ def sync_from_exchange(client, state, cfg, inst_cache=None):
             'last_switch_bar': -999,
         })
 
-        # Pisahkan order open buy grid vs reduce-only TP sell
         buy_orders = []
         tp_orders = []
         for o in s_ord:
@@ -799,7 +1005,6 @@ def sync_from_exchange(client, state, cfg, inst_cache=None):
             elif side == 'sell' and ro:
                 tp_orders.append(item)
 
-        # Rekonsiliasi GRID vs TREND
         if buy_orders or tp_orders:
             tm['active'] = 'GRID'
             grid = ss.get('grid') or {'buy_levels': [], 'sell_levels': [], 'tp_levels': []}
@@ -819,7 +1024,6 @@ def sync_from_exchange(client, state, cfg, inst_cache=None):
                     'filled': False,
                 })
 
-            # Jika ada posisi long terbuka & ada TP sell aktif, tandai level terkait sebagai filled
             long_pos = next((p for p in s_pos if p['side'] == 'long'), None)
             rebuilt_tps = []
             sp = cfg['grid_spacing']
@@ -833,7 +1037,6 @@ def sync_from_exchange(client, state, cfg, inst_cache=None):
                 })
 
             if long_pos and not rebuilt_tps and not rebuilt_buys:
-                # Posisi long ada di exchange tetapi order TP hilang setelah restart
                 tp_px = long_pos['entry'] * (1 + sp) if long_pos['entry'] > 0 else 0.0
                 if tp_px > 0:
                     rebuilt_tps.append({
@@ -861,7 +1064,6 @@ def sync_from_exchange(client, state, cfg, inst_cache=None):
             }
             ss['grid'] = None
         else:
-            # Tidak ada posisi maupun order aktif di exchange
             if tm.get('active') != 'FLAT' or ss.get('trend') or ss.get('grid'):
                 tm['active'] = 'FLAT'
             ss['trend'] = None
@@ -921,6 +1123,22 @@ def exec_action(client, symbol, action, payload, inst, dry_run):
             print(f"    ❌ {e}")
             return None
 
+    if action == 'cancel_order':
+        oid = payload.get('order_id')
+        print(f"    → CANCEL ORDER {oid}")
+        if dry_run or not oid:
+            return True
+        try:
+            client._request('POST', '/api/v3/trade/cancel-order', body={
+                'category': 'USDT-FUTURES',
+                'symbol': symbol,
+                'orderId': oid,
+            })
+            return True
+        except Exception as e:
+            print(f"    ❌ {e}")
+            return None
+
     if action == 'grid_buy':
         px = rnd(payload['price'], price_prec)
         qty = rnd(payload['qty'], qty_prec)
@@ -929,7 +1147,7 @@ def exec_action(client, symbol, action, payload, inst, dry_run):
             return {'dry_run': True}
         try:
             return client.place_order(symbol, 'buy', 'long', 'limit', qty,
-                                        price=px, tif='post_only')
+                                      price=px, tif='post_only')
         except Exception as e:
             print(f"    ❌ {e}")
             return None
@@ -942,8 +1160,8 @@ def exec_action(client, symbol, action, payload, inst, dry_run):
             return {'dry_run': True}
         try:
             return client.place_order(symbol, 'sell', 'long', 'limit', qty,
-                                        price=px, tif='post_only',
-                                        reduce_only=True)
+                                      price=px, tif='post_only',
+                                      reduce_only=True)
         except Exception as e:
             print(f"    ❌ {e}")
             return None
@@ -952,23 +1170,33 @@ def exec_action(client, symbol, action, payload, inst, dry_run):
 
 
 # ═══════════════════════════════════════════════════════════════
-# GRID LIFECYCLE
+# GRID LIFECYCLE (INVENTORY-CAPPED)
 # ═══════════════════════════════════════════════════════════════
 def grid_place_initial(client, symbol, state, cfg, inst, dry_run):
     grid = state.get('grid') or {}
-    equity = state.get('equity', cfg['capital_usdt'])
-    slot = equity * cfg['qty_per_grid_pct']
+    equity = float(state.get('equity', cfg['capital_usdt']))
+    lev = float(cfg.get('leverage', 1))
+    max_inv_notional = equity * lev * float(cfg['max_inventory_pct'])
+    slot = equity * float(cfg['qty_per_grid_pct'])
+
+    filled_notional, pending_notional = grid_inventory_notional(grid)
+    committed = filled_notional + pending_notional
 
     for lvl in grid.get('buy_levels', []):
-        if lvl.get('order_id'):
+        if lvl.get('order_id') or lvl.get('filled'):
             continue
-        px = lvl['price']
+        if committed + slot > max_inv_notional + 1e-9:
+            print(f"    🛡 GRID MAX INVENTORY CAP ({committed:.2f}/{max_inv_notional:.2f} USDT) — skip level @ {lvl['price']:.2f}")
+            break
+        px = float(lvl['price'])
         qty = slot / px
         r = exec_action(client, symbol, 'grid_buy',
-                         {'price': px, 'qty': qty}, inst, dry_run)
+                        {'price': px, 'qty': qty}, inst, dry_run)
         if r is not None:
             lvl['order_id'] = r.get('orderId') if isinstance(r, dict) else None
             lvl['qty'] = qty
+            committed += slot
+
     state['grid'] = grid
     return state
 
@@ -982,26 +1210,51 @@ def grid_sync_fills(client, symbol, state, cfg, inst, dry_run):
     except Exception:
         return state
     open_ids = {o.get('orderId') for o in opens if o.get('orderId')}
-    sp = cfg['grid_spacing']
+    sp = float(cfg['grid_spacing'])
+
+    equity = float(state.get('equity', cfg['capital_usdt']))
+    lev = float(cfg.get('leverage', 1))
+    max_inv_notional = equity * lev * float(cfg['max_inventory_pct'])
 
     for lvl in grid.get('buy_levels', []):
         oid = lvl.get('order_id')
         if not oid or lvl.get('filled'):
             continue
         if oid not in open_ids:
+            filled_notional, _ = grid_inventory_notional(grid)
+            fill_val = float(lvl['price']) * float(lvl.get('qty', 0.0))
+            if filled_notional + fill_val > max_inv_notional + 1e-9:
+                print(f"    ⚠️ ALERT GRID INVENTORY CAP TERLAMPAUI ({filled_notional + fill_val:.2f} > {max_inv_notional:.2f} USDT)")
+                log_journal({
+                    'event': 'alert_grid_inventory_cap',
+                    'symbol': symbol,
+                    'filled_notional': filled_notional + fill_val,
+                    'max_inv_notional': max_inv_notional,
+                })
+
             print(f"    🟢 BUY filled @ {lvl['price']:.2f} → place TP")
             lvl['filled'] = True
             tp_px = lvl['price'] * (1 + sp)
             qty = lvl.get('qty', 0)
             r = exec_action(client, symbol, 'grid_sell',
-                             {'price': tp_px, 'qty': qty}, inst, dry_run)
+                            {'price': tp_px, 'qty': qty}, inst, dry_run)
             if r is not None:
                 grid.setdefault('tp_levels', []).append({
                     'entry': lvl['price'], 'price': tp_px, 'qty': qty,
                     'order_id': r.get('orderId') if isinstance(r, dict) else None,
                 })
                 log_journal({'event': 'grid_buy_filled', 'symbol': symbol,
-                              'entry': lvl['price'], 'tp': tp_px, 'qty': qty})
+                             'entry': lvl['price'], 'tp': tp_px, 'qty': qty})
+
+    # Jika inventori terisi sudah menyentuh max_inventory_pct, batalkan sisa order buy yang masih pending
+    filled_now, pending_now = grid_inventory_notional(grid)
+    if filled_now >= max_inv_notional - 1e-9 and pending_now > 0:
+        for lvl in grid.get('buy_levels', []):
+            oid = lvl.get('order_id')
+            if oid and not lvl.get('filled'):
+                print(f"    🛡 Batalkan pending GRID BUY @ {lvl['price']:.2f} (max inventory tercapai)")
+                exec_action(client, symbol, 'cancel_order', {'order_id': oid}, inst, dry_run)
+                lvl['order_id'] = None
 
     remaining = []
     for tp in grid.get('tp_levels', []):
@@ -1010,9 +1263,8 @@ def grid_sync_fills(client, symbol, state, cfg, inst, dry_run):
             remaining.append(tp)
             continue
         if oid is None and not dry_run:
-            # Order TP belum sempat terpasang sebelum restart -> pasang sekarang
             r = exec_action(client, symbol, 'grid_sell',
-                             {'price': tp['price'], 'qty': tp['qty']}, inst, dry_run)
+                            {'price': tp['price'], 'qty': tp['qty']}, inst, dry_run)
             if r is not None:
                 tp['order_id'] = r.get('orderId') if isinstance(r, dict) else None
                 remaining.append(tp)
@@ -1020,8 +1272,8 @@ def grid_sync_fills(client, symbol, state, cfg, inst, dry_run):
         pnl = (tp['price'] - tp['entry']) * tp['qty']
         print(f"    🔵 TP filled @ {tp['price']:.2f} pnl=${pnl:.2f}")
         log_journal({'event': 'grid_cycle_complete', 'symbol': symbol,
-                      'entry': tp['entry'], 'exit': tp['price'],
-                      'qty': tp['qty'], 'pnl': pnl})
+                     'entry': tp['entry'], 'exit': tp['price'],
+                     'qty': tp['qty'], 'pnl': pnl})
         for lvl in grid.get('buy_levels', []):
             if abs(lvl['price'] - tp['entry']) < 1e-6:
                 lvl['filled'] = False
@@ -1039,7 +1291,6 @@ def run_step(client, state, cfg, dry_run):
     print(f"\n{'═' * 60}")
     print(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] STEP")
 
-    # Pause?
     if state.get('paused'):
         print("  ⏸  PAUSED — skip")
         return state
@@ -1066,16 +1317,17 @@ def run_step(client, state, cfg, dry_run):
         or bar_count >= cfg['rescan_after_bars']
     )
 
-    if need_scan:
+        if need_scan:
         print("  🔍 RESCAN universe")
         picked = scan_universe(client, cfg, strategy='auto',
-                                max_symbols=cfg['screener_max_symbols'],
-                                inst_cache=inst_cache)
+                               max_symbols=cfg['screener_max_symbols'],
+                               inst_cache=inst_cache)
         state['symbols'] = picked
         state['bar_count'] = 0
         log_journal({'event': 'rescan', 'picked': picked})
         if not picked:
             print("  ⚠ Tidak ada simbol eligible, tunggu siklus berikut")
+            state['telemetry'] = dict(client.telemetry)
             save_state(state)
             return state
 
@@ -1103,12 +1355,14 @@ def run_step(client, state, cfg, dry_run):
                 exec_action(client, sym, 'close_trend', {'side': side}, inst, dry_run)
         state['symbols'] = []
         state['halted'] = True
+        state['telemetry'] = dict(client.telemetry)
         log_journal({'event': 'killswitch', 'dd': dd})
         save_state(state)
         return state
 
     if state.get('halted'):
         print("  ⏸  HALTED — jalankan --resume untuk clear")
+        state['telemetry'] = dict(client.telemetry)
         save_state(state)
         return state
 
@@ -1124,12 +1378,13 @@ def run_step(client, state, cfg, dry_run):
 
     state['bar_count'] = bar_count + 1
     state['last_run'] = datetime.now().isoformat()
+    state['telemetry'] = dict(client.telemetry)
     save_state(state)
     return state
 
 
 def _trade_symbol(client, symbol, sym_state, cfg, dry_run, inst_cache=None):
-    """Trade 1 simbol: fetch → regime → transition → action."""
+    """Trade 1 simbol: fetch → freshness → regime → range-break → transition → action."""
     print(f"\n  ── {symbol} ──")
     inst = (inst_cache or {}).get(symbol)
 
@@ -1142,19 +1397,31 @@ def _trade_symbol(client, symbol, sym_state, cfg, dry_run, inst_cache=None):
         print(f"    ⚠ data kurang {len(raw)}")
         return sym_state
 
+    # Cek freshness feed (ticker & candle terakhir)
+    ticker = None
+    try:
+        ticker = client.get_ticker(symbol)
+    except Exception:
+        ticker = None
+
+    last_candle_ms = float(raw[-1][0])
+    is_fresh, feed_age_sec, feed_detail = check_feed_freshness(symbol, last_candle_ms, ticker, cfg)
+    sym_state['feed_age_sec'] = round(feed_age_sec, 2)
+    sym_state['last_feed_check'] = datetime.now().isoformat()
+    if not is_fresh:
+        print(f"    ⚠️ ALERT STALE FEED ({symbol}): {feed_detail} — skip eksekusi baru")
+        log_journal({
+            'event': 'alert_stale_feed',
+            'symbol': symbol,
+            'age_sec': round(feed_age_sec, 2),
+            'detail': feed_detail,
+        })
+        return sym_state
+
     df = pd.DataFrame(raw, columns=['ts', 'open', 'high', 'low', 'close', 'bv', 'qv'])
     for c in ['open', 'high', 'low', 'close']:
         df[c] = df[c].astype(float)
     df['ts'] = pd.to_datetime(df['ts'].astype('int64'), unit='ms')
-
-    last_ts = sym_state.get('last_ts')
-    cur_ts = str(df['ts'].iloc[-1])
-    if last_ts == cur_ts:
-        print(f"    ⏭ bar {cur_ts} sudah diproses")
-        # Tetap sync grid
-        if sym_state.get('tm', {}).get('active') == 'GRID':
-            sym_state = grid_sync_fills(client, symbol, sym_state, cfg, inst, dry_run)
-        return sym_state
 
     df = enrich_indicators(df, cfg)
     df = classify_regimes(df, cfg)
@@ -1163,12 +1430,24 @@ def _trade_symbol(client, symbol, sym_state, cfg, dry_run, inst_cache=None):
     bar_idx = len(df) - 1
     equity = sym_state.get('equity', cfg['capital_usdt'])
 
+    # Proteksi range-break grid berjalan tiap siklus (termasuk intra-bar)
+    if check_grid_range_break(client, symbol, sym_state, latest, bar_idx, cfg, inst, dry_run):
+        return sym_state
+
+    last_ts = sym_state.get('last_ts')
+    cur_ts = str(df['ts'].iloc[-1])
+    if last_ts == cur_ts:
+        print(f"    ⏭ bar {cur_ts} sudah diproses ({feed_detail})")
+        if sym_state.get('tm', {}).get('active') == 'GRID':
+            sym_state = grid_sync_fills(client, symbol, sym_state, cfg, inst, dry_run)
+        return sym_state
+
     print(f"    close={latest['close']:.2f} regime={regime} "
-          f"adx={latest['adx']:.1f} atr%={latest['atr_pct']:.2f} eq={equity:.2f}")
+          f"adx={latest['adx']:.1f} atr%={latest['atr_pct']:.2f} eq={equity:.2f} ({feed_detail})")
 
     # Transition
     tm = sym_state.get('tm') or {'active': 'FLAT', 'pending_regime': None,
-                                   'pending_count': 0, 'last_switch_bar': -999}
+                                 'pending_count': 0, 'last_switch_bar': -999}
     tm, action, module = update_transition(tm, bar_idx, regime, cfg)
     sym_state['tm'] = tm
     print(f"    transition: {action} {module or ''}")
@@ -1182,7 +1461,7 @@ def _trade_symbol(client, symbol, sym_state, cfg, dry_run, inst_cache=None):
         sym_state['trend'] = None
         sym_state['grid'] = None
         log_journal({'event': 'deactivate', 'symbol': symbol,
-                      'from': module, 'regime': regime})
+                     'from': module, 'regime': regime})
 
     # ─── ACTIVATE ───
     elif action == 'ACTIVATE':
@@ -1202,35 +1481,34 @@ def _trade_symbol(client, symbol, sym_state, cfg, dry_run, inst_cache=None):
                     stop = row['close'] - stop_dist if side == 'long' else row['close'] + stop_dist
                     print(f"    ✅ TREND {side} qty={qty:.6f} stop={stop:.2f}")
                     r = exec_action(client, symbol, 'open_trend',
-                                     {'side': side, 'qty': qty, 'stop': stop},
-                                     inst, dry_run)
+                                    {'side': side, 'qty': qty, 'stop': stop},
+                                    inst, dry_run)
                     if r is not None or dry_run:
                         sym_state['trend'] = {
                             'side': side, 'entry': float(row['close']),
                             'qty': qty, 'stop': stop, 'bar': bar_idx,
                         }
                         log_journal({'event': 'trend_open', 'symbol': symbol,
-                                      'side': side, 'entry': float(row['close']),
-                                      'qty': qty, 'stop': stop})
+                                     'side': side, 'entry': float(row['close']),
+                                     'qty': qty, 'stop': stop})
             else:
                 print("    ⚠ tidak ada cross EMA bar ini")
 
         elif module == 'GRID':
-            buys, sells = build_grid_levels(
-                float(latest['close']),
-                float(latest['range_low']),
-                float(latest['range_high']), cfg,
-            )
+            rlo = float(latest['range_low'])
+            rhi = float(latest['range_high'])
+            buys, sells = build_grid_levels(float(latest['close']), rlo, rhi, cfg)
             sym_state['grid'] = {
+                'bounds': {'range_low': rlo, 'range_high': rhi},
                 'buy_levels': [{'price': p, 'order_id': None, 'filled': False, 'qty': 0}
-                                for p in buys],
+                               for p in buys],
                 'sell_levels': [{'price': p} for p in sells],
                 'tp_levels': [],
             }
-            print(f"    ✅ GRID {len(buys)} buy, {len(sells)} sell")
+            print(f"    ✅ GRID {len(buys)} buy, {len(sells)} sell (range {rlo:.2f}..{rhi:.2f})")
             sym_state = grid_place_initial(client, symbol, sym_state, cfg, inst, dry_run)
             log_journal({'event': 'grid_activate', 'symbol': symbol,
-                          'levels': len(buys)})
+                         'levels': len(buys), 'range_low': rlo, 'range_high': rhi})
 
     # ─── Trend management ───
     trend = sym_state.get('trend')
@@ -1254,9 +1532,9 @@ def _trade_symbol(client, symbol, sym_state, cfg, dry_run, inst_cache=None):
             print(f"    🔴 TREND EXIT {reason}")
             exec_action(client, symbol, 'close_trend', {'side': side}, inst, dry_run)
             log_journal({'event': 'trend_close', 'symbol': symbol,
-                          'side': side, 'entry': trend['entry'],
-                          'exit': exit_px or float(latest['close']),
-                          'reason': reason})
+                         'side': side, 'entry': trend['entry'],
+                         'exit': exit_px or float(latest['close']),
+                         'reason': reason})
             sym_state['trend'] = None
         else:
             new_stop = trend['stop']
@@ -1275,7 +1553,7 @@ def _trade_symbol(client, symbol, sym_state, cfg, dry_run, inst_cache=None):
 
     sym_state['last_ts'] = cur_ts
     return sym_state
-
+    
 # ═══════════════════════════════════════════════════════════════
 # TEST CONNECTION
 # ═══════════════════════════════════════════════════════════════
@@ -1304,6 +1582,8 @@ def test_connection(client, cfg):
     except Exception as e:
         print(f"  ❌ instruments: {e}")
         ok = False
+
+    print(f"  Telemetry: {client.telemetry}")
 
     # Fee-aware
     print("\n[FEE-CHECK]")
@@ -1363,7 +1643,7 @@ def main():
 
     if args.scan:
         picked = scan_universe(client, CFG, strategy=args.strategy,
-                                max_symbols=CFG['screener_max_symbols'])
+                               max_symbols=CFG['screener_max_symbols'])
         sys.exit(0 if picked else 1)
 
     if args.status:

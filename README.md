@@ -101,7 +101,7 @@ BITGET_DEMO_PASS=your_demo_passphrase
 Step 0 — Validasi Konfigurasi
 
 ```bash
-python bot_tree.py --validate
+python Bot-Tree_v1.py --validate
 ```
 
 Harus menampilkan ✅ READY. Jika ada error fee-aware, perlebar HY_GRID_SPACING.
@@ -109,7 +109,7 @@ Harus menampilkan ✅ READY. Jika ada error fee-aware, perlebar HY_GRID_SPACING.
 Step 1 — Test Koneksi (tidak kirim order)
 
 ```bash
-python bot_tree.py --test-connection
+python Bot-Tree_v1.py --test-connection
 ```
 
 Expected output: Balance, Ticker, Instrument info, Candles, ✅ CONNECTION OK.
@@ -117,7 +117,7 @@ Expected output: Balance, Ticker, Instrument info, Candles, ✅ CONNECTION OK.
 Step 2 — Dry-Run 1 Bar
 
 ```bash
-python bot_tree.py --symbol BTCUSDT --once --dry-run
+python Bot-Tree_v1.py --symbol BTCUSDT --once --dry-run
 ```
 
 Bot akan fetch candle, hitung regime, dan log aksi tanpa mengirim order.
@@ -126,7 +126,7 @@ Periksa output: Regime, Transition, ACTIVATE GRID atau ACTIVATE TREND.
 Step 3 — Demo 1 Bar (kirim order ke server demo)
 
 ```bash
-python bot_tree.py --symbol BTCUSDT --once --demo
+python Bot-Tree_v1.py --symbol BTCUSDT --once --demo
 ```
 
 Order akan dikirim ke Bitget Demo. Cek di Bitget Demo Console
@@ -135,7 +135,7 @@ apakah order limit muncul.
 Step 4 — Demo Loop (biarkan berjalan)
 
 ```bash
-python bot_tree.py --symbol BTCUSDT --loop --demo --interval 60
+python Bot-Tree_v1.py --symbol BTCUSDT --loop --demo --interval 60
 ```
 
 Monitor log tiap menit. Tekan Ctrl+C untuk stop.
@@ -143,7 +143,7 @@ Monitor log tiap menit. Tekan Ctrl+C untuk stop.
 Step 5 — Reset State (jika macet / kill switch aktif)
 
 ```bash
-python bot_tree.py --reset
+python Bot-Tree_v1.py --reset
 ```
 
 ---

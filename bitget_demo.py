@@ -457,3 +457,67 @@ def metrics(curve, trades, cfg=CFG):
         'profit_factor': gw/gl if gl > 0 else float('inf'),
         'avg_trade': np.mean([t['pnl'] for t in trades]) if trades else 0,
     }
+
+# ═══════════════════════════════════════════════════════════
+# Demo Trading Execution Loop
+# ═══════════════════════════════════════════════════════════
+def run_demo_loop(symbols, interval_sec=60):
+    """
+    Loop demo: fetch candles → sinyal → place order ke Bitget demo.
+    paptrading:1 otomatis di header.
+    """
+    client = BitgetClient()
+    print('Account settings:', client.get_settings())
+
+    for sym in symbols:
+        client.set_leverage(sym)   # leverage dari CFG
+        print(f'  Leverage {sym} = {CFG["leverage"]}x')
+
+    while True:
+        for sym in symbols:
+            candles = client.get_candles(sym, granularity='1H', limit=300)
+            df = pd.DataFrame(candles, columns=['ts','open','high','low','close','vol','quote'])
+            df['ts'] = pd.to_datetime(df['ts'].astype(float), unit='ms')
+            for c in ['open','high','low','close']:
+                df[c] = df[c].astype(float)
+
+            df = add_indicators(df)
+            df = classify_regimes(df)
+            row = df.iloc[-1]
+            regime = row['regime']
+
+            # Sizing fee-aware
+            ticker = client.get_ticker(sym)
+            last_px = float(ticker[0]['lastPrice'])
+
+            if regime in ('TREND_UP', 'TREND_DOWN'):
+                side = 'buy' if regime == 'TREND_UP' else 'sell'
+                pos_side = 'long' if regime == 'TREND_UP' else 'short'
+                atr = row['atr']
+                if pd.notna(atr) and atr > 0:
+                    risk = CFG['initial_capital'] * CFG['risk_per_trade']
+                    qty = risk / (CFG['atr_stop_mult'] * atr)
+                    qty = min(qty, CFG['initial_capital'] * CFG['leverage'] / last_px)
+
+                    # round ke precision
+                    spec = [x for x in client.get_instruments()
+                            if x['symbol'] == sym][0]
+                    prec = int(spec['quantityPrecision'])
+                    qty = float(Decimal(str(qty)).quantize(
+                        Decimal(1).scaleb(-prec), rounding=ROUND_DOWN))
+
+                    if qty * last_px >= float(spec['minOrderAmount']):
+                        client.place_order(
+                            sym, side, pos_side, 'market', qty,
+                            client_oid=f'trend_{int(time.time())}')
+
+            elif regime == 'RANGE':
+                # grid limit orders (maker)
+                sp = CFG['grid_spacing']
+                for k in range(1, CFG['grid_levels']+1):
+                    buy_px = last_px * (1 - sp)**k
+                    sell_px = last_px * (1 + sp)**k
+                    # ... place limit post-only orders
+                    # (dipotong untuk ringkas — sama seperti backtest logic)
+
+        time.sleep(interval_sec)

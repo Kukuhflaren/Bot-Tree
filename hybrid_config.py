@@ -48,6 +48,8 @@ HYBRID = {
     'candle_limit': int(os.getenv('HY_CANDLE_LIMIT', '300')),
 
     # ═══ Mode ═══
+    'leverage': int(os.getenv('HY_LEVERAGE', '5')),
+    'initial_capital': float(os.getenv('MODAL_DEMO_USDT', '40') or 40),
     'dry_run': os.getenv('HY_DRY_RUN', '1') == '1',       # 1 = tidak kirim order
     'demo': os.getenv('HY_DEMO', '1') == '1',             # 1 = paptrading:1
 }

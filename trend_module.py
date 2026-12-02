@@ -30,7 +30,7 @@ def _sizing(equity, price, stop_distance, risk_pct, max_leverage=5):
     return min(qty, max_qty)
 
 
-def detect_trend_entry(df, regime, equity, cfg, max_leverage=5) -> TrendSignal:
+def detect_trend_entry(df, regime, equity, cfg, max_leverage=5, require_cross=True) -> TrendSignal:
     """
     Deteksi entry trend pada bar terakhir.
     Asumsi df punya kolom: ema_fast, ema_slow, atr, close.
@@ -48,21 +48,21 @@ def detect_trend_entry(df, regime, equity, cfg, max_leverage=5) -> TrendSignal:
 
     if regime == 'TREND_UP':
         cross_up = (row['ema_fast'] > row['ema_slow']
-                    and prev['ema_fast'] <= prev['ema_slow'])
+                    and (not require_cross or prev['ema_fast'] <= prev['ema_slow']))
         if cross_up:
             qty = _sizing(equity, row['close'], stop_distance,
                           cfg['risk_per_trade_trend'], max_leverage)
             stop = row['close'] - stop_distance
-            return TrendSignal('long', qty, stop, 'ema_cross_up')
+            return TrendSignal('long', qty, stop, 'ema_cross_up' if require_cross else 'regime_aligned_up')
 
     elif regime == 'TREND_DOWN':
         cross_dn = (row['ema_fast'] < row['ema_slow']
-                    and prev['ema_fast'] >= prev['ema_slow'])
+                    and (not require_cross or prev['ema_fast'] >= prev['ema_slow']))
         if cross_dn:
             qty = _sizing(equity, row['close'], stop_distance,
                           cfg['risk_per_trade_trend'], max_leverage)
             stop = row['close'] + stop_distance
-            return TrendSignal('short', qty, stop, 'ema_cross_down')
+            return TrendSignal('short', qty, stop, 'ema_cross_down' if require_cross else 'regime_aligned_down')
 
     return TrendSignal('hold', 0, 0, '')
 

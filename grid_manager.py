@@ -145,11 +145,27 @@ def main() -> int:
     g.add_argument("--run", action="store_true")
     g.add_argument("--once-a", action="store_true")
     g.add_argument("--decide-only", action="store_true")
+    g.add_argument("--status", action="store_true")
+    g.add_argument("--stop", action="store_true", help="cancel order grid + tutup posisi + stop sesi")
     p.add_argument("--interval-a", type=int, default=None, help="detik; default GRID_SESSION_INTERVAL_SEC")
     p.add_argument("--interval-b", type=int, default=None, help="detik; default GRID_LOOP_INTERVAL_SEC")
     a = p.parse_args()
 
     symbol = demo_phase7.ccxt_symbol(a.symbol or config.GRID_SESSION_SYMBOL)
+    if a.status:
+        st = gs.muat(a.state)
+        print(gs.ringkasan(st))
+        print("health:", (st.get("meta") or {}).get("health"))
+        return 0
+    if a.stop:
+        st = gs.muat(a.state)
+        if not st.get("symbol"):
+            print("Tidak ada sesi.")
+            return 0
+        st = grid_engine.stop_session(_exchange(), st, "stop manual", flatten=True)
+        gs.simpan(st, a.state)
+        print(gs.ringkasan(st))
+        return 0
     if a.decide_only:
         state = gs.muat(a.state)
         act, why = decide(state, _proposal(symbol))
@@ -180,7 +196,7 @@ def main() -> int:
                 gs.simpan(st, a.state)
             time.sleep(ib)
     except KeyboardInterrupt:
-        print("\nManager dihentikan operator. Order grid MASIH ada di exchange; pakai grid_runner.py --stop untuk menutup.")
+        print("\nManager dihentikan operator. Order grid MASIH ada di exchange; pakai: python grid_manager.py --stop")
         return 0
 
 

@@ -60,7 +60,8 @@ def check(ex: Any, state: dict[str, Any]) -> dict[str, Any]:
 
     levels = state.get("levels") or []
     n_open = sum(1 for lv in levels if lv.get("status") == gs.LV_OPEN)
-    n_stuck = sum(1 for lv in levels if lv.get("status") == gs.LV_FILLED)
+    n_wait = sum(1 for lv in levels if lv.get("status") == gs.LV_FILLED and lv.get("waiting"))
+    n_stuck = sum(1 for lv in levels if lv.get("status") == gs.LV_FILLED and not lv.get("waiting"))
     if n_open == 0:
         issues.append("tidak ada order terbuka di grid (cek place_gagal / min notional)")
     if n_stuck:
@@ -72,7 +73,7 @@ def check(ex: Any, state: dict[str, Any]) -> dict[str, Any]:
     if abs(float(state.get("inventory_base") or 0)) > 0 and not state["meta"].get("notional_per_level"):
         issues.append("inventory ada tetapi notional_per_level kosong")
 
-    state["meta"]["health"] = {"ts": gs._now(), "open": n_open, "stuck": n_stuck, "issues": issues}
+    state["meta"]["health"] = {"ts": gs._now(), "open": n_open, "stuck": n_stuck, "waiting": n_wait, "issues": issues}
     gs.log_event("health", open=n_open, stuck=n_stuck, inv=state.get("inventory_base"),
                  pnl=state.get("realized_pnl_usdt"), cycles=state.get("cycle_count"),
                  pnl_hari=round(pnl, 4), isu=len(issues))

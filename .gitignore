@@ -9,3 +9,8 @@ __pycache__/
 *.bak*
 *.rusak
 *.old
+
+# State runtime grid / hybrid
+grid_session.json
+grid_log.jsonl
+hybrid_state.json

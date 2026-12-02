@@ -21,6 +21,11 @@ import config
 import grid_state as gs
 import indikator
 
+import ccxt
+
+# penolakan "bisnis": jangan dicoba ulang lewat jalur lain (menyamarkan penyebab / bisa menggandakan order)
+_BISNIS_TOLAK = (ccxt.InvalidOrder, ccxt.InsufficientFunds, ccxt.AuthenticationError, ccxt.PermissionDenied)
+
 PREFIX = "g"  # semua clientOid grid diawali huruf ini (dipakai deteksi ghost)
 
 
@@ -44,10 +49,11 @@ def hitung_levels(
     levels: list[dict[str, Any]] = []
     for i in range(grid_count + 1):
         price = price_low + spacing * i
-        if abs(price - last_price) < spacing * 0.15:
-            continue  # terlalu dekat harga pasar: post-only hampir pasti ditolak
         side = "buy" if price < last_price else "sell"
-        armed = (
+        # level terlalu dekat harga pasar tetap ADA (jadi garis pasangan), hanya tidak di-arm awal:
+        # post-only di sana hampir pasti ditolak; replace_missing_open_orders memasangnya nanti.
+        dekat = abs(price - last_price) < spacing * 0.15
+        armed = (not dekat) and (
             mode == "neutral"
             or (mode == "long" and side == "buy")
             or (mode == "short" and side == "sell")
@@ -55,6 +61,7 @@ def hitung_levels(
         levels.append({
             "index": i, "price": float(price), "side": side,
             "role": "open", "leg": "long" if side == "buy" else "short",
+            "open_side": side, "open_leg": "long" if side == "buy" else "short",  # TETAP; side/leg di atas = order saat ini
             "armed": armed, "status": gs.LV_EMPTY,
             "order_id": None, "client_oid": None,
             "amount": 0.0, "filled_size": 0.0,
@@ -73,20 +80,35 @@ def bangun_range_dari_harga(last_price: float, atr: float | None = None) -> tupl
     return last_price - half, last_price + half
 
 
-def hitung_ukuran(grid_count: int, investment_usdt: float, *, min_exchange: float = 0.0) -> tuple[int, float, str]:
-    """Kurangi grid_count sampai notional per level >= minimum. Return (grid_count, notional/level, catatan).
+def hitung_ukuran(
+    grid_count: int, investment_usdt: float, *, min_exchange: float = 0.0,
+    price_low: float | None = None, price_high: float | None = None,
+) -> tuple[int, float, str]:
+    """Kurangi grid_count sampai (a) notional per level >= minimum bursa/bot dan
+    (b) jarak level >= trade_costs.min_grid_spacing_pct (fee-aware). Return (grid_count, notional/level, catatan).
 
     Total notional dibatasi risk.hard_cap_notional (DEMO_NOTIONAL_CAP_PCT% x modal x leverage)."""
     import risk
+    import trade_costs
     cap = risk.hard_cap_notional(investment_usdt)
     floor = max(float(_cfg("DEMO_MIN_NOTIONAL_USDT", 10)), float(min_exchange or 0))
     need = floor * max(1.0, float(_cfg("DEMO_NOTIONAL_MIN_MULT", 1.2)))
-    gc = int(grid_count)
-    while gc >= 2 and cap / (gc + 1) < need:
+    min_sp = trade_costs.min_grid_spacing_pct()
+    mid = (price_low + price_high) / 2.0 if price_low and price_high else 0.0
+
+    def spacing(gc: int) -> float:
+        return ((price_high - price_low) / gc / mid) if mid > 0 else 1.0
+
+    gc, alasan = int(grid_count), ""
+    while gc >= 2 and (cap / (gc + 1) < need or spacing(gc) < min_sp):
         gc -= 1
     if gc < 2:
-        return 0, 0.0, f"modal terlalu kecil: cap {cap:.2f} USDT / level minimum {need:.2f} USDT"
-    note = "" if gc == grid_count else f"grid_count dikurangi {grid_count}->{gc} (min notional)"
+        if mid > 0 and spacing(2) < min_sp:
+            alasan = f"range terlalu sempit: jarak {spacing(2):.3%} < minimum fee-aware {min_sp:.3%}"
+        else:
+            alasan = f"modal terlalu kecil: cap {cap:.2f} USDT / level minimum {need:.2f} USDT"
+        return 0, 0.0, alasan
+    note = "" if gc == grid_count else f"grid_count dikurangi {grid_count}->{gc} (min notional / fee-aware spacing)"
     return gc, cap / (gc + 1), note
 
 
@@ -180,12 +202,15 @@ def init_session(
         price_high = float(price_high if price_high is not None else hi)
 
     investment = float(_cfg("GRID_INVESTMENT_USDT", _cfg("MODAL_DEMO_USDT", 40)))
-    gc, notional, note = hitung_ukuran(grid_count, investment, min_exchange=min_exchange)
+    gc, notional, note = hitung_ukuran(
+        grid_count, investment, min_exchange=min_exchange, price_low=price_low, price_high=price_high,
+    )
     state = gs.kosong(symbol, mode, price_low, price_high, gc or grid_count)
     state["meta"].update({
         "last_price_init": last_price, "investment_usdt": investment,
         "notional_per_level": notional, "atr": float(atr or 0.0), "ukuran_catatan": note,
         "init_mode": mode, "started_at": gs._now(),
+        "spacing_pct": (price_high - price_low) / gc / ((price_low + price_high) / 2.0) if gc else 0.0,
     })
     if gc == 0:
         gs.set_status(state, gs.ST_ERROR, note)
@@ -229,6 +254,8 @@ def _place_limit(ex: Any, symbol: str, side: str, price: float, amount: float, c
             return {"id": str(oid), "clientOrderId": (data or {}).get("clientOid") or client_oid}
         except Exception as exc:
             errors.append(f"native: {type(exc).__name__}: {exc}")
+            if isinstance(exc, _BISNIS_TOLAK):  # ditolak exchange (dana/post-only/order) -> fallback tidak akan membantu
+                raise RuntimeError(" | ".join(errors)) from exc
         break
     params: dict[str, Any] = {"uta": True, "reduceOnly": reduce_only, "postOnly": post_only,
                               "clientOrderId": client_oid[:32]}
@@ -343,6 +370,8 @@ def reconcile(ex: Any, state: dict[str, Any]) -> dict[str, Any]:
         elif st in ("canceled", "cancelled", "expired", "rejected"):
             gs.log_event("order_dibatalkan_exchange", level=lv["index"], oid=oid, status=st)
             lv.update(status=gs.LV_EMPTY, order_id=None, client_oid=None)
+            if lv.get("role") == "open":
+                lv.update(side=lv.get("open_side", lv["side"]), leg=lv.get("open_leg", lv["leg"]))
         # st == "open": belum terlihat di list open-orders (jeda indeks) -> biarkan
     return state
 
@@ -355,10 +384,18 @@ def place_pair_orders(ex: Any, state: dict[str, Any], last_price: float) -> dict
     by_index = {int(lv["index"]): lv for lv in state["levels"]}
     errors: list[str] = []
 
-    for lv in state["levels"]:
+    # order CLOSE diproses lebih dulu: membebaskan garis yang ditunggu order OPEN (hindari deadlock dua garis)
+    for lv in sorted(state["levels"], key=lambda x: x.get("role") != "close"):
         if lv.get("status") != gs.LV_FILLED:
             continue
         idx = int(lv["index"])
+        if lv["role"] == "close" and lv.get("pair_of") is not None:
+            origin = by_index.get(lv["pair_of"])
+            if origin is not None and origin.get("status") in (gs.LV_OPEN, gs.LV_FILLED):
+                # garis asal sudah punya order/posisi sendiri: jangan buka dobel, cukup bebaskan garis ini
+                lv["status"], lv["role"], lv["pair_of"], lv["waiting"] = gs.LV_EMPTY, "open", None, False
+                lv["side"], lv["leg"] = lv.get("open_side", lv["side"]), lv.get("open_leg", lv["leg"])
+                continue
         if lv["role"] == "open":
             target = by_index.get(idx + 1 if lv["side"] == "buy" else idx - 1)
             new_role, reduce = "close", True
@@ -370,7 +407,8 @@ def place_pair_orders(ex: Any, state: dict[str, Any], last_price: float) -> dict
         if target is None:  # ujung grid: tidak ada garis pasangan
             if lv["role"] == "open":
                 gs.log_event("tanpa_pasangan", level=idx, catatan="posisi ditahan; ditutup saat stop/range-break")
-            lv["status"] = gs.LV_EMPTY
+            lv["status"], lv["role"] = gs.LV_EMPTY, "open"
+            lv["side"], lv["leg"] = lv.get("open_side", lv["side"]), lv.get("open_leg", lv["leg"])
             continue
         if target.get("status") in (gs.LV_OPEN, gs.LV_FILLED):
             continue  # garis pasangan sedang dipakai; coba lagi step berikutnya
@@ -381,6 +419,10 @@ def place_pair_orders(ex: Any, state: dict[str, Any], last_price: float) -> dict
             amount = size_per_level(float(state["meta"].get("notional_per_level") or 0), price) or amount
         price, amount = _round(ex, symbol, price, amount)
         crossed = (pair_side == "sell" and price <= last_price) or (pair_side == "buy" and price >= last_price)
+        if new_role == "open" and crossed:
+            lv["waiting"] = True  # harga sudah melewati garis pembuka: tunggu harga kembali, bukan error
+            continue
+        lv["waiting"] = False
         oid = _new_oid()
         try:
             order = _place_limit(ex, symbol, pair_side, price, amount, oid, lv["leg"],
@@ -388,8 +430,10 @@ def place_pair_orders(ex: Any, state: dict[str, Any], last_price: float) -> dict
         except Exception as exc:
             errors.append(f"pair{idx}: {exc}")
             continue
+        t_side = pair_side if new_role == "close" else target.get("open_side", pair_side)
+        t_leg = lv["leg"] if new_role == "close" else target.get("open_leg", lv["leg"])
         target.update(
-            status=gs.LV_OPEN, side=pair_side, role=new_role, leg=lv["leg"],
+            status=gs.LV_OPEN, side=t_side, role=new_role, leg=t_leg,
             order_id=order.get("id"), client_oid=order.get("clientOrderId") or oid, amount=amount,
             pair_of=idx if new_role == "close" else None,
             entry_price=float(lv["price"]) if new_role == "close" else None, blocked_by=None,
@@ -397,8 +441,7 @@ def place_pair_orders(ex: Any, state: dict[str, Any], last_price: float) -> dict
         if new_role == "close":
             lv["blocked_by"] = int(target["index"])  # garis ini menunggu close-nya terisi
         lv["status"], lv["order_id"], lv["client_oid"] = gs.LV_EMPTY, None, None
-        lv["role"] = "open"
-        lv["leg"] = "long" if lv["side"] == "buy" else "short"
+        lv["role"], lv["side"], lv["leg"] = "open", lv.get("open_side", lv["side"]), lv.get("open_leg", lv["leg"])
 
     state["meta"]["last_pair_errors"] = errors[-10:]
     for e in errors[-3:]:
@@ -478,7 +521,7 @@ def flatten_position(ex: Any, state: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "err": str(exc)}
     for p in positions:
         qty = float(p.get("contracts") or 0)
-        if qty <= 0:
+        if qty <= 1e-12:
             continue
         leg = str(p.get("side") or "long").lower()  # 'long' | 'short'
         side = "sell" if leg == "long" else "buy"

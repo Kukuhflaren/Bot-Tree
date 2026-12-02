@@ -1,328 +1,311 @@
 """
-hybrid_runner.py — Runner utama hybrid grid + trend.
+hybrid_runner.py - Runner utama hybrid: regime 4-state -> modul GRID / TREND / FLAT.
 
-Tidak mengubah uji_demo.py. Meng-import infrastruktur yang sudah ada:
-  - bitget_orders.py  → order placement
-  - grid_engine.py    → proposal grid
-  - grid_state.py     → persistence grid
-  - config.py         → kredensial + client
-  - trade_costs.py    → fee calc
-  - indikator.py      → (opsional) indikator
+Tersambung ke infrastruktur nyata repo (lewat hybrid_exec.py):
+  hybrid_engine  : klasifikasi regime + TransitionManager (EXIT instan, ENTER konfirmasi) + KillSwitch
+  grid_engine / grid_manager / grid_health : GRID (sesi, Loop B per poll, Loop C kesehatan)
+  trend_module   : sinyal trend + trailing stop (order via hybrid_exec / bitget UTA)
+  bitget_orders  : resolve simbol, cek swap, minimum notional
+  trade_costs    : fee-aware spacing grid + cek untung-bersih trend
+  indikator      : ATR + range swing untuk range grid
 
-Mode:
-  - DRY RUN (default): hitung sinyal & log, tidak kirim order
-  - DEMO: kirim ke Bitget demo (paptrading:1)
-  - LIVE: hanya via env HY_DRY_RUN=0 HY_DEMO=0 (hati-hati!)
+Pemetaan:  RANGE -> GRID (neutral)   TREND_UP/DOWN -> TREND   HIGH_VOL -> FLAT
 
-Usage:
-  python hybrid_runner.py --symbol BTCUSDT --once --dry-run
-  python hybrid_runner.py --symbol BTCUSDT --loop --demo --interval 60
+Pemakaian:
+  python hybrid_runner.py --symbol BTC --once --dry-run
+  python hybrid_runner.py --symbol BTC --loop --demo --interval 60
 """
-import os
-import sys
-import json
-import time
+from __future__ import annotations
+
 import argparse
+import json
+import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
-from datetime import datetime
+from typing import Any
 
-import pandas as pd
-
+import config
+import grid_engine
+import grid_health
+import grid_manager
+import grid_state as gs
+import hybrid_exec as hx
+import indikator
 from hybrid_config import HYBRID, validate_all
-from hybrid_engine import (
-    classify_regimes, TransitionManager, Module,
-    KillSwitch,
-)
-from trend_module import (
-    detect_trend_entry, check_trend_exit, update_trailing_stop,
-)
+from hybrid_engine import KillSwitch, Module, TransitionManager, classify_regimes
+from trend_module import check_trend_exit, detect_trend_entry, update_trailing_stop
+
+STATE_FILE = Path("hybrid_state.json")
+GRID_PATH = gs.DEFAULT_PATH
 
 
-STATE_FILE = Path('hybrid_state.json')
-
-
-# ═══════════════════════════════════════════════════════════
-# ADAPTERS — import defensif dari modul kamu
-# ═══════════════════════════════════════════════════════════
-def _load_bitget_client():
-    """
-    Coba beberapa kemungkinan interface dari repo kamu.
-    Sesuaikan jika nama berbeda.
-    """
+# ------------------------------------------------------------------ state
+def load_state(path: Path = STATE_FILE) -> dict[str, Any]:
     try:
-        from config import get_client
-        return get_client()
-    except (ImportError, AttributeError):
-        pass
-    try:
-        from bitget_orders import get_client
-        return get_client()
-    except (ImportError, AttributeError):
-        pass
-    try:
-        import bitget_orders
-        # Asumsi ada instance client global
-        if hasattr(bitget_orders, 'client'):
-            return bitget_orders.client
-        raise AttributeError('bitget_orders.client tidak ada')
-    except (ImportError, AttributeError) as e:
-        print(f"[runner] ❌ Gagal load Bitget client: {e}")
-        print("[runner] Cek: apakah config.py atau bitget_orders.py "
-              "menyediakan fungsi get_client() / instance client?")
-        sys.exit(1)
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except Exception as exc:
+        print(f"[state] WARN: gagal load ({exc}); mulai baru")
+        return {}
 
 
-def _load_candles(client, symbol, granularity, limit):
-    """Fetch candles. Sesuaikan jika fungsi berbeda di repo kamu."""
-    try:
-        from bitget_orders import get_candles
-        raw = get_candles(client, symbol, granularity, limit)
-    except (ImportError, AttributeError):
-        # Fallback: panggil langsung via client
-        try:
-            raw = client.get_candles(symbol, granularity=granularity, limit=limit)
-        except AttributeError:
-            print("[runner] ❌ Fungsi get_candles tidak ditemukan")
-            sys.exit(1)
-
-    # Konversi ke DataFrame standar
-    if isinstance(raw, pd.DataFrame):
-        return raw
-    df = pd.DataFrame(raw, columns=['ts', 'open', 'high', 'low', 'close', 'vol', 'quote'])
-    df['ts'] = pd.to_datetime(df['ts'].astype(float), unit='ms')
-    for c in ['open', 'high', 'low', 'close']:
-        df[c] = df[c].astype(float)
-    return df
+def save_state(state: dict[str, Any], path: Path = STATE_FILE) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, indent=2, default=str), encoding="utf-8")
+    tmp.replace(path)  # atomik: crash di tengah tulis tidak merusak state
 
 
-def _place_order(client, symbol, side, pos_side, order_type, qty,
-                 price=None, dry_run=True):
-    """
-    Wrapper order. Sesuaikan jika signature bitget_orders berbeda.
-    side: 'buy' | 'sell'; pos_side: 'long' | 'short'
-    """
-    if dry_run:
-        print(f"  [DRY] would place: {symbol} {side} {pos_side} "
-              f"{order_type} qty={qty:.6f} px={price}")
-        return {'dry_run': True}
-
-    try:
-        from bitget_orders import place_order
-        return place_order(client, symbol=symbol, side=side,
-                           pos_side=pos_side, order_type=order_type,
-                           qty=qty, price=price)
-    except (ImportError, AttributeError):
-        # Fallback via client
-        try:
-            return client.place_order(symbol, side, pos_side,
-                                       order_type, qty, price=price)
-        except Exception as e:
-            print(f"  ❌ Order gagal: {e}")
-            return None
+def _today() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def _get_equity(client):
-    """Ambil equity USDT. Sesuaikan jika fungsi berbeda."""
-    try:
-        from config import get_equity_usdt
-        return get_equity_usdt(client)
-    except (ImportError, AttributeError):
-        pass
-    try:
-        accounts = client._request('GET', '/api/v3/account/accounts',
-                                    {'category': 'USDT-FUTURES'})
-        for acc in accounts:
-            if acc.get('marginCoin') == 'USDT':
-                return float(acc.get('available', 0)) + float(acc.get('frozen', 0))
-    except Exception as e:
-        print(f"[runner] WARN: gagal get equity: {e}")
-    return HYBRID.get('initial_capital', 1000)  # fallback
+# ------------------------------------------------------------------ GRID
+def open_grid(ex: Any, symbol: str, c: list[dict], cfg: dict, dry: bool) -> None:
+    """Regime RANGE -> grid NEUTRAL. Range dari swing indikator bila ada; kalau tidak, dari parameter hybrid."""
+    last = float(c[-1]["c"])
+    atr = float(indikator.atr(c, int(config.ATR_PERIOD)) or 0.0)
+    prop = grid_engine.proposal_sesi_dari_candle(c, grid_count=cfg["grid_levels"] * 2)
+    if prop.get("ok") and prop.get("price_high", 0) > prop.get("price_low", 0):
+        lo, hi, why = prop["price_low"], prop["price_high"], "range swing indikator"
+    else:
+        half = cfg["grid_levels"] * cfg["grid_spacing"] * last
+        lo, hi, why = last - half, last + half, "range hybrid (levels x spacing)"
+    proposal = {
+        "ok": True, "mode": "neutral", "price_low": lo, "price_high": hi, "last_price": last, "atr": atr,
+        "grid_count": cfg["grid_levels"] * 2, "label": "hybrid_range", "alasan": why,
+    }
+    if dry:
+        print(f"  [DRY] buka grid neutral {lo:.2f}-{hi:.2f} ({why})")
+        return
+    st = grid_manager.open_session(ex, symbol, proposal, GRID_PATH)
+    print(f"  grid dibuka: {gs.ringkasan(st)}")
 
 
-# ═══════════════════════════════════════════════════════════
-# STATE PERSISTENCE
-# ═══════════════════════════════════════════════════════════
-def load_state():
-    if STATE_FILE.exists():
-        try:
-            return json.loads(STATE_FILE.read_text())
-        except Exception as e:
-            print(f"[state] WARN: gagal load state ({e}), start fresh")
-    return {}
+def stop_grid(ex: Any, reason: str, dry: bool) -> None:
+    st = gs.muat(GRID_PATH)
+    if st.get("status") in grid_manager.IDLE_STATES or not st.get("symbol"):
+        return
+    if dry:
+        print(f"  [DRY] stop grid: {reason}")
+        return
+    st = grid_engine.stop_session(ex, st, reason, flatten=True)
+    gs.simpan(st, GRID_PATH)
 
 
-def save_state(state):
-    STATE_FILE.write_text(json.dumps(state, indent=2, default=str))
-
-
-# ═══════════════════════════════════════════════════════════
-# MAIN LOOP — satu iterasi
-# ═══════════════════════════════════════════════════════════
-def run_once(client, symbol, state, cfg=HYBRID):
-    """Satu siklus: fetch → regime → transition → action."""
-    print(f"\n[{datetime.now():%H:%M:%S}] {symbol}")
-
-    # 1. Fetch candles
-    df = _load_candles(client, symbol, cfg['candle_granularity'], cfg['candle_limit'])
-    if df is None or len(df) < cfg['warmup_bars']:
-        print(f"  ⚠ Data kurang: {len(df) if df is not None else 0} bars")
-        return state
-
-    # 2. Regime
-    df = classify_regimes(df, cfg)
-    latest = df.iloc[-1]
-    regime = latest['regime']
-    bar_idx = len(df) - 1
-    print(f"  Regime: {regime} | close={latest['close']:.2f} "
-          f"| ADX={latest['adx']:.1f} | ATR%={latest['atr_pct']:.2f}")
-
-    # 3. Transition
-    tm = TransitionManager(cfg)
-    tm.restore(state.get('transition'))
-
-    killswitch = KillSwitch(
-        state.get('killswitch', {}).get('peak_equity',
-                                         cfg.get('initial_capital', 1000)),
-        cfg)
-    killswitch.restore(state.get('killswitch'))
-
-    equity = _get_equity(client)
-    if killswitch.update(equity):
-        # Force close semua jika belum
-        print("  🚨 HALTED — tidak ada order baru")
-        state['transition'] = tm.snapshot()
-        state['killswitch'] = killswitch.snapshot()
-        return state
-
-    action, module = tm.update(bar_idx, regime)
-    print(f"  Transition: {action} → {module.value if module else 'none'}")
-
-    # 4. Execusi berdasarkan action
-    if action == 'DEACTIVATE':
-        print(f"  ⛔ DEACTIVATE {module.value} — flatten semua posisi modul ini")
-        # TODO: panggil cancel semua order grid + close posisi trend
-        # Sesuaikan dengan fungsi kamu:
-        try:
-            from grid_state import cancel_all_orders
-            cancel_all_orders(client, symbol)
-        except (ImportError, AttributeError):
-            print("  ⚠ cancel_all_orders tidak ditemukan — manual cleanup needed")
-
-    elif action == 'ACTIVATE':
-        if module == Module.TREND:
-            from trend_module import detect_trend_entry
-            sig = detect_trend_entry(df, regime, equity, cfg,
-                                      max_leverage=cfg.get('leverage', 5))
-            if sig.action in ('long', 'short'):
-                side = 'buy' if sig.action == 'long' else 'sell'
-                pos_side = sig.action
-                print(f"  ✅ ACTIVATE TREND: {sig.action} qty={sig.qty:.6f} "
-                      f"stop={sig.stop:.2f} reason={sig.reason}")
-                _place_order(client, symbol, side, pos_side, 'market',
-                             sig.qty, dry_run=cfg['dry_run'])
-                state['trend'] = {
-                    'side': sig.action, 'entry': latest['close'],
-                    'qty': sig.qty, 'stop': sig.stop, 'opened_at': time.time(),
-                }
-        elif module == Module.GRID:
-            print(f"  ✅ ACTIVATE GRID")
-            try:
-                from grid_engine import buat_proposal
-                proposal = buat_proposal(df, cfg)
-                print(f"     proposal: {len(proposal.get('levels', []))} levels")
-                # TODO: place limit orders dari proposal
-                # _place_grid_orders(client, symbol, proposal)
-            except (ImportError, AttributeError) as e:
-                print(f"  ⚠ grid_engine.buat_proposal: {e}")
-
-    # 5. Cek exit trend (trailing stop / regime flip)
-    trend = state.get('trend')
-    if trend and tm.active == Module.TREND:
-        should_exit, reason, exit_px = check_trend_exit(
-            trend['side'], trend['entry'], trend['stop'],
-            latest, regime, cfg)
-        if should_exit:
-            print(f"  🔴 TREND EXIT: {reason} @ {exit_px or 'market'}")
-            side = 'sell' if trend['side'] == 'long' else 'buy'
-            _place_order(client, symbol, side, trend['side'], 'market',
-                         trend['qty'], dry_run=cfg['dry_run'])
-            state.pop('trend', None)
+def run_grid(ex: Any, symbol: str, c: list[dict], cfg: dict, n: int, dry: bool) -> None:
+    """Modul GRID aktif: Loop B + Loop C tiap poll; buka ulang sesi bila sudah berhenti (cooldown)."""
+    if dry:
+        return
+    st = grid_manager.loop_b_once(ex, GRID_PATH, n)
+    status = st.get("status")
+    if status == gs.ST_ERROR:
+        st = grid_engine.stop_session(ex, st, st.get("last_error") or "error", flatten=True)
+        gs.simpan(st, GRID_PATH)
+        status = st.get("status")
+    if status in grid_manager.IDLE_STATES:
+        cool = grid_manager._age_min(st.get("meta", {}).get("stopped_at"))
+        if cool >= float(config.GRID_COOLDOWN_MIN):
+            open_grid(ex, symbol, c, cfg, dry)
         else:
-            new_stop = update_trailing_stop(trend['side'], trend['stop'],
-                                             latest, cfg)
-            if new_stop != trend['stop']:
-                trend['stop'] = new_stop
-                print(f"  📈 trailing stop → {new_stop:.2f}")
+            print(f"  grid berhenti; cooldown {cool:.0f}/{config.GRID_COOLDOWN_MIN:g} menit")
+    elif status == gs.ST_RUNNING:
+        print("  " + gs.ringkasan(st))
 
-    # 6. Simpan state
-    state['transition'] = tm.snapshot()
-    state['killswitch'] = killswitch.snapshot()
-    state['last_run'] = datetime.now().isoformat()
-    state['equity'] = equity
+
+# ------------------------------------------------------------------ TREND
+def open_trend(ex: Any, symbol: str, df: Any, regime: str, equity: float, state: dict, cfg: dict, dry: bool) -> None:
+    sig = detect_trend_entry(df, regime, equity, cfg, max_leverage=cfg.get("leverage", 5), require_cross=False)
+    if sig.action not in ("long", "short"):
+        print(f"  trend: tidak ada entri ({sig.reason or 'EMA belum searah regime'})")
+        return
+    last = df.iloc[-1]
+    price, atr = float(last["close"]), float(last["atr"])
+    qty, why = (sig.qty, "") if dry else hx.size_trend_qty(ex, symbol, sig.qty, price, equity)
+    if qty <= 0:
+        print(f"  trend ditolak: {why}")
+        return
+    if not dry:
+        ok, note = hx.trend_cost_ok(ex, symbol, sig.action, price, atr, qty)
+        if not ok:
+            print(f"  trend ditolak (biaya): {note}")
+            return
+    side = "buy" if sig.action == "long" else "sell"
+    print(f"  TREND {sig.action} qty={qty:.6f} stop={sig.stop:.2f} ({sig.reason})")
+    if dry:
+        print("  [DRY] tidak kirim order")
+    else:
+        try:
+            hx.place_market(ex, symbol, side, sig.action, qty, reduce_only=False)
+        except Exception as exc:
+            gs.log_event("trend_order_gagal", err=f"{type(exc).__name__}: {exc}")
+            return
+    state["trend"] = {"side": sig.action, "entry": price, "qty": qty, "stop": sig.stop, "opened_at": time.time()}
+
+
+def close_trend(ex: Any, symbol: str, state: dict, reason: str, dry: bool) -> None:
+    t = state.get("trend")
+    if not t:
+        return
+    print(f"  TREND EXIT: {reason}")
+    if not dry:
+        try:
+            hx.place_market(ex, symbol, "sell" if t["side"] == "long" else "buy", t["side"], t["qty"], reduce_only=True)
+        except Exception as exc:
+            gs.log_event("trend_close_gagal", err=f"{type(exc).__name__}: {exc}")
+            return  # state trend dipertahankan -> dicoba lagi poll berikutnya
+    state.pop("trend", None)
+
+
+def manage_trend(ex: Any, symbol: str, df: Any, regime: str, price: float, state: dict, cfg: dict, dry: bool) -> None:
+    t = state.get("trend")
+    if not t:
+        return
+    row = df.iloc[-1].copy()
+    row["low"], row["high"] = min(row["low"], price), max(row["high"], price)  # cek stop juga di antara bar
+    out, reason, _ = check_trend_exit(t["side"], t["entry"], t["stop"], row, regime, cfg)
+    if out:
+        close_trend(ex, symbol, state, reason, dry)
+        return
+    new = update_trailing_stop(t["side"], t["stop"], row, cfg)
+    if new != t["stop"]:
+        t["stop"] = new
+        print(f"  trailing stop -> {new:.2f}")
+
+
+# ------------------------------------------------------------------ satu siklus
+def shutdown_all(ex: Any, symbol: str, state: dict, reason: str, dry: bool) -> None:
+    stop_grid(ex, reason, dry)
+    close_trend(ex, symbol, state, reason, dry)
+
+
+def run_once(ex: Any, pub: Any, symbol: str, state: dict, cfg: dict = HYBRID) -> dict:
+    dry = bool(cfg["dry_run"])
+    print(f"\n[{datetime.now():%H:%M:%S}] {symbol}")
+    c = hx.closed_candles(pub, symbol, cfg["candle_granularity"], cfg["candle_limit"])
+    if len(c) < cfg["warmup_bars"]:
+        print(f"  data kurang: {len(c)}/{cfg['warmup_bars']} bar")
+        return state
+    df = classify_regimes(hx.to_df(c), cfg)
+    latest = df.iloc[-1]
+    regime = str(latest["regime"])
+    price = float(c[-1]["c"])
+    print(f"  Regime {regime} | close={price:.2f} ADX={latest['adx']:.1f} ATR%={latest['atr_pct']:.2f}")
+
+    # bar baru? transisi HANYA diperbarui per candle tertutup (konfirmasi/cooldown dihitung dalam BAR, bukan poll)
+    bar_ts = int(c[-1]["t"])
+    new_bar = bar_ts != state.get("last_bar_ts")
+    if new_bar:
+        state["bar_counter"] = int(state.get("bar_counter", 0)) + 1
+        state["last_bar_ts"] = bar_ts
+
+    tm = TransitionManager(cfg)
+    if state.get("transition"):
+        tm.restore(state["transition"])
+    else:  # start dingin: hitung berapa bar terakhir regime-nya sudah sama (konfirmasi tidak mulai dari nol)
+        run = 0
+        for r in reversed(df["regime"].tolist()):
+            if r != regime:
+                break
+            run += 1
+        tm.pending_regime, tm.pending_count = regime, max(0, run - 1)
+
+    equity = hx.equity_usdt(None if dry else ex, cfg.get("initial_capital"))
+    ks = KillSwitch(state.get("killswitch", {}).get("peak_equity", equity), cfg)
+    ks.restore(state.get("killswitch"))
+    ks.update(equity)
+
+    day = state.get("day") or {}
+    if day.get("date") != _today():
+        day = state["day"] = {"date": _today(), "start_equity": equity, "halted": False}
+    dd_day = (equity - day["start_equity"]) / day["start_equity"] if day["start_equity"] > 0 else 0.0
+    if dd_day <= -float(cfg["daily_dd_limit"]) and not day["halted"]:
+        day["halted"] = True
+        gs.log_event("daily_dd_halt", dd=f"{dd_day:.2%}")
+        shutdown_all(ex, symbol, state, f"daily drawdown {dd_day:.2%}", dry)
+
+    if ks.is_halted() or day["halted"]:
+        why = ks.state.reason or "batas rugi harian"
+        print(f"  HALTED ({why}) - tidak ada order baru")
+        if ks.is_halted() and not state.get("halt_cleaned"):
+            shutdown_all(ex, symbol, state, f"kill switch: {why}", dry)
+            state["halt_cleaned"] = True
+        state.update(transition=tm.snapshot(), killswitch=ks.snapshot(), equity=equity)
+        save_state(state)
+        return state
+
+    action, module = tm.update(int(state.get("bar_counter", 0)), regime) if new_bar else ("HOLD", None)
+    print(f"  Transisi: {action} {module.value if module else '-'} | aktif={tm.active.value}"
+          f" | konfirmasi {tm.pending_count}/{cfg['confirmation_bars']}")
+
+    if action == "DEACTIVATE":
+        if module == Module.GRID:
+            stop_grid(ex, "hybrid: regime berubah", dry)
+        elif module == Module.TREND:
+            close_trend(ex, symbol, state, "regime berubah", dry)
+    elif action == "ACTIVATE":
+        if module == Module.GRID:
+            open_grid(ex, symbol, c, cfg, dry)
+        elif module == Module.TREND:
+            open_trend(ex, symbol, df, regime, equity, state, cfg, dry)
+
+    if tm.active == Module.GRID and action != "ACTIVATE":
+        run_grid(ex, symbol, c, cfg, int(time.time()) // max(1, cfg["poll_interval_sec"]), dry)
+    elif tm.active == Module.TREND:
+        manage_trend(ex, symbol, df, regime, price, state, cfg, dry)
+
+    state.update(transition=tm.snapshot(), killswitch=ks.snapshot(), equity=equity,
+                 last_run=datetime.now().isoformat(), regime=regime)
     save_state(state)
     return state
 
 
-# ═══════════════════════════════════════════════════════════
-# CLI
-# ═══════════════════════════════════════════════════════════
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--symbol', default='BTCUSDT')
-    parser.add_argument('--once', action='store_true', help='Satu iterasi lalu keluar')
-    parser.add_argument('--loop', action='store_true', help='Loop terus')
-    parser.add_argument('--demo', action='store_true',
-                        help='Kirim order ke demo (paptrading:1)')
-    parser.add_argument('--dry-run', action='store_true',
-                        help='Tidak kirim order (default jika tanpa --demo)')
-    parser.add_argument('--interval', type=int, default=None,
-                        help='Interval detik (override poll_interval_sec)')
-    args = parser.parse_args()
-
-    if not args.once and not args.loop:
-        parser.error('Pilih --once atau --loop')
-
-    # Override config dari CLI
-    if args.demo:
-        HYBRID['dry_run'] = False
-        HYBRID['demo'] = True
-    if args.dry_run:
-        HYBRID['dry_run'] = True
-    if args.interval:
-        HYBRID['poll_interval_sec'] = args.interval
-
-    print("=" * 60)
-    print(" HYBRID GRID + TREND RUNNER")
-    print("=" * 60)
-    print(f"  Symbol   : {args.symbol}")
-    print(f"  Dry run  : {HYBRID['dry_run']}")
-    print(f"  Demo     : {HYBRID['demo']}")
-    print(f"  Interval : {HYBRID['poll_interval_sec']}s")
-    print(f"  Max DD   : {HYBRID['max_total_dd']:.1%}")
-    print("=" * 60)
+# ------------------------------------------------------------------ CLI
+def main() -> None:
+    p = argparse.ArgumentParser(description="Hybrid grid + trend runner")
+    p.add_argument("--symbol", default="BTC")
+    p.add_argument("--once", action="store_true")
+    p.add_argument("--loop", action="store_true")
+    p.add_argument("--demo", action="store_true", help="kirim order ke Demo Bitget (butuh konfigurasi Demo lengkap)")
+    p.add_argument("--dry-run", action="store_true", help="hitung & log saja (default tanpa --demo)")
+    p.add_argument("--interval", type=int, default=None)
+    a = p.parse_args()
+    if not (a.once or a.loop):
+        p.error("pilih --once atau --loop")
+    if a.demo and a.dry_run:
+        p.error("--demo dan --dry-run tidak bisa bersamaan")
+    if a.demo:
+        HYBRID["dry_run"], HYBRID["demo"] = False, True
+    if a.dry_run:
+        HYBRID["dry_run"] = True
+    if a.interval:
+        HYBRID["poll_interval_sec"] = max(10, a.interval)
 
     if not validate_all():
-        print("\n❌ Validasi gagal — fix config dulu")
-        sys.exit(1)
+        sys.exit("Validasi gagal - perbaiki konfigurasi dulu")
 
-    client = _load_bitget_client()
+    symbol = hx.norm_symbol(a.symbol)
+    pub = hx.public_exchange()
+    ex = None if HYBRID["dry_run"] else hx.trade_exchange()
+    if ex is not None:
+        symbol = hx.check_symbol(ex, symbol)
+    print(f"Hybrid {symbol} | dry_run={HYBRID['dry_run']} | tf={HYBRID['candle_granularity']} | poll={HYBRID['poll_interval_sec']}s")
+
     state = load_state()
-
-    if args.once:
-        run_once(client, args.symbol, state)
-        print("\n✅ Selesai (--once)")
-    else:
-        print(f"\n🔁 Loop mode, interval {HYBRID['poll_interval_sec']}s. Ctrl+C stop.")
-        try:
-            while True:
-                try:
-                    state = run_once(client, args.symbol, state)
-                except Exception as e:
-                    print(f"  ❌ Error iterasi: {e}")
-                time.sleep(HYBRID['poll_interval_sec'])
-        except KeyboardInterrupt:
-            print("\n⏹  Dihentikan. State tersimpan di hybrid_state.json")
+    if a.once:
+        run_once(ex, pub, symbol, state)
+        return
+    try:
+        while True:
+            try:
+                state = run_once(ex, pub, symbol, state)
+            except Exception as exc:  # satu siklus gagal tidak boleh mematikan bot
+                gs.log_event("hybrid_error", err=f"{type(exc).__name__}: {exc}")
+            time.sleep(HYBRID["poll_interval_sec"])
+    except KeyboardInterrupt:
+        print("\nDihentikan. State di hybrid_state.json. Order grid MASIH ada di exchange bila sesi aktif.")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

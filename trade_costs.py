@@ -108,3 +108,32 @@ def estimated_net_bps(
     if any(not math.isfinite(value) or value < 0 for value in costs):
         raise ValueError("Execution costs must be finite and non-negative")
     return gross_bps, gross_bps - sum(costs)
+
+
+# ---------------------------------------------------------------- biaya grid / hybrid (fee-aware)
+def fee_roundtrip_pct(taker_exit: bool = False) -> float:
+    """Biaya satu siklus buka+tutup sebagai PECAHAN (0.0012 = 0.12%), dari DEMO_*_FEE_BPS di config.
+
+    Grid memakai limit post-only di kedua sisi -> maker + maker. taker_exit=True bila penutupan lewat market."""
+    import config
+    maker = float(getattr(config, "DEMO_MAKER_FEE_BPS", 6))
+    taker = float(getattr(config, "DEMO_TAKER_FEE_BPS", 6))
+    return (maker + (taker if taker_exit else maker)) / 10_000
+
+
+def min_grid_spacing_pct(multiple: float = 2.0, taker_exit: bool = False) -> float:
+    """Jarak antar level minimum (pecahan) agar satu siklus grid untung bersih.
+
+    = max(multiple x biaya roundtrip, biaya roundtrip + DEMO_MIN_NET_BPS)."""
+    import config
+    fee = fee_roundtrip_pct(taker_exit)
+    return max(multiple * fee, fee + float(getattr(config, "DEMO_MIN_NET_BPS", 15)) / 10_000)
+
+
+def grid_cycle_net_bps(spacing_pct: float, taker_exit: bool = False) -> float:
+    """Laba bersih satu siklus grid (bps) untuk jarak level `spacing_pct` (pecahan), lewat estimated_net_bps."""
+    import config
+    maker = float(getattr(config, "DEMO_MAKER_FEE_BPS", 6))
+    taker = float(getattr(config, "DEMO_TAKER_FEE_BPS", 6))
+    _, net = estimated_net_bps("LONG", 1.0, 1.0 + spacing_pct, maker, taker if taker_exit else maker, 0.0, 0.0)
+    return net

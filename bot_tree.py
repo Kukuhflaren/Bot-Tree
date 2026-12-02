@@ -49,7 +49,7 @@ CFG = {
 
      _MODAL_DEMO_USDT = 40.0
      _MODAL_LIVE_USDT = 40.0
-     _MODAL_USDT = _MODAL_LIVE_USDT 
+     modal_usdt = _MODAL_LIVE_USDT 
           if _MODE == "live" else _MODAL_DEMO_USDT
 
      _GRID_INV = ""
@@ -609,7 +609,6 @@ def _vwap(levels: list, notional: float, contract_size: float) -> float:
         raise ValueError("Order book does not have enough depth for the requested notional")
     return quote_total / contracts_total
 
-
 def order_book_metrics(
     book: dict[str, Any],
     notional_usdt: float,
@@ -658,7 +657,6 @@ def order_book_metrics(
         "estimated_round_trip_book_cost_bps": round_trip_cost_bps,
     }
 
-
 def estimated_net_bps(
     direction: str,
     entry: float,
@@ -681,6 +679,8 @@ def estimated_net_bps(
         raise ValueError("Execution costs must be finite and non-negative")
     return gross_bps, gross_bps - sum(costs)
 
+
+# --------------------------------------------------- biaya grid / hybrid (fee-aware)
 def roundtrip_cost_pct(entry_is_maker, exit_is_maker, cfg=CFG):
     """Total cost round-trip dalam persen dari notional."""
     entry_fee = cfg['maker_bps'] if entry_is_maker else cfg['taker_bps']
@@ -706,7 +706,14 @@ def breakeven_price(entry_px, side, cfg=CFG, entry_maker=False):
     return entry_px * (1 - cost)
 
 
-# Validasi konfigurasi grid
+# Validasi konfigurasi
+def validate_fee_awareness():
+    min_ok = fee_roundtrip_pct() * 2
+    ok = HYBRID['grid_spacing_default'] >= min_ok
+    print(f'[fee-check] spacing={HYBRID["grid_spacing_default"]:.2%} '
+          f'min={min_ok:.2%} → {"OK" if ok else "TERLALU RAPAT"}')
+    return ok
+
 def validate_grid_config(cfg=CFG):
     min_sp = min_grid_spacing(cfg)
     actual = cfg['grid_spacing']
@@ -1206,80 +1213,189 @@ def bangun_grid(arah, harga, hl, hh, atr_val, batas_atas=None, batas_bawah=None)
 # ═════════════════════════════════════════════════
 # POSITION SIZING
 # ═════════════════════════════════════════════════
+@dataclass
+class TrendSignal:
+    action: str        # 'long' | 'short' | 'exit' | 'hold'
+    qty: float
+    stop: float
+    reason: str
+
+def detect_trend_entry(df, i, regime, equity, cfg):
+    """Entry saat cross EMA di regime TREND."""
+
+    row, prev = df.iloc[i], df.iloc[i-1]
+    if regime == 'TREND_UP':
+        cross = (row['ema_fast'] > row['ema_slow']
+                 and prev['ema_fast'] <= prev['ema_slow'])
+        if cross:
+            qty = hitung_sizing(equity, row['close'],
+                                cfg['atr_stop_mult'] * row['atr'],
+                                risk_pct=cfg['risk_per_trade_trend'])
+            return TrendSignal('long', qty,
+                               row['close'] - cfg['atr_stop_mult'] * row['atr'],
+                               'ema_cross_up')
+    elif regime == 'TREND_DOWN':
+        cross = (row['ema_fast'] < row['ema_slow']
+                 and prev['ema_fast'] >= prev['ema_slow'])
+        if cross:
+            qty = hitung_sizing(equity, row['close'],
+                                cfg['atr_stop_mult'] * row['atr'],
+                                risk_pct=cfg['risk_per_trade_trend'])
+            return TrendSignal('short', qty,
+                               row['close'] + cfg['atr_stop_mult'] * row['atr'],
+                               'ema_cross_down')
+    return TrendSignal('hold', 0, 0, '')
+
+def update_trailing_stop(signal, pos, price, atr, cfg):
+    """Update stop ATR-trailing setiap bar."""
+
+    if pos == 'long':
+        return max(signal.stop, price - cfg['trail_atr_mult'] * atr)
+    if pos == 'short':
+        return min(signal.stop, price + cfg['trail_atr_mult'] * atr)
+    return signal.stop
+
 def size_trend(equity, price, atr):
     if atr <= 0 or price <= 0:
         return 0.0
-    risk = equity * CFG['risk_per_trade']
-    stop_dist = CFG['atr_stop_mult'] * atr
+    risk = equity * cfg['risk_per_trade']
+    stop_dist = cfg['atr_stop_mult'] * atr
     qty = risk / stop_dist
-    return min(qty, equity * CFG['max_leverage'] / price)
-
+    return min(qty, equity * cfg['max_leverage'] / price)
 
 def size_grid_slot(equity):
-    return equity * CFG['qty_per_grid_pct']
+    return equity * cfg['qty_per_grid_pct']
 
-# ----------------------------------------- Grid Backtest Engine
-def backtest(df, cfg=CFG):
-    """Grid dengan limit order fill simulation.
-    - BUY terisi jika bar_low <= level (dan level belum terisi)
-    - SELL terisi jika bar_high >= level dan ada posisi BUY di level bawahnya
-    - Regime filter: hanya trade saat regime == 'RANGE'
+
+def margin_per_setup(modal_usdt: float | None = None) -> float:
+    """Margin (USDT) yang dialokasikan untuk satu setup = risk_per_setup_pct% dari modal."""
+
+    modal = cfg.modal_usdt if modal_usdt is None else modal_usdt
+    return max(0.0, modal * (cfg.risk_per_setup_pct / 100.0))
+
+
+def notional_per_setup(modal_usdt: float | None = None) -> float:
+    """Notional ≈ margin × leverage (ukuran eksposur di pasar)."""
+
+    return margin_per_setup(modal_usdt) * cfg.leverage
+
+
+def hard_cap_notional(modal_usdt: float | None = None) -> float:
+    """Batas atas notional = demo_notional_cap_pct% dari (modal × leverage)."""
+
+    modal = cfg.modal_usdt if modal_usdt is None else modal_usdt
+    pct = float(getattr(cfg, "demo_notional_cap_pct", 50) or 50)
+    pct = max(1.0, min(100.0, pct))
+    return max(0.0, modal * CFG.leverage * (pct / 100.0))
+
+
+def adjust_notional_for_exchange_min(
+    requested_notional: float,
+    min_notional: float | None,
+    *,
+    modal_usdt: float | None = None,
+    min_mult: float | None = None,
+) -> dict[str, Any]:
+    """Naikkan notional agar memenuhi minimum bursa, tanpa melebihi hard cap.
+
+    adjusted = max(requested, min_notional × min_mult)
+    jika adjusted > hard_cap → ok=False (jangan kirim order).
     """
+    mult = float(min_mult if min_mult is not None else getattr(CFG, "demo_notional_min_mult", 1.2))
+    mult = max(1.0, mult)
+    req = max(0.0, float(requested_notional))
+    cap = hard_cap_notional(modal_usdt)
+    min_n = float(min_notional) if min_notional is not None else 0.0
+    bot_floor = float(getattr(CFG, "demo_min_notional_usdt", 10) or 0)
+    min_n = max(min_n, bot_floor)  # minimum bot (default 10 USDT) atau min bursa, ambil yang lebih besar
+    target = req
+    bumped = False
+    if min_n > 0:
+        need = min_n * mult
+        if target < need:
+            target = need
+            bumped = True
+    ok = target > 0 and target <= cap + 1e-9
+    return {
+        "ok": ok,
+        "requested": round(req, 6),
+        "min_notional": round(min_n, 6),
+        "min_mult": mult,
+        "adjusted": round(target, 6),
+        "bumped": bumped,
+        "hard_cap": round(cap, 6),
+        "reason": (
+            "ok"
+            if ok
+            else (
+                f"notional {target:.4f} USDT melebihi hard cap {cap:.4f} USDT "
+                f"(demo_notional_cap_pct / naikkan modal atau risk)"
+                if target > cap
+                else "notional tidak valid"
+            )
+        ),
+    }
 
-    fee_maker = cfg['maker_bps'] / 10_000
-    fee_taker = cfg['taker_bps'] / 10_000
-    slip      = cfg['slippage_bps'] / 10_000
 
-    cash = cfg['initial_capital']
-    peak = cash
-    halted = False
+def ringkasan_size(modal_usdt: float | None = None) -> dict[str, float]:
+    modal = cfg.modal_usdt if modal_usdt is None else modal_usdt
+    margin = margin_per_setup(modal)
+    notional = margin * cfg.leverage
+    return {
+        "modal_usdt": modal,
+        "risk_pct": cfg.risk_per_setup_pct,
+        "margin_usdt": round(margin, 4),
+        "leverage": cfg.leverage,
+        "notional_usdt": round(notional, 4),
+        "hard_cap_notional": round(hard_cap_notional(modal), 4),
+    }
 
-    trend_pos = trend_entry = trend_stop = 0.0
-    grid_pos = {}   # level -> qty
-    grid_buys, grid_sells = [], []
+def boleh_order_baru(state: dict[str, Any] | None = None) -> tuple[bool, str]:
+    """Cek pengaman sebelum membuka posisi baru.
 
-    pnl_trend = pnl_grid = pnl_transition = 0.0
-    trades = []
-    curve = []
-    cur_module, pending_reg, pending_cnt, last_switch = None, None, 0, -999
+    state opsional, bentuk minimal:
+      {
+        "open_tokens": ["BTC", ...],          # token yang masih terbuka
+        "daily_pnl_usdt": -0.5,               # PnL hari ini (negatif = rugi)
+        "consecutive_losses": 2,
+      }
+    """
+    state = state or {}
 
-    def unreal(px):
-        u = 0.0
-        if trend_pos > 0: u += (px - trend_entry) * trend_pos
-        elif trend_pos < 0: u += (trend_entry - px) * abs(trend_pos)
-        for lvl, q in grid_pos.items(): u += (px - lvl) * q
-        return u
+    if cfg.kill_switch:
+        return False, "kill_switch aktif"
 
-    for i in range(cfg['range_lookback'], len(df)):
-        row = df.iloc[i]; px = row['close']; atr = row['atr']
-        regime = row['regime']
-        if pd.isna(atr) or atr <= 0:
-            curve.append({'ts': row['ts'], 'eq': cash, 'module': 'WARMUP'})
-            continue
+    if cfg.dry_run is False and cfg._MODE == "live":
+        # Pengingat: live + dry_run off tetap harus lolos cek di bawah
+        pass
 
-        eq_now = cash + unreal(px)
-        peak = max(peak, eq_now)
-        dd = (eq_now - peak) / peak
+    open_tokens = state.get("open_tokens") or []
+    if len(open_tokens) >= cfg.max_open_tokens:
+        return False, f"Sudah {len(open_tokens)} token terbuka (maks {cfg.max_open_tokens})"
 
-        if not halted and dd < -cfg['max_total_dd']:
-            halted = True
-            # force close all
-            if trend_pos != 0:
-                pnl = ((px - trend_entry) * trend_pos if trend_pos > 0
-                       else (trend_entry - px) * abs(trend_pos))
-                f = abs(trend_pos) * px * fee_taker
-                cash += pnl - f; pnl_transition += pnl - f
-                trend_pos = 0
-            for lvl, q in list(grid_pos.items()):
-                pnl = (px - lvl) * q
-                f = q * px * fee_taker
-                cash += pnl - f; pnl_transition += pnl - f
-                del grid_pos[lvl]
-            grid_buys, grid_sells = [], []
+    daily = float(state.get("daily_pnl_usdt") or 0.0)
+    if daily <= -abs(cfg.max_daily_loss_usdt):
+        return False, f"Rugi harian {daily:.2f} USDT menyentuh batas -{cfg.max_daily_loss_usdt}"
 
-        if halted:
-            curve.append({'ts': row['ts'], 'eq': cash, 'module': 'HALTED'})
-            continue
+    consec = int(state.get("consecutive_losses") or 0)
+    if consec >= cfg.max_consecutive_losses:
+        return False, f"Rugi beruntun {consec} (maks {cfg.max_consecutive_losses})"
+
+    return True, "ok"
+
+
+def validasi_geometri_risk(risk_atr: float | None, rr: float | None) -> tuple[bool, str]:
+    """Cek risk_atr dan RR satu titik grid."""
+
+    if rr is None or rr < config.RR_MIN:
+        return False, f"RR {rr} < min {cfg.rr_min}"
+    if risk_atr is None:
+        return False, "risk_atr tidak tersedia"
+    if risk_atr < cfg.risk_atr_min:
+        return False, f"risk_atr {risk_atr:.2f} < min {cfg.risk_atr_min}"
+    if risk_atr > config.RISK_ATR_MAX:
+        return False, f"risk_atr {risk_atr:.2f} > max {cfg.risk_atr_max}"
+    return True, "ok"
 
 # ═══════════════════════════════════════════════════════════
 # TRANSITION MANAGER (jantung hybrid ini)
@@ -1345,6 +1461,70 @@ class TransitionManager:
 # ═══════════════════════════════════════════════════════════
 # UNIFIED BACKTEST ENGINE
 # ═══════════════════════════════════════════════════════════
+
+
+def backtest(df, cfg=CFG):
+    """Grid dengan limit order fill simulation.
+    - BUY terisi jika bar_low <= level (dan level belum terisi)
+    - SELL terisi jika bar_high >= level dan ada posisi BUY di level bawahnya
+    - Regime filter: hanya trade saat regime == 'RANGE'
+    """
+
+    fee_maker = cfg['maker_bps'] / 10_000
+    fee_taker = cfg['taker_bps'] / 10_000
+    slip      = cfg['slippage_bps'] / 10_000
+
+    cash = cfg['initial_capital']
+    peak = cash
+    halted = False
+
+    trend_pos = trend_entry = trend_stop = 0.0
+    grid_pos = {}   # level -> qty
+    grid_buys, grid_sells = [], []
+
+    pnl_trend = pnl_grid = pnl_transition = 0.0
+    trades = []
+    curve = []
+    cur_module, pending_reg, pending_cnt, last_switch = None, None, 0, -999
+
+    def unreal(px):
+        u = 0.0
+        if trend_pos > 0: u += (px - trend_entry) * trend_pos
+        elif trend_pos < 0: u += (trend_entry - px) * abs(trend_pos)
+        for lvl, q in grid_pos.items(): u += (px - lvl) * q
+        return u
+
+    for i in range(cfg['range_lookback'], len(df)):
+        row = df.iloc[i]; px = row['close']; atr = row['atr']
+        regime = row['regime']
+        if pd.isna(atr) or atr <= 0:
+            curve.append({'ts': row['ts'], 'eq': cash, 'module': 'WARMUP'})
+            continue
+
+        eq_now = cash + unreal(px)
+        peak = max(peak, eq_now)
+        dd = (eq_now - peak) / peak
+
+        if not halted and dd < -cfg['max_total_dd']:
+            halted = True
+            # force close all
+            if trend_pos != 0:
+                pnl = ((px - trend_entry) * trend_pos if trend_pos > 0
+                       else (trend_entry - px) * abs(trend_pos))
+                f = abs(trend_pos) * px * fee_taker
+                cash += pnl - f; pnl_transition += pnl - f
+                trend_pos = 0
+            for lvl, q in list(grid_pos.items()):
+                pnl = (px - lvl) * q
+                f = q * px * fee_taker
+                cash += pnl - f; pnl_transition += pnl - f
+                del grid_pos[lvl]
+            grid_buys, grid_sells = [], []
+
+        if halted:
+            curve.append({'ts': row['ts'], 'eq': cash, 'module': 'HALTED'})
+            continue
+
 def backtest_hybrid(df, enable_trend=True, enable_grid=True):
     tm = TransitionManager()
 

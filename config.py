@@ -236,3 +236,14 @@ except ValueError:
 GRID_INVESTMENT_USDT = float(_grid_inv) if _grid_inv else _modal_demo
 GRID_LOOP_INTERVAL_SEC = _i("GRID_LOOP_INTERVAL_SEC", 30)
 
+
+# --- Grid: Loop A (sesi) / Loop B (engine) / Loop C (kesehatan) ---
+GRID_POS_MODE = _s("GRID_POS_MODE", "hedge").lower()          # hedge | oneway (sesuai mode posisi akun Bitget)
+GRID_BREAK_ATR = _f("GRID_BREAK_ATR", 0.5)                    # buffer range-break = N x ATR (0 = pakai GRID_RANGE_BREAK_PCT)
+GRID_FLATTEN_ON_BREAK = _onoff("GRID_FLATTEN_ON_BREAK", "on") # tutup posisi saat range break / stop
+GRID_MAX_CONSEC_ERRORS = _i("GRID_MAX_CONSEC_ERRORS", 5)      # error beruntun di Loop B sebelum sesi ERROR
+GRID_HEALTH_EVERY = _i("GRID_HEALTH_EVERY", 2)                # Loop C dijalankan tiap N step Loop B
+GRID_SESSION_INTERVAL_SEC = _i("GRID_SESSION_INTERVAL_SEC", 900)   # Loop A: 15 menit
+GRID_COOLDOWN_MIN = _f("GRID_COOLDOWN_MIN", 30)               # jeda setelah sesi berhenti sebelum init ulang
+GRID_MIN_SESSION_MIN = _f("GRID_MIN_SESSION_MIN", 30)         # sesi tidak di-restart karena tren sebelum umur ini
+GRID_ATR_CHANGE_PCT = _f("GRID_ATR_CHANGE_PCT", 50)           # ATR berubah > N% dari saat init = range dianggap berubah parah

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 DEFAULT_PATH = "grid_session.json"
+LOG_PATH = "grid_log.jsonl"
 
 # status sesi
 ST_IDLE = "idle"
@@ -106,3 +107,15 @@ def ringkasan(state: dict[str, Any]) -> str:
         f"inv={state.get('inventory_base')} pnl={state.get('realized_pnl_usdt')} "
         f"cycles={state.get('cycle_count')}"
     )
+
+
+def log_event(event: str, **data: Any) -> None:
+    """Catat satu kejadian ke grid_log.jsonl + cetak ringkas. Tidak boleh pernah melempar error."""
+    row = {"ts": _now(), "event": event, **data}
+    try:
+        with open(LOG_PATH, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+    except OSError:
+        pass
+    ringkas = " ".join(f"{k}={v}" for k, v in data.items())
+    print(f"[{row['ts'][11:19]}] {event} {ringkas}"[:300])

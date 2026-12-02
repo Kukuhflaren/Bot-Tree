@@ -7,14 +7,20 @@ Semua pair USDT-FUTURES di Bitget.
 import base64, hashlib, hmac, json, time, os, re, sys
 
 from decimal import Decimal, ROUND_CEILING
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
+from datetime import datetime
 
 import requests
+
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+
 import optuna
+import argparse
 import ccxt
 import math
 import warnings
@@ -64,6 +70,7 @@ CFG = {
     "mode": _MODE,
     "candle_timeframe": "5m",
     "candle_limit": 300,
+    "candle_granularity" : "15m",
 
     # Bitget credentials demo (set via env)
     "api_key": os.getenv("BITGET_DEMO_KEY", ""),
@@ -125,45 +132,15 @@ CFG = {
     "risk_per_setup_pct": 2.5,
 
     # ---------------------- Strategi Trend Grid Sederhana
-    "ema_fast": 9,
-    "ema_slow": 21,
-
     "atr_period": 14,
     "adx_period": 14,
     "struct_pivot_w": 4,
-
-    "adx_trend": 25,
-    "adx_range": 20,
-
-    "atr_stop_mult": 2.5,
-    "trail_atr_mult": 3.0,
-		"risk_per_trade_trend" : 0.008,
-
-    "atr_pctile_high": 0.85,
-		"atr_pctile_restore" : 0.70,
 
     "adx_trend_min": 20.0,
     "adx_sideways_max": 20.0,
 
     "range_min_atr": 2.0,
     "extreme_body_atr": 2.5,
-
-    "sideways_enabled": True,
-    "sideways_lookback": 60,
-    "sideways_range_min_atr": 3.0,
-    "sideways_min_swings": 2,
-    "sideways_tp": "mid",
-
-    "grid_spacing_atr": 0.5,
-    "grid_max_levels": 8,
-    "grid_spacing_min": 0.008,        # 0.8%
-    "grid_spacing_default": 0.012,
-    "qty_per_grid_pct": 0.04,
-    "grid_levels": 5,
-    "max_inventory_pct": 0.40,
-
-    "confirmation_bars": 3,
-    "cooldown_bars": 6,
 
     "near_atr_mult": 3.0,
     "sl_buffer_atr": 0.4,
@@ -174,12 +151,43 @@ CFG = {
     "rr_min": 1.0,
     "risk_atr_min": 1.0,
     "risk_atr_max": 2.5,
- 
+
+    # ═══ Trend module ═══
+    "ema_fast": 9,
+    "ema_slow": 21,
+    "atr_stop_mult": 2.5,
+    "trail_atr_mult": 3.0,
+		"risk_per_trade_trend" : 0.008,
+
+    # ═══ Regime thresholds (hysteresis) ═══
+    "adx_trend": 25,
+    "adx_range": 20,
+    "atr_pctile_high": 0.85,
+		"atr_pctile_restore" : 0.70,
+
+
+
+    "sideways_enabled": True,
+    "sideways_lookback": 60,
+    "sideways_range_min_atr": 3.0,
+    "sideways_min_swings": 2,
+    "sideways_tp": "mid",
+
+    # ═══ Grid module — WAJIB fee-aware ═══
+    "grid_levels": 5,
+    "grid_spacing_default": 0.012,
+    "qty_per_grid_pct": 0.04,
+    "max_inventory_pct": 0.40,
     'range_lookback': 200,
     'range_buffer_pct': 0.03,
-   
-    'max_total_dd': 0.20,
-    'bars_per_year': 24 * 365,
+
+    "grid_spacing_atr": 0.5,
+    "grid_max_levels": 8,
+    "grid_spacing_min": 0.008,        # 0.8%
+
+    # ═══ Transition — EXIT instan, ENTER konfirmasi ═══
+    "confirmation_bars": 3,
+    "cooldown_bars": 6,
 
     # ------------------------------ Kompatibilitas lama
     "tp_percent": 0.25,
@@ -194,6 +202,12 @@ CFG = {
     "near_mode": "atr",
 
     # ----------------------------------------- Pengaman
+    # ═══ Kill switch ═══
+    "kill_switch": False,
+    'max_total_dd': 0.20,
+    "daily_dd_limit" : 0.05,
+    'bars_per_year': 24 * 365,
+
     "max_daily_loss_usdt": 2.0,
     "max_open_tokens": 10,
 
@@ -201,11 +215,11 @@ CFG = {
 
     "max_consecutive_losses": 3,
 
-    "kill_switch": False,
+
 
     "max_hold_hours": 7.0,
-    "pending_ttl_minutes": 60.0,
 
+    "pending_ttl_minutes": 60.0,
     "pending_cancel_atr": 5.0,
 
     "demo_ghost_grace_seconds": 180.0,
@@ -705,9 +719,28 @@ def breakeven_price(entry_px, side, cfg=CFG, entry_maker=False):
         return entry_px * (1 + cost)
     return entry_px * (1 - cost)
 
-
 # Validasi konfigurasi
 def validate_fee_awareness():
+"""Pastikan grid_spacing > 2× roundtrip fee. Jika tidak, setiap cycle pasti rugi fee."""
+   
+    print("[fee-check] WARN: trade_costs.py tidak ditemukan, "
+          "pakai asumsi maker 2bps + taker 6bps + slip 3bps")
+   
+    def fee_roundtrip_pct():
+        return (2 + 6 + 3 * 2) / 10_000
+
+    base = fee_roundtrip_pct()
+    min_spacing = base * 2.0
+    actual = HYBRID['grid_spacing']
+
+    print(f"[fee-check] roundtrip cost = {base:.4%}")
+    print(f"[fee-check] min spacing    = {min_spacing:.4%} (2×)")
+    print(f"[fee-check] actual spacing = {actual:.4%}")
+
+    ok = actual >= min_spacing
+    print(f"[fee-check] status = {'✅ OK' if ok else '❌ TERLALU RAPAT — cycle pasti rugi fee'}")
+    return ok
+
     min_ok = fee_roundtrip_pct() * 2
     ok = HYBRID['grid_spacing_default'] >= min_ok
     print(f'[fee-check] spacing={HYBRID["grid_spacing_default"]:.2%} '
@@ -723,6 +756,18 @@ def validate_grid_config(cfg=CFG):
     print(f'  Status              : {"✅ OK" if ok else "❌ TERLALU RAPAT — cycle akan rugi fee"}')
     return ok
 
+def validate_all():
+    """Panggil semua validasi sebelum runner start."""
+    ok_fee = validate_fee_awareness()
+    ok_dd = 0 < HYBRID['max_total_dd'] <= 0.5
+    ok_conf = 1 <= HYBRID['confirmation_bars'] <= 20
+    ok_spacing = 0.001 <= HYBRID['grid_spacing'] <= 0.10
+
+    print(f"[validate] max_total_dd={HYBRID['max_total_dd']:.1%} → {'OK' if ok_dd else 'FAIL'}")
+    print(f"[validate] confirmation_bars={HYBRID['confirmation_bars']} → {'OK' if ok_conf else 'FAIL'}")
+    print(f"[validate] grid_spacing={HYBRID['grid_spacing']:.2%} → {'OK' if ok_spacing else 'FAIL'}")
+
+    return ok_fee and ok_dd and ok_conf and ok_spacing
 
 # ════════════════════════════════════════════════════
 # Fee-Aware Objective
@@ -1128,42 +1173,7 @@ def analisis(c, arah=None, near_pct=None, score_min=None, near_mode=None,
         "alasan_tren": tren["alasan"],
     }
 
-def classify_regimes(df):
-    """
-    State machine dengan hysteresis.
-    - TREND→RANGE butuh ADX < 20
-    - RANGE→TREND butuh ADX > 25
-    - HIGH_VOL override semuanya
-    """
-    regimes = ['RANGE'] * len(df)
-    current = 'RANGE'
-    for i in range(1, len(df)):
-        adx = df['adx'].iloc[i]
-        atr_pct = df['atr_pct'].iloc[i]
-        ef, es = df['ema_fast'].iloc[i], df['ema_slow'].iloc[i]
 
-        if pd.isna(adx) or pd.isna(atr_pct):
-            regimes[i] = current
-            continue
-
-        if current != 'HIGH_VOL' and atr_pct > CFG['atr_pctile_high']:
-            current = 'HIGH_VOL'
-        elif current == 'HIGH_VOL':
-            if atr_pct < CFG['atr_pctile_restore']:
-                current = 'RANGE'
-        elif current == 'RANGE':
-            if adx > CFG['adx_trend']:
-                current = 'TREND_UP' if ef > es else 'TREND_DOWN'
-        else:  # TREND_UP/DOWN
-            if adx < CFG['adx_range']:
-                current = 'RANGE'
-            elif current == 'TREND_UP' and ef < es:
-                current = 'TREND_DOWN'
-            elif current == 'TREND_DOWN' and ef > es:
-                current = 'TREND_UP'
-        regimes[i] = current
-    df['regime'] = regimes
-    return df
 # ═════════════════════════════════════════════════
 # Grid Builder
 # ═════════════════════════════════════════════════
@@ -1397,11 +1407,68 @@ def validasi_geometri_risk(risk_atr: float | None, rr: float | None) -> tuple[bo
         return False, f"risk_atr {risk_atr:.2f} > max {cfg.risk_atr_max}"
     return True, "ok"
 
+
+# ═══════════════════════════════════════════════════════════
+# UNIFIED BACKTEST ENGINE
+# ═══════════════════════════════════════════════════════════
+
+class Regime(Enum):
+    TREND_UP = 'TREND_UP'
+    TREND_DOWN = 'TREND_DOWN'
+    RANGE = 'RANGE'
+    HIGH_VOL = 'HIGH_VOL'
+
+class Module(Enum):
+    TREND = 'TREND'
+    GRID = 'GRID'
+    FLAT = 'FLAT'
+
+def classify_regimes(df):
+    """
+    State machine dengan hysteresis.
+    - TREND→RANGE butuh ADX < 20
+    - RANGE→TREND butuh ADX > 25
+    - HIGH_VOL override semuanya
+    """
+    regimes = ['RANGE'] * len(df)
+    current = 'RANGE'
+    for i in range(1, len(df)):
+        adx = df['adx'].iloc[i]
+        atr_pct = df['atr_pct'].iloc[i]
+        ef, es = df['ema_fast'].iloc[i], df['ema_slow'].iloc[i]
+
+        if pd.isna(adx) or pd.isna(atr_pct):
+            regimes[i] = current
+            continue
+
+        if current != 'HIGH_VOL' and atr_pct > CFG['atr_pctile_high']:
+            current = 'HIGH_VOL'
+        elif current == 'HIGH_VOL':
+            if atr_pct < CFG['atr_pctile_restore']:
+                current = 'RANGE'
+        elif current == 'RANGE':
+            if adx > CFG['adx_trend']:
+                current = 'TREND_UP' if ef > es else 'TREND_DOWN'
+        else:  # TREND_UP/DOWN
+            if adx < CFG['adx_range']:
+                current = 'RANGE'
+            elif current == 'TREND_UP' and ef < es:
+                current = 'TREND_DOWN'
+            elif current == 'TREND_DOWN' and ef > es:
+                current = 'TREND_UP'
+        regimes[i] = current
+    df['regime'] = regimes
+    return df
+
 # ═══════════════════════════════════════════════════════════
 # TRANSITION MANAGER (jantung hybrid ini)
 # ═══════════════════════════════════════════════════════════
 class TransitionManager:
     """
+Aturan asimetris:
+      - DEACTIVATE: instan (no confirmation) — safety
+      - ACTIVATE: butuh confirmation_bars + cooldown_bars — anti-whipsaw
+
     Aturan:
     - EXIT: segera (no confirmation) saat regime berubah
       → Grid dilikuidasi INSTAN saat trend muncul (anti-crash)
@@ -1409,59 +1476,86 @@ class TransitionManager:
     - ENTER: butuh `confirmation_bars` berturut + cooldown
       → Mencegah whipsaw & re-entry cepat
     """
-    def __init__(self):
-        self.current = None
+    def __init__(self, cfg):
+        self.cfg = cfg
+        self.active = Module.FLAT
         self.pending_regime = None
         self.pending_count = 0
         self.last_switch_bar = -999
+        self.transition_log = []
 
-    def update(self, bar_idx, regime):
-        if regime != pending_reg:
-            pending_reg, pending_cnt = regime, 1
+    def _required_module(self, regime):
+        if regime in ('TREND_UP', 'TREND_DOWN'):
+            return Module.TREND
+        if regime == 'RANGE':
+            return Module.GRID
+        return Module.FLAT  # HIGH_VOL
+
+    def update(self, bar_idx: int, regime: str) -> Tuple[str, Optional[Module]]:
+        """
+        Return: (action, module)
+          action = 'DEACTIVATE' | 'ACTIVATE' | 'HOLD'
+          module = module yang aktif/sebelumnya (untuk DEACTIVATE) atau
+                   module baru (untuk ACTIVATE), None untuk HOLD
+        """
+        required = self._required_module(regime)
+
+        # Track pending
+        if regime != self.pending_regime:
+            self.pending_regime = regime
+            self.pending_count = 1
         else:
-            pending_cnt += 1
+            self.pending_count += 1
 
-        required = ('TREND' if regime in ('TREND_UP', 'TREND_DOWN')
-                    else 'GRID' if regime == 'RANGE' else None)
+        # ── EXIT INSTAN ──
+        if self.active != Module.FLAT and self.active != required:
+            prev = self.active
+            self.active = Module.FLAT
+            self.last_switch_bar = bar_idx
+            self.transition_log.append({
+                'bar': bar_idx, 'from': prev.value,
+                'to': 'FLAT', 'regime': regime, 'reason': 'regime_change'
+            })
+            return 'DEACTIVATE', prev
 
-        # –––––––––– EXIT instan
-        if cur_module and cur_module != required:
-            # grid flatten SEKARANG
-            if cur_module == 'GRID':
-                for lvl, q in list(grid_pos.items()):
-                    pnl = (px - lvl) * q
-                    f = q * px * fee_taker   # forced exit = taker
-                    cash += pnl - f
-                    pnl_transition += pnl - f
-                    trades.append({'module': 'GRID', 'pnl': pnl - f, 'reason': 'regime'})
-                grid_pos.clear(); grid_buys, grid_sells = [], []
+        # ── ACTIVATE dengan konfirmasi ──
+        if self.active == Module.FLAT and required != Module.FLAT:
+            if self.pending_count < self.cfg['confirmation_bars']:
+                return 'HOLD', None
+            if bar_idx - self.last_switch_bar < self.cfg['cooldown_bars']:
+                return 'HOLD', None
+            self.active = required
+            self.last_switch_bar = bar_idx
+            self.transition_log.append({
+                'bar': bar_idx, 'from': 'FLAT',
+                'to': required.value, 'regime': regime, 'reason': 'confirmed'
+            })
+            return 'ACTIVATE', required
 
-            # –––––––––––– trend exit
-            if cur_module == 'TREND' and trend_pos != 0:
-                pnl = ((px - trend_entry) * trend_pos if trend_pos > 0
-                       else (trend_entry - px) * abs(trend_pos))
-                f = abs(trend_pos) * px * fee_taker
-                cash += pnl - f; pnl_transition += pnl - f
-                trades.append({'module': 'TREND', 'pnl': pnl - f, 'reason': 'regime'})
-                trend_pos = 0
-            cur_module = None
-            last_switch = i
+        return 'HOLD', None
 
-             # –––––––––––––– ACTIVATE dengan konfirmasi + cooldown
-            if required and cur_module is None:
-            if pending_cnt >= cfg['confirmation_bars'] and i - last_switch >= cfg['cooldown_bars']:
-                cur_module = required
-                last_switch = i
+    def snapshot(self):
+        """Untuk persist ke JSON."""
+        return {
+            'active': self.active.value,
+            'pending_regime': self.pending_regime,
+            'pending_count': self.pending_count,
+            'last_switch_bar': self.last_switch_bar,
+            'transition_log': self.transition_log[-50:],  # keep last 50
+        }
 
-        return f'ACTIVATE_{required}'
-
-        return 'HOLD'
-
-
-# ═══════════════════════════════════════════════════════════
-# UNIFIED BACKTEST ENGINE
-# ═══════════════════════════════════════════════════════════
-
+    def restore(self, snap):
+        """Restore dari JSON."""
+        if not snap:
+            return
+        try:
+            self.active = Module(snap.get('active', 'FLAT'))
+            self.pending_regime = snap.get('pending_regime')
+            self.pending_count = snap.get('pending_count', 0)
+            self.last_switch_bar = snap.get('last_switch_bar', -999)
+            self.transition_log = snap.get('transition_log', [])
+        except (ValueError, KeyError) as e:
+            print(f"[transition] WARN: restore gagal ({e}), start fresh")
 
 def backtest(df, cfg=CFG):
     """Grid dengan limit order fill simulation.
@@ -1628,56 +1722,105 @@ def backtest_hybrid(df, enable_trend=True, enable_grid=True):
 
         active = tm.current
 
+# ═══════════════════════════════════════════════
+# TREND MODULE
+# ═══════════════════════════════════════════════
+ """
+trend_module.py — Trend logic terpisah dari grid.
+Single responsibility: deteksi entry/exit trend, trailing stop.
+TIDAK menangani order — order tetap via bitget_orders.py.
+"""
 
-        # ═══════════════════════════════════════════════
-        # TREND MODULE
-        # ═══════════════════════════════════════════════
-        if cur_module == 'TREND':
-            
-            # Exit Checks
-            if trend_pos != 0:
-                exit_px = None
-                if trend_pos > 0 and row['low'] <= trend_stop:
-                    exit_px = trend_stop
-                elif trend_pos < 0 and row['high'] >= trend_stop:
-                    exit_px = trend_stop
+@dataclass
+class TrendSignal:
+    action: str          # 'long' | 'short' | 'exit' | 'hold'
+    qty: float
+    stop: float
+    reason: str
 
-                if exit_px:
-                    pnl = ((exit_px - trend_entry) * trend_pos if trend_pos > 0
-                           else (trend_entry - exit_px) * abs(trend_pos))
-                    f = abs(trend_pos) * exit_px * fee_taker
-                    cash += pnl - f; pnl_trend += pnl - f
-                    trades.append({'module': 'TREND', 'pnl': pnl - f, 'reason': 'trail'})
-                    trend_pos = 0
-                else:
 
-                    # Update Trailng stop
-                    if trend_pos > 0:
-                        trend_stop = max(trend_stop, px - cfg['trail_atr_mult'] * atr)
-                    else:
-                        trend_stop = min(trend_stop, px + cfg['trail_atr_mult'] * atr)
+def _sizing(equity, price, stop_distance, risk_pct, max_leverage=5):
+    """
+    Fee-aware sizing. stop_distance = jarak ke stop (dalam harga, bukan %).
+    Return qty (dalam unit aset).
+    """
+    if stop_distance <= 0 or price <= 0 or equity <= 0:
+        return 0.0
+    risk_dollars = equity * risk_pct
+    qty = risk_dollars / stop_distance
+    # Cap leverage
+    max_qty = equity * max_leverage / price
+    return min(qty, max_qty)
 
-            # Entry
-            if trend_pos == 0 and i > 0:
-                prev = df.iloc[i-1]
-                long_x = (regime == 'TREND_UP' and px > row['ema_slow']
-                          and prev['ema_fast'] <= prev['ema_slow']
-                          and row['ema_fast'] > row['ema_slow'])
-                short_x = (regime == 'TREND_DOWN' and px < row['ema_slow']
-                           and prev['ema_fast'] >= prev['ema_slow']
-                           and row['ema_fast'] < row['ema_slow'])
-                if long_x or short_x:
-                    risk = eq_now * cfg['risk_per_trade']
-                    stop = cfg['atr_stop_mult'] * atr
-                    qty = risk / stop if stop > 0 else 0
-                    qty = min(qty, eq_now * cfg['leverage'] / px)
-                    if qty > 0:
-                        side = 1 if long_x else -1
-                        trend_pos = qty * side
-                        trend_entry = px
-                        trend_stop = px - side * stop
-                        # entry fee taker
-                        cash -= abs(trend_pos) * px * fee_taker
+
+def detect_trend_entry(df, regime, equity, cfg, max_leverage=5) -> TrendSignal:
+    """
+    Deteksi entry trend pada bar terakhir.
+    Asumsi df punya kolom: ema_fast, ema_slow, atr, close.
+    """
+    if len(df) < 3:
+        return TrendSignal('hold', 0, 0, 'insufficient_bars')
+
+    row = df.iloc[-1]
+    prev = df.iloc[-2]
+
+    if pd.isna(row.get('atr')) or row['atr'] <= 0:
+        return TrendSignal('hold', 0, 0, 'atr_invalid')
+
+    stop_distance = cfg['atr_stop_mult'] * row['atr']
+
+    if regime == 'TREND_UP':
+        cross_up = (row['ema_fast'] > row['ema_slow']
+                    and prev['ema_fast'] <= prev['ema_slow'])
+        if cross_up:
+            qty = _sizing(equity, row['close'], stop_distance,
+                          cfg['risk_per_trade_trend'], max_leverage)
+            stop = row['close'] - stop_distance
+            return TrendSignal('long', qty, stop, 'ema_cross_up')
+
+    elif regime == 'TREND_DOWN':
+        cross_dn = (row['ema_fast'] < row['ema_slow']
+                    and prev['ema_fast'] >= prev['ema_slow'])
+        if cross_dn:
+            qty = _sizing(equity, row['close'], stop_distance,
+                          cfg['risk_per_trade_trend'], max_leverage)
+            stop = row['close'] + stop_distance
+            return TrendSignal('short', qty, stop, 'ema_cross_down')
+
+    return TrendSignal('hold', 0, 0, '')
+
+
+def check_trend_exit(position_side, entry_price, current_stop, row, regime, cfg):
+    """
+    Cek apakah posisi trend harus exit.
+    position_side: 'long' | 'short'
+    Return: (should_exit, reason, exit_price_if_stop)
+    """
+    if position_side == 'long':
+        if row['low'] <= current_stop:
+            return True, 'trailing_stop', current_stop
+        if regime == 'TREND_DOWN':
+            return True, 'regime_flip', None
+    elif position_side == 'short':
+        if row['high'] >= current_stop:
+            return True, 'trailing_stop', current_stop
+        if regime == 'TREND_UP':
+            return True, 'regime_flip', None
+    return False, '', None
+
+
+def update_trailing_stop(position_side, current_stop, row, cfg):
+    """Update stop ATR-trailing setiap bar."""
+    if row.get('atr') is None or pd.isna(row['atr']):
+        return current_stop
+
+    if position_side == 'long':
+        new_stop = row['close'] - cfg['trail_atr_mult'] * row['atr']
+        return max(current_stop, new_stop)
+    if position_side == 'short':
+        new_stop = row['close'] + cfg['trail_atr_mult'] * row['atr']
+        return min(current_stop, new_stop)
+    return current_stop
 
         # ═══════════════════════════════════════════════
         # GRID MODULE
@@ -1728,7 +1871,82 @@ def backtest_hybrid(df, enable_trend=True, enable_grid=True):
         'pnl_trend': pnl_trend, 
         'pnl_grid': pnl_grid, 
         'pnl_transition': pnl_transition
-    }
+ 
+
+tm = TransitionManager
+
+
+# Setiap bar/interval:
+df = classify_regimes(df, tm)
+regime = df['regime'].iloc[-1]
+action, module = tm.update(bar_idx, regime)
+
+if action == 'DEACTIVATE':
+    # GRID: cancel semua open order + flatten (pakai fungsi yang sudah ada)
+    # TREND: kirim market close
+    eksekusi_deactivate(module_lama, harga_sekarang)
+
+elif action == 'ACTIVATE':
+    if module == Module.GRID:
+        proposal = grid_engine.buat_proposal(df, tm) 
+    elif module == Module.TREND:
+        sig = trend_module.detect_trend_entry(df, -1, regime, equity, tm)
+        if sig.action != 'hold':
+            kirim_trend_order(sig) 
+
+# ═══════════════════════════════════════════════════════════
+# KILL SWITCH
+# ═══════════════════════════════════════════════════════════
+@dataclass
+class KillSwitchState:
+    halted: bool = False
+    reason: str = ''
+    halted_at: float = 0.0
+    peak_equity: float = 0.0
+
+
+class KillSwitch:
+    def __init__(self, initial_equity, cfg):
+        self.cfg = cfg
+        self.state = KillSwitchState(peak_equity=initial_equity)
+
+    def update(self, equity):
+        if equity > self.state.peak_equity:
+            self.state.peak_equity = equity
+
+        if self.state.peak_equity <= 0:
+            return
+
+        dd = (equity - self.state.peak_equity) / self.state.peak_equity
+
+        if not self.state.halted and dd < -self.cfg['max_total_dd']:
+            import time
+            self.state.halted = True
+            self.state.reason = f'max_dd_breach ({dd:.2%})'
+            self.state.halted_at = time.time()
+            print(f"🚨 KILL SWITCH: {self.state.reason}")
+            return True
+
+        return False
+
+    def is_halted(self):
+        return self.state.halted
+
+    def snapshot(self):
+        return {
+            'halted': self.state.halted,
+            'reason': self.state.reason,
+            'halted_at': self.state.halted_at,
+            'peak_equity': self.state.peak_equity,
+        }
+
+    def restore(self, snap):
+        if not snap:
+            return
+        self.state.halted = snap.get('halted', False)
+        self.state.reason = snap.get('reason', '')
+        self.state.halted_at = snap.get('halted_at', 0.0)
+        self.state.peak_equity = snap.get('peak_equity', self.state.peak_equity)
 
 # ════════════════════════════════════════════════════
 # METRICS (grid-specific)
@@ -1982,4 +2200,9 @@ def main():
     return df, (curve_h, m_h, attrib_h), (curve_t, m_t), (curve_g, m_g)
 
 if __name__ == '__main__':
+    print("Hybrid Config Validation")
+    print("=" * 50)
+    ok = validate_all()
+    print("=" * 50)
+    print("RESULT:", "✅ READY" if ok else "❌ FIX CONFIG DULU")
     results = main()

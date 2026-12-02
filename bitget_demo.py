@@ -754,7 +754,7 @@ def objective(trial):
 # best = study.best_params
 
 # ════════════════════════════════════════════════════
-# INDIKATOR 
+# INDIKATOR
 # ════════════════════════════════════════════════════
 def add_indicators(df, cfg=CFG):
     df = df.copy()
@@ -982,47 +982,6 @@ def batas_range_sideways(c, ph, pl):
         return None
     return min(pl_w), max(ph_w)
 
-# ----------------------------------------- Grid Builder
-def bangun_grid(arah, harga, hl, hh, atr_val, batas_atas=None, batas_bawah=None):
-    """Grid deret aritmatika otomatis: jarak = grid_spacing_atr x ATR."""
-    if arah == 0 or atr_val <= 0 or hh <= hl:
-        return []
-    jarak = float(cfg["grid_spacing_atr"]) * atr_val
-    if jarak <= 0:
-        return []
-    near = float(cfg["near_atr_mult"]) * atr_val
-    maks = int(cfg["grid_max_levels"])
-
-    level, k = [], 0
-    if arah > 0:
-        atas = min(hh, harga, batas_atas if batas_atas is not None else hh)
-        while True:
-            h = hl + (k + 0.5) * jarak
-            if h >= atas:
-                break
-            if harga - h <= near:
-                level.append(h)
-            k += 1
-            if k > 10_000:
-                break
-        level.sort(reverse=True)
-        prefix = "S"
-    else:
-        bawah = max(hl, harga, batas_bawah if batas_bawah is not None else hl)
-        while True:
-            h = hh - (k + 0.5) * jarak
-            if h <= bawah:
-                break
-            if h - harga <= near:
-                level.append(h)
-            k += 1
-            if k > 10_000:
-                break
-        level.sort()
-        prefix = "R"
-    level = level[:maks]
-    return [(f"{prefix}{i + 1}", h) for i, h in enumerate(level)]
-
 # ----------------------------------------- analisis utama
 def analisis(c, arah=None, near_pct=None, score_min=None, near_mode=None,
              near_atr_mult=None, c30=None):
@@ -1162,30 +1121,102 @@ def analisis(c, arah=None, near_pct=None, score_min=None, near_mode=None,
         "alasan_tren": tren["alasan"],
     }
 
-def classify_regimes(df, cfg=CFG):
-    reg = ['RANGE'] * len(df)
-    cur = 'RANGE'
+def classify_regimes(df):
+    """
+    State machine dengan hysteresis.
+    - TREND→RANGE butuh ADX < 20
+    - RANGE→TREND butuh ADX > 25
+    - HIGH_VOL override semuanya
+    """
+    regimes = ['RANGE'] * len(df)
+    current = 'RANGE'
     for i in range(1, len(df)):
-        adx, atrp = df['adx'].iloc[i], df['atr_pct'].iloc[i]
+        adx = df['adx'].iloc[i]
+        atr_pct = df['atr_pct'].iloc[i]
         ef, es = df['ema_fast'].iloc[i], df['ema_slow'].iloc[i]
-        if pd.isna(adx) or pd.isna(atrp):
-            reg[i] = cur; continue
-        if cur != 'HIGH_VOL' and atrp > cfg['atr_pctile_high']:
-            cur = 'HIGH_VOL'
-        elif cur == 'HIGH_VOL' and atrp < 0.70:
-            cur = 'RANGE'
-        elif cur == 'RANGE' and adx > cfg['adx_trend']:
-            cur = 'TREND_UP' if ef > es else 'TREND_DOWN'
-        elif cur in ('TREND_UP', 'TREND_DOWN'):
-            if adx < cfg['adx_range']:
-                cur = 'RANGE'
-            elif cur == 'TREND_UP' and ef < es:
-                cur = 'TREND_DOWN'
-            elif cur == 'TREND_DOWN' and ef > es:
-                cur = 'TREND_UP'
-        reg[i] = cur
-    df['regime'] = reg
+
+        if pd.isna(adx) or pd.isna(atr_pct):
+            regimes[i] = current
+            continue
+
+        if current != 'HIGH_VOL' and atr_pct > CFG['atr_pctile_high']:
+            current = 'HIGH_VOL'
+        elif current == 'HIGH_VOL':
+            if atr_pct < CFG['atr_pctile_restore']:
+                current = 'RANGE'
+        elif current == 'RANGE':
+            if adx > CFG['adx_trend']:
+                current = 'TREND_UP' if ef > es else 'TREND_DOWN'
+        else:  # TREND_UP/DOWN
+            if adx < CFG['adx_range']:
+                current = 'RANGE'
+            elif current == 'TREND_UP' and ef < es:
+                current = 'TREND_DOWN'
+            elif current == 'TREND_DOWN' and ef > es:
+                current = 'TREND_UP'
+        regimes[i] = current
+    df['regime'] = regimes
     return df
+# ═════════════════════════════════════════════════
+# Grid Builder
+# ═════════════════════════════════════════════════
+
+def bangun_grid(arah, harga, hl, hh, atr_val, batas_atas=None, batas_bawah=None):
+
+    """Grid deret aritmatika otomatis: jarak = grid_spacing_atr x ATR."""
+
+    if arah == 0 or atr_val <= 0 or hh <= hl:
+        return []
+    jarak = float(cfg["grid_spacing_atr"]) * atr_val
+    if jarak <= 0:
+        return []
+    near = float(cfg["near_atr_mult"]) * atr_val
+    maks = int(cfg["grid_max_levels"])
+
+    level, k = [], 0
+    if arah > 0:
+        atas = min(hh, harga, batas_atas if batas_atas is not None else hh)
+        while True:
+            h = hl + (k + 0.5) * jarak
+            if h >= atas:
+                break
+            if harga - h <= near:
+                level.append(h)
+            k += 1
+            if k > 10_000:
+                break
+        level.sort(reverse=True)
+        prefix = "S"
+    else:
+        bawah = max(hl, harga, batas_bawah if batas_bawah is not None else hl)
+        while True:
+            h = hh - (k + 0.5) * jarak
+            if h <= bawah:
+                break
+            if h - harga <= near:
+                level.append(h)
+            k += 1
+            if k > 10_000:
+                break
+        level.sort()
+        prefix = "R"
+    level = level[:maks]
+    return [(f"{prefix}{i + 1}", h) for i, h in enumerate(level)]
+
+# ═════════════════════════════════════════════════
+# POSITION SIZING
+# ═════════════════════════════════════════════════
+def size_trend(equity, price, atr):
+    if atr <= 0 or price <= 0:
+        return 0.0
+    risk = equity * CFG['risk_per_trade']
+    stop_dist = CFG['atr_stop_mult'] * atr
+    qty = risk / stop_dist
+    return min(qty, equity * CFG['max_leverage'] / price)
+
+
+def size_grid_slot(equity):
+    return equity * CFG['qty_per_grid_pct']
 
 # ----------------------------------------- Grid Backtest Engine
 def backtest(df, cfg=CFG):
@@ -1250,7 +1281,25 @@ def backtest(df, cfg=CFG):
             curve.append({'ts': row['ts'], 'eq': cash, 'module': 'HALTED'})
             continue
 
-        # ──–––––––––––––––  regime transition manager: exit all position ──
+# ═══════════════════════════════════════════════════════════
+# TRANSITION MANAGER (jantung hybrid ini)
+# ═══════════════════════════════════════════════════════════
+class TransitionManager:
+    """
+    Aturan:
+    - EXIT: segera (no confirmation) saat regime berubah
+      → Grid dilikuidasi INSTAN saat trend muncul (anti-crash)
+      → Trend exit saat regime tidak valid lagi
+    - ENTER: butuh `confirmation_bars` berturut + cooldown
+      → Mencegah whipsaw & re-entry cepat
+    """
+    def __init__(self):
+        self.current = None
+        self.pending_regime = None
+        self.pending_count = 0
+        self.last_switch_bar = -999
+
+    def update(self, bar_idx, regime):
         if regime != pending_reg:
             pending_reg, pending_cnt = regime, 1
         else:
@@ -1282,20 +1331,137 @@ def backtest(df, cfg=CFG):
             cur_module = None
             last_switch = i
 
-        # –––––––––––––– ACTIVATE dengan konfirmasi + cooldown
-        if required and cur_module is None:
+             # –––––––––––––– ACTIVATE dengan konfirmasi + cooldown
+            if required and cur_module is None:
             if pending_cnt >= cfg['confirmation_bars'] and i - last_switch >= cfg['cooldown_bars']:
                 cur_module = required
                 last_switch = i
 
-        # ═══ TREND MODULE ═══
+        return f'ACTIVATE_{required}'
+
+        return 'HOLD'
+
+
+# ═══════════════════════════════════════════════════════════
+# UNIFIED BACKTEST ENGINE
+# ═══════════════════════════════════════════════════════════
+def backtest_hybrid(df, enable_trend=True, enable_grid=True):
+    tm = TransitionManager()
+
+    fee, slip = CFG['fee_bps']/10_000, CFG['slippage_bps']/10_000
+    cash = CFG['initial_capital']
+
+    trend_pos = 0.0
+    trend_entry = 0.0
+    trend_stop = 0.0
+    grid_pos = {}          # level -> qty
+    grid_buys = []
+    grid_sells = []
+
+    pnl_trend = pnl_grid = pnl_transition = 0.0
+    trades = []
+    curve = []
+    halted = False
+    peak = CFG['initial_capital']
+
+    def unrealized(price):
+        u = 0.0
+        if trend_pos > 0:
+            u += (price - trend_entry) * trend_pos
+        elif trend_pos < 0:
+            u += (trend_entry - price) * abs(trend_pos)
+        for lvl, qty in grid_pos.items():
+            u += (price - lvl) * qty
+        return u
+
+    def close_trend(price, reason):
+        nonlocal cash, trend_pos, pnl_trend, pnl_transition
+        if trend_pos == 0: return
+        pnl = ((price - trend_entry) * trend_pos if trend_pos > 0
+               else (trend_entry - price) * abs(trend_pos))
+        ex_fee = abs(trend_pos) * price * fee
+        cash += pnl - ex_fee
+        bucket = pnl_transition if reason == 'regime_change' else pnl_trend
+        if reason == 'regime_change':
+            pnl_transition += pnl - ex_fee
+        else:
+            pnl_trend += pnl - ex_fee
+        trades.append({'ts': None, 'module': 'TREND',
+                       'side': 'LONG' if trend_pos > 0 else 'SHORT',
+                       'pnl': pnl - ex_fee, 'reason': reason})
+        trend_pos = 0
+
+    def close_grid(price, reason):
+        nonlocal cash, pnl_grid, pnl_transition
+        for lvl, qty in list(grid_pos.items()):
+            pnl = (price - lvl) * qty
+            ex_fee = qty * price * fee
+            cash += pnl - ex_fee
+            if reason == 'regime_change':
+                pnl_transition += pnl - ex_fee
+            else:
+                pnl_grid += pnl - ex_fee
+            trades.append({'ts': None, 'module': 'GRID', 'side': 'LONG',
+                           'pnl': pnl - ex_fee, 'reason': reason})
+        grid_pos.clear()
+
+    for i in range(CFG['warmup'], len(df)):
+        row = df.iloc[i]
+        price, atr = row['close'], row['atr']
+        regime = row['regime']
+
+        if pd.isna(atr) or atr <= 0:
+            curve.append({'ts': row['ts'], 'equity': cash,
+                          'regime': regime, 'module': 'WARMUP',
+                          'pnl_trend': pnl_trend, 'pnl_grid': pnl_grid,
+                          'pnl_transition': pnl_transition})
+            continue
+
+        equity = cash + unrealized(price)
+        peak = max(peak, equity)
+        dd = (equity - peak) / peak
+
+        # ── KILL SWITCH ──
+        if not halted and dd < -CFG['max_total_dd']:
+            halted = True
+            close_trend(price, 'regime_change')
+            close_grid(price, 'regime_change')
+
+        if halted:
+            curve.append({'ts': row['ts'], 'equity': cash,
+                          'regime': regime, 'module': 'HALTED',
+                          'pnl_trend': pnl_trend, 'pnl_grid': pnl_grid,
+                          'pnl_transition': pnl_transition})
+            continue
+
+        # ── TRANSITION ──
+        action = tm.update(i, regime)
+
+        if action == 'DEACTIVATE':
+            # GRID: flatten INSTAN (anti-crash)
+            if enable_grid and grid_pos:
+                close_grid(price, 'regime_change')
+                grid_buys, grid_sells = [], []
+            # TREND: exit posisi
+            if enable_trend and trend_pos != 0:
+                close_trend(price, 'regime_change')
+
+        active = tm.current
+
+
+        # ═══════════════════════════════════════════════
+        # TREND MODULE
+        # ═══════════════════════════════════════════════
         if cur_module == 'TREND':
+            
+            # Exit Checks
             if trend_pos != 0:
                 exit_px = None
                 if trend_pos > 0 and row['low'] <= trend_stop:
                     exit_px = trend_stop
                 elif trend_pos < 0 and row['high'] >= trend_stop:
                     exit_px = trend_stop
+
                 if exit_px:
                     pnl = ((exit_px - trend_entry) * trend_pos if trend_pos > 0
                            else (trend_entry - exit_px) * abs(trend_pos))
@@ -1304,11 +1470,14 @@ def backtest(df, cfg=CFG):
                     trades.append({'module': 'TREND', 'pnl': pnl - f, 'reason': 'trail'})
                     trend_pos = 0
                 else:
+
+                    # Update Trailng stop
                     if trend_pos > 0:
                         trend_stop = max(trend_stop, px - cfg['trail_atr_mult'] * atr)
                     else:
                         trend_stop = min(trend_stop, px + cfg['trail_atr_mult'] * atr)
 
+            # Entry
             if trend_pos == 0 and i > 0:
                 prev = df.iloc[i-1]
                 long_x = (regime == 'TREND_UP' and px > row['ema_slow']
@@ -1330,7 +1499,9 @@ def backtest(df, cfg=CFG):
                         # entry fee taker
                         cash -= abs(trend_pos) * px * fee_taker
 
-        # ═══ GRID MODULE ═══
+        # ═══════════════════════════════════════════════
+        # GRID MODULE
+        # ═══════════════════════════════════════════════
         elif cur_module == 'GRID':
             if not grid_buys and not grid_sells:
                 sp, n = cfg['grid_spacing'], cfg['grid_levels']
@@ -1363,14 +1534,20 @@ def backtest(df, cfg=CFG):
                     cash += pnl - f; pnl_grid += pnl - f
                     trades.append({'module': 'GRID', 'pnl': pnl - f, 'reason': 'cycle'})
                     del grid_pos[lvl]
-
-        curve.append({'ts': row['ts'], 'eq': cash + unreal(px),
-                      'module': cur_module or 'FLAT',
-                      'pnl_trend': pnl_trend, 'pnl_grid': pnl_grid,
-                      'pnl_transition': pnl_transition})
+     
+        # ── Mark to market ──
+        eq_now = cash + unrealized(price)
+        curve.append({
+            'ts': row['ts'], 'equity': eq_now, 'regime': regime,
+            'module': active or 'FLAT',
+            'pnl_trend': pnl_trend, 'pnl_grid': pnl_grid,
+            'pnl_transition': pnl_transition,
+        })
 
     return pd.DataFrame(curve), trades, {
-        'pnl_trend': pnl_trend, 'pnl_grid': pnl_grid, 'pnl_transition': pnl_transition
+        'pnl_trend': pnl_trend, 
+        'pnl_grid': pnl_grid, 
+        'pnl_transition': pnl_transition
     }
 
 # ════════════════════════════════════════════════════
@@ -1492,125 +1669,137 @@ def run_demo_loop(symbols, interval_sec=60):
 # ════════════════════════════════════════════════════
 # VISUAL REPORT
 # ════════════════════════════════════════════════════
-def plot_grid_report(df, curve, fills, metrics, save='grid_report.png'):
-    fig, axes = plt.subplots(3, 1, figsize=(16, 12),
-                              gridspec_kw={'height_ratios': [2.5, 1, 1]})
+def plot_hybrid(df, curve, trades, attribution, save='hybrid_report.png'):
+    fig = plt.figure(figsize=(16, 14))
+    gs = fig.add_gridspec(4, 1, height_ratios=[2.5, 1.2, 1, 1.2])
 
-    # Panel 1: Price + grid fills + regime shading
-    ax = axes[0]
-    mask = df['ts'].isin(curve['ts'])
-    plot_df = df[mask].reset_index(drop=True)
-    curve_r = curve.reset_index(drop=True)
+    ax1 = fig.add_subplot(gs[0])
+    cur = curve.reset_index(drop=True)
+    price_df = df[df['ts'].isin(cur['ts'])].reset_index(drop=True)
+    ax1.plot(price_df['ts'], price_df['close'], color='black', lw=0.8)
+    for i in range(len(cur) - 1):
+        r = cur['regime'].iloc[i]
+        color = {'TREND_UP': 'green', 'TREND_DOWN': 'green',
+                 'RANGE': 'orange', 'HIGH_VOL': 'red'}.get(r, 'gray')
+        ax1.axvspan(cur['ts'].iloc[i], cur['ts'].iloc[i+1],
+                    color=color, alpha=0.06)
+    ax1.set_ylabel("Price ($)")
+    ax1.set_title("Price + Regime (hijau=TREND, oranye=RANGE, merah=HIGH_VOL)",
+                  fontsize=11, fontweight='bold')
+    ax1.grid(alpha=0.3)
 
-    ax.plot(plot_df['ts'], plot_df['close'], color='black', lw=0.8, label='Price')
+    ax2 = fig.add_subplot(gs[1])
+    ax2.plot(curve['ts'], curve['equity'], color='#1f77b4', lw=1.3)
+    ax2.axhline(CFG['initial_capital'], color='gray', ls='--', alpha=0.6)
+    ax2.fill_between(curve['ts'], CFG['initial_capital'], curve['equity'],
+                     where=curve['equity'] >= CFG['initial_capital'],
+                     color='green', alpha=0.12)
+    ax2.fill_between(curve['ts'], CFG['initial_capital'], curve['equity'],
+                     where=curve['equity'] < CFG['initial_capital'],
+                     color='red', alpha=0.12)
+    ax2.set_ylabel("Equity ($)")
+    ax2.grid(alpha=0.3)
 
-    # Shade TREND regime
-    trend_mask = curve_r['regime'] == 'TREND'
-    for i in range(len(curve_r)-1):
-        if trend_mask.iloc[i]:
-            ax.axvspan(curve_r['ts'].iloc[i], curve_r['ts'].iloc[i+1],
-                       color='red', alpha=0.08)
-
-    # Plot fills
-    buy_fills = [f for f in fills if f.side == 'BUY']
-    sell_fills = [f for f in fills if f.side == 'SELL']
-    if buy_fills:
-        ax.scatter([f.ts for f in buy_fills], [f.level for f in buy_fills],
-                   marker='^', color='green', s=30, alpha=0.7, label=f'BUY ({len(buy_fills)})', zorder=5)
-    if sell_fills:
-        ax.scatter([f.ts for f in sell_fills], [f.level for f in sell_fills],
-                   marker='v', color='red', s=30, alpha=0.7, label=f'SELL ({len(sell_fills)})', zorder=5)
-
-    ax.set_title(f"Grid Strategy | {metrics['cycles_completed']} cycles | "
-                 f"Return {metrics['total_return']:.1%} | "
-                 f"Sharpe {metrics['sharpe']:.2f} | "
-                 f"MaxDD {metrics['max_dd']:.1%}",
-                 fontsize=12, fontweight='bold')
-    ax.set_ylabel("Price ($)")
-    ax.legend(loc='upper left', fontsize=9)
-    ax.grid(alpha=0.3)
-
-    # Panel 2: Equity
-    axes[1].plot(curve['ts'], curve['equity'], color='#1f77b4', lw=1.3)
-    axes[1].axhline(CONFIG['initial_capital'], color='gray', ls='--', alpha=0.6)
-    axes[1].fill_between(curve['ts'], CONFIG['initial_capital'], curve['equity'],
-                          where=curve['equity'] >= CONFIG['initial_capital'],
-                          color='green', alpha=0.15)
-    axes[1].fill_between(curve['ts'], CONFIG['initial_capital'], curve['equity'],
-                          where=curve['equity'] < CONFIG['initial_capital'],
-                          color='red', alpha=0.15)
-    axes[1].set_ylabel("Equity ($)")
-    axes[1].grid(alpha=0.3)
-
-    # Panel 3: Inventory depth + drawdown
-    ax3 = axes[2]
-    ax3.fill_between(curve['ts'], curve['open_positions'], 0,
-                      color='#ff7f0e', alpha=0.4, label='Open Grid Positions')
-    ax3.set_ylabel("Active Grid Levels", color='#ff7f0e')
-    ax3.set_xlabel("Time")
-    ax3.grid(alpha=0.3)
-
-    ax3b = ax3.twinx()
+    ax3 = fig.add_subplot(gs[2])
     eq = curve['equity'].values
     dd = (eq - np.maximum.accumulate(eq)) / np.maximum.accumulate(eq) * 100
-    ax3b.plot(curve['ts'], dd, color='#d62728', lw=0.9, alpha=0.7, label='Drawdown %')
-    ax3b.set_ylabel("Drawdown (%)", color='#d62728')
+    ax3.fill_between(curve['ts'], dd, 0, color='#d62728', alpha=0.4)
+    ax3.set_ylabel("Drawdown (%)")
+    ax3.grid(alpha=0.3)
+
+    ax4 = fig.add_subplot(gs[3])
+    ax4.plot(curve['ts'], curve['pnl_trend'], label='Trend PnL',
+             color='green', lw=1.5)
+    ax4.plot(curve['ts'], curve['pnl_grid'], label='Grid PnL',
+             color='orange', lw=1.5)
+    ax4.plot(curve['ts'], curve['pnl_transition'],
+             label='Transition (exit cost)', color='red', lw=1.2, ls='--')
+    ax4.axhline(0, color='gray', lw=0.5)
+    ax4.set_ylabel("Cumulative PnL ($)")
+    ax4.set_xlabel("Time")
+    ax4.legend(loc='upper left', fontsize=9)
+    ax4.grid(alpha=0.3)
 
     plt.tight_layout()
     plt.savefig(save, dpi=110, bbox_inches='tight')
     plt.close()
-    print(f"  → Chart saved: {save}")
+    print(f"  → Saved: {save}")
 
 
 # ════════════════════════════════════════════════════
 # MAIN + PERBANDINGAN "TANPA FILTER"
 # ════════════════════════════════════════════════════
 def main():
-    print("=" * 65)
-    print(" GRID STRATEGY — FULL PIPELINE")
-    print("=" * 65)
+    print("=" * 70)
+    print(" HYBRID GRID + TREND BOT")
+    print("=" * 70)
 
     print("\n[1/5] Loading data...")
     df = load_data()
 
-    print("\n[2/5] Computing indicators + regime...")
+    print("[2/5] Indicators + regime state machine...")
     df = add_indicators(df)
-    regime_counts = df['regime'].value_counts()
-    print(f"  RANGE: {regime_counts.get('RANGE', 0)} bars "
-          f"({regime_counts.get('RANGE', 0)/len(df):.1%})")
-    print(f"  TREND: {regime_counts.get('TREND', 0)} bars "
-          f"({regime_counts.get('TREND', 0)/len(df):.1%})")
+    df = classify_regimes(df)
+    rc = df['regime'].value_counts()
+    print(f"  Regime distribution:")
+    for r in ['TREND_UP', 'TREND_DOWN', 'RANGE', 'HIGH_VOL']:
+        n = rc.get(r, 0)
+        print(f"    {r:12s}: {n:>6d} ({n/len(df):5.1%})")
 
-    print("\n[3/5] Backtest — WITH regime filter...")
-    curve_f, fills_f, cycles_f = backtest_grid(df, use_regime_filter=True)
-    metrics_f = compute_grid_metrics(curve_f, fills_f, cycles_f)
+    print("\n[3/5] Backtest HYBRID (trend + grid)...")
+    curve_h, trades_h, attrib_h = backtest_hybrid(df, True, True)
+    m_h = metrics(curve_h, trades_h)
 
-    print("\n[4/5] Backtest — WITHOUT regime filter (pembanding)...")
-    curve_n, fills_n, cycles_n = backtest_grid(df, use_regime_filter=False)
-    metrics_n = compute_grid_metrics(curve_n, fills_n, cycles_n)
+    print("[4/5] Backtest TREND-ONLY...")
+    curve_t, trades_t, attrib_t = backtest_hybrid(df, True, False)
+    m_t = metrics(curve_t, trades_t)
 
-    print("\n" + "═" * 65)
-    print(" PERBANDINGAN: DENGAN vs TANPA REGIME FILTER")
-    print("═" * 65)
-    keys = ['total_return', 'sharpe', 'max_dd', 'cycles_completed',
-            'avg_profit_per_cycle', 'profit_per_cycle_pct',
-            'max_inventory_levels', 'time_in_market']
-    print(f"  {'Metric':<25s} {'WITH filter':>15s} {'WITHOUT':>15s}")
-    print("  " + "─" * 57)
-    for k in keys:
-        v_f, v_n = metrics_f[k], metrics_n[k]
-        if k in ('total_return', 'max_dd', 'profit_per_cycle_pct', 'time_in_market'):
-            print(f"  {k:<25s} {v_f:>14.2%} {v_n:>14.2%}")
-        elif isinstance(v_f, float):
-            print(f"  {k:<25s} {v_f:>14.4f} {v_n:>14.4f}")
+    print("[5/5] Backtest GRID-ONLY...")
+    curve_g, trades_g, attrib_g = backtest_hybrid(df, False, True)
+    m_g = metrics(curve_g, trades_g)
+
+    # Comparison table
+    print("\n" + "═" * 70)
+    print(" PERBANDINGAN MODE")
+    print("═" * 70)
+    print(f"  {'Metric':<20s} {'HYBRID':>14s} {'TREND':>14s} {'GRID':>14s}")
+    print("  " + "─" * 64)
+    for k in ['total_return', 'sharpe', 'max_dd', 'num_trades',
+              'win_rate', 'profit_factor', 'time_in_market']:
+        vals = [m_h[k], m_t[k], m_g[k]]
+        if k in ('total_return', 'max_dd', 'win_rate', 'time_in_market'):
+            row = "  " + f"{k:<20s}" + "".join(f"{v:>14.2%}" for v in vals)
         else:
-            print(f"  {k:<25s} {v_f:>14} {v_n:>14}")
+            row = "  " + f"{k:<20s}" + "".join(f"{v:>14.3f}" for v in vals)
+        print(row)
 
-    print("\n[5/5] Generating report...")
-    plot_grid_report(df, curve_f, fills_f, metrics_f, save='grid_report_filtered.png')
+    print("\n" + "─" * 70)
+    print(" ATTRIBUTION HYBRID")
+    print("─" * 70)
+    print(f"  Trend PnL      : ${attrib_h['pnl_trend']:>10,.2f}")
+    print(f"  Grid PnL       : ${attrib_h['pnl_grid']:>10,.2f}")
+    print(f"  Transition cost: ${attrib_h['pnl_transition']:>10,.2f}")
+    total_attr = sum(attrib_h.values())
+    print(f"  Net            : ${total_attr:>10,.2f}")
 
-    return df, curve_f, fills_f, metrics_f, curve_n, metrics_n
+    plot_hybrid(df, curve_h, trades_h, attrib_h)
 
+    # Overlay comparison
+    plt.figure(figsize=(14, 6))
+    plt.plot(curve_h['ts'], curve_h['equity'], label='HYBRID', lw=1.8, color='#1f77b4')
+    plt.plot(curve_t['ts'], curve_t['equity'], label='TREND-only', lw=1.2, color='green', alpha=0.7)
+    plt.plot(curve_g['ts'], curve_g['equity'], label='GRID-only', lw=1.2, color='orange', alpha=0.7)
+    plt.axhline(CFG['initial_capital'], color='gray', ls='--', alpha=0.5)
+    plt.title("Equity Curve: Hybrid vs Single-Strategy", fontsize=12, fontweight='bold')
+    plt.ylabel("Equity ($)")
+    plt.legend()
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
+    plt.savefig('comparison.png', dpi=110, bbox_inches='tight')
+    plt.close()
+    print("\n  → Saved: comparison.png")
+
+    return df, (curve_h, m_h, attrib_h), (curve_t, m_t), (curve_g, m_g)
 
 if __name__ == '__main__':
     results = main()

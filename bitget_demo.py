@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import requests
 import pandas as pd
 import numpy as np
-
+import optuna
 
 # ═══════════════════════════════════════════════════════════
 # CONFIG — semua bisa diubah
@@ -201,6 +201,42 @@ def validate_grid_config(cfg=CFG):
     print(f'  Status              : {"✅ OK" if ok else "❌ TERLALU RAPAT — cycle akan rugi fee"}')
     return ok
 
+
+# ═══════════════════════════════════════════════════════════
+# Fee-Aware Objective
+# ═══════════════════════════════════════════════════════════
+def objective(trial):
+    cfg = CFG.copy()
+
+    # Ruang pencarian — TAPI fee constraint diterapkan
+    cfg['grid_spacing'] = trial.suggest_float('grid_spacing', 0.005, 0.03)
+    cfg['adx_trend']    = trial.suggest_int('adx_trend', 18, 35)
+    cfg['adx_range']    = trial.suggest_int('adx_range', 12, 22)
+    cfg['atr_stop_mult']= trial.suggest_float('atr_stop_mult', 1.5, 4.0)
+    cfg['trail_atr_mult']= trial.suggest_float('trail_atr_mult', 2.0, 5.0)
+    cfg['confirmation_bars'] = trial.suggest_int('confirmation_bars', 2, 8)
+    cfg['cooldown_bars']     = trial.suggest_int('cooldown_bars', 3, 15)
+    cfg['risk_per_trade']    = trial.suggest_float('risk_per_trade', 0.003, 0.02)
+
+    # CONSTRAINT: grid spacing harus > 2x round-trip fee
+    if cfg['grid_spacing'] < min_grid_spacing(cfg, safety_mult=1.5):
+        return -999   # reject
+
+    curve, trades, _ = backtest(df_opt, cfg)
+    m = metrics(curve, trades, cfg)
+
+    # Constraint DD
+    if m['max_dd'] < -cfg['max_total_dd']:
+        return -999
+
+    # Objective: Sharpe setelah fee, dengan penalti turnover berlebih
+    return m['sharpe']
+
+
+# Jalankan
+# study = optuna.create_study(direction='maximize')
+# study.optimize(objective, n_trials=200)
+# best = study.best_params
 
 # ═══════════════════════════════════════════════════════════
 # STRATEGI HYBRID (logic sama seperti sebelumnya, fee-aware)

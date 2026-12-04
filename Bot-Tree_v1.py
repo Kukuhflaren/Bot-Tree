@@ -80,19 +80,6 @@ if MODE not in ('demo', 'live'):
 CFG = {
     # ─── Mode & kredensial ───
     'mode': MODE,
-    # Pilih kredensial berdasarkan MODE
-      if MODE == 'live':
-         _key  = _env('BITGET_API_KEY', 'BITGET_SECRET_KEY_PLACEHOLDER')
-         _sec  = _env('BITGET_SECRET_KEY', 'BITGET_API_SECRET')
-         _pass = _env('BITGET_PASSPHRASE')
-      else:
-         _key  = _env('BITGET_DEMO_KEY', 'BITGET_API_KEY')
-         _sec  = _env('BITGET_DEMO_SECRET', 'BITGET_SECRET_KEY')
-         _pass = _env('BITGET_DEMO_PASS', 'BITGET_PASSPHRASE')
-
-      CFG['api_key']    = _key or ''
-      CFG['secret']     = _sec or ''
-      CFG['passphrase'] = _pass or ''
 
     'api_key': _env('BITGET_DEMO_KEY', 'BITGET_API_KEY', default=''),
     'secret': _env('BITGET_DEMO_SECRET', 'BITGET_SECRET_KEY', 'BITGET_API_SECRET', default=''),

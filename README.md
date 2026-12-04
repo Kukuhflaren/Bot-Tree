@@ -224,6 +224,45 @@ Dengan `trail_atr_mult = 3.0`, stop mengikuti harga dengan jarak 3×ATR. **Tidak
 ---
 
 ## 6. Grid Module — Detail
+### 🕸️ Grid 3 Mode — Long / Short / Neutral
+
+Desainnya:
+
+#### Mode 1: Grid LONG (bullish )
+
+```
+Harga: 60,000
+Level BUY  : 59,280 / 58,570 / 57,870 / 57,180 / 56,500
+Level SELL : 60,720 (dari level 1 buy) / 60,000 (dari level 2 buy) / dst
+
+Logika: beli bawah → jual atas → profit
+Aktif saat: RANGE + global bias BULLISH
+```
+
+### Mode 2: Grid SHORT (bearish range)
+
+```
+Harga: 60,000
+Level SELL : 60,720 / 61,440 / 62,160 / 62,880 / 63,600
+Level BUY  : 59,280 (dari level 1 sell) / 60,000 (dari level 2 sell) / dst
+
+Logika: jual atas → beli bawah → profit
+Aktif saat: RANGE + global bias BEARISH
+```
+
+### Mode 3: Grid NEUTRAL (2-directional, sideways murni)
+
+```
+Harga: 60,000
+Level SELL (di atas): 60,720 / 61,440 / 62,160
+Level BUY  (di bawah): 59,280 / 58,570 / 57,870
+
+Logika: 
+  - Kalau harga naik ke 60,720 → SELL fill → TP buy di 60,000
+  - Kalau harga turun ke 59,280 → BUY fill → TP sell di 60,000
+  - Dua arah dapat profit dari osilasi
+Aktif saat: RANGE + global bias NEUTRAL (pasar sideways murni)
+```
 
 ### Level Construction
 

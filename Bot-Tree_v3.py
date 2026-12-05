@@ -1756,6 +1756,25 @@ def run_step(client, state, cfg, dry_run):
     symbols = state.get('symbols', [])
     print(f"\n  Trading {len(symbols)} symbols: {symbols}")
 
+    # ═══ SCANNER ONLY MODE — log saja, tidak trade ═══
+    if cfg.get('scanner_only_mode'):
+         print(f"\n  🔍 SCANNER ONLY MODE — tidak place order")
+         print(f"  {len(symbols)} token lolos filter:")
+         for i, sym in enumerate(symbols, 1):
+             a = state.get('analyses', {}).get(sym, {})
+             mode = a.get('mode', '?')
+             label = a.get('label', '?')
+             skor = a.get('skor', 0)
+             atr = a.get('atr', 0)
+             harga = a.get('harga', 0)
+             atr_pct = (atr / harga * 100) if harga > 0 else 0
+             print(f"    {i:2d}. {sym:15s} mode={mode:6s} label={label:8s} "
+                   f"skor={skor:5.1f} atr={atr_pct:5.2f}%")
+         state['bar_count'] = bar_count + 1
+         state['last_run'] = datetime.now().isoformat()
+         save_state(state)
+         return state
+
     # ═══ 4. PER SIMBOL: sync → analysis → manage ═══
     for symbol in symbols:
         try:

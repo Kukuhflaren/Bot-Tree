@@ -379,6 +379,16 @@ class BitgetClient:
             params['symbol'] = symbol
         return self._request('GET', '/api/v3/trade/unfilled-orders', params) or []
 
+    def get_history_orders(self, symbol=None, limit=50):
+        params = {'category': 'USDT-FUTURES', 'limit': str(limit)}
+        if symbol:
+            params['symbol'] = symbol
+        try:
+            return self._request('GET', '/api/v3/trade/history-orders', params) 
+   or []
+        except Exception:
+            return []
+
     def set_leverage(self, symbol, leverage):
         return self._request('POST', '/api/v3/account/set-leverage', body={
             'category': 'USDT-FUTURES', 'symbol': symbol, 'leverage': str(leverage),
@@ -1161,7 +1171,287 @@ def place_grid_orders(client, symbol, analysis, cfg, inst, dry_run=True):
             qty = (slot_value * lev) / price
             exec_order(client, symbol, 'sell', 'short', 'limit', qty, price,
                        dry_run=dry_run, inst=inst)
+          
+def get_order_history(client, symbol, limit=50):
+    """
+    Fetch order history untuk mendeteksi filled vs cancel.
+    Bitget UTA v3: GET /api/v3/trade/history-orders
+    """
+    try:
+        return client._request('GET', '/api/v3/trade/history-orders', {
+            'category': 'USDT-FUTURES',
+            'symbol': symbol,
+            'limit': str(limit),
+        }) or []
+    except Exception as e:
+        print(f"    ⚠ history_orders: {e}")
+        return []
 
+# ------ Sync Grid Fills --------
+
+def sync_grid_fills(client, symbol, state, cfg, inst, dry_run=True):
+    """
+    Sinkronisasi state grid dengan kondisi aktual exchange.
+    
+    Return: (state_baru, cycles_completed)
+    """
+    grid = state.get('grid')
+    if not grid:
+        return state, 0
+    
+    # Fetch kondisi aktual
+    try:
+        open_orders = client.get_open_orders(symbol)
+        positions = client.get_positions(symbol)
+    except Exception as e:
+        print(f"    ⚠ sync fetch gagal: {e}")
+        return state, 0
+    
+    open_ids = {o.get('orderId') for o in open_orders if o.get('orderId')}
+    
+    # Fetch history (untuk deteksi filled vs cancel)
+    history = client.get_history_orders(symbol, limit=50)
+    history_map = {h.get('orderId'): h for h in history if h.get('orderId')}
+    
+    # Hitung posisi aktual
+    pos_qty = 0.0
+    pos_side = None
+    for p in positions:
+        q = abs(float(p.get('total', 0) or 0))
+        if q > 0:
+            pos_qty = q
+            pos_side = (p.get('holdSide') or p.get('posSide') or '').lower()
+            break
+    
+    cycles_completed = 0
+    buy_levels = grid.get('buy_levels', [])
+    tp_levels = grid.get('tp_levels', [])
+    
+    # ═══ CEK BUY LEVELS ═══
+    for lvl in buy_levels:
+        oid = lvl.get('order_id')
+        if not oid or lvl.get('filled'):
+            continue
+        
+        if oid in open_ids:
+            # Masih pending, skip
+            continue
+        
+        # Order hilang dari open_orders. Filled atau cancel?
+        hist = history_map.get(oid)
+        if hist:
+            status = (hist.get('status') or '').lower()
+            filled_qty = float(hist.get('accFillSz') or hist.get('filledQty') or 0)
+            
+            if status in ('filled', 'partial_filled') and filled_qty > 0:
+                # Benar-benar filled
+                print(f"    🟢 BUY filled: {lvl['price']:.4f} qty={filled_qty:.6f}")
+                lvl['filled'] = True
+                lvl['filled_qty'] = filled_qty
+                lvl['filled_at'] = datetime.now().isoformat()
+                
+                # Place TP sell di atasnya
+                tp_price = lvl['price'] * (1 + cfg['grid_spacing_atr'] * analysis_atr_pct(grid))
+                # Alternatif: TP = next sell level, atau grid_spacing_atr × ATR
+                # Untuk simplisitas, pakai spacing dari grid config
+                
+                # Hitung TP berdasarkan level grid yang lebih tinggi
+                # (level buy berikutnya ke atas + spacing)
+                tp_price = calculate_tp_price(lvl['price'], grid, cfg)
+                
+                tp_result = place_tp_order(client, symbol, lvl, tp_price,
+                                          filled_qty, inst, dry_run)
+                
+                if tp_result is not None:
+                    tp_levels.append({
+                        'entry_price': lvl['price'],
+                        'entry_order_id': oid,
+                        'tp_price': tp_price,
+                        'qty': filled_qty,
+                        'order_id': tp_result.get('orderId') if isinstance(tp_result, dict) else None,
+                        'created_at': datetime.now().isoformat(),
+                    })
+                    log_journal({
+                        'event': 'grid_buy_filled',
+                        'symbol': symbol,
+                        'price': lvl['price'],
+                        'tp': tp_price,
+                        'qty': filled_qty,
+                    })
+            elif status in ('canceled', 'cancelled'):
+                # Cancel — reset level tanpa TP
+                print(f"    ⚪ BUY canceled: {lvl['price']:.4f}")
+                lvl['order_id'] = None
+                lvl['filled'] = False
+        else:
+            # Tidak ada di history juga. Kemungkinan:
+            # - Order expired
+            # - Bug di API
+            # Reset saja, biar di-replace cycle berikutnya
+            print(f"    ⚠ Order {oid} hilang tanpa history, reset")
+            lvl['order_id'] = None
+    
+    # ═══ CEK TP LEVELS ═══
+    remaining_tp = []
+    for tp in tp_levels:
+        oid = tp.get('order_id')
+        if not oid:
+            # TP belum terpasang (bug), coba place lagi
+            print(f"    ⚠ TP tanpa order_id, retry placement")
+            hist_buy = history_map.get(tp.get('entry_order_id'))
+            if hist_buy and float(hist_buy.get('accFillSz') or 0) > 0:
+                # Buy terisi, coba place TP
+                result = place_tp_order(client, symbol, 
+                                       {'price': tp['entry_price']},
+                                       tp['tp_price'], tp['qty'], inst, dry_run)
+                if result:
+                    tp['order_id'] = result.get('orderId')
+                    remaining_tp.append(tp)
+            continue
+        
+        if oid in open_ids:
+            # Masih pending
+            remaining_tp.append(tp)
+            continue
+        
+        # TP order hilang. Filled?
+        hist = history_map.get(oid)
+        if hist:
+            status = (hist.get('status') or '').lower()
+            filled_qty = float(hist.get('accFillSz') or hist.get('filledQty') or 0)
+            
+            if status in ('filled', 'partial_filled') and filled_qty > 0:
+                # TP filled — cycle complete!
+                pnl = (tp['tp_price'] - tp['entry_price']) * filled_qty
+                fee_est = filled_qty * tp['tp_price'] * (cfg['taker_bps'] / 10_000)
+                net_pnl = pnl - fee_est
+                
+                print(f"    🔵 TP filled: entry={tp['entry_price']:.4f} "
+                      f"exit={tp['tp_price']:.4f} PnL=${net_pnl:+.2f}")
+                
+                cycles_completed += 1
+                
+                log_journal({
+                    'event': 'grid_cycle_complete',
+                    'symbol': symbol,
+                    'entry': tp['entry_price'],
+                    'exit': tp['tp_price'],
+                    'qty': filled_qty,
+                    'pnl_gross': pnl,
+                    'fee_est': fee_est,
+                    'pnl_net': net_pnl,
+                })
+                telegram_alert(
+                    f"✅ Grid cycle {symbol}: +${net_pnl:.2f} "
+                    f"({tp['entry_price']:.2f}→{tp['tp_price']:.2f})",
+                    'OK'
+                )
+                
+                # Reset buy level untuk reuse
+                for lvl in buy_levels:
+                    if abs(lvl['price'] - tp['entry_price']) < 1e-6:
+                        lvl['filled'] = False
+                        lvl['order_id'] = None
+                        lvl['filled_qty'] = 0
+                        break
+            elif status in ('canceled', 'cancelled'):
+                # TP cancel (mungkin range break)
+                print(f"    ⚪ TP canceled: {tp['tp_price']:.4f}")
+                # Tidak append ke remaining — TP hilang
+                # Buy level di-reset untuk re-entry
+                for lvl in buy_levels:
+                    if abs(lvl['price'] - tp['entry_price']) < 1e-6:
+                        lvl['filled'] = False
+                        lvl['order_id'] = None
+                        break
+        else:
+            print(f"    ⚠ TP {oid} hilang tanpa history")
+    
+    # ═══ INVENTORY CAP CHECK ═══
+    current_inventory_value = sum(
+        lvl['price'] * lvl.get('filled_qty', 0)
+        for lvl in buy_levels if lvl.get('filled')
+    )
+    max_inventory = cfg['capital_usdt'] * cfg['leverage'] * cfg['max_inventory_pct']
+    
+    if current_inventory_value >= max_inventory * 0.95:
+        # Cancel pending buy yang belum filled
+        for lvl in buy_levels:
+            oid = lvl.get('order_id')
+            if oid and not lvl.get('filled'):
+                print(f"    🛡 Inventory cap — cancel pending BUY @ {lvl['price']:.4f}")
+                if not dry_run:
+                    try:
+                        client._request('POST', '/api/v3/trade/cancel-order', body={
+                            'category': 'USDT-FUTURES',
+                            'symbol': symbol,
+                            'orderId': oid,
+                        })
+                    except Exception as e:
+                        print(f"    ⚠ cancel gagal: {e}")
+                lvl['order_id'] = None
+    
+    # ═══ SIMPAN STATE ═══
+    grid['buy_levels'] = buy_levels
+    grid['tp_levels'] = remaining_tp
+    state['grid'] = grid
+    
+    if cycles_completed > 0:
+        state['total_cycles'] = state.get('total_cycles', 0) + cycles_completed
+    
+    return state, cycles_completed
+
+# -------- Helper Functions ----------- 
+def analysis_atr_pct(grid):
+    """Estimasi ATR% dari grid levels (fallback)."""
+    if not grid.get('buy_levels'):
+        return 0.01
+    prices = [lvl['price'] for lvl in grid['buy_levels']]
+    if len(prices) < 2:
+        return 0.01
+    spacing = abs(prices[0] - prices[1]) / prices[0]
+    return spacing
+
+
+def calculate_tp_price(entry_price, grid, cfg):
+    """
+    Hitung TP price berdasarkan spacing grid.
+    Prioritas: cari level sell terdekat di atas entry,
+    kalau tidak ada, pakai spacing dari GRID_SPACING_ATR × ATR.
+    """
+    # Coba cari level sell di grid
+    sell_levels = grid.get('sell_levels', [])
+    candidates = [s['price'] for s in sell_levels 
+                  if s['price'] > entry_price * 1.005]  # minimal 0.5% di atas
+    
+    if candidates:
+        return min(candidates)
+    
+    # Fallback: spacing dari config
+    atr_pct = analysis_atr_pct(grid)
+    spacing = cfg['grid_spacing_atr'] * atr_pct
+    return entry_price * (1 + spacing)
+
+
+def place_tp_order(client, symbol, buy_level, tp_price, qty, inst, dry_run=True):
+    """Place TP sell untuk buy level yang sudah filled."""
+    try:
+        result = exec_order(
+            client, symbol, 'sell', 'long', 'limit',
+            qty, tp_price, reduce_only=True, dry_run=dry_run, inst=inst
+        )
+        return result
+    except Exception as e:
+        print(f"    ❌ TP placement gagal: {e}")
+        log_journal({
+            'event': 'tp_placement_failed',
+            'symbol': symbol,
+            'entry': buy_level.get('price'),
+            'tp': tp_price,
+            'qty': qty,
+            'error': str(e),
+        })
+        return None
 
 # ═══════════════════════════════════════════════════════════════
 # MAIN STEP
@@ -1283,6 +1573,95 @@ def run_step(client, state, cfg, dry_run):
     print(f"\n  Trading {len(symbols)} symbols: {symbols}")
 
     # 4. Trade per simbol
+    for symbol in symbols:
+       try:
+           inst = next((i for i in client.get_instruments() if i.get('symbol') == symbol), None)
+           if not inst:
+               continue
+        
+       # ═══ BARU: Sync grid fills dari exchange SEBELUM analisis baru ═══
+       sym_state = state.get('sym_state', {}).get(symbol, {})
+        if sym_state.get('grid'):
+            print(f"\n  ── {symbol} ── (sync fills)")
+            sym_state, cycles = sync_grid_fills(
+                client, symbol, sym_state, cfg, inst, dry_run
+            )
+            state.setdefault('sym_state', {})[symbol] = sym_state
+            
+            if cycles > 0:
+                print(f"    ✅ {cycles} cycle completed")
+        
+        # ═══ Lanjut analisis & place grid baru ═══
+        raw = client.get_candles(symbol, limit=cfg['candle_limit'])
+        if not raw or len(raw) < max(100, cfg['candle_limit'] // 2):
+            continue
+        
+        candles = [{'t': r[0], 'o': float(r[1]), 'h': float(r[2]),
+                    'l': float(r[3]), 'c': float(r[4])} for r in raw]
+        analysis = analyze_token(candles)
+        
+        print(f"\n  ── {symbol} ──")
+        print(f"    mode={analysis['mode']} label={analysis['label']} "
+              f"adx={analysis['adx']:.1f} skor={analysis['skor']}")
+        
+        if not analysis['layak']:
+            print(f"    ⏭  Tidak layak")
+            continue
+        
+        # Kalau grid sudah ada dan mode sama, jangan replace
+        existing_grid = sym_state.get('grid')
+        existing_mode = sym_state.get('grid_mode')
+        
+        if existing_grid and existing_mode == analysis['mode']:
+            print(f"    ⏭  Grid {existing_mode} sudah aktif, skip replacement")
+            continue
+        
+        # Kalau mode berubah, cancel grid lama dulu
+        if existing_grid and existing_mode != analysis['mode']:
+            print(f"    🔄 Mode berubah {existing_mode}→{analysis['mode']}, cancel grid lama")
+            close_symbol_all(client, symbol, dry_run)
+            sym_state['grid'] = None
+        
+        # Set leverage (info only)
+        try:
+            client.set_margin_mode(symbol, cfg['margin_mode'])
+            client.set_leverage(symbol, cfg['leverage'])
+        except Exception:
+            pass
+        
+        # Place grid baru
+        place_grid_orders(client, symbol, analysis, cfg, inst, dry_run)
+        
+        # Simpan grid state untuk sync berikutnya
+        sym_state['grid'] = {
+            'buy_levels': [
+                {'price': price, 'order_id': None, 'filled': False, 'filled_qty': 0}
+                for name, price in analysis['grid']
+                if name.startswith('S')  # buy levels
+            ],
+            'sell_levels': [
+                {'price': price}
+                for name, price in analysis['grid']
+                if name.startswith('R')  # sell levels (untuk netral)
+            ],
+            'tp_levels': [],
+            'mode': analysis['mode'],
+            'created_at': datetime.now().isoformat(),
+        }
+        sym_state['grid_mode'] = analysis['mode']
+        state.setdefault('sym_state', {})[symbol] = sym_state
+        
+        log_journal({
+            'event': 'grid_placed', 'symbol': symbol,
+            'mode': analysis['mode'],
+            'levels': len(analysis['grid']),
+            'skor': analysis['skor'],
+        })
+    
+    except Exception as e:
+        print(f"  ❌ {symbol}: {e}")
+        log_journal({'event': 'symbol_error', 'symbol': symbol, 'error': str(e)})
+      
     for symbol in symbols:
         try:
             inst = next((i for i in client.get_instruments() if i.get('symbol') == symbol), None)

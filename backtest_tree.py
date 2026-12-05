@@ -24,8 +24,8 @@ import numpy as np
 import pandas as pd
 
 # Load Bot-Tree_v1.py secara dinamis meskipun nama file mengandung tanda hubung
-_BOT_PATH = Path(__file__).with_name("Bot-Tree_v1.py")
-_SPEC = importlib.util.spec_from_file_location("bot_tree_v1", _BOT_PATH)
+_BOT_PATH = Path(__file__).with_name("Bot-Tree_v2.py")
+_SPEC = importlib.util.spec_from_file_location("bot_tree_v2", _BOT_PATH)
 bot = importlib.util.module_from_spec(_SPEC)
 assert _SPEC and _SPEC.loader
 _SPEC.loader.exec_module(bot)

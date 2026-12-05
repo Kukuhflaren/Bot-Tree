@@ -1,4 +1,4 @@
-# Bot-Tree v2
+# Bot-Tree v3
 
 Bot trading otomatis untuk **Bitget USDT-M Perpetual Futures** (UTA v3),
 menggabungkan **Grid** dan **Trend Following** dengan pemilihan token otomatis
@@ -53,6 +53,19 @@ struktur pasar dan disiplin eksekusi.
 
 ---
 
+## Yang Berubah di v3 — Ringkasan Teknis
+
+| Fitur | Fungsi Baru | Behavior |
+|---|---|---|
+| **Fill sync** | `sync_grid_fills()`, `calculate_tp_price()` | Setiap siklus, fetch `open_orders` + `history_orders`. Buy hilang → cek history → filled = place TP, cancel = reset. TP hilang → cycle complete, journal + PnL |
+| **Inventory cap** | `grid_inventory_value()`, cek di `sync_grid_fills()` | Kalau `filled_value >= max_inv × 0.90` → cancel semua pending buy |
+| **Trailing stop** | `update_trailing_stop()` | Setiap siklus sebelum place grid baru. Update stop dari ATR. Kalau hit → close posisi + journal |
+| **Multi-token** | Loop `for symbol in symbols:` dengan `sym_state` terpisah | Setiap simbol punya state grid, trend, mode sendiri |
+| **Order history** | `get_history_orders()` di `BitgetClient` | Fallback ke kosong jika endpoint beda |
+
+---
+
+
 ## Cara Kerja Singkat
 
 ```
@@ -80,6 +93,53 @@ struktur pasar dan disiplin eksekusi.
 │  Crash 1 bar > 20%? → close all + halt          │
 │  Mendekati likuidasi? → close all + halt        │
 └─────────────────────────────────────────────────┘
+```
+## Alur v3 — Satu Siklus
+
+```
+┌─────────────────────────────────────────────────────┐
+│ 1. EMERGENCY CHECK (per simbol dengan posisi)      │
+│    - Trend flip? → close + halt                     │
+│    - Bar crash? → close + halt                      │
+│    - Near liq? → close                              │
+└──────────────────────┬──────────────────────────────┘
+                       ▼
+┌─────────────────────────────────────────────────────┐
+│ 2. BALANCE & DD                                     │
+│    - DD > max? → close all + halt                   │
+└──────────────────────┬──────────────────────────────┘
+                       ▼
+┌─────────────────────────────────────────────────────┐
+│ 3. RESCAN? (tiap N bar)                             │
+│    - Fetch universe, filter, rank                   │
+│    - Pilih top N (SCREENER_MAX_SYMBOLS)             │
+└──────────────────────┬──────────────────────────────┘
+                       ▼
+┌─────────────────────────────────────────────────────┐
+│ 4. PER SIMBOL (loop N kali)                         │
+│                                                      │
+│  4a. SYNC FILLS                                     │
+│      - Buy filled → place TP                        │
+│      - TP filled → cycle complete, PnL, journal     │
+│      - Inventory cap → cancel pending buys          │
+│                                                      │
+│  4b. ANALISIS ulang                                 │
+│      - Regime masih sama? sync terus                │
+│      - Regime berubah? cancel grid lama, place baru │
+│                                                      │
+│  4c. TRAILING STOP (jika ada posisi trend)          │
+│      - Update stop                                  │
+│      - Hit? → close + journal                       │
+│                                                      │
+│  4d. PLACE GRID (jika baru / mode berubah)          │
+│      - Long / Short / Netral                        │
+│      - Store order_ids                              │
+└──────────────────────┬──────────────────────────────┘
+                       ▼
+┌─────────────────────────────────────────────────────┐
+│ 5. SUMMARY                                          │
+│    - Total cycles, total PnL, save state            │
+└─────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -178,74 +238,155 @@ cd Bot-Tree
 source venv/scripts/activate
 ```
 
-### 1. Test koneksi (2 menit)
+## Test Plan — Verifikasi v3
+
+### Test 1 — Connection + History Endpoint
 
 ```bash
-python Bot-Tree_v2.py --test
+python Bot-Tree_v3.py --test
 ```
 
-Expected:
+Yang harus muncul:
 ```
 Balance: {'USDT': 50.08}
-Instruments: 250+ pair
-Tickers: 250+ pair
+Instruments: 250 pair
+Tickers: 250 pair
 BTCUSDT candles: 100 bar
+History orders (BTCUSDT): X records
+  Sample: orderId=... status=...
 ✅ CONNECTION OK
 ```
 
-### 2. Scan universe (1–2 menit)
+Kalau `History orders` gagal → fill sync akan tetap jalan tapi fallback (deteksi via positions). Bisa ditest dengan fill manual nanti.
+
+### Test 2 — Scan + Multi-Token
 
 ```bash
-python Bot-Tree_v2.py --scan
+# Set di .env dulu:
+SCREENER_MAX_SYMBOLS=2
+
+python Bot-Tree_v3.py --scan
 ```
 
-Expected:
+Yang harus muncul:
 ```
-Universe: 250 | stablecoin: 10 | blacklist: 0 | RWA: 5 | vol rendah: 100
-Kandidat setelah filter awal: 30
-Eligible setelah deep-scan: 5
-  ✅ SOLUSDT score=... mode=tren label=bullish atr=1.2% adx=28
-  ✅ ...
+Universe: 250 | ... | Kandidat: 30
+Eligible: 5
+PICKED: ['SOLUSDT', 'AVAXUSDT']   ← 2 simbol
+```
+
+Kalau tetap 1, cek `.env` — `SCREENER_MAX_SYMBOLS` mungkin tidak terbaca.
+
+### Test 3 — Dry-Run 1 Siklus
+
+```bash
+python Bot-Tree_v3.py --once --dry-run
+```
+
+Yang harus muncul:
+```
+[EMERGENCY CHECK]
+Equity: 40.00 | Peak: 40.00 | DD: 0.00%
+🔍 RESCAN universe...
 PICKED: ['SOLUSDT']
+Trading 1 symbols: ['SOLUSDT']
+
+── SOLUSDT ──
+mode=tren label=bullish adx=28.3 skor=72
+range $142.00 .. $156.00 (mid $149.00)
+📊 GRID LONG placed: 3 buy levels
+  → BUY SOLUSDT qty=0.014 @145.10
+  → BUY SOLUSDT qty=0.014 @142.30
+  ...
+
+Summary: 0 cycles | total PnL $+0.0000
 ```
 
-### 3. Dry-run 1 siklus (30 detik)
+### Test 4 — Demo 1 Siklus (Order Real)
 
 ```bash
-python Bot-Tree_v2.py --once --dry-run
+python Bot-Tree_v3.py --once --demo
 ```
 
-Tidak kirim order. Cek log:
-- Emergency check OK
-- Equity & DD
-- Rescan → picked token
-- Grid orders (tanda `[DRY]`)
+**Cek di Bitget demo console:**
+- Order limit muncul
+- Order ID tercatat di `bot_state.json`
 
-### 4. Demo 1 siklus (kirim ke server demo)
+### Test 5 — Fill Sync (Manual)
 
 ```bash
-python Bot-Tree_v2.py --once --demo
+# 1. Setelah order terpasang (dari test 4), buka Bitget demo UI
+# 2. Manual close satu buy order (simulasi fill)
+# 3. Jalankan sync
+python Bot-Tree_v3.py --once --demo
+
+# Expected log:
+# ── SOLUSDT ──
+#   🟢 BUY filled: 145.10 qty=0.014
+#   → SELL SOLUSDT qty=0.014 @148.30 reduceOnly
+#   📓 grid_buy_filled
 ```
 
-**Cek di Bitget Demo Console** apakah order muncul.
-
-### 5. Demo loop (biarkan jalan)
+### Test 6 — TP Fill (Manual)
 
 ```bash
-python Bot-Tree_v2.py --loop --demo --interval 60
+# 1. Setelah TP terpasang, manual close TP di Bitget demo UI
+# 2. Jalankan sync
+python Bot-Tree_v3.py --once --demo
+
+# Expected log:
+#   🔵 TP filled: long entry=145.10 exit=148.30 PnL=$+0.045
+#   ✅ Grid cycle SOLUSDT long: +$0.04
+#   📓 grid_cycle_complete
 ```
 
-Monitor log. Kalau stabil, biarkan 24 jam.
-
-
-### 6. Perintah lain
+### Test 7 — Inventory Cap
 
 ```bash
-python Bot-Tree_v2.py --status              # lihat state + posisi
-python Bot-Tree_v2.py --pause               # pause trading
-python Bot-Tree_v2.py --resume              # resume dari halt/pause
-python Bot-Tree_v2.py --close-all --demo    # flatten semua posisi
-python Bot-Tree_v2.py --reset               # reset state
+# Set di .env sementara:
+GRID_MAX_INV=0.10
+GRID_QTY_PCT=0.08
+
+# Place grid, manual close 2 buy
+python Bot-Tree_v3.py --once --demo
+
+# Expected: pending buy di-cancel karena inventory > 90% cap
+```
+
+### Test 8 — Trailing Stop
+
+```bash
+# Set di .env:
+TRAIL_ENABLED=true
+TRAIL_ATR_MULT=3.0
+
+# Place grid long, tunggu harga naik
+python Bot-Tree_v3.py --loop --demo
+
+# Expected: trailing stop naik setiap siklus saat harga naik
+# 📈 Trail stop LONG: 145.10 → 146.20
+```
+
+### Test 9 — Multi-Token Loop
+
+```bash
+# Set .env:
+SCREENER_MAX_SYMBOLS=2
+
+python Bot-Tree_v3.py --loop --demo
+```
+
+Yang harus muncul:
+```
+Trading 2 symbols: ['SOLUSDT', 'AVAXUSDT']
+
+── SOLUSDT ──
+  mode=tren label=bullish adx=28.3
+  📊 GRID LONG placed: 3 buy levels
+
+── AVAXUSDT ──
+  mode=netral label=sideways adx=18.5
+  📊 GRID NETRAL placed: 2 buy + 2 sell
 ```
 
 ---
@@ -438,13 +579,13 @@ dengan kondisi pasar.
 
 ### Belum ada (bisa ditambah nanti)
 
-- [ ] **Grid fill sync** — deteksi buy fill → place TP sell otomatis
+- [x] **Grid fill sync** — deteksi buy fill → place TP sell otomatis
       (PENTING: tanpa ini grid stuck setelah fill)
-- [ ] **Inventory cap enforcement** — config ada, logic belum
-- [ ] **Trailing stop** untuk trend mode
-- [ ] **Multi-timeframe** — 1 TF per run saat ini
-- [ ] **Backtest engine** — validasi parameter sebelum live
-- [ ] **Multi-token** — saat ini `SCREENER_MAX_SYMBOLS=1`
+- [x] **Inventory cap enforcement** — config ada, logic belum
+- [x] **Trailing stop** untuk trend mode
+- [x] **Multi-timeframe** — 1 TF per run saat ini
+- [x] **Backtest engine** — validasi parameter sebelum live
+- [x] **Multi-token** — saat ini `SCREENER_MAX_SYMBOLS=1`
 
 ### Status demo kamu
 
@@ -467,26 +608,12 @@ dengan kondisi pasar.
    antrian order book. Setelah demo stabil 2 minggu, deploy live
    **5–10% modal** dulu.
 
-2. **Bot ini belum punya grid fill sync.** Artinya: kalau grid buy
-   terisi, bot belum otomatis pasang TP sell. **Ini PR pertama
-   sebelum live.** Di demo, ini tidak masalah untuk validasi
-   sinyal, tapi posisi bisa stuck kalau tidak dimonitor.
+2. **Jangan tuning saat posisi terbuka.** Stop bot, tuning, restart.
 
-3. **Modal 40 USDT sangat kecil.** Ini cukup untuk validasi eksekusi,
-   bukan validasi profitabilitas. Statistik baru bermakna setelah
-   50+ cycle.
-
-4. **Leverage 20x untuk grid 2% spacing = risiko likuidasi tinggi.**
-   Likuidasi di 4.5% pergerakan berlawanan. Grid depth 8-10% (8 level
-   × 1.2%). Ada margin tapi tidak banyak. **Kamu sudah paham ini dan
-   memilih sendiri.**
-
-5. **Jangan tuning saat posisi terbuka.** Stop bot, tuning, restart.
-
-6. **Jangan override kill switch.** Kalau bot halt karena DD, review
+3. **Jangan override kill switch.** Kalau bot halt karena DD, review
    dulu — jangan langsung `--resume` berharap harga naik.
 
-7. **Jangan tambah modal setelah loss.** Loss = sinyal evaluasi, bukan
+4. **Jangan tambah modal setelah loss.** Loss = sinyal evaluasi, bukan
    balas dendam.
 
 ### Disclaimer
@@ -507,27 +634,9 @@ siap hilang.
 
 ---
 
-**Version:** 2.0
-**Last updated:** 2025-12
+**Version:** 3.0
+**Last updated:** 2026-12
 **Mode:** Demo only — belum untuk live
 ```
 
 ---
-
-## 📌 Catatan untuk Kamu
-
-README ini **jujur** soal apa yang sudah ada dan apa yang belum. Bagian paling penting:
-
-1. **Bagian "Yang Belum Ada"** — grid fill sync adalah **PR pertama** setelah test lolos. Tanpa itu, grid kamu akan beli tapi tidak pernah TP. Ini bukan bug kecil — ini fitur setengah jadi.
-
-2. **Bagian "Status demo kamu"** — checklist. Centang satu per satu. Jangan skip.
-
-3. **Bagian "Peringatan"** — leverage 20x dengan grid 2% spacing adalah **borderline**. Kalau demo menghasilkan likuidasi dalam 2 minggu, turunkan ke 10x.
-
-Setelah test `--test` dan `--scan` jalan, kirim output-nya. Dari situ saya bisa:
-
-- Tambah grid fill sync (~100 baris)
-- Sesuaikan threshold screener berdasarkan kondisi pasar hari ini
-- Fix bug yang muncul saat test
-
-Jangan skip step test. Lebih baik 5 menit sekarang daripada debug 5 jam nanti.

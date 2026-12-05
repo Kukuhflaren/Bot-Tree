@@ -15,6 +15,7 @@ Fitur :
 Usage:
   python Bot-Tree_v3.py --test
   python Bot-Tree_v3.py --scan
+  python Bot-Tree_v3.py --scan-full
   python Bot-Tree_v3.py --once --dry-run
   python Bot-Tree_v3.py --once --demo
   python Bot-Tree_v3.py --loop --demo
@@ -918,6 +919,72 @@ def screen_universe(client):
     picked = [a['symbol'] for a in deep_ok[:CFG['screener_max_symbols']]]
     print(f"  PICKED: {picked}")
     return picked, {a['symbol']: a for a in deep_ok}
+   
+
+def scan_full_report(client):
+    """
+    Scan FULL universe, return SEMUA token eligible (tidak dibatasi max_symbols).
+    Print ranking lengkap untuk validasi filter.
+    """
+    print(f"\n{'═' * 75}")
+    print(f"  FULL SCAN REPORT — semua token eligible")
+    print(f"  Granularity: {CFG['granularity']} | Bars: {CFG['candle_limit']}")
+    print(f"{'═' * 75}")
+
+    # Temporarily set max_symbols sangat tinggi
+    orig_max = CFG['screener_max_symbols']
+    CFG['screener_max_symbols'] = 9999
+
+    try:
+        picked, analyses = screen_universe(client)
+    finally:
+        CFG['screener_max_symbols'] = orig_max
+
+    print(f"\n{'─' * 75}")
+    print(f"  RANKING LENGKAP ({len(picked)} token)")
+    print(f"{'─' * 75}")
+    print(f"  {'#':>3} {'Symbol':15s} {'Mode':8s} {'Label':10s} "
+          f"{'Score':>6s} {'ATR%':>6s} {'ADX':>5s} {'Vol24(M)':>10s} {'Spread':>7s}")
+    print(f"{'─' * 75}")
+
+    for i, sym in enumerate(picked, 1):
+        a = analyses.get(sym, {})
+        mode = a.get('mode', '?')
+        label = a.get('label', '?')
+        skor = a.get('final_score', 0)
+        atr_pct = a.get('atr_pct', 0) * 100
+        adx = a.get('adx', 0)
+        vol = a.get('vol24', 0) / 1_000_000
+        spread = a.get('spread_bps', 0)
+
+        print(f"  {i:>3} {sym:15s} {mode:8s} {label:10s} "
+              f"{skor:>6.1f} {atr_pct:>5.2f}% {adx:>5.1f} "
+              f"{vol:>9.1f}M {spread:>6.1f}bps")
+
+    print(f"{'─' * 75}")
+
+    # Summary per mode
+    mode_count = {}
+    for sym in picked:
+        m = analyses.get(sym, {}).get('mode', '?')
+        mode_count[m] = mode_count.get(m, 0) + 1
+
+    print(f"\n  Breakdown:")
+    for m, count in sorted(mode_count.items()):
+        print(f"    {m:10s}: {count:3d} token")
+
+    # Summary per label
+    label_count = {}
+    for sym in picked:
+        lb = analyses.get(sym, {}).get('label', '?')
+        label_count[lb] = label_count.get(lb, 0) + 1
+
+    print(f"\n  Label breakdown:")
+    for lb, count in sorted(label_count.items()):
+        print(f"    {lb:10s}: {count:3d} token")
+
+    print(f"\n{'═' * 75}\n")
+    return picked, analyses
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -1944,6 +2011,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--test', action='store_true')
     p.add_argument('--scan', action='store_true')
+    p.add_argument('--scan-full', action='store_true',
+               help='Scan semua token eligible (tanpa batas max_symbols)')
     p.add_argument('--once', action='store_true')
     p.add_argument('--loop', action='store_true')
     p.add_argument('--status', action='store_true')
@@ -1986,6 +2055,10 @@ def main():
     if args.scan:
         picked, _ = screen_universe(client)
         sys.exit(0 if picked else 1)
+
+    if args.scan_full:
+        picked, _ = scan_full_report(client)
+        sys.exit(0)
 
     if args.status:
         st = load_state()

@@ -1,24 +1,27 @@
 """
 ============================================================
-BOT-TREE v2 — Hybrid Grid + Trend, Multi-Asset, Bitget UTA v3
+BOT-TREE v3 — Hybrid Grid + Trend, Multi-Asset, Bitget UTA v3
 ============================================================
 Single file. Hanya butuh .env. Tidak import file lain.
 
-Yang digabung:
-  - indikator.py  : klasifikasi tren, swing, ADX, EMA, RSI, ATR, grid builder
-  - penyaring.py  : filter likuiditas, RWA, volume, ranking
-  - BitgetClient  : UTA v3 signing, paptrading:1 header
-  - Runner        : regime detection, grid long/short/netral, emergency halt
+Fitur :
+  - Grid fill sync: deteksi buy fill → place TP sell otomatis
+  - Inventory cap enforcement: cancel pending buy saat inventory penuh
+  - Trailing stop untuk mode trend
+  - Multi-token: SCREENER_MAX_SYMBOLS > 1 sekarang bekerja penuh
+  - Per-symbol state isolation
+  - Cycle counter & PnL tracking per token
 
 Usage:
-  python Bot-Tree_v2.py --test                # test koneksi
-  python Bot-Tree_v2.py --scan                # scan + rank universe
-  python Bot-Tree_v2.py --once --dry-run      # 1 siklus tanpa order
-  python Bot-Tree_v2.py --once --demo         # 1 siklus ke demo
-  python Bot-Tree_v2.py --loop --demo         # loop ke demo
-  python Bot-Tree_v2.py --status              # lihat state + posisi
-  python Bot-Tree_v2.py --close-all --demo    # flatten semua
-  python Bot-Tree_v2.py --reset               # reset state
+  python Bot-Tree_v3.py --test
+  python Bot-Tree_v3.py --scan
+  python Bot-Tree_v3.py --once --dry-run
+  python Bot-Tree_v3.py --once --demo
+  python Bot-Tree_v3.py --loop --demo
+  python Bot-Tree_v3.py --status
+  python Bot-Tree_v3.py --pause / --resume
+  python Bot-Tree_v3.py --close-all --demo
+  python Bot-Tree_v3.py --reset
 """
 import argparse
 import base64
@@ -31,8 +34,7 @@ import random
 import sys
 import time
 import urllib.request
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -98,7 +100,7 @@ CFG = {
     'secret':     _env('BITGET_DEMO_SECRET', 'BITGET_SECRET_KEY', 'BITGET_API_SECRET', default='') if MODE == 'demo' else _env('BITGET_SECRET_KEY', 'BITGET_API_SECRET', default=''),
     'passphrase': _env('BITGET_DEMO_PASS', 'BITGET_PASSPHRASE', default='') if MODE == 'demo' else _env('BITGET_PASSPHRASE', default=''),
 
-    # Modal & leverage (tidak ada guard)
+    # Modal & leverage
     'capital_usdt': _envf('MODAL', 40),
     'leverage': _envi('LEVERAGE', 20),
     'margin_mode': _env('MARGIN_MODE', default='crossed'),
@@ -117,13 +119,12 @@ CFG = {
     # Screener
     'min_vol24_usdt': _envf('MIN_VOL24_USDT', 50_000_000),
     'max_spread_bps': _envf('MAX_SPREAD_BPS', 5),
-    'min_atr_pct': _envf('MIN_ATR_PCT', 0.0084),  # 2 × roundtrip × 1.5
+    'min_atr_pct': _envf('MIN_ATR_PCT', 0.0084),
     'max_atr_pct': _envf('MAX_ATR_PCT', 3.0),
     'screener_max_symbols': _envi('SCREENER_MAX_SYMBOLS', 1),
     'screener_blacklist': _env('SCREENER_BLACKLIST', default='').split(','),
     'penyaring_vol_min_usdt': _envf('PENYARING_VOL_MIN_USDT', 50_000_000),
     'penyaring_top_volume': _envi('PENYARING_TOP_VOLUME', 20),
-    'jumlah_per_sisi': _envi('JUMLAH_PER_SISI', 1),
     'exclude_rwa': _envb('EXCLUDE_RWA', True),
     'ubah_ideal_skor': _envf('UBAH_IDEAL_SKOR', 10),
     'ubah_maks_skor': _envf('UBAH_MAKS_SKOR', 30),
@@ -140,7 +141,7 @@ CFG = {
     'adx_sideways_max': _envf('ADX_SIDEWAYS_MAX', 20),
     'rsi_period': _envi('RSI_PERIOD', 14),
 
-    # Grid (indikator.py params)
+    # Grid
     'grid_spacing_atr': _envf('GRID_SPACING_ATR', 2.0),
     'grid_max_levels': _envi('GRID_MAX_LEVELS', 8),
     'near_atr_mult': _envf('NEAR_ATR_MULT', 3.0),
@@ -158,9 +159,10 @@ CFG = {
     'extreme_body_atr': _envf('EXTREME_BODY_ATR', 3.0),
     'score_min': _envf('SCORE_MIN', 50),
 
-    # Trend module
+    # Trend & trailing
     'atr_stop_mult': _envf('ATR_STOP_MULT', 2.5),
     'trail_atr_mult': _envf('TRAIL_ATR_MULT', 3.0),
+    'trail_enabled': _envb('TRAIL_ENABLED', True),
     'risk_per_trade': _envf('RISK_PER_TRADE', 0.008),
 
     # Emergency halt
@@ -173,7 +175,7 @@ CFG = {
     # Risk
     'max_total_dd': _envf('MAX_DD', 0.20),
 
-    # Feed
+    # Feed & HTTP
     'feed_stale_sec': _envf('FEED_STALE_SEC', 60),
     'http_max_retries': _envi('HTTP_MAX_RETRIES', 4),
     'http_backoff_base_sec': _envf('HTTP_BACKOFF_BASE_SEC', 0.5),
@@ -225,7 +227,7 @@ def telegram_alert(msg, level='INFO'):
 
 
 # ═══════════════════════════════════════════════════════════════
-# BITGET UTA v3 CLIENT
+# BITGET CLIENT 
 # ═══════════════════════════════════════════════════════════════
 class BitgetClient:
     def __init__(self, cfg):
@@ -380,13 +382,15 @@ class BitgetClient:
         return self._request('GET', '/api/v3/trade/unfilled-orders', params) or []
 
     def get_history_orders(self, symbol=None, limit=50):
+        """Fetch order history untuk deteksi filled vs cancel."""
         params = {'category': 'USDT-FUTURES', 'limit': str(limit)}
         if symbol:
             params['symbol'] = symbol
         try:
-            return self._request('GET', '/api/v3/trade/history-orders', params) 
-   or []
-        except Exception:
+            return self._request('GET', '/api/v3/trade/history-orders', params) or []
+        except Exception as e:
+            # Endpoint mungkin berbeda di UTA v3 — fallback kosong
+            print(f"    ⚠ history_orders: {e}")
             return []
 
     def set_leverage(self, symbol, leverage):
@@ -399,6 +403,7 @@ class BitgetClient:
             'category': 'USDT-FUTURES', 'symbol': symbol, 'marginMode': mode,
         })
 
+    # Orders
     def place_order(self, symbol, side, pos_side, order_type, qty,
                     price=None, tif='gtc', reduce_only=False, client_oid=None):
         body = {
@@ -413,6 +418,11 @@ class BitgetClient:
             body['clientOid'] = client_oid
         return self._request('POST', '/api/v3/trade/place-order', body=body, retryable=False)
 
+    def cancel_order(self, symbol, order_id):
+        return self._request('POST', '/api/v3/trade/cancel-order', body={
+            'category': 'USDT-FUTURES', 'symbol': symbol, 'orderId': order_id,
+        })
+
     def cancel_all(self, symbol):
         try:
             return self._request('POST', '/api/v3/trade/cancel-symbol-order',
@@ -420,10 +430,7 @@ class BitgetClient:
         except RuntimeError:
             for o in self.get_open_orders(symbol):
                 try:
-                    self._request('POST', '/api/v3/trade/cancel-order', body={
-                        'category': 'USDT-FUTURES', 'symbol': symbol,
-                        'orderId': o.get('orderId'),
-                    })
+                    self.cancel_order(symbol, o.get('orderId'))
                 except RuntimeError:
                     pass
 
@@ -447,6 +454,7 @@ class BitgetClient:
 # INDICATORS
 # ═══════════════════════════════════════════════════════════════
 TREN_W = CFG['struct_pivot_w']
+
 
 
 def ema_series(values, n):
@@ -762,10 +770,10 @@ def analyze_token(candles, arah_hint=None):
 
 
 # ═══════════════════════════════════════════════════════════════
-# SCREENER 
+# SCREENER
 # ═══════════════════════════════════════════════════════════════
 STABLECOIN = {'USDC', 'USDE', 'FDUSD', 'TUSD', 'DAI', 'USDD', 'USDT'}
-URL_KONTRAK = "https://api.bitget.com/api/v2/mix/market/contracts?productType=usdt-futures"
+URL_KONTRAK = "https://api.bitget.com/api/v3/mix/market/contracts?productType=usdt-futures"
 
 
 def get_rwa_bases():
@@ -789,7 +797,8 @@ def get_rwa_bases():
 
 
 def screen_universe(client):
-    print(f"\n[SCAN] granularity={CFG['granularity']}, bars={CFG['candle_limit']}")
+    print(f"\n[SCAN] granularity={CFG['granularity']}, bars={CFG['candle_limit']}, "
+          f"max_symbols={CFG['screener_max_symbols']}")
     insts = client.get_instruments()
     inst_map = {i['symbol']: i for i in insts if i.get('symbol')}
     tickers = client.get_tickers_all()
@@ -888,7 +897,6 @@ def screen_universe(client):
         if atr_pct > CFG['max_atr_pct']:
             continue
 
-        # Score akhir = indikator skor + liquidity bonus
         liq_bonus = min(math.log10(max(c['vol24'], 1e6) / 1e6) * 5, 15)
         analysis['final_score'] = analysis['skor'] + liq_bonus
         analysis['symbol'] = c['symbol']
@@ -911,7 +919,7 @@ def screen_universe(client):
 
 
 # ═══════════════════════════════════════════════════════════════
-# STATE & PERSISTENCE
+# STATE
 # ═══════════════════════════════════════════════════════════════
 def load_state():
     if STATE_FILE.exists():
@@ -930,7 +938,7 @@ def save_state(state):
 
 
 # ═══════════════════════════════════════════════════════════════
-# POSITION INFO DISPLAY
+# POSITION DISPLAY
 # ═══════════════════════════════════════════════════════════════
 def display_positions(client):
     try:
@@ -972,92 +980,7 @@ def display_positions(client):
 
 
 # ═══════════════════════════════════════════════════════════════
-# EMERGENCY HALT
-# ═══════════════════════════════════════════════════════════════
-def check_emergency_bar(candles):
-    """Cek single bar crash/spike > 20% atau adaptive 10×ATR."""
-    if len(candles) < 2:
-        return None
-    prev_c = candles[-2]['c']
-    curr_c = candles[-1]['c']
-    if prev_c <= 0:
-        return None
-    bar_return = (curr_c - prev_c) / prev_c
-
-    fixed_thresh = CFG['emergency_single_bar_pct']
-    threshold = fixed_thresh
-    adaptive = None
-    if CFG['emergency_use_adaptive']:
-        recent = candles[-50:] if len(candles) >= 50 else candles
-        atr_avg = atr_value(recent, CFG['atr_period'])
-        if atr_avg > 0:
-            adaptive = CFG['emergency_atr_mult'] * (atr_avg / prev_c)
-            threshold = min(fixed_thresh, adaptive)
-
-    if abs(bar_return) > threshold:
-        return {
-            'bar_return': bar_return,
-            'threshold_used': threshold,
-            'fixed_thresh': fixed_thresh,
-            'adaptive_thresh': adaptive,
-        }
-    return None
-
-
-def check_emergency_liq(positions):
-    """Return list posisi yang jaraknya ke likuidasi < threshold."""
-    risky = []
-    for p in positions:
-        if p['liq'] <= 0 or p['mark'] <= 0:
-            continue
-        if p['side'] == 'long':
-            dist = (p['mark'] - p['liq']) / p['mark']
-        else:
-            dist = (p['liq'] - p['mark']) / p['mark']
-        if dist < CFG['emergency_near_liq_dist']:
-            risky.append({**p, 'liq_dist': dist})
-    return risky
-
-
-def check_emergency_trend_flip(client, state):
-    """Cek apakah trend flip berlawanan dengan posisi aktif."""
-    actions = []
-    try:
-        positions = client.get_positions()
-    except Exception:
-        return actions
-
-    for p in positions:
-        try:
-            qty = abs(float(p.get('total', 0) or 0))
-            if qty <= 0:
-                continue
-            sym = p.get('symbol')
-            side = (p.get('holdSide') or p.get('posSide') or '').lower()
-            if not sym or side not in ('long', 'short'):
-                continue
-
-            raw = client.get_candles(sym, limit=CFG['candle_limit'])
-            if not raw or len(raw) < 100:
-                continue
-            candles = [{'t': r[0], 'o': float(r[1]), 'h': float(r[2]),
-                        'l': float(r[3]), 'c': float(r[4])} for r in raw]
-            analysis = analyze_token(candles)
-            arah_new = analysis['arah']
-
-            if side == 'long' and arah_new == -1:
-                actions.append({'symbol': sym, 'side': side, 'reason': 'trend_flip_bearish',
-                                'detail': f'arah 1→-1, entry ${p.get("averageOpenPrice", "?")}'})
-            elif side == 'short' and arah_new == 1:
-                actions.append({'symbol': sym, 'side': side, 'reason': 'trend_flip_bullish',
-                                'detail': f'arah -1→1, entry ${p.get("averageOpenPrice", "?")}'})
-        except Exception:
-            continue
-    return actions
-
-
-# ═══════════════════════════════════════════════════════════════
-# ORDER EXECUTION
+# PRECISION & ORDER HELPERS
 # ═══════════════════════════════════════════════════════════════
 def get_precision(inst):
     if not inst:
@@ -1108,9 +1031,12 @@ def exec_order(client, symbol, side, pos_side, order_type, qty, price=None,
 
 
 def close_symbol_all(client, symbol, dry_run=True):
-    """Close semua posisi + cancel semua order untuk simbol."""
     print(f"  🔴 CLOSE ALL {symbol}")
-    client.cancel_all(symbol) if not dry_run else None
+    if not dry_run:
+        try:
+            client.cancel_all(symbol)
+        except Exception as e:
+            print(f"    ⚠ cancel_all: {e}")
     for side in ('long', 'short'):
         try:
             if not dry_run:
@@ -1121,361 +1047,618 @@ def close_symbol_all(client, symbol, dry_run=True):
             print(f"    ⚠ close {side}: {e}")
 
 
+
 # ═══════════════════════════════════════════════════════════════
-# GRID EXECUTION
+# GRID STATE — struktur per simbol
+# ═══════════════════════════════════════════════════════════════
+def new_grid_state(mode, buy_levels, sell_levels, hl, hh, mid):
+    """Buat state grid baru untuk 1 simbol."""
+    return {
+        'mode': mode,  # 'tren' | 'netral'
+        'buy_levels': [
+            {'price': px, 'order_id': None, 'filled': False,
+             'filled_qty': 0.0, 'filled_at': None}
+            for px in buy_levels
+        ],
+        'sell_levels': [
+            {'price': px, 'order_id': None, 'filled': False,
+             'filled_qty': 0.0, 'filled_at': None}
+            for px in sell_levels
+        ],
+        'tp_levels': [],  # TP aktif dari buy yang sudah filled
+        'range_low': hl,
+        'range_high': hh,
+        'mid': mid,
+        'created_at': datetime.now().isoformat(),
+        'cycles_completed': 0,
+        'total_pnl': 0.0,
+    }
+
+
+def grid_inventory_value(grid):
+    """Total notional posisi yang sedang terbuka (filled buy atau sell)."""
+    total = 0.0
+    for lvl in grid.get('buy_levels', []):
+        if lvl.get('filled'):
+            total += lvl['price'] * lvl.get('filled_qty', 0)
+    for lvl in grid.get('sell_levels', []):
+        if lvl.get('filled'):
+            total += lvl['price'] * lvl.get('filled_qty', 0)
+    return total
+
+
+def grid_pending_value(grid):
+    """Total notional order yang masih pending (belum filled)."""
+    total = 0.0
+    for lvl in grid.get('buy_levels', []):
+        if lvl.get('order_id') and not lvl.get('filled'):
+            total += lvl['price'] * lvl.get('filled_qty', 0) if lvl.get('filled_qty') else 0
+    for lvl in grid.get('sell_levels', []):
+        if lvl.get('order_id') and not lvl.get('filled'):
+            total += lvl['price'] * lvl.get('filled_qty', 0) if lvl.get('filled_qty') else 0
+    return total
+
+
+# ═══════════════════════════════════════════════════════════════
+# GRID PLACEMENT
 # ═══════════════════════════════════════════════════════════════
 def place_grid_orders(client, symbol, analysis, cfg, inst, dry_run=True):
     """
-    Place grid orders berdasarkan mode:
-    - tren + arah 1  : grid buy di bawah (long grid)
-    - tren + arah -1 : grid sell di atas (short grid)
-    - netral         : dua grid (buy bawah + sell atas)
+    Place grid orders berdasarkan mode analysis:
+    - tren arah 1  : buy limit di bawah (grid long)
+    - tren arah -1 : sell limit di atas (grid short)
+    - netral       : dua arah sekaligus (buy bawah + sell atas)
+
+    Return: (grid_state, n_orders_placed)
     """
     mode = analysis['mode']
     arah = analysis['arah_trade']
-    grid = analysis['grid']
     harga = analysis['harga']
+    hl, hh, mid = analysis['HL'], analysis['HH'], analysis['mid']
+    atr_v = analysis['atr']
+
     slot_value = cfg['capital_usdt'] * cfg['qty_per_grid_pct']
     lev = cfg['leverage']
-
-    if not grid:
-        print("    ⚠ grid kosong")
-        return
+    n_placed = 0
+    buy_levels = []
+    sell_levels = []
 
     if mode == 'tren':
         if arah > 0:
-            print(f"    📊 GRID LONG {len(grid)} level")
-            for name, price in grid:
+            # Grid LONG: buy di bawah
+            grid_raw = build_grid(1, harga, hl, hh, atr_v)
+            for name, price in grid_raw:
                 qty = (slot_value * lev) / price
-                exec_order(client, symbol, 'buy', 'long', 'limit', qty, price,
-                           dry_run=dry_run, inst=inst)
+                r = exec_order(client, symbol, 'buy', 'long', 'limit', qty, price,
+                               dry_run=dry_run, inst=inst)
+                if r is not None:
+                    buy_levels.append(price)
+                    n_placed += 1
+            print(f"    📊 GRID LONG placed: {n_placed} buy levels")
+
         else:
-            print(f"    📊 GRID SHORT {len(grid)} level")
-            for name, price in grid:
+            # Grid SHORT: sell di atas
+            grid_raw = build_grid(-1, harga, hl, hh, atr_v)
+            for name, price in grid_raw:
                 qty = (slot_value * lev) / price
-                exec_order(client, symbol, 'sell', 'short', 'limit', qty, price,
-                           dry_run=dry_run, inst=inst)
+                r = exec_order(client, symbol, 'sell', 'short', 'limit', qty, price,
+                               dry_run=dry_run, inst=inst)
+                if r is not None:
+                    sell_levels.append(price)
+                    n_placed += 1
+            print(f"    📊 GRID SHORT placed: {n_placed} sell levels")
 
     elif mode == 'netral':
-        # Build DUA grid: buy bawah + sell atas
-        hl, hh, mid, atr_v = analysis['HL'], analysis['HH'], analysis['mid'], analysis['atr']
-        buy_grid = build_grid(1, harga, hl, hh, atr_v, batas_atas=hh)
-        sell_grid = build_grid(-1, harga, hl, hh, atr_v, batas_bawah=hl)
+        # Grid NEUTRAL: dua arah
+        buy_raw = build_grid(1, harga, hl, hh, atr_v, batas_atas=hh)
+        sell_raw = build_grid(-1, harga, hl, hh, atr_v, batas_bawah=hl)
 
-        print(f"    📊 GRID NETRAL: {len(buy_grid)} buy + {len(sell_grid)} sell")
-        for name, price in buy_grid:
+        for name, price in buy_raw:
             qty = (slot_value * lev) / price
-            exec_order(client, symbol, 'buy', 'long', 'limit', qty, price,
-                       dry_run=dry_run, inst=inst)
-        for name, price in sell_grid:
+            r = exec_order(client, symbol, 'buy', 'long', 'limit', qty, price,
+                           dry_run=dry_run, inst=inst)
+            if r is not None:
+                buy_levels.append(price)
+                n_placed += 1
+
+        for name, price in sell_raw:
             qty = (slot_value * lev) / price
-            exec_order(client, symbol, 'sell', 'short', 'limit', qty, price,
-                       dry_run=dry_run, inst=inst)
-          
-def get_order_history(client, symbol, limit=50):
-    """
-    Fetch order history untuk mendeteksi filled vs cancel.
-    Bitget UTA v3: GET /api/v3/trade/history-orders
-    """
-    try:
-        return client._request('GET', '/api/v3/trade/history-orders', {
-            'category': 'USDT-FUTURES',
-            'symbol': symbol,
-            'limit': str(limit),
-        }) or []
-    except Exception as e:
-        print(f"    ⚠ history_orders: {e}")
-        return []
+            r = exec_order(client, symbol, 'sell', 'short', 'limit', qty, price,
+                           dry_run=dry_run, inst=inst)
+            if r is not None:
+                sell_levels.append(price)
+                n_placed += 1
 
-# ------ Sync Grid Fills --------
+        print(f"    📊 GRID NETRAL placed: {len(buy_levels)} buy + {len(sell_levels)} sell")
 
-def sync_grid_fills(client, symbol, state, cfg, inst, dry_run=True):
+    grid = new_grid_state(mode, buy_levels, sell_levels, hl, hh, mid)
+
+    # Ambil order_id dari exchange untuk sync berikutnya
+    if not dry_run and n_placed > 0:
+        time.sleep(1)  # beri waktu order settle
+        try:
+            opens = client.get_open_orders(symbol)
+            open_by_price = {}
+            for o in opens:
+                try:
+                    px = float(o.get('price') or 0)
+                    if px > 0:
+                        open_by_price[px] = o.get('orderId')
+                except (TypeError, ValueError):
+                    continue
+
+            for lvl in grid['buy_levels']:
+                oid = _find_order_id(open_by_price, lvl['price'])
+                if oid:
+                    lvl['order_id'] = oid
+
+            for lvl in grid['sell_levels']:
+                oid = _find_order_id(open_by_price, lvl['price'])
+                if oid:
+                    lvl['order_id'] = oid
+        except Exception as e:
+            print(f"    ⚠ ambil order_id: {e}")
+
+    return grid, n_placed
+
+
+def _find_order_id(open_by_price, target_price, tol_pct=0.001):
+    """Cari order_id berdasarkan harga, dengan toleransi 0.1%."""
+    for px, oid in open_by_price.items():
+        if abs(px - target_price) / target_price < tol_pct:
+            return oid
+    return None
+
+
+# ═══════════════════════════════════════════════════════════════
+# GRID FILL SYNC 
+# ═══════════════════════════════════════════════════════════════
+
+def calculate_tp_price(entry_price, grid, is_long=True):
     """
-    Sinkronisasi state grid dengan kondisi aktual exchange.
-    
-    Return: (state_baru, cycles_completed)
+    Hitung TP price dari level grid di atas (long) atau di bawah (short).
+    Fallback: pakai spacing dari range / jumlah level.
     """
-    grid = state.get('grid')
+    if is_long:
+        # Cari sell level terdekat di atas entry
+        candidates = [lvl['price'] for lvl in grid.get('sell_levels', [])
+                      if lvl['price'] > entry_price * 1.005]
+        if candidates:
+            return min(candidates)
+        # Fallback: pakai spacing dari config
+        spacing = CFG['grid_spacing_atr'] * 0.01  # approx 1%
+        return entry_price * (1 + spacing)
+    else:
+        # Short: TP di bawah entry
+        candidates = [lvl['price'] for lvl in grid.get('buy_levels', [])
+                      if lvl['price'] < entry_price * 0.995]
+        if candidates:
+            return max(candidates)
+        spacing = CFG['grid_spacing_atr'] * 0.01
+        return entry_price * (1 - spacing)
+
+
+def sync_grid_fills(client, symbol, sym_state, cfg, inst, dry_run=True):
+    """
+    Sync state grid dengan kondisi aktual exchange.
+    - Buy filled → place TP sell
+    - TP filled  → cycle complete, reset level
+    - Inventory cap tercapai → cancel pending buy
+
+    Return: (sym_state_baru, cycles_completed_this_sync)
+    """
+    grid = sym_state.get('grid')
     if not grid:
-        return state, 0
-    
-    # Fetch kondisi aktual
+        return sym_state, 0
+
     try:
         open_orders = client.get_open_orders(symbol)
         positions = client.get_positions(symbol)
+        history = client.get_history_orders(symbol, limit=100)
     except Exception as e:
         print(f"    ⚠ sync fetch gagal: {e}")
-        return state, 0
-    
+        return sym_state, 0
+
     open_ids = {o.get('orderId') for o in open_orders if o.get('orderId')}
-    
-    # Fetch history (untuk deteksi filled vs cancel)
-    history = client.get_history_orders(symbol, limit=50)
     history_map = {h.get('orderId'): h for h in history if h.get('orderId')}
-    
-    # Hitung posisi aktual
-    pos_qty = 0.0
-    pos_side = None
+
+    # Cek apakah ada posisi terbuka (untuk deteksi fill)
+    pos_by_side = {'long': 0.0, 'short': 0.0}
     for p in positions:
-        q = abs(float(p.get('total', 0) or 0))
-        if q > 0:
-            pos_qty = q
-            pos_side = (p.get('holdSide') or p.get('posSide') or '').lower()
-            break
-    
-    cycles_completed = 0
-    buy_levels = grid.get('buy_levels', [])
-    tp_levels = grid.get('tp_levels', [])
-    
-    # ═══ CEK BUY LEVELS ═══
-    for lvl in buy_levels:
+        hs = (p.get('holdSide') or p.get('posSide') or '').lower()
+        if hs in pos_by_side:
+            pos_by_side[hs] = abs(float(p.get('total', 0) or 0))
+
+    cycles = 0
+    is_long_mode = (grid['mode'] == 'tren' and sym_state.get('analysis_arah') == 1) or grid['mode'] == 'netral'
+    is_short_mode = (grid['mode'] == 'tren' and sym_state.get('analysis_arah') == -1) or grid['mode'] == 'netral'
+
+    # ═══ CEK BUY LEVELS (long) ═══
+    for lvl in grid.get('buy_levels', []):
         oid = lvl.get('order_id')
         if not oid or lvl.get('filled'):
             continue
-        
         if oid in open_ids:
-            # Masih pending, skip
-            continue
-        
-        # Order hilang dari open_orders. Filled atau cancel?
+            continue  # masih pending
+
         hist = history_map.get(oid)
-        if hist:
-            status = (hist.get('status') or '').lower()
-            filled_qty = float(hist.get('accFillSz') or hist.get('filledQty') or 0)
-            
-            if status in ('filled', 'partial_filled') and filled_qty > 0:
-                # Benar-benar filled
-                print(f"    🟢 BUY filled: {lvl['price']:.4f} qty={filled_qty:.6f}")
-                lvl['filled'] = True
-                lvl['filled_qty'] = filled_qty
-                lvl['filled_at'] = datetime.now().isoformat()
-                
-                # Place TP sell di atasnya
-                tp_price = lvl['price'] * (1 + cfg['grid_spacing_atr'] * analysis_atr_pct(grid))
-                # Alternatif: TP = next sell level, atau grid_spacing_atr × ATR
-                # Untuk simplisitas, pakai spacing dari grid config
-                
-                # Hitung TP berdasarkan level grid yang lebih tinggi
-                # (level buy berikutnya ke atas + spacing)
-                tp_price = calculate_tp_price(lvl['price'], grid, cfg)
-                
-                tp_result = place_tp_order(client, symbol, lvl, tp_price,
-                                          filled_qty, inst, dry_run)
-                
-                if tp_result is not None:
-                    tp_levels.append({
-                        'entry_price': lvl['price'],
-                        'entry_order_id': oid,
-                        'tp_price': tp_price,
-                        'qty': filled_qty,
-                        'order_id': tp_result.get('orderId') if isinstance(tp_result, dict) else None,
-                        'created_at': datetime.now().isoformat(),
-                    })
-                    log_journal({
-                        'event': 'grid_buy_filled',
-                        'symbol': symbol,
-                        'price': lvl['price'],
-                        'tp': tp_price,
-                        'qty': filled_qty,
-                    })
-            elif status in ('canceled', 'cancelled'):
-                # Cancel — reset level tanpa TP
-                print(f"    ⚪ BUY canceled: {lvl['price']:.4f}")
-                lvl['order_id'] = None
-                lvl['filled'] = False
-        else:
-            # Tidak ada di history juga. Kemungkinan:
-            # - Order expired
-            # - Bug di API
-            # Reset saja, biar di-replace cycle berikutnya
-            print(f"    ⚠ Order {oid} hilang tanpa history, reset")
+        if not hist:
+            print(f"    ⚠ BUY {oid[:8]} hilang tanpa history — reset")
             lvl['order_id'] = None
-    
+            continue
+
+        status = (hist.get('status') or '').lower()
+        filled_qty = float(hist.get('accFillSz') or hist.get('filledQty') or 0)
+
+        if status in ('filled', 'partial_filled') and filled_qty > 0:
+            print(f"    🟢 BUY filled: {lvl['price']:.4f} qty={filled_qty:.6f}")
+            lvl['filled'] = True
+            lvl['filled_qty'] = filled_qty
+            lvl['filled_at'] = datetime.now().isoformat()
+
+            # Place TP sell
+            tp_price = calculate_tp_price(lvl['price'], grid, is_long=True)
+            tp_result = exec_order(client, symbol, 'sell', 'long', 'limit',
+                                    filled_qty, tp_price, reduce_only=True,
+                                    dry_run=dry_run, inst=inst)
+
+            if tp_result is not None:
+                grid['tp_levels'].append({
+                    'entry_price': lvl['price'],
+                    'entry_order_id': oid,
+                    'tp_price': tp_price,
+                    'qty': filled_qty,
+                    'side': 'long',
+                    'order_id': tp_result.get('orderId') if isinstance(tp_result, dict) else None,
+                    'created_at': datetime.now().isoformat(),
+                })
+                log_journal({'event': 'grid_buy_filled', 'symbol': symbol,
+                             'price': lvl['price'], 'tp': tp_price, 'qty': filled_qty})
+            else:
+                print(f"    ⚠ TP placement gagal untuk BUY @ {lvl['price']:.4f}")
+
+        elif status in ('canceled', 'cancelled'):
+            print(f"    ⚪ BUY canceled: {lvl['price']:.4f}")
+            lvl['order_id'] = None
+            lvl['filled'] = False
+
+    # ═══ CEK SELL LEVELS (short) ═══
+    for lvl in grid.get('sell_levels', []):
+        oid = lvl.get('order_id')
+        if not oid or lvl.get('filled'):
+            continue
+        if oid in open_ids:
+            continue
+
+        hist = history_map.get(oid)
+        if not hist:
+            lvl['order_id'] = None
+            continue
+
+        status = (hist.get('status') or '').lower()
+        filled_qty = float(hist.get('accFillSz') or hist.get('filledQty') or 0)
+
+        if status in ('filled', 'partial_filled') and filled_qty > 0:
+            print(f"    🟢 SELL filled: {lvl['price']:.4f} qty={filled_qty:.6f}")
+            lvl['filled'] = True
+            lvl['filled_qty'] = filled_qty
+            lvl['filled_at'] = datetime.now().isoformat()
+
+            # Place TP buy (reduce short)
+            tp_price = calculate_tp_price(lvl['price'], grid, is_long=False)
+            tp_result = exec_order(client, symbol, 'buy', 'short', 'limit',
+                                    filled_qty, tp_price, reduce_only=True,
+                                    dry_run=dry_run, inst=inst)
+
+            if tp_result is not None:
+                grid['tp_levels'].append({
+                    'entry_price': lvl['price'],
+                    'entry_order_id': oid,
+                    'tp_price': tp_price,
+                    'qty': filled_qty,
+                    'side': 'short',
+                    'order_id': tp_result.get('orderId') if isinstance(tp_result, dict) else None,
+                    'created_at': datetime.now().isoformat(),
+                })
+                log_journal({'event': 'grid_sell_filled', 'symbol': symbol,
+                             'price': lvl['price'], 'tp': tp_price, 'qty': filled_qty})
+
+        elif status in ('canceled', 'cancelled'):
+            lvl['order_id'] = None
+
     # ═══ CEK TP LEVELS ═══
     remaining_tp = []
-    for tp in tp_levels:
+    for tp in grid.get('tp_levels', []):
         oid = tp.get('order_id')
         if not oid:
-            # TP belum terpasang (bug), coba place lagi
-            print(f"    ⚠ TP tanpa order_id, retry placement")
-            hist_buy = history_map.get(tp.get('entry_order_id'))
-            if hist_buy and float(hist_buy.get('accFillSz') or 0) > 0:
-                # Buy terisi, coba place TP
-                result = place_tp_order(client, symbol, 
-                                       {'price': tp['entry_price']},
-                                       tp['tp_price'], tp['qty'], inst, dry_run)
-                if result:
-                    tp['order_id'] = result.get('orderId')
-                    remaining_tp.append(tp)
-            continue
-        
-        if oid in open_ids:
-            # Masih pending
             remaining_tp.append(tp)
             continue
-        
-        # TP order hilang. Filled?
+
+        if oid in open_ids:
+            remaining_tp.append(tp)
+            continue
+
+        # TP hilang. Filled atau cancel?
         hist = history_map.get(oid)
-        if hist:
-            status = (hist.get('status') or '').lower()
-            filled_qty = float(hist.get('accFillSz') or hist.get('filledQty') or 0)
-            
-            if status in ('filled', 'partial_filled') and filled_qty > 0:
-                # TP filled — cycle complete!
-                pnl = (tp['tp_price'] - tp['entry_price']) * filled_qty
-                fee_est = filled_qty * tp['tp_price'] * (cfg['taker_bps'] / 10_000)
-                net_pnl = pnl - fee_est
-                
-                print(f"    🔵 TP filled: entry={tp['entry_price']:.4f} "
-                      f"exit={tp['tp_price']:.4f} PnL=${net_pnl:+.2f}")
-                
-                cycles_completed += 1
-                
-                log_journal({
-                    'event': 'grid_cycle_complete',
-                    'symbol': symbol,
-                    'entry': tp['entry_price'],
-                    'exit': tp['tp_price'],
-                    'qty': filled_qty,
-                    'pnl_gross': pnl,
-                    'fee_est': fee_est,
-                    'pnl_net': net_pnl,
-                })
-                telegram_alert(
-                    f"✅ Grid cycle {symbol}: +${net_pnl:.2f} "
-                    f"({tp['entry_price']:.2f}→{tp['tp_price']:.2f})",
-                    'OK'
-                )
-                
-                # Reset buy level untuk reuse
-                for lvl in buy_levels:
-                    if abs(lvl['price'] - tp['entry_price']) < 1e-6:
-                        lvl['filled'] = False
-                        lvl['order_id'] = None
-                        lvl['filled_qty'] = 0
-                        break
-            elif status in ('canceled', 'cancelled'):
-                # TP cancel (mungkin range break)
-                print(f"    ⚪ TP canceled: {tp['tp_price']:.4f}")
-                # Tidak append ke remaining — TP hilang
-                # Buy level di-reset untuk re-entry
-                for lvl in buy_levels:
-                    if abs(lvl['price'] - tp['entry_price']) < 1e-6:
-                        lvl['filled'] = False
-                        lvl['order_id'] = None
-                        break
-        else:
-            print(f"    ⚠ TP {oid} hilang tanpa history")
-    
-    # ═══ INVENTORY CAP CHECK ═══
-    current_inventory_value = sum(
-        lvl['price'] * lvl.get('filled_qty', 0)
-        for lvl in buy_levels if lvl.get('filled')
-    )
-    max_inventory = cfg['capital_usdt'] * cfg['leverage'] * cfg['max_inventory_pct']
-    
-    if current_inventory_value >= max_inventory * 0.95:
-        # Cancel pending buy yang belum filled
-        for lvl in buy_levels:
+        if not hist:
+            print(f"    ⚠ TP {oid[:8]} hilang tanpa history")
+            continue
+
+        status = (hist.get('status') or '').lower()
+        filled_qty = float(hist.get('accFillSz') or hist.get('filledQty') or 0)
+
+        if status in ('filled', 'partial_filled') and filled_qty > 0:
+            # Cycle complete!
+            side = tp.get('side', 'long')
+            if side == 'long':
+                pnl_gross = (tp['tp_price'] - tp['entry_price']) * filled_qty
+            else:
+                pnl_gross = (tp['entry_price'] - tp['tp_price']) * filled_qty
+
+            fee_est = filled_qty * tp['tp_price'] * (cfg['taker_bps'] / 10_000)
+            net_pnl = pnl_gross - fee_est
+
+            print(f"    🔵 TP filled: {side} entry={tp['entry_price']:.4f} "
+                  f"exit={tp['tp_price']:.4f} PnL=${net_pnl:+.4f}")
+
+            cycles += 1
+            grid['cycles_completed'] = grid.get('cycles_completed', 0) + 1
+            grid['total_pnl'] = grid.get('total_pnl', 0.0) + net_pnl
+
+            log_journal({
+                'event': 'grid_cycle_complete', 'symbol': symbol,
+                'side': side, 'entry': tp['entry_price'], 'exit': tp['tp_price'],
+                'qty': filled_qty, 'pnl_gross': round(pnl_gross, 6),
+                'fee_est': round(fee_est, 6), 'pnl_net': round(net_pnl, 6),
+            })
+
+            telegram_alert(
+                f"✅ Grid cycle {symbol} {side}: +${net_pnl:.2f} "
+                f"({tp['entry_price']:.2f}→{tp['tp_price']:.2f})",
+                'OK'
+            )
+
+            # Reset level entry (bisa diisi ulang)
+            entry_list = grid.get('buy_levels') if side == 'long' else grid.get('sell_levels')
+            for lvl in (entry_list or []):
+                if abs(lvl['price'] - tp['entry_price']) < 1e-6:
+                    lvl['filled'] = False
+                    lvl['order_id'] = None
+                    lvl['filled_qty'] = 0.0
+                    lvl['filled_at'] = None
+                    break
+
+        elif status in ('canceled', 'cancelled'):
+            print(f"    ⚪ TP canceled: {tp['tp_price']:.4f}")
+            entry_list = grid.get('buy_levels') if tp.get('side') == 'long' else grid.get('sell_levels')
+            for lvl in (entry_list or []):
+                if abs(lvl['price'] - tp['entry_price']) < 1e-6:
+                    lvl['filled'] = False
+                    lvl['order_id'] = None
+                    break
+
+    grid['tp_levels'] = remaining_tp
+
+    # ═══ INVENTORY CAP ENFORCEMENT ═══
+    inv_value = grid_inventory_value(grid)
+    max_inv = cfg['capital_usdt'] * cfg['leverage'] * cfg['max_inventory_pct']
+
+    if inv_value >= max_inv * 0.90:
+        print(f"    🛡 Inventory cap: {inv_value:.2f} / {max_inv:.2f} — cancel pending buys")
+        for lvl in grid.get('buy_levels', []):
             oid = lvl.get('order_id')
-            if oid and not lvl.get('filled'):
-                print(f"    🛡 Inventory cap — cancel pending BUY @ {lvl['price']:.4f}")
+            if oid and not lvl.get('filled') and oid in open_ids:
                 if not dry_run:
                     try:
-                        client._request('POST', '/api/v3/trade/cancel-order', body={
-                            'category': 'USDT-FUTURES',
-                            'symbol': symbol,
-                            'orderId': oid,
-                        })
+                        client.cancel_order(symbol, oid)
+                        print(f"    ⚪ Cancel pending BUY @ {lvl['price']:.4f}")
+                        log_journal({'event': 'inventory_cap_cancel', 'symbol': symbol,
+                                     'price': lvl['price'], 'order_id': oid})
                     except Exception as e:
-                        print(f"    ⚠ cancel gagal: {e}")
+                        print(f"    ⚠ cancel: {e}")
                 lvl['order_id'] = None
-    
-    # ═══ SIMPAN STATE ═══
-    grid['buy_levels'] = buy_levels
-    grid['tp_levels'] = remaining_tp
-    state['grid'] = grid
-    
-    if cycles_completed > 0:
-        state['total_cycles'] = state.get('total_cycles', 0) + cycles_completed
-    
-    return state, cycles_completed
 
-# -------- Helper Functions ----------- 
-def analysis_atr_pct(grid):
-    """Estimasi ATR% dari grid levels (fallback)."""
-    if not grid.get('buy_levels'):
-        return 0.01
-    prices = [lvl['price'] for lvl in grid['buy_levels']]
-    if len(prices) < 2:
-        return 0.01
-    spacing = abs(prices[0] - prices[1]) / prices[0]
-    return spacing
+    sym_state['grid'] = grid
+    return sym_state, cycles
 
-
-def calculate_tp_price(entry_price, grid, cfg):
-    """
-    Hitung TP price berdasarkan spacing grid.
-    Prioritas: cari level sell terdekat di atas entry,
-    kalau tidak ada, pakai spacing dari GRID_SPACING_ATR × ATR.
-    """
-    # Coba cari level sell di grid
-    sell_levels = grid.get('sell_levels', [])
-    candidates = [s['price'] for s in sell_levels 
-                  if s['price'] > entry_price * 1.005]  # minimal 0.5% di atas
-    
-    if candidates:
-        return min(candidates)
-    
-    # Fallback: spacing dari config
-    atr_pct = analysis_atr_pct(grid)
-    spacing = cfg['grid_spacing_atr'] * atr_pct
-    return entry_price * (1 + spacing)
-
-
-def place_tp_order(client, symbol, buy_level, tp_price, qty, inst, dry_run=True):
-    """Place TP sell untuk buy level yang sudah filled."""
-    try:
-        result = exec_order(
-            client, symbol, 'sell', 'long', 'limit',
-            qty, tp_price, reduce_only=True, dry_run=dry_run, inst=inst
-        )
-        return result
-    except Exception as e:
-        print(f"    ❌ TP placement gagal: {e}")
-        log_journal({
-            'event': 'tp_placement_failed',
-            'symbol': symbol,
-            'entry': buy_level.get('price'),
-            'tp': tp_price,
-            'qty': qty,
-            'error': str(e),
-        })
-        return None
 
 # ═══════════════════════════════════════════════════════════════
-# MAIN STEP
+# TRAILING STOP untuk trend mode
+# ═══════════════════════════════════════════════════════════════
+def update_trailing_stop(client, symbol, analysis, sym_state, cfg, inst, dry_run=True):
+    """
+    Update trailing stop untuk posisi trend yang terbuka.
+    Kalau ada posisi long dan harga naik, stop naik.
+    Kalau stop hit, close posisi.
+    """
+    if not cfg['trail_enabled']:
+        return sym_state
+
+    try:
+        positions = client.get_positions(symbol)
+    except Exception:
+        return sym_state
+
+    if not positions:
+        # Tidak ada posisi, reset trend state
+        if sym_state.get('trend'):
+            sym_state['trend'] = None
+        return sym_state
+
+    for p in positions:
+        qty = abs(float(p.get('total', 0) or 0))
+        if qty <= 0:
+            continue
+
+        side = (p.get('holdSide') or p.get('posSide') or '').lower()
+        entry = float(p.get('averageOpenPrice') or p.get('openPriceAvg') or 0)
+        if entry <= 0:
+            continue
+
+        atr_v = analysis.get('atr', 0)
+        if atr_v <= 0:
+            continue
+
+        curr_price = analysis['harga']
+        trail_dist = cfg['trail_atr_mult'] * atr_v
+
+        trend_state = sym_state.get('trend') or {}
+        prev_stop = trend_state.get('stop', 0)
+
+        if side == 'long':
+            new_stop = max(prev_stop, curr_price - trail_dist, entry - cfg['atr_stop_mult'] * atr_v)
+            if curr_price <= new_stop:
+                print(f"    🔴 TRAILING STOP LONG hit @ {curr_price:.4f} (stop {new_stop:.4f})")
+                if not dry_run:
+                    try:
+                        client.close_position(symbol, 'long')
+                    except Exception as e:
+                        print(f"    ⚠ close: {e}")
+                pnl = (curr_price - entry) * qty
+                log_journal({'event': 'trail_stop_hit', 'symbol': symbol,
+                             'side': 'long', 'entry': entry, 'exit': curr_price,
+                             'pnl': round(pnl, 4)})
+                telegram_alert(f"🔴 Trail stop {symbol} LONG: ${pnl:+.2f}", 'WARN')
+                sym_state['trend'] = None
+                return sym_state
+
+            if new_stop != prev_stop:
+                print(f"    📈 Trail stop LONG: {prev_stop:.4f} → {new_stop:.4f}")
+                sym_state['trend'] = {'side': 'long', 'stop': new_stop,
+                                      'entry': entry, 'qty': qty}
+
+        elif side == 'short':
+            new_stop = min(prev_stop if prev_stop > 0 else float('inf'),
+                           curr_price + trail_dist,
+                           entry + cfg['atr_stop_mult'] * atr_v)
+            if curr_price >= new_stop:
+                print(f"    🔴 TRAILING STOP SHORT hit @ {curr_price:.4f} (stop {new_stop:.4f})")
+                if not dry_run:
+                    try:
+                        client.close_position(symbol, 'short')
+                    except Exception as e:
+                        print(f"    ⚠ close: {e}")
+                pnl = (entry - curr_price) * qty
+                log_journal({'event': 'trail_stop_hit', 'symbol': symbol,
+                             'side': 'short', 'entry': entry, 'exit': curr_price,
+                             'pnl': round(pnl, 4)})
+                telegram_alert(f"🔴 Trail stop {symbol} SHORT: ${pnl:+.2f}", 'WARN')
+                sym_state['trend'] = None
+                return sym_state
+
+            if new_stop != prev_stop:
+                print(f"    📉 Trail stop SHORT: {prev_stop:.4f} → {new_stop:.4f}")
+                sym_state['trend'] = {'side': 'short', 'stop': new_stop,
+                                      'entry': entry, 'qty': qty}
+
+    return sym_state
+
+
+# ═══════════════════════════════════════════════════════════════
+# EMERGENCY CHECK
+# ═══════════════════════════════════════════════════════════════
+def check_emergency_bar(candles):
+    if len(candles) < 2:
+        return None
+    prev_c = candles[-2]['c']
+    curr_c = candles[-1]['c']
+    if prev_c <= 0:
+        return None
+    bar_return = (curr_c - prev_c) / prev_c
+
+    fixed_thresh = CFG['emergency_single_bar_pct']
+    threshold = fixed_thresh
+    adaptive = None
+    if CFG['emergency_use_adaptive']:
+        recent = candles[-50:] if len(candles) >= 50 else candles
+        atr_avg = atr_value(recent, CFG['atr_period'])
+        if atr_avg > 0:
+            adaptive = CFG['emergency_atr_mult'] * (atr_avg / prev_c)
+            threshold = min(fixed_thresh, adaptive)
+
+    if abs(bar_return) > threshold:
+        return {
+            'bar_return': bar_return,
+            'threshold_used': threshold,
+            'fixed_thresh': fixed_thresh,
+            'adaptive_thresh': adaptive,
+        }
+    return None
+
+
+def check_emergency_liq(positions):
+    risky = []
+    for p in positions:
+        if p['liq'] <= 0 or p['mark'] <= 0:
+            continue
+        if p['side'] == 'long':
+            dist = (p['mark'] - p['liq']) / p['mark']
+        else:
+            dist = (p['liq'] - p['mark']) / p['mark']
+        if dist < CFG['emergency_near_liq_dist']:
+            risky.append({**p, 'liq_dist': dist})
+    return risky
+
+
+def check_emergency_trend_flip(client, symbols):
+    """Cek apakah trend flip berlawanan dengan posisi aktif."""
+    actions = []
+    for sym in symbols:
+        try:
+            positions = client.get_positions(sym)
+        except Exception:
+            continue
+
+        for p in positions:
+            qty = abs(float(p.get('total', 0) or 0))
+            if qty <= 0:
+                continue
+
+            side = (p.get('holdSide') or p.get('posSide') or '').lower()
+            if side not in ('long', 'short'):
+                continue
+
+            try:
+                raw = client.get_candles(sym, limit=CFG['candle_limit'])
+                if not raw or len(raw) < 100:
+                    continue
+                candles = [{'t': r[0], 'o': float(r[1]), 'h': float(r[2]),
+                            'l': float(r[3]), 'c': float(r[4])} for r in raw]
+                analysis = analyze_token(candles)
+                arah_new = analysis['arah']
+
+                if side == 'long' and arah_new == -1:
+                    actions.append({'symbol': sym, 'side': side,
+                                    'reason': 'trend_flip_bearish'})
+                elif side == 'short' and arah_new == 1:
+                    actions.append({'symbol': sym, 'side': side,
+                                    'reason': 'trend_flip_bullish'})
+            except Exception:
+                continue
+    return actions
+
+
+# ═══════════════════════════════════════════════════════════════
+# RUN STEP — MAIN LOOP
 # ═══════════════════════════════════════════════════════════════
 def run_step(client, state, cfg, dry_run):
     print(f"\n{'═' * 65}")
     print(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] STEP  (mode={'DRY' if dry_run else cfg['mode'].upper()})")
 
-    # Pause?
     if state.get('paused'):
         print("  ⏸  PAUSED")
         return state
 
     if state.get('halted'):
-        print("  ⏸  HALTED — jalankan --resume untuk clear")
+        print(f"  ⏸  HALTED ({state.get('halted_reason', '?')}) — jalankan --resume")
         display_positions(client)
         return state
 
-    # 1. Emergency check PALING DULU
+    # ═══ 1. EMERGENCY CHECK ═══
     print("\n  [EMERGENCY CHECK]")
     positions_raw = client.get_positions()
 
-    # 1a. Trend flip
-    flips = check_emergency_trend_flip(client, state)
+    flips = check_emergency_trend_flip(client, state.get('symbols', []))
     if flips:
         for f in flips:
             print(f"    🚨 TREND FLIP: {f['symbol']} {f['side']} — {f['reason']}")
@@ -1486,10 +1669,8 @@ def run_step(client, state, cfg, dry_run):
             state['halted'] = True
             state['halted_reason'] = 'trend_flip'
             save_state(state)
-            print("  ⏸  HALT karena trend flip. Review lalu --resume.")
             return state
 
-    # 1b. Single bar crash — cek untuk semua simbol dengan posisi
     for p in positions_raw:
         try:
             qty = abs(float(p.get('total', 0) or 0))
@@ -1503,8 +1684,7 @@ def run_step(client, state, cfg, dry_run):
                         'l': float(r[3]), 'c': float(r[4])} for r in raw]
             crash = check_emergency_bar(candles)
             if crash:
-                print(f"    🚨 SINGLE BAR CRASH {sym}: {crash['bar_return']:.2%} "
-                      f"(threshold {crash['threshold_used']:.2%})")
+                print(f"    🚨 BAR CRASH {sym}: {crash['bar_return']:.2%}")
                 close_symbol_all(client, sym, dry_run)
                 log_journal({'event': 'emergency_bar_crash', 'symbol': sym, **crash})
                 telegram_alert(f"🚨 BAR CRASH {sym}: {crash['bar_return']:.2%}", 'CRIT')
@@ -1512,23 +1692,22 @@ def run_step(client, state, cfg, dry_run):
                     state['halted'] = True
                     state['halted_reason'] = 'single_bar_crash'
                     save_state(state)
-                    print("  ⏸  HALT karena bar crash. Review lalu --resume.")
                     return state
         except Exception:
             continue
 
-    # 1c. Near liquidation
     current_positions = display_positions(client)
     risky = check_emergency_liq(current_positions)
     if risky:
         for r in risky:
-            print(f"    🚨 NEAR LIQUIDATION {r['symbol']} {r['side']} "
-                  f"(dist {r['liq_dist']:.2%})")
+            print(f"    🚨 NEAR LIQ {r['symbol']} {r['side']} dist={r['liq_dist']:.2%}")
             close_symbol_all(client, r['symbol'], dry_run)
-            log_journal({'event': 'emergency_near_liq', **{k: r[k] for k in ('symbol', 'side', 'liq_dist')}})
+            log_journal({'event': 'emergency_near_liq',
+                         'symbol': r['symbol'], 'side': r['side'],
+                         'liq_dist': r['liq_dist']})
             telegram_alert(f"🚨 NEAR LIQ {r['symbol']} {r['liq_dist']:.2%}", 'CRIT')
 
-    # 2. Balance & DD
+    # ═══ 2. BALANCE & DD ═══
     try:
         bal = client.get_balance()
     except Exception:
@@ -1546,12 +1725,12 @@ def run_step(client, state, cfg, dry_run):
         state['symbols'] = []
         state['halted'] = True
         state['halted_reason'] = 'max_dd'
+        save_state(state)
         log_journal({'event': 'killswitch_dd', 'dd': dd})
         telegram_alert(f"🚨 KILL SWITCH DD {dd:.2%}", 'CRIT')
-        save_state(state)
         return state
 
-    # 3. Rescan universe?
+    # ═══ 3. RESCAN jika perlu ═══
     bar_count = state.get('bar_count', 0)
     need_scan = not state.get('symbols') or bar_count >= cfg['rescan_after_bars']
 
@@ -1559,9 +1738,12 @@ def run_step(client, state, cfg, dry_run):
         print("\n  🔍 RESCAN universe...")
         picked, analyses = screen_universe(client)
         state['symbols'] = picked
-        state['analyses'] = {s: {k: v for k, v in a.items()
-                                 if k in ('mode', 'arah_trade', 'label', 'harga', 'grid', 'HL', 'HH', 'mid', 'atr', 'skor')}
-                             for s, a in analyses.items()}
+        state['analyses'] = {
+            s: {k: v for k, v in a.items()
+                if k in ('mode', 'arah_trade', 'label', 'harga', 'grid',
+                         'HL', 'HH', 'mid', 'atr', 'skor')}
+            for s, a in analyses.items()
+        }
         state['bar_count'] = 0
         log_journal({'event': 'rescan', 'picked': picked})
         if not picked:
@@ -1572,102 +1754,27 @@ def run_step(client, state, cfg, dry_run):
     symbols = state.get('symbols', [])
     print(f"\n  Trading {len(symbols)} symbols: {symbols}")
 
-    # 4. Trade per simbol
-    for symbol in symbols:
-       try:
-           inst = next((i for i in client.get_instruments() if i.get('symbol') == symbol), None)
-           if not inst:
-               continue
-        
-       # ═══ BARU: Sync grid fills dari exchange SEBELUM analisis baru ═══
-       sym_state = state.get('sym_state', {}).get(symbol, {})
-        if sym_state.get('grid'):
-            print(f"\n  ── {symbol} ── (sync fills)")
-            sym_state, cycles = sync_grid_fills(
-                client, symbol, sym_state, cfg, inst, dry_run
-            )
-            state.setdefault('sym_state', {})[symbol] = sym_state
-            
-            if cycles > 0:
-                print(f"    ✅ {cycles} cycle completed")
-        
-        # ═══ Lanjut analisis & place grid baru ═══
-        raw = client.get_candles(symbol, limit=cfg['candle_limit'])
-        if not raw or len(raw) < max(100, cfg['candle_limit'] // 2):
-            continue
-        
-        candles = [{'t': r[0], 'o': float(r[1]), 'h': float(r[2]),
-                    'l': float(r[3]), 'c': float(r[4])} for r in raw]
-        analysis = analyze_token(candles)
-        
-        print(f"\n  ── {symbol} ──")
-        print(f"    mode={analysis['mode']} label={analysis['label']} "
-              f"adx={analysis['adx']:.1f} skor={analysis['skor']}")
-        
-        if not analysis['layak']:
-            print(f"    ⏭  Tidak layak")
-            continue
-        
-        # Kalau grid sudah ada dan mode sama, jangan replace
-        existing_grid = sym_state.get('grid')
-        existing_mode = sym_state.get('grid_mode')
-        
-        if existing_grid and existing_mode == analysis['mode']:
-            print(f"    ⏭  Grid {existing_mode} sudah aktif, skip replacement")
-            continue
-        
-        # Kalau mode berubah, cancel grid lama dulu
-        if existing_grid and existing_mode != analysis['mode']:
-            print(f"    🔄 Mode berubah {existing_mode}→{analysis['mode']}, cancel grid lama")
-            close_symbol_all(client, symbol, dry_run)
-            sym_state['grid'] = None
-        
-        # Set leverage (info only)
-        try:
-            client.set_margin_mode(symbol, cfg['margin_mode'])
-            client.set_leverage(symbol, cfg['leverage'])
-        except Exception:
-            pass
-        
-        # Place grid baru
-        place_grid_orders(client, symbol, analysis, cfg, inst, dry_run)
-        
-        # Simpan grid state untuk sync berikutnya
-        sym_state['grid'] = {
-            'buy_levels': [
-                {'price': price, 'order_id': None, 'filled': False, 'filled_qty': 0}
-                for name, price in analysis['grid']
-                if name.startswith('S')  # buy levels
-            ],
-            'sell_levels': [
-                {'price': price}
-                for name, price in analysis['grid']
-                if name.startswith('R')  # sell levels (untuk netral)
-            ],
-            'tp_levels': [],
-            'mode': analysis['mode'],
-            'created_at': datetime.now().isoformat(),
-        }
-        sym_state['grid_mode'] = analysis['mode']
-        state.setdefault('sym_state', {})[symbol] = sym_state
-        
-        log_journal({
-            'event': 'grid_placed', 'symbol': symbol,
-            'mode': analysis['mode'],
-            'levels': len(analysis['grid']),
-            'skor': analysis['skor'],
-        })
-    
-    except Exception as e:
-        print(f"  ❌ {symbol}: {e}")
-        log_journal({'event': 'symbol_error', 'symbol': symbol, 'error': str(e)})
-      
+    # ═══ 4. PER SIMBOL: sync → analysis → manage ═══
     for symbol in symbols:
         try:
-            inst = next((i for i in client.get_instruments() if i.get('symbol') == symbol), None)
+            inst = next((i for i in client.get_instruments()
+                         if i.get('symbol') == symbol), None)
             if not inst:
                 continue
 
+            sym_state = state.setdefault('sym_state', {}).setdefault(symbol, {})
+
+            print(f"\n  ── {symbol} ──")
+
+            # 4a. SYNC FILLS dulu
+            if sym_state.get('grid'):
+                sym_state, cycles = sync_grid_fills(
+                    client, symbol, sym_state, cfg, inst, dry_run
+                )
+                if cycles > 0:
+                    print(f"    ✅ {cycles} cycle(s) completed")
+
+            # 4b. Fetch candles & analisis
             raw = client.get_candles(symbol, limit=cfg['candle_limit'])
             if not raw or len(raw) < max(100, cfg['candle_limit'] // 2):
                 continue
@@ -1676,41 +1783,75 @@ def run_step(client, state, cfg, dry_run):
                         'l': float(r[3]), 'c': float(r[4])} for r in raw]
             analysis = analyze_token(candles)
 
-            print(f"\n  ── {symbol} ──")
             print(f"    mode={analysis['mode']} label={analysis['label']} "
                   f"adx={analysis['adx']:.1f} skor={analysis['skor']}")
+
             if analysis['HL'] and analysis['HH']:
                 print(f"    range ${analysis['HL']:.2f} .. ${analysis['HH']:.2f} "
-                      f"(mid ${analysis['mid']:.2f}, {analysis['range_atr']:.2f}×ATR)")
-            print(f"    grid: {len(analysis['grid'])} level")
+                      f"(mid ${analysis['mid']:.2f})")
 
+            # 4c. TRAILING STOP — update dulu sebelum entry baru
+            sym_state = update_trailing_stop(
+                client, symbol, analysis, sym_state, cfg, inst, dry_run
+            )
+
+            # 4d. Place grid baru kalau kondisi cocok
             if not analysis['layak']:
                 print(f"    ⏭  Tidak layak ({analysis['alasan_tren']})")
+                state.setdefault('sym_state', {})[symbol] = sym_state
                 continue
 
-            # Set leverage (info only, no guard)
-            try:
-                client.set_margin_mode(symbol, cfg['margin_mode'])
-                client.set_leverage(symbol, cfg['leverage'])
-            except Exception:
-                pass
+            existing_mode = sym_state.get('grid_mode')
+            new_mode = analysis['mode']
 
-            # Place grid
-            place_grid_orders(client, symbol, analysis, cfg, inst, dry_run)
+            if existing_mode == new_mode and sym_state.get('grid'):
+                print(f"    ⏭  Grid {existing_mode} sudah aktif, sync terus")
+            else:
+                if sym_state.get('grid'):
+                    print(f"    🔄 Mode berubah {existing_mode}→{new_mode}, cancel grid lama")
+                    close_symbol_all(client, symbol, dry_run)
+                    sym_state['grid'] = None
 
-            log_journal({
-                'event': 'trade_cycle', 'symbol': symbol,
-                'mode': analysis['mode'], 'arah_trade': analysis['arah_trade'],
-                'grid_levels': len(analysis['grid']), 'skor': analysis['skor'],
-            })
+                try:
+                    client.set_margin_mode(symbol, cfg['margin_mode'])
+                    client.set_leverage(symbol, cfg['leverage'])
+                except Exception:
+                    pass
+
+                grid, n = place_grid_orders(
+                    client, symbol, analysis, cfg, inst, dry_run
+                )
+                sym_state['grid'] = grid
+                sym_state['grid_mode'] = new_mode
+                sym_state['analysis_arah'] = analysis['arah']
+
+                if n > 0:
+                    log_journal({'event': 'grid_placed', 'symbol': symbol,
+                                 'mode': new_mode, 'orders': n,
+                                 'skor': analysis['skor']})
+
+            state.setdefault('sym_state', {})[symbol] = sym_state
 
         except Exception as e:
             print(f"  ❌ {symbol}: {e}")
             log_journal({'event': 'symbol_error', 'symbol': symbol, 'error': str(e)})
 
+    # ═══ 5. SUMMARY ═══
+    total_cycles = state.get('total_cycles', 0)
+    total_pnl = 0.0
+    for sym, ss in state.get('sym_state', {}).items():
+        g = ss.get('grid')
+        if g:
+            total_cycles = max(total_cycles, g.get('cycles_completed', 0))
+            total_pnl += g.get('total_pnl', 0.0)
+
+    state['total_cycles'] = total_cycles
+    state['total_pnl'] = round(total_pnl, 4)
     state['bar_count'] = bar_count + 1
     state['last_run'] = datetime.now().isoformat()
     save_state(state)
+
+    print(f"\n  Summary: {total_cycles} cycles | total PnL ${total_pnl:+.4f}")
     return state
 
 
@@ -1722,15 +1863,14 @@ def test_connection(client, cfg):
     print(f"  Mode: {cfg['mode']} | Demo header: {client.demo}")
     print(f"  Granularity: {cfg['granularity']} | Candle limit: {cfg['candle_limit']}")
     print(f"  Leverage: {cfg['leverage']}x | Modal: {cfg['capital_usdt']} USDT")
-    print(f"  Margin mode: {cfg['margin_mode']}")
+    print(f"  Max symbols: {cfg['screener_max_symbols']}")
+    print(f"  Trailing stop: {'ON' if cfg['trail_enabled'] else 'OFF'}")
 
     ok = True
 
     try:
         bal = client.get_balance()
         print(f"\n  Balance: {bal}")
-        if 'USDT' in bal:
-            print(f"  USDT: {bal['USDT']:.4f}")
     except Exception as e:
         print(f"  ❌ balance: {e}")
         ok = False
@@ -1756,14 +1896,21 @@ def test_connection(client, cfg):
         print(f"  ❌ candles: {e}")
         ok = False
 
-    # Fee check
+    try:
+        hist = client.get_history_orders('BTCUSDT', limit=5)
+        print(f"  History orders (BTCUSDT): {len(hist)} records")
+        if hist:
+            print(f"    Sample: orderId={hist[0].get('orderId', '?')[:12]}... "
+                  f"status={hist[0].get('status', '?')}")
+    except Exception as e:
+        print(f"  ⚠ history_orders: {e} (fill sync akan fallback)")
+        # Bukan error fatal — history bisa gagal dan tetap jalan dengan posisi saja
+
     rt = (cfg['maker_bps'] + cfg['taker_bps'] + 2 * cfg['slippage_bps']) / 10_000
     min_atr = rt * 2 * 1.5
     print(f"\n  Fee roundtrip: {rt:.4%}")
-    print(f"  Min ATR% for grid: {min_atr:.4%} (2× fee × 1.5)")
+    print(f"  Min ATR% for grid: {min_atr:.4%}")
     print(f"  Config MIN_ATR_PCT: {cfg['min_atr_pct']:.4%}")
-    if cfg['min_atr_pct'] < min_atr * 0.8:
-        print(f"  ⚠️  MIN_ATR_PCT terlalu kecil, cycle bisa rugi fee")
 
     print(f"\n  {'✅ CONNECTION OK' if ok else '❌ ADA MASALAH'}")
     return ok
@@ -1864,7 +2011,8 @@ def main():
         print("\n✅ Selesai (--once)")
     elif args.loop:
         print(f"\n🔁 Loop {CFG['poll_interval_sec']}s (Ctrl+C stop)")
-        telegram_alert(f"Bot started, mode={'DRY' if dry_run else CFG['mode']}", 'INFO')
+        telegram_alert(f"Bot started, mode={'DRY' if dry_run else CFG['mode']}, "
+                       f"symbols={CFG['screener_max_symbols']}", 'INFO')
         try:
             while True:
                 try:

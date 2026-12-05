@@ -434,7 +434,7 @@ class BitgetClient:
 
 
 # ═══════════════════════════════════════════════════════════════
-# INDICATORS (dari indikator.py — TIDAK DIUBAH)
+# INDICATORS
 # ═══════════════════════════════════════════════════════════════
 TREN_W = CFG['struct_pivot_w']
 
@@ -648,7 +648,7 @@ def build_grid(arah, harga, hl, hh, atr_v, batas_atas=None, batas_bawah=None):
 
 
 # ═══════════════════════════════════════════════════════════════
-# ANALISIS (dari indikator.py — TIDAK DIUBAH)
+# ANALISIS
 # ═══════════════════════════════════════════════════════════════
 def analyze_token(candles, arah_hint=None):
     score_min = CFG['score_min']
@@ -752,9 +752,9 @@ def analyze_token(candles, arah_hint=None):
 
 
 # ═══════════════════════════════════════════════════════════════
-# SCREENER (dari penyaring.py — sederhana, tanpa universe.py)
+# SCREENER 
 # ═══════════════════════════════════════════════════════════════
-STABLECOIN = {'USDC', 'USDE', 'FDUSD', 'TUSD', 'DAI', 'USDD'}
+STABLECOIN = {'USDC', 'USDE', 'FDUSD', 'TUSD', 'DAI', 'USDD', 'USDT'}
 URL_KONTRAK = "https://api.bitget.com/api/v2/mix/market/contracts?productType=usdt-futures"
 
 

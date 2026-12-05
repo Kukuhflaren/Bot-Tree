@@ -121,7 +121,9 @@ CFG = {
     'max_spread_bps': _envf('MAX_SPREAD_BPS', 5),
     'min_atr_pct': _envf('MIN_ATR_PCT', 0.0084),
     'max_atr_pct': _envf('MAX_ATR_PCT', 3.0),
-    'screener_max_symbols': _envi('SCREENER_MAX_SYMBOLS', 1),
+  
+    'scanner_only_mode': _envb('SCANNER_ONLY_MODE', False),
+    'screener_max_symbols': _envi('SCREENER_MAX_SYMBOLS', 99999),
     'screener_blacklist': _env('SCREENER_BLACKLIST', default='').split(','),
     'penyaring_vol_min_usdt': _envf('PENYARING_VOL_MIN_USDT', 50_000_000),
     'penyaring_top_volume': _envi('PENYARING_TOP_VOLUME', 20),

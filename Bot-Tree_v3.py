@@ -137,7 +137,8 @@ CFG = {
     'api_key': _K,
     'secret': _S,
     'passphrase': _P,
-    'hold_mode_override': _env('HOLD_MODE', default='').lower(),  # 'hedge'|'one_way'|''
+    'hold_mode_override': _env('HOLD_MODE', default='').lower(),  
+     # 'hedge'|'one_way'|''
 
     # Modal & leverage
     'capital_usdt': _envf('MODAL', 40),
@@ -455,7 +456,7 @@ def new_client_oid(prefix='bt'):
 
 
 # ═══════════════════════════════════════════════════════════════
-# BITGET CLIENT (dengan circuit breaker + rate limit + SL/TP)
+# BITGET CLIENT (circuit breaker + rate limit + SL/TP)
 # ═══════════════════════════════════════════════════════════════
 class BitgetClient:
     def __init__(self, cfg):

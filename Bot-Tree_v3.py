@@ -170,6 +170,8 @@ CFG = {
     'qty_per_grid_pct': _envf('GRID_QTY_PCT', 0.04),
     'max_inventory_pct': _envf('GRID_MAX_INV', 0.40),
 
+    'hold_mode_override': _env('HOLD_MODE', default='').lower(),  # 'one_way' | 'hedge' | ''
+
     # Sideways
     'sideways_enabled': _envb('SIDEWAYS_ENABLED', True),
     'sideways_lookback': _envi('SIDEWAYS_LOOKBACK', 200),
@@ -511,8 +513,13 @@ class BitgetClient:
         return self._hold_mode
 
     def is_hedge(self):
-        hm = self.hold_mode()
-        return True if hm is None else ('hedge' in hm)
+       override = self.cfg.get('hold_mode_override', '')
+       if override == 'hedge':
+           return True
+       if override == 'one_way':
+           return False
+       hm = self.hold_mode()
+       return False if hm is None else ('hedge' in hm)
 
     def get_assets(self):
         d = self._request('GET', '/api/v3/account/assets')
@@ -1250,12 +1257,9 @@ def get_precision(inst):
 
 def _snap(v, prec, step=None, rounding=ROUND_HALF_UP):
     d = Decimal(repr(float(v)))
-    try:
-        st = Decimal(str(step)) if step not in (None, '') else None
-    except Exception:
-        st = None
-    # step dipakai hanya kalau masuk akal (tidak lebih halus dari presisi)
-    if st is not None and st > 0 and st >= Decimal(1).scaleb(-prec):
+    st = Decimal(str(step)) if step not in (None, '') else None
+    # Hanya pakai step jika LEBIH HALUS dari presisi (step ≤ 10^-prec)
+    if st is not None and st > 0 and st <= Decimal(1).scaleb(-prec):
         n = (d / st).to_integral_value(rounding=rounding)
         if n * st > 0:
             d = n * st

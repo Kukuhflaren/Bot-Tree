@@ -1,33 +1,37 @@
 """
 ============================================================
-BOT-TREE v3 — Hybrid Grid + Trend, Multi-Asset, Bitget UTA v3
+BOT-TREE v3 — Demo-like-Live, Full Safety
 ============================================================
-Single file. Hanya butuh .env. Tidak import file lain.
-Dependensi: hanya `requests` (numpy/pandas tidak dipakai).
-
-Fitur :
-  - Grid fill sync: deteksi buy fill → place TP sell otomatis
-  - Inventory cap enforcement: cancel pending buy saat inventory penuh
-  - Trailing stop untuk mode trend
-  - Multi-token: SCREENER_MAX_SYMBOLS > 1 sekarang bekerja penuh
-  - Per-symbol state isolation
-  - Cycle counter & PnL tracking per token
-
-State dipisah per mode (bot_state_dry.json / bot_state_demo.json /
-bot_state_live.json) sehingga grid dry-run tidak pernah terbawa ke demo/live.
+Semua 17 perbaikan keamanan live sudah terintegrasi:
+  1. Preset SL/TP di exchange (fallback plan-order)
+  2. Daily loss limit + auto-halt
+  3. Circuit breaker saat exchange down
+  4. Startup reconciliation posisi
+  5. Auto-flatten on restart (opsional)
+  6. Rate limiting (10/s, 200/min)
+  7. --test-telegram command
+  8. Max exposure per symbol
+  9. Max total exposure
+ 10. Daily PnL tracking + report
+ 11. Heartbeat telegram
+ 12. TP slippage tolerance
+ 13. Backup state .bak
+ 14. Log rotation 10MB
+ 15. Graceful shutdown (SIGTERM/SIGINT)
+ 16. Margin mode warning
+ 17. Orphan position alert
 
 Usage:
   python Bot-Tree_v3.py --test
+  python Bot-Tree_v3.py --test-telegram
   python Bot-Tree_v3.py --scan
-  python Bot-Tree_v3.py --scan-full
   python Bot-Tree_v3.py --once --dry-run
   python Bot-Tree_v3.py --once --demo
   python Bot-Tree_v3.py --loop --demo
   python Bot-Tree_v3.py --status
   python Bot-Tree_v3.py --pause / --resume
   python Bot-Tree_v3.py --close-all --demo
-  python Bot-Tree_v3.py --reset            (hapus SEMUA file state)
-  python Bot-Tree_v3.py --reset --demo     (hapus state demo saja)
+  python Bot-Tree_v3.py --reset
 """
 import argparse
 import base64
@@ -37,7 +41,10 @@ import json
 import math
 import os
 import random
+import shutil
+import signal
 import sys
+import threading
 import time
 from datetime import datetime
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
@@ -98,8 +105,6 @@ if MODE not in ('demo', 'live'):
 
 
 def credentials_for(mode):
-    """Kredensial sesuai mode. Dipanggil ulang di main() kalau --demo/--live
-    berbeda dengan MODE di .env (sebelumnya key tidak ikut berganti)."""
     if mode == 'demo':
         return (_env('BITGET_DEMO_KEY', 'BITGET_API_KEY', default=''),
                 _env('BITGET_DEMO_SECRET', 'BITGET_SECRET_KEY', 'BITGET_API_SECRET', default=''),
@@ -118,6 +123,7 @@ CFG = {
     'api_key': _K,
     'secret': _S,
     'passphrase': _P,
+    'hold_mode_override': _env('HOLD_MODE', default='').lower(),  # 'hedge'|'one_way'|''
 
     # Modal & leverage
     'capital_usdt': _envf('MODAL', 40),
@@ -139,16 +145,13 @@ CFG = {
     'min_vol24_usdt': _envf('MIN_VOL24_USDT', 50_000_000),
     'max_spread_bps': _envf('MAX_SPREAD_BPS', 5),
     'min_atr_pct': _envf('MIN_ATR_PCT', 0.0084),
-    'max_atr_pct': _envf('MAX_ATR_PCT', 0.03),   # 0.03 = 3% (bukan 300%)
-  
+    'max_atr_pct': _envf('MAX_ATR_PCT', 0.03),
     'scanner_only_mode': _envb('SCANNER_ONLY_MODE', False),
-    'screener_max_symbols': _envi('SCREENER_MAX_SYMBOLS', 99999),
+    'screener_max_symbols': _envi('SCREENER_MAX_SYMBOLS', 1),
     'screener_blacklist': _env('SCREENER_BLACKLIST', default='').split(','),
     'penyaring_vol_min_usdt': _envf('PENYARING_VOL_MIN_USDT', 50_000_000),
     'penyaring_top_volume': _envi('PENYARING_TOP_VOLUME', 20),
     'exclude_rwa': _envb('EXCLUDE_RWA', True),
-    'ubah_ideal_skor': _envf('UBAH_IDEAL_SKOR', 10),
-    'ubah_maks_skor': _envf('UBAH_MAKS_SKOR', 30),
     'watchlist': _env('WATCHLIST', default='').split(','),
 
     # Indikator
@@ -170,8 +173,6 @@ CFG = {
     'qty_per_grid_pct': _envf('GRID_QTY_PCT', 0.04),
     'max_inventory_pct': _envf('GRID_MAX_INV', 0.40),
 
-    'hold_mode_override': _env('HOLD_MODE', default='').lower(),  # 'one_way' | 'hedge' | ''
-
     # Sideways
     'sideways_enabled': _envb('SIDEWAYS_ENABLED', True),
     'sideways_lookback': _envi('SIDEWAYS_LOOKBACK', 200),
@@ -187,10 +188,12 @@ CFG = {
     'trail_atr_mult': _envf('TRAIL_ATR_MULT', 3.0),
     'trail_enabled': _envb('TRAIL_ENABLED', True),
     'risk_per_trade': _envf('RISK_PER_TRADE', 0.008),
-    'exchange_sl': _envb('EXCHANGE_SL', True),            # SL ikut order entry (di exchange)
-    'stop_cooldown_bars': _envi('STOP_COOLDOWN_BARS', 6),  # jeda pasang grid setelah stop/emergency
-    'tp_min_pct': _envf('TP_MIN_PCT', 0.0015),            # jarak minimal TP dari entry (0.15%)
-    'sync_miss_limit': _envi('SYNC_MISS_LIMIT', 3),       # toleransi order belum muncul di history
+    'exchange_sl': _envb('EXCHANGE_SL', True),
+    'exchange_tp': _envb('EXCHANGE_TP', True),      # preset TP juga
+    'stop_cooldown_bars': _envi('STOP_COOLDOWN_BARS', 6),
+    'tp_min_pct': _envf('TP_MIN_PCT', 0.0015),
+    'tp_slippage_tolerance_pct': _envf('TP_SLIPPAGE_TOLERANCE_PCT', 0.002),
+    'sync_miss_limit': _envi('SYNC_MISS_LIMIT', 3),
 
     # Emergency halt
     'emergency_single_bar_pct': _envf('EMERGENCY_SINGLE_BAR_PCT', 0.20),
@@ -199,8 +202,17 @@ CFG = {
     'emergency_near_liq_dist': _envf('EMERGENCY_NEAR_LIQ_DIST', 0.05),
     'emergency_halt_after': _envb('EMERGENCY_HALT_AFTER', True),
 
-    # Risk
+    # Risk limits
     'max_total_dd': _envf('MAX_DD', 0.20),
+    'daily_dd_limit': _envf('DAILY_DD_LIMIT', 0.05),
+    'max_total_exposure_pct': _envf('MAX_TOTAL_EXPOSURE_PCT', 0.80),
+    'max_per_symbol_exposure_pct': _envf('MAX_PER_SYMBOL_EXPOSURE_PCT', 0.50),
+
+    # Circuit breaker & rate limit
+    'circuit_threshold': _envi('CIRCUIT_THRESHOLD', 5),
+    'circuit_cooldown_sec': _envf('CIRCUIT_COOLDOWN_SEC', 120),
+    'rate_limit_per_sec': _envi('RATE_LIMIT_PER_SEC', 10),
+    'rate_limit_per_min': _envi('RATE_LIMIT_PER_MIN', 200),
 
     # Feed & HTTP
     'feed_stale_sec': _envf('FEED_STALE_SEC', 60),
@@ -208,24 +220,35 @@ CFG = {
     'http_backoff_base_sec': _envf('HTTP_BACKOFF_BASE_SEC', 0.5),
     'http_backoff_max_sec': _envf('HTTP_BACKOFF_MAX_SEC', 16.0),
 
+    # Heartbeat & reports
+    'heartbeat_interval_sec': _envi('HEARTBEAT_INTERVAL_SEC', 3600),
+    'daily_report_hour': _envi('DAILY_REPORT_HOUR', 23),
+
+    # Startup
+    'startup_reconcile': _envb('STARTUP_RECONCILE', True),
+    'auto_flatten_on_restart': _envb('AUTO_FLATTEN_ON_RESTART', False),
+    'flatten_on_shutdown': _envb('FLATTEN_ON_SHUTDOWN', False),
+
+    # State & journal
+    'journal_max_size_mb': _envi('JOURNAL_MAX_SIZE_MB', 10),
+
     # Telegram
     'telegram_token': _env('TELEGRAM_TOKEN', default=''),
     'telegram_chat_id': _env('TELEGRAM_CHAT_ID', default=''),
 }
 
-# Normalisasi: ATR% harus pecahan (0.03 = 3%). Kalau .env diisi "3" artinya 3%.
+# Normalisasi ATR% (pecahan)
 for _k in ('min_atr_pct', 'max_atr_pct'):
     if CFG[_k] > 1:
         print(f"⚠ {_k.upper()}={CFG[_k]} terbaca sebagai persen → dipakai {CFG[_k] / 100:.4f}")
         CFG[_k] = CFG[_k] / 100.0
 
 STATE_KINDS = ('dry', 'demo', 'live')
-STATE_FILE = Path('bot_state_dry.json')   # di-set ulang oleh use_state_file() di main()
+STATE_FILE = Path('bot_state_dry.json')
 JOURNAL_FILE = Path('bot_journal.jsonl')
 
 
 def use_state_file(kind):
-    """State terpisah per mode: dry-run tidak boleh terbawa ke demo/live."""
     global STATE_FILE
     STATE_FILE = Path(f'bot_state_{kind}.json')
 
@@ -243,8 +266,50 @@ def granularity_to_seconds(granularity: str) -> int:
     return val * mult
 
 
+# ═══════════════════════════════════════════════════════════════
+# RATE LIMITER (token bucket)
+# ═══════════════════════════════════════════════════════════════
+class RateLimiter:
+    def __init__(self, per_sec=10, per_min=200):
+        self.per_sec = per_sec
+        self.per_min = per_min
+        self.sec_tokens = float(per_sec)
+        self.min_tokens = float(per_min)
+        self.last = time.monotonic()
+        self.lock = threading.Lock()
+
+    def acquire(self):
+        with self.lock:
+            now = time.monotonic()
+            elapsed = now - self.last
+            self.sec_tokens = min(self.per_sec, self.sec_tokens + elapsed * self.per_sec)
+            self.min_tokens = min(self.per_min, self.min_tokens + elapsed * self.per_min / 60.0)
+            self.last = now
+
+            if self.sec_tokens < 1:
+                wait = (1 - self.sec_tokens) / self.per_sec
+                time.sleep(wait)
+                self.sec_tokens = 1
+            if self.min_tokens < 1:
+                wait = (1 - self.min_tokens) * 60 / self.per_min
+                time.sleep(wait)
+                self.min_tokens = 1
+
+            self.sec_tokens -= 1
+            self.min_tokens -= 1
+
+
+# ═══════════════════════════════════════════════════════════════
+# JOURNAL + TELEGRAM
+# ═══════════════════════════════════════════════════════════════
 def log_journal(event):
     try:
+        if JOURNAL_FILE.exists():
+            size_mb = JOURNAL_FILE.stat().st_size / (1024 * 1024)
+            if size_mb > CFG['journal_max_size_mb']:
+                backup = JOURNAL_FILE.with_suffix(f'.{int(time.time())}.jsonl')
+                JOURNAL_FILE.rename(backup)
+                print(f"  📁 Journal rotated → {backup.name}")
         line = json.dumps({'ts': datetime.now().isoformat(), **event}, default=str)
         with JOURNAL_FILE.open('a', encoding='utf-8') as f:
             f.write(line + '\n')
@@ -261,16 +326,45 @@ def telegram_alert(msg, level='INFO'):
         requests.post(url, json={
             'chat_id': CFG['telegram_chat_id'],
             'text': f'{emoji} {msg}',
-        }, timeout=5)
-    except Exception:
-        pass
+        }, timeout=10)
+    except Exception as e:
+        print(f"  ⚠ telegram gagal: {e}")
+
+
+def telegram_test():
+    """Verifikasi token + chat_id benar."""
+    if not (CFG['telegram_token'] and CFG['telegram_chat_id']):
+        print("❌ TELEGRAM_TOKEN atau TELEGRAM_CHAT_ID kosong di .env")
+        return False
+    try:
+        url = f"https://api.telegram.org/bot{CFG['telegram_token']}/getMe"
+        r = requests.get(url, timeout=10)
+        data = r.json()
+        if not data.get('ok'):
+            print(f"❌ Token invalid: {data.get('description', '?')}")
+            return False
+        print(f"✅ Bot: @{data['result'].get('username', '?')}")
+
+        url2 = f"https://api.telegram.org/bot{CFG['telegram_token']}/sendMessage"
+        msg = (f"🤖 Bot-Tree v3.1 test\n"
+               f"Waktu: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+               f"Mode: {CFG['mode']}\n"
+               f"Jika kamu lihat ini di Telegram, integrasi OK.")
+        r2 = requests.post(url2, json={'chat_id': CFG['telegram_chat_id'], 'text': msg}, timeout=10)
+        if not r2.json().get('ok'):
+            print(f"❌ Chat ID invalid: {r2.json().get('description', '?')}")
+            return False
+        print("✅ Pesan test terkirim ke Telegram")
+        return True
+    except Exception as e:
+        print(f"❌ Error: {e}")
+        return False
 
 
 # ═══════════════════════════════════════════════════════════════
-# HELPER PARSING (sesuai dokumen Bitget UTA v3)
+# HELPER PARSING (Bitget UTA v3)
 # ═══════════════════════════════════════════════════════════════
 def _f(v, default=0.0):
-    """float aman: None / '' / teks rusak → default."""
     try:
         if v is None or v == '':
             return default
@@ -280,8 +374,6 @@ def _f(v, default=0.0):
 
 
 def _as_list(d):
-    """Respons v3 bisa berupa list langsung ATAU {"list": [...], "cursor": ...}
-    (open orders, history orders, posisi). Selalu kembalikan list."""
     if d is None:
         return []
     if isinstance(d, list):
@@ -294,14 +386,11 @@ def _as_list(d):
 
 
 def fmt_num(x):
-    """Angka → string desimal biasa. str(float) bisa jadi '1.2e-05' untuk token
-    murah dan itu ditolak exchange."""
     d = Decimal(repr(float(x))).normalize()
     return format(d, 'f')
 
 
 def to_interval(g):
-    """Parameter candle v3 bernama `interval`: 1m 3m 5m 15m 30m 1H 4H 6H 12H 1D."""
     g = str(g or '5m').strip()
     if len(g) < 2:
         return '5m'
@@ -334,7 +423,6 @@ def order_avg_price(o):
 
 
 def parse_candles(raw):
-    """Baris v3: [ts, open, high, low, close, volume, turnover] → list dict."""
     out = []
     for r in raw or []:
         try:
@@ -346,42 +434,67 @@ def parse_candles(raw):
     return out
 
 
-def new_client_oid():
-    return f"bt{int(time.time() * 1000)}{random.randint(100, 999)}"
+def new_client_oid(prefix='bt'):
+    return f"{prefix}{int(time.time() * 1000)}{random.randint(100, 999)}"
 
 
 # ═══════════════════════════════════════════════════════════════
-# BITGET CLIENT
+# BITGET CLIENT (dengan circuit breaker + rate limit + SL/TP)
 # ═══════════════════════════════════════════════════════════════
 class BitgetClient:
     def __init__(self, cfg):
         self.cfg = cfg
         self.demo = cfg['mode'] == 'demo'
         self.session = requests.Session()
+        self.rate_limiter = RateLimiter(cfg['rate_limit_per_sec'], cfg['rate_limit_per_min'])
         self.telemetry = {
             'total_requests': 0, 'retry_count': 0,
             'last_latency_ms': 0.0, 'max_latency_ms': 0.0,
             'consec_errors': 0, 'last_error': None,
+            'circuit_opens': 0,
         }
-        self._hold_mode = None          # 'hedge_mode' | 'one_way_mode' | None (belum diketahui)
+        self.circuit_open_until = 0.0
+        self._hold_mode = None
         self._hold_checked_at = 0.0
         self._inst_cache = {}
         self._inst_ts = 0.0
-        self.sl_supported = True        # jadi False kalau exchange menolak parameter SL
+        self.sl_supported = True
+        self.tp_supported = True
 
     def _sign(self, ts, method, path, query='', body=''):
         msg = ts + method.upper() + path + ('?' + query if query else '') + body
         mac = hmac.new(self.cfg['secret'].encode(), msg.encode(), hashlib.sha256)
         return base64.b64encode(mac.digest()).decode()
 
-    def _sleep_backoff(self, attempt, reason, path):
+    def _sleep_backoff(self, attempt):
         base = self.cfg['http_backoff_base_sec']
         cap = self.cfg['http_backoff_max_sec']
         delay = min(cap, base * (2 ** attempt)) + random.uniform(0, 0.3)
         self.telemetry['retry_count'] += 1
         time.sleep(delay)
 
+    def _open_circuit(self, reason):
+        self.circuit_open_until = time.time() + self.cfg['circuit_cooldown_sec']
+        self.telemetry['circuit_opens'] += 1
+        print(f"    🚨 CIRCUIT OPEN ({self.cfg['circuit_cooldown_sec']:.0f}s): {reason}")
+        log_journal({'event': 'circuit_open', 'reason': reason,
+                     'cooldown': self.cfg['circuit_cooldown_sec']})
+        telegram_alert(f"🚨 Circuit breaker: {reason}",
+                       'CRIT')
+
+    def circuit_is_open(self):
+        return time.time() < self.circuit_open_until
+
+    def circuit_remaining(self):
+        return max(0.0, self.circuit_open_until - time.time())
+
     def _request(self, method, path, params=None, body=None, retryable=True):
+        if self.circuit_is_open():
+            raise RuntimeError(
+                f"Circuit open ({self.circuit_remaining():.0f}s) — skip {path}")
+
+        self.rate_limiter.acquire()
+
         query = '&'.join(f'{k}={v}' for k, v in (params or {}).items())
         body_str = json.dumps(body, separators=(',', ':')) if body else ''
         url = self.cfg['base_url'] + path + ('?' + query if query else '')
@@ -415,9 +528,11 @@ class BitgetClient:
                 self.telemetry['max_latency_ms'] = max(self.telemetry['max_latency_ms'], lat)
                 last_exc = RuntimeError(f'Network: {e}')
                 if attempt < max_retries:
-                    self._sleep_backoff(attempt, str(e), path)
+                    self._sleep_backoff(attempt)
                     continue
                 self.telemetry['consec_errors'] += 1
+                if self.telemetry['consec_errors'] >= self.cfg['circuit_threshold']:
+                    self._open_circuit(f'network errors ≥ {self.cfg["circuit_threshold"]}')
                 raise last_exc
 
             lat = (time.perf_counter() - t0) * 1000
@@ -427,9 +542,11 @@ class BitgetClient:
             if r.status_code in (429, 500, 502, 503, 504):
                 last_exc = RuntimeError(f'HTTP {r.status_code}')
                 if attempt < max_retries:
-                    self._sleep_backoff(attempt, f'HTTP {r.status_code}', path)
+                    self._sleep_backoff(attempt)
                     continue
                 self.telemetry['consec_errors'] += 1
+                if self.telemetry['consec_errors'] >= self.cfg['circuit_threshold']:
+                    self._open_circuit(f'HTTP {r.status_code} × {self.cfg["circuit_threshold"]}')
                 raise last_exc
 
             try:
@@ -439,12 +556,15 @@ class BitgetClient:
 
             if r.status_code != 200 or str(data.get('code')) != '00000':
                 msg = data.get('msg', r.text[:150]) if isinstance(data, dict) else r.text[:150]
-                err = RuntimeError(f'API {data.get("code", "?")}: {msg}')
-                if str(data.get('code')) in ('40014', '429', '50000', '50001') and attempt < max_retries:
-                    self._sleep_backoff(attempt, f'API {data.get("code")}', path)
+                code = str(data.get('code', '?'))
+                err = RuntimeError(f'API {code}: {msg}')
+                if code in ('40014', '429', '50000', '50001') and attempt < max_retries:
+                    self._sleep_backoff(attempt)
                     continue
-                if str(data.get('code')) in ('40014', '429', '50000', '50001'):
+                if code in ('40014', '429', '50000', '50001'):
                     self.telemetry['consec_errors'] += 1
+                    if self.telemetry['consec_errors'] >= self.cfg['circuit_threshold']:
+                        self._open_circuit(f'API {code} × {self.cfg["circuit_threshold"]}')
                 else:
                     self.telemetry['consec_errors'] = 0
                 raise err
@@ -456,7 +576,7 @@ class BitgetClient:
             raise last_exc
         return None
 
-    # ── Market ──────────────────────────────────────────────────
+    # ── Market ──
     def get_instruments(self):
         return _as_list(self._request('GET', '/api/v3/market/instruments',
                                       {'category': 'USDT-FUTURES'}))
@@ -466,7 +586,6 @@ class BitgetClient:
         self._inst_ts = time.time()
 
     def get_instrument(self, symbol, max_age=900):
-        """Instrumen di-cache 15 menit (sebelumnya di-fetch ulang tiap simbol)."""
         if not self._inst_cache or time.time() - self._inst_ts > max_age:
             self.set_inst_cache({i['symbol']: i for i in self.get_instruments()
                                  if i.get('symbol')})
@@ -482,8 +601,6 @@ class BitgetClient:
                                       {'category': 'USDT-FUTURES'}))
 
     def get_candles(self, symbol, granularity=None, limit=None):
-        """Parameter dokumen: `interval` (bukan granularity). Urutan tidak
-        dijamin dokumen → selalu diurutkan naik berdasarkan timestamp."""
         interval = to_interval(granularity or self.cfg['granularity'])
         lim = min(int(limit or self.cfg['candle_limit']), 1000)
         d = _as_list(self._request('GET', '/api/v3/market/candles', {
@@ -494,13 +611,12 @@ class BitgetClient:
         d.sort(key=lambda r: int(r[0]))
         return d
 
-    # ── Account ─────────────────────────────────────────────────
+    # ── Account ──
     def get_settings(self):
         d = self._request('GET', '/api/v3/account/settings')
         return d if isinstance(d, dict) else {}
 
     def hold_mode(self, force=False):
-        """'hedge_mode' | 'one_way_mode' | None (gagal dibaca)."""
         if force or self._hold_mode is None or time.time() - self._hold_checked_at > 600:
             try:
                 hm = str(self.get_settings().get('holdMode') or '').lower()
@@ -509,25 +625,23 @@ class BitgetClient:
                     self._hold_checked_at = time.time()
             except Exception as e:
                 if self._hold_mode is None:
-                    print(f"    ⚠ hold mode tidak terbaca ({e}) — dianggap hedge")
+                    print(f"    ⚠ hold mode tidak terbaca ({e}) — default one-way")
         return self._hold_mode
 
     def is_hedge(self):
-       override = self.cfg.get('hold_mode_override', '')
-       if override == 'hedge':
-           return True
-       if override == 'one_way':
-           return False
-       hm = self.hold_mode()
-       return False if hm is None else ('hedge' in hm)
+        override = self.cfg.get('hold_mode_override', '')
+        if override == 'hedge':
+            return True
+        if override in ('one_way', 'oneway'):
+            return False
+        hm = self.hold_mode()
+        return False if hm is None else ('hedge' in hm)
 
     def get_assets(self):
         d = self._request('GET', '/api/v3/account/assets')
         return d if isinstance(d, dict) else {}
 
     def get_balance(self):
-        """Equity akun (BUKAN available+frozen: margin terpakai tidak boleh
-        terbaca sebagai rugi). Return {'USDT': equity, 'USDT_available': ...}."""
         d = self.get_assets()
         result = {}
         eq = _f(d.get('usdtEquity')) or _f(d.get('accountEquity'))
@@ -556,8 +670,6 @@ class BitgetClient:
         return _as_list(self._request('GET', '/api/v3/trade/unfilled-orders', params))
 
     def get_history_orders(self, symbol=None, limit=50):
-        """Sengaja TIDAK menelan error: kalau history gagal, sync harus berhenti
-        (bukan menganggap semua order 'hilang')."""
         params = {'category': 'USDT-FUTURES', 'limit': str(limit)}
         if symbol:
             params['symbol'] = symbol
@@ -573,10 +685,10 @@ class BitgetClient:
             'category': 'USDT-FUTURES', 'symbol': symbol, 'marginMode': mode,
         })
 
-    # ── Orders ──────────────────────────────────────────────────
+    # ── Orders ──
     def place_order(self, symbol, side, pos_side, order_type, qty,
                     price=None, tif='gtc', reduce_only=False, client_oid=None,
-                    stop_loss=None):
+                    stop_loss=None, take_profit=None):
         body = {
             'category': 'USDT-FUTURES', 'symbol': symbol,
             'qty': fmt_num(qty), 'side': side,
@@ -585,29 +697,68 @@ class BitgetClient:
         }
         if order_type == 'limit':
             body['timeInForce'] = tif
-        # posSide hanya untuk hedge mode; di one-way mode tidak boleh dikirim
         if pos_side and self.is_hedge():
             body['posSide'] = pos_side
         if price is not None:
             body['price'] = fmt_num(price)
         if client_oid:
             body['clientOid'] = client_oid
+
+        # Preset SL inline (jika didukung)
         if stop_loss and self.sl_supported:
             body['stopLoss'] = fmt_num(stop_loss)
+        if take_profit and self.tp_supported:
+            body['takeProfit'] = fmt_num(take_profit)
 
         try:
             return self._request('POST', '/api/v3/trade/place-order', body=body, retryable=False)
         except RuntimeError as e:
-            # Kalau yang ditolak adalah parameter SL, ulangi tanpa SL (hanya untuk
-            # error API, bukan error jaringan, supaya tidak dobel order).
-            if 'stopLoss' not in body or not str(e).startswith('API '):
-                raise
-            body2 = {k: v for k, v in body.items() if k != 'stopLoss'}
-            res = self._request('POST', '/api/v3/trade/place-order', body=body2, retryable=False)
-            self.sl_supported = False
-            print(f"    ⚠ SL di exchange ditolak ({e}) — dinonaktifkan; "
-                  f"proteksi tinggal trailing stop client-side")
-            return res
+            e_str = str(e)
+            if not e_str.startswith('API '):
+                raise  # error jaringan → jangan retry (avoid double order)
+            # Coba tanpa SL
+            if 'stopLoss' in body:
+                body_sl = {k: v for k, v in body.items() if k != 'stopLoss'}
+                try:
+                    res = self._request('POST', '/api/v3/trade/place-order', body=body_sl, retryable=False)
+                    self.sl_supported = False
+                    print(f"    ⚠ SL inline ditolak — fallback plan-order. Error: {e_str}")
+                    return res
+                except RuntimeError:
+                    pass
+            # Coba tanpa TP
+            if 'takeProfit' in body:
+                body_tp = {k: v for k, v in body.items() if k != 'takeProfit'}
+                try:
+                    res = self._request('POST', '/api/v3/trade/place-order', body=body_tp, retryable=False)
+                    self.tp_supported = False
+                    print(f"    ⚠ TP inline ditolak — fallback plan-order. Error: {e_str}")
+                    return res
+                except RuntimeError:
+                    pass
+            raise
+
+    def place_plan_order(self, symbol, side, pos_side, plan_type, trigger_price,
+                         qty, execute_price=None, reduce_only=True):
+        """
+        SL/TP via plan-order (cadangan jika inline tidak didukung).
+        plan_type: 'pos_loss' | 'pos_profit'
+        """
+        body = {
+            'category': 'USDT-FUTURES',
+            'symbol': symbol,
+            'planType': plan_type,
+            'triggerPrice': fmt_num(trigger_price),
+            'triggerType': 'mark_price',
+            'side': side,
+            'size': fmt_num(qty),
+            'reduceOnly': 'yes' if reduce_only else 'no',
+        }
+        if self.is_hedge() and pos_side:
+            body['posSide'] = pos_side
+        if execute_price:
+            body['executePrice'] = fmt_num(execute_price)
+        return self._request('POST', '/api/v3/trade/place-plan-order', body=body, retryable=False)
 
     def cancel_order(self, symbol, order_id):
         return self._request('POST', '/api/v3/trade/cancel-order', body={
@@ -654,7 +805,6 @@ class BitgetClient:
 # INDICATORS
 # ═══════════════════════════════════════════════════════════════
 TREN_W = CFG['struct_pivot_w']
-
 
 
 def ema_series(values, n):
@@ -866,7 +1016,7 @@ def build_grid(arah, harga, hl, hh, atr_v, batas_atas=None, batas_bawah=None):
 
 
 # ═══════════════════════════════════════════════════════════════
-# ANALISIS
+# ANALYZER
 # ═══════════════════════════════════════════════════════════════
 def analyze_token(candles, arah_hint=None):
     score_min = CFG['score_min']
@@ -907,7 +1057,6 @@ def analyze_token(candles, arah_hint=None):
                     grid = build_grid(-1, harga, hl, hh, atr_v, batas_bawah=mid)
 
     range_atr = ((hh - hl) / atr_v) if (hh is not None and atr_v > 0) else 0.0
-
     ekstrem = False
     if candles and atr_v > 0:
         body = abs(candles[-1]['c'] - candles[-1]['o'])
@@ -969,7 +1118,6 @@ def analyze_token(candles, arah_hint=None):
     }
 
 
-
 # ═══════════════════════════════════════════════════════════════
 # SCREENER
 # ═══════════════════════════════════════════════════════════════
@@ -977,8 +1125,46 @@ STABLECOIN = {'USDC', 'USDE', 'FDUSD', 'TUSD', 'DAI', 'USDD', 'USDT'}
 
 
 def is_rwa_inst(inst):
-    """isRwa sudah ada di data instrumen (tidak perlu endpoint contracts)."""
     return str(inst.get('isRwa', '')).strip().upper() in ('YES', 'TRUE', '1')
+
+
+def get_precision(inst):
+    qty_prec, price_prec = 3, 2
+    if not inst:
+        return qty_prec, price_prec
+    try:
+        qty_prec = int(inst.get('quantityPrecision'))
+    except (TypeError, ValueError):
+        pass
+    try:
+        price_prec = int(inst.get('pricePrecision'))
+    except (TypeError, ValueError):
+        pass
+    return qty_prec, price_prec
+
+
+def _snap(v, prec, step=None, rounding=ROUND_HALF_UP):
+    d = Decimal(repr(float(v)))
+    try:
+        st = Decimal(str(step)) if step not in (None, '') else None
+    except Exception:
+        st = None
+    # FIX: hanya pakai step jika LEBIH HALUS dari presisi (st ≤ 10^-prec)
+    if st is not None and st > 0 and st <= Decimal(1).scaleb(-prec):
+        n = (d / st).to_integral_value(rounding=rounding)
+        if n * st > 0:
+            d = n * st
+    return float(d.quantize(Decimal(1).scaleb(-prec), rounding=rounding))
+
+
+def snap_price(price, inst):
+    _, pp = get_precision(inst)
+    return _snap(price, pp, (inst or {}).get('priceMultiplier'), ROUND_HALF_UP)
+
+
+def snap_qty(qty, inst):
+    qp, _ = get_precision(inst)
+    return _snap(qty, qp, (inst or {}).get('quantityMultiplier'), ROUND_DOWN)
 
 
 def screen_universe(client):
@@ -992,12 +1178,10 @@ def screen_universe(client):
 
     blacklist = {s.strip().upper() for s in CFG['screener_blacklist'] if s.strip()}
     watchlist = {s.strip().upper() for s in CFG['watchlist'] if s.strip()}
+    slot_notional = CFG['capital_usdt'] * CFG['qty_per_grid_pct'] * CFG['leverage']
 
     candidates = []
     stats = {'total': 0, 'stbl': 0, 'bl': 0, 'rwa': 0, 'vol': 0, 'data': 0, 'min': 0}
-
-    # Notional per level = modal × % per grid × leverage (margin × leverage)
-    slot_notional = CFG['capital_usdt'] * CFG['qty_per_grid_pct'] * CFG['leverage']
 
     for symbol, inst in inst_map.items():
         stats['total'] += 1
@@ -1019,7 +1203,6 @@ def screen_universe(client):
             stats['data'] += 1
             continue
 
-        # Field ticker v3: turnover24h, bid1Price, ask1Price, lastPrice
         vol24 = _f(t.get('turnover24h'))
         bid = _f(t.get('bid1Price'))
         ask = _f(t.get('ask1Price'))
@@ -1036,14 +1219,10 @@ def screen_universe(client):
         if spread_bps > CFG['max_spread_bps']:
             continue
 
-        # Min notional exchange (minOrderAmount, USDT) vs notional per level
-        # SETELAH leverage (sebelumnya 5 dibanding margin 1.6 tanpa leverage).
         min_notional = _f(inst.get('minOrderAmount')) or 5.0
         if min_notional > slot_notional * 0.9:
             stats['min'] += 1
             continue
-        # Qty per level setelah pembulatan presisi harus > 0 dan >= minOrderQty
-        # (token mahal + presisi qty kecil bisa terbulat jadi 0 → order tak pernah terpasang)
         qty_chk = snap_qty(slot_notional / last, inst)
         min_qty = _f(inst.get('minOrderQty'))
         if qty_chk <= 0 or (min_qty and qty_chk < min_qty):
@@ -1073,7 +1252,6 @@ def screen_universe(client):
             continue
 
         candles = parse_candles(raw)
-
         try:
             analysis = analyze_token(candles)
         except Exception as e:
@@ -1109,20 +1287,17 @@ def screen_universe(client):
     print(f"  PICKED: {picked}")
     return picked, {a['symbol']: a for a in deep_ok}
 
+# ═══════════════════════════════════════════════════════════════
+# SCAN FULL REPORT
+# ═══════════════════════════════════════════════════════════════
 def scan_full_report(client):
-    """
-    Scan FULL universe, return SEMUA token eligible (tidak dibatasi max_symbols).
-    Print ranking lengkap untuk validasi filter.
-    """
     print(f"\n{'═' * 75}")
     print(f"  FULL SCAN REPORT — semua token eligible")
     print(f"  Granularity: {CFG['granularity']} | Bars: {CFG['candle_limit']}")
     print(f"{'═' * 75}")
 
-    # Temporarily set max_symbols sangat tinggi
     orig_max = CFG['screener_max_symbols']
     CFG['screener_max_symbols'] = 9999
-
     try:
         picked, analyses = screen_universe(client)
     finally:
@@ -1137,47 +1312,28 @@ def scan_full_report(client):
 
     for i, sym in enumerate(picked, 1):
         a = analyses.get(sym, {})
-        mode = a.get('mode', '?')
-        label = a.get('label', '?')
-        skor = a.get('final_score', 0)
-        atr_pct = a.get('atr_pct', 0) * 100
-        adx = a.get('adx', 0)
-        vol = a.get('vol24', 0) / 1_000_000
-        spread = a.get('spread_bps', 0)
-
-        print(f"  {i:>3} {sym:15s} {mode:8s} {label:10s} "
-              f"{skor:>6.1f} {atr_pct:>5.2f}% {adx:>5.1f} "
-              f"{vol:>9.1f}M {spread:>6.1f}bps")
+        print(f"  {i:>3} {sym:15s} {a.get('mode','?'):8s} {a.get('label','?'):10s} "
+              f"{a.get('final_score', 0):>6.1f} {a.get('atr_pct', 0)*100:>5.2f}% "
+              f"{a.get('adx', 0):>5.1f} {a.get('vol24', 0)/1e6:>9.1f}M "
+              f"{a.get('spread_bps', 0):>6.1f}bps")
 
     print(f"{'─' * 75}")
 
-    # Summary per mode
-    mode_count = {}
+    mode_count, label_count = {}, {}
     for sym in picked:
         m = analyses.get(sym, {}).get('mode', '?')
-        mode_count[m] = mode_count.get(m, 0) + 1
-
-    print(f"\n  Breakdown:")
-    for m, count in sorted(mode_count.items()):
-        print(f"    {m:10s}: {count:3d} token")
-
-    # Summary per label
-    label_count = {}
-    for sym in picked:
         lb = analyses.get(sym, {}).get('label', '?')
+        mode_count[m] = mode_count.get(m, 0) + 1
         label_count[lb] = label_count.get(lb, 0) + 1
 
-    print(f"\n  Label breakdown:")
-    for lb, count in sorted(label_count.items()):
-        print(f"    {lb:10s}: {count:3d} token")
-
+    print(f"\n  Breakdown: " + " | ".join(f"{k}={v}" for k, v in sorted(mode_count.items())))
+    print(f"  Label: " + " | ".join(f"{k}={v}" for k, v in sorted(label_count.items())))
     print(f"\n{'═' * 75}\n")
     return picked, analyses
 
 
-
 # ═══════════════════════════════════════════════════════════════
-# STATE (satu file per mode: dry / demo / live)
+# STATE (dengan backup otomatis)
 # ═══════════════════════════════════════════════════════════════
 def load_state():
     if STATE_FILE.exists():
@@ -1185,14 +1341,136 @@ def load_state():
             st = json.loads(STATE_FILE.read_text(encoding='utf-8'))
             if isinstance(st, dict):
                 return st
-        except Exception:
-            pass
+        except Exception as e:
+            # Coba backup
+            bak = STATE_FILE.with_suffix('.json.bak')
+            if bak.exists():
+                print(f"  ⚠ state corrupt ({e}), restore dari .bak")
+                try:
+                    return json.loads(bak.read_text(encoding='utf-8'))
+                except Exception:
+                    pass
+            print(f"  ⚠ state corrupt ({e}) — start fresh")
     return {}
 
 
 def save_state(state):
+    """Backup .bak sebelum overwrite, tulis atomic."""
     to_save = {k: v for k, v in state.items() if not str(k).startswith('_')}
-    STATE_FILE.write_text(json.dumps(to_save, indent=2, default=str), encoding='utf-8')
+    content = json.dumps(to_save, indent=2, default=str)
+    try:
+        if STATE_FILE.exists():
+            shutil.copy2(STATE_FILE, STATE_FILE.with_suffix('.json.bak'))
+        tmp = STATE_FILE.with_suffix('.json.tmp')
+        tmp.write_text(content, encoding='utf-8')
+        tmp.replace(STATE_FILE)
+    except Exception as e:
+        print(f"  ⚠ save state gagal: {e}")
+
+
+# ═══════════════════════════════════════════════════════════════
+# DAILY STATS
+# ═══════════════════════════════════════════════════════════════
+def update_daily_stats(state, total_eq, cfg):
+    """Track daily start equity, PnL, cycles. Return True jika limit breached."""
+    today = datetime.now().date().isoformat()
+    daily = state.setdefault('daily_stats', {})
+
+    if today not in daily:
+        # Reset hari baru
+        daily.clear()
+        daily[today] = {
+            'start_equity': total_eq,
+            'end_equity': total_eq,
+            'cycles': 0,
+            'trades': 0,
+            'report_sent': False,
+        }
+        return False
+
+    d = daily[today]
+    d['end_equity'] = total_eq
+    d['cycles'] = state.get('total_cycles', 0)
+    d['trades'] = state.get('trade_count', 0)
+
+    if not d.get('start_equity'):
+        d['start_equity'] = total_eq
+        return False
+
+    pnl_pct = (total_eq - d['start_equity']) / d['start_equity'] if d['start_equity'] > 0 else 0
+
+    if pnl_pct < -cfg['daily_dd_limit'] and not state.get('halted'):
+        print(f"  🚨 DAILY LOSS LIMIT {pnl_pct:.2%} < -{cfg['daily_dd_limit']:.0%}")
+        state['halted'] = True
+        state['halted_reason'] = f'daily_dd_{pnl_pct:.2%}'
+        log_journal({'event': 'daily_dd_limit', 'pnl_pct': pnl_pct,
+                     'start_equity': d['start_equity'], 'end_equity': total_eq})
+        telegram_alert(
+            f"🚨 DAILY LOSS LIMIT: {pnl_pct:+.2%}\n"
+            f"Start ${d['start_equity']:.2f} → Now ${total_eq:.2f}", 'CRIT')
+        return True
+    return False
+
+
+def maybe_send_daily_report(state, cfg):
+    """Kirim laporan harian sekali sehari (setelah jam tertentu)."""
+    now = datetime.now()
+    today = now.date().isoformat()
+    daily = state.get('daily_stats', {}).get(today)
+    if not daily or daily.get('report_sent'):
+        return
+    if now.hour < cfg['daily_report_hour']:
+        return
+
+    start = daily.get('start_equity', 0)
+    end = daily.get('end_equity', 0)
+    pnl = end - start
+    pnl_pct = pnl / start * 100 if start > 0 else 0
+
+    lines = [
+        f"📊 DAILY REPORT {today}",
+        f"Start: ${start:.2f} → End: ${end:.2f}",
+        f"PnL: ${pnl:+.2f} ({pnl_pct:+.2f}%)",
+        f"Cycles: {daily.get('cycles', 0)}",
+        f"Trades: {daily.get('trades', 0)}",
+    ]
+
+    # Per symbol breakdown
+    for sym, ss in state.get('sym_state', {}).items():
+        g = ss.get('grid')
+        if g and (g.get('cycles_completed', 0) > 0 or g.get('total_pnl', 0) != 0):
+            lines.append(f"  {sym}: {g['cycles_completed']} cyc, ${g.get('total_pnl', 0):+.4f}")
+
+    telegram_alert("\n".join(lines), 'INFO')
+    log_journal({'event': 'daily_report', 'date': today,
+                 'start': start, 'end': end, 'pnl': pnl, 'pnl_pct': pnl_pct})
+    daily['report_sent'] = True
+
+
+# ═══════════════════════════════════════════════════════════════
+# HEARTBEAT
+# ═══════════════════════════════════════════════════════════════
+def maybe_send_heartbeat(state, client, cfg):
+    """Kirim heartbeat setiap HEARTBEAT_INTERVAL_SEC."""
+    last = state.get('last_heartbeat', 0)
+    now = time.time()
+    if now - last < cfg['heartbeat_interval_sec']:
+        return
+
+    try:
+        positions = [p for p in client.get_positions() if pos_qty_of(p) > 0]
+        pos_count = len(positions)
+        cycles = state.get('total_cycles', 0)
+        pnl = state.get('total_pnl', 0)
+        eq = state.get('last_equity', 0)
+
+        msg = (f"💓 Heartbeat\n"
+               f"Equity: ${eq:.2f} | Cycles: {cycles} | PnL: ${pnl:+.4f}\n"
+               f"Positions: {pos_count}")
+        telegram_alert(msg, 'INFO')
+        state['last_heartbeat'] = now
+    except Exception as e:
+        print(f"  ⚠ heartbeat gagal: {e}")
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -1237,50 +1515,95 @@ def display_positions(client):
 
 
 # ═══════════════════════════════════════════════════════════════
-# PRECISION & ORDER HELPERS
+# STARTUP RECONCILIATION
 # ═══════════════════════════════════════════════════════════════
-def get_precision(inst):
-    """(qty_prec, price_prec) dari quantityPrecision / pricePrecision."""
-    qty_prec, price_prec = 3, 2     # fallback saat instrumen tidak ada
-    if not inst:
-        return qty_prec, price_prec
+def startup_reconciliation(client, state, cfg):
+    """
+    Baca posisi + open orders dari exchange saat startup.
+    Deteksi orphan, isi state, halt jika perlu.
+    """
+    print("\n  🔄 STARTUP RECONCILIATION")
     try:
-        qty_prec = int(inst.get('quantityPrecision'))
-    except (TypeError, ValueError):
-        pass
-    try:
-        price_prec = int(inst.get('pricePrecision'))
-    except (TypeError, ValueError):
-        pass
-    return qty_prec, price_prec
+        positions = client.get_positions()
+        orders = client.get_open_orders()
+    except Exception as e:
+        print(f"  ⚠ reconciliation gagal fetch: {e}")
+        return state
+
+    held = [p for p in positions if pos_qty_of(p) > 0]
+    print(f"  Posisi terbuka: {len(held)} | Open orders: {len(orders)}")
+
+    if not held and not orders:
+        print("  ✅ Tidak ada posisi/order lama — clean start")
+        state['_reconciled'] = True
+        return state
+
+    # Ada posisi/order existing
+    if cfg['auto_flatten_on_restart']:
+        print(f"  🧹 AUTO_FLATTEN_ON_RESTART=true — flatten semua posisi & order")
+        symbols = set()
+        for p in held:
+            symbols.add(p.get('symbol'))
+        for o in orders:
+            symbols.add(o.get('symbol'))
+        for sym in symbols:
+            if not sym:
+                continue
+            try:
+                client.cancel_all(sym)
+                for side in ('long', 'short'):
+                    try:
+                        client.close_position(sym, side)
+                    except Exception:
+                        pass
+            except Exception as e:
+                print(f"    ⚠ flatten {sym}: {e}")
+        telegram_alert(f"🧹 Auto-flatten {len(symbols)} simbol on restart", 'WARN')
+        state['_reconciled'] = True
+        return state
+
+    # Mode halt-on-orphan: review manual
+    for p in held:
+        qty = pos_qty_of(p)
+        sym = p.get('symbol')
+        side = pos_side_of(p)
+        entry = _f(p.get('avgPrice'))
+        ss = state.get('sym_state', {}).get(sym, {})
+        grid = ss.get('grid')
+
+        is_known = grid and any(
+            l.get('filled') and (l.get('fill_price') or l.get('price'))
+            for _, ls in (('long', grid.get('buy_levels', [])),
+                          ('short', grid.get('sell_levels', [])))
+            for l in ls
+        )
+
+        print(f"    ⚠ {sym} {side} qty={qty:.6f} entry=${entry:.6g} — "
+              f"{'known state' if is_known else 'ORPHAN'}")
+
+        if not is_known:
+            log_journal({'event': 'orphan_position', 'symbol': sym,
+                         'side': side, 'qty': qty, 'entry': entry})
+            telegram_alert(
+                f"🚨 ORPHAN POSITION: {sym} {side} qty={qty:.6f}\n"
+                f"Bot tidak kenal posisi ini. Review manual sebelum resume.",
+                'CRIT')
+            state['halted'] = True
+            state['halted_reason'] = f'orphan_position_{sym}'
+            state['_reconciled'] = True
+            return state
+
+    state['_reconciled'] = True
+    print("  ✅ Reconciliation selesai (semua posisi dikenal)")
+    return state
 
 
-def _snap(v, prec, step=None, rounding=ROUND_HALF_UP):
-    d = Decimal(repr(float(v)))
-    st = Decimal(str(step)) if step not in (None, '') else None
-    # Hanya pakai step jika LEBIH HALUS dari presisi (step ≤ 10^-prec)
-    if st is not None and st > 0 and st <= Decimal(1).scaleb(-prec):
-        n = (d / st).to_integral_value(rounding=rounding)
-        if n * st > 0:
-            d = n * st
-    return float(d.quantize(Decimal(1).scaleb(-prec), rounding=rounding))
-
-
-def snap_price(price, inst):
-    _, pp = get_precision(inst)
-    return _snap(price, pp, (inst or {}).get('priceMultiplier'), ROUND_HALF_UP)
-
-
-def snap_qty(qty, inst):
-    """Qty dibulatkan KE BAWAH (membulatkan ke atas bisa melebihi posisi/margin)."""
-    qp, _ = get_precision(inst)
-    return _snap(qty, qp, (inst or {}).get('quantityMultiplier'), ROUND_DOWN)
-
-
+# ═══════════════════════════════════════════════════════════════
+# ORDER EXECUTION dengan SL/TP PRESET
+# ═══════════════════════════════════════════════════════════════
 def exec_order(client, symbol, side, pos_side, order_type, qty, price=None,
                reduce_only=False, dry_run=True, inst=None, stop_loss=None,
-               client_oid=None):
-    """Kirim order. Return dict (selalu berisi 'orderId') atau None kalau gagal/skip."""
+               take_profit=None, client_oid=None):
     qty_r = snap_qty(qty, inst)
     if qty_r <= 0:
         print(f"    ⚠ skip {symbol}: qty {qty:.8g} → 0 setelah pembulatan")
@@ -1288,6 +1611,7 @@ def exec_order(client, symbol, side, pos_side, order_type, qty, price=None,
 
     price_r = snap_price(price, inst) if price else None
     sl_r = snap_price(stop_loss, inst) if stop_loss else None
+    tp_r = snap_price(take_profit, inst) if take_profit else None
 
     min_qty = _f((inst or {}).get('minOrderQty'))
     if min_qty and qty_r < min_qty:
@@ -1301,8 +1625,9 @@ def exec_order(client, symbol, side, pos_side, order_type, qty, price=None,
 
     price_str = f'@{fmt_num(price_r)}' if price_r else ''
     sl_str = f' SL={fmt_num(sl_r)}' if sl_r else ''
+    tp_str = f' TP={fmt_num(tp_r)}' if tp_r else ''
     print(f"    → {order_type.upper()} {side.upper()} {symbol} qty={fmt_num(qty_r)} {price_str}"
-          f"{sl_str}{' reduceOnly' if reduce_only else ''}")
+          f"{sl_str}{tp_str}{' reduceOnly' if reduce_only else ''}")
 
     if dry_run:
         return {'dry_run': True,
@@ -1311,7 +1636,8 @@ def exec_order(client, symbol, side, pos_side, order_type, qty, price=None,
     try:
         res = client.place_order(symbol, side, pos_side, order_type, qty_r,
                                  price=price_r, reduce_only=reduce_only,
-                                 client_oid=client_oid, stop_loss=sl_r)
+                                 client_oid=client_oid,
+                                 stop_loss=sl_r, take_profit=tp_r)
     except Exception as e:
         print(f"    ❌ ORDER REJECT: {e}")
         log_journal({'event': 'order_reject', 'symbol': symbol,
@@ -1320,14 +1646,31 @@ def exec_order(client, symbol, side, pos_side, order_type, qty, price=None,
         return None
 
     res = dict(res) if isinstance(res, dict) else {}
-    # order_id diambil LANGSUNG dari respons place-order (bukan dicocokkan lewat harga)
     if not res.get('orderId') and client_oid:
         res['orderId'] = _resolve_order_id(client, symbol, client_oid) or f'?{client_oid}'
+
+    # Jika SL/TP inline tidak didukung (fallback), kirim plan-order terpisah
+    if not dry_run and sl_r and not client.sl_supported:
+        try:
+            client.place_plan_order(symbol, 'sell' if side == 'buy' else 'buy',
+                                    pos_side, 'pos_loss', sl_r, qty_r)
+            print(f"    ✅ SL plan-order terpasang @ {fmt_num(sl_r)}")
+        except Exception as e:
+            print(f"    ⚠ SL plan-order gagal: {e}")
+            telegram_alert(f"⚠ SL plan gagal {symbol}: {e}", 'WARN')
+
+    if not dry_run and tp_r and not client.tp_supported:
+        try:
+            client.place_plan_order(symbol, 'sell' if side == 'buy' else 'buy',
+                                    pos_side, 'pos_profit', tp_r, qty_r)
+            print(f"    ✅ TP plan-order terpasang @ {fmt_num(tp_r)}")
+        except Exception as e:
+            print(f"    ⚠ TP plan-order gagal: {e}")
+
     return res
 
 
 def _resolve_order_id(client, symbol, client_oid):
-    """Cadangan bila respons place-order tidak membawa orderId: cari by clientOid."""
     time.sleep(0.5)
     try:
         for o in client.get_open_orders(symbol):
@@ -1358,9 +1701,12 @@ def close_symbol_all(client, symbol, dry_run=True):
             print(f"    ⚠ close {side}: {e}")
 
 
+def emergency_close(client, state, symbol, dry_run):
+    close_symbol_all(client, symbol, dry_run)
+    reset_symbol_state(state, symbol)
+
+
 def reset_symbol_state(state, symbol, cooldown_bars=None):
-    """Bersihkan state grid/trailing simbol (setelah emergency close / kill switch)
-    dan beri jeda sebelum grid baru boleh dipasang."""
     ss = state.setdefault('sym_state', {}).setdefault(symbol, {})
     ss['grid'] = None
     ss['grid_mode'] = None
@@ -1370,14 +1716,7 @@ def reset_symbol_state(state, symbol, cooldown_bars=None):
     ss['cooldown_until'] = time.time() + bars * granularity_to_seconds(CFG['granularity'])
 
 
-def emergency_close(client, state, symbol, dry_run):
-    close_symbol_all(client, symbol, dry_run)
-    reset_symbol_state(state, symbol)
-
-
 def all_managed_symbols(client, state, positions=None, with_orders=True):
-    """Semua simbol yang masih punya sesuatu: daftar aktif, grid aktif, posisi,
-    atau order terbuka di exchange. Dipakai rescan, kill switch, --close-all."""
     syms = set(state.get('symbols', []))
     for s, ss in (state.get('sym_state') or {}).items():
         if grid_is_active(ss.get('grid')):
@@ -1398,8 +1737,9 @@ def all_managed_symbols(client, state, positions=None, with_orders=True):
             print(f"    ⚠ baca open orders: {e}")
     return syms
 
+
 # ═══════════════════════════════════════════════════════════════
-# GRID STATE — struktur per simbol
+# GRID STATE
 # ═══════════════════════════════════════════════════════════════
 FILLED_STATES = ('filled', 'partially_filled', 'partial_filled', 'canceled', 'cancelled')
 
@@ -1411,19 +1751,14 @@ def make_level(price, order_id=None, client_oid=None):
 
 
 def new_grid_state(mode, buy_levels, sell_levels, hl, hh, mid, atr_v=0.0):
-    """State grid baru untuk 1 simbol. buy_levels / sell_levels = list make_level()."""
     return {
-        'mode': mode,  # 'tren' | 'netral'
+        'mode': mode,
         'buy_levels': buy_levels,
         'sell_levels': sell_levels,
-        'tp_levels': [],  # TP aktif dari level yang sudah filled
-        'range_low': hl,
-        'range_high': hh,
-        'mid': mid,
-        'atr': atr_v,
+        'tp_levels': [],
+        'range_low': hl, 'range_high': hh, 'mid': mid, 'atr': atr_v,
         'created_at': datetime.now().isoformat(),
-        'cycles_completed': 0,
-        'total_pnl': 0.0,
+        'cycles_completed': 0, 'total_pnl': 0.0,
         'flat_miss': {'long': 0, 'short': 0},
     }
 
@@ -1434,8 +1769,6 @@ def _entry_lists(grid):
 
 
 def grid_is_active(grid):
-    """Grid dianggap aktif hanya kalau ada order entry live, level terisi, atau
-    TP. Grid dengan 0 order TIDAK aktif (sebelumnya memblokir simbol selamanya)."""
     if not grid:
         return False
     for _, levels in _entry_lists(grid):
@@ -1455,7 +1788,6 @@ def grid_has_inventory(grid):
 
 
 def grid_inventory_value(grid):
-    """Total notional posisi yang sedang terbuka (level filled)."""
     total = 0.0
     for _, levels in _entry_lists(grid):
         for lvl in levels:
@@ -1474,11 +1806,10 @@ def reset_level(lvl):
 
 
 # ═══════════════════════════════════════════════════════════════
-# GRID PLACEMENT
+# GRID PLACEMENT dengan SL/TP PRESET
 # ═══════════════════════════════════════════════════════════════
-def place_entry(client, symbol, kind, price, atr_v, cfg, inst, dry_run):
-    """Pasang 1 order entry limit. kind: 'long' (buy) | 'short' (sell).
-    Return (order_id | None, client_oid). order_id diambil dari respons exchange."""
+def place_entry(client, symbol, kind, price, tp_price, atr_v, cfg, inst, dry_run):
+    """Pasang 1 entry limit dengan SL/TP preset di exchange."""
     slot_value = cfg['capital_usdt'] * cfg['qty_per_grid_pct']
     qty = (slot_value * cfg['leverage']) / price
     if kind == 'long':
@@ -1487,29 +1818,24 @@ def place_entry(client, symbol, kind, price, atr_v, cfg, inst, dry_run):
         side, sl = 'sell', price + cfg['atr_stop_mult'] * atr_v
     if not cfg['exchange_sl'] or atr_v <= 0 or sl <= 0:
         sl = None
+    tp = tp_price if cfg['exchange_tp'] else None
     coid = new_client_oid()
     r = exec_order(client, symbol, side, kind, 'limit', qty, price,
-                   dry_run=dry_run, inst=inst, stop_loss=sl, client_oid=coid)
+                   dry_run=dry_run, inst=inst, stop_loss=sl,
+                   take_profit=tp, client_oid=coid)
     if r is None:
         return None, coid
     return r.get('orderId'), coid
 
 
 def place_grid_orders(client, symbol, analysis, cfg, inst, dry_run=True):
-    """
-    - tren arah 1  : buy limit di bawah (grid long)
-    - tren arah -1 : sell limit di atas (grid short)
-    - netral       : dua arah (hanya bisa di HEDGE mode)
-
-    Return: (grid_state, n_orders_placed)
-    """
     mode = analysis['mode']
     arah = analysis['arah_trade']
     harga = analysis['harga']
     hl, hh, mid = analysis['HL'], analysis['HH'], analysis['mid']
     atr_v = analysis['atr']
 
-    specs = []  # (kind, price)
+    specs = []
     if mode == 'tren':
         if arah > 0:
             specs += [('long', px) for _, px in build_grid(1, harga, hl, hh, atr_v)]
@@ -1517,15 +1843,22 @@ def place_grid_orders(client, symbol, analysis, cfg, inst, dry_run=True):
             specs += [('short', px) for _, px in build_grid(-1, harga, hl, hh, atr_v)]
     elif mode == 'netral':
         if not client.is_hedge():
-            print("    ⛔ Mode netral butuh HEDGE mode (long & short bersamaan), "
-                  "akun masih ONE-WAY — aktifkan Hedge Mode di Bitget. Dilewati.")
+            print("    ⛔ Mode netral butuh HEDGE mode. Aktifkan di Bitget. Dilewati.")
             return new_grid_state(mode, [], [], hl, hh, mid, atr_v), 0
         specs += [('long', px) for _, px in build_grid(1, harga, hl, hh, atr_v, batas_atas=hh)]
         specs += [('short', px) for _, px in build_grid(-1, harga, hl, hh, atr_v, batas_bawah=hl)]
 
+    # Pre-compute semua grid level untuk calculate_tp_price
+    temp_grid = new_grid_state(mode, [], [], hl, hh, mid, atr_v)
+    for kind, price in specs:
+        (temp_grid['buy_levels'] if kind == 'long' else temp_grid['sell_levels']).append(
+            make_level(price))
+
     buy_levels, sell_levels, n_placed = [], [], 0
     for kind, price in specs:
-        oid, coid = place_entry(client, symbol, kind, price, atr_v, cfg, inst, dry_run)
+        tp_price = calculate_tp_price(price, temp_grid, is_long=(kind == 'long'))
+        oid, coid = place_entry(client, symbol, kind, price, tp_price, atr_v,
+                                cfg, inst, dry_run)
         lvl = make_level(price, oid, coid)
         if oid:
             n_placed += 1
@@ -1541,8 +1874,6 @@ def place_grid_orders(client, symbol, analysis, cfg, inst, dry_run=True):
 
 
 def replenish_grid(client, symbol, sym_state, analysis, cfg, inst, dry_run=True):
-    """Pasang ulang level yang kosong (setelah cycle selesai / order dibatalkan),
-    selama harga masih di sisi yang benar dan inventory belum penuh."""
     grid = sym_state.get('grid')
     if not grid or dry_run:
         return 0
@@ -1560,13 +1891,14 @@ def replenish_grid(client, symbol, sym_state, analysis, cfg, inst, dry_run=True)
         for lvl in levels:
             if lvl.get('order_id') or lvl.get('filled') or lvl.get('fail', 0) >= 3:
                 continue
-            # limit buy harus di bawah harga, limit sell di atas (hindari jadi taker)
             if kind == 'long' and lvl['price'] >= harga:
                 continue
             if kind == 'short' and lvl['price'] <= harga:
                 continue
-            oid, coid = place_entry(client, symbol, kind, lvl['price'], atr_v,
-                                    cfg, inst, dry_run)
+
+            tp_price = calculate_tp_price(lvl['price'], grid, is_long=(kind == 'long'))
+            oid, coid = place_entry(client, symbol, kind, lvl['price'], tp_price,
+                                    atr_v, cfg, inst, dry_run)
             if oid:
                 lvl['order_id'], lvl['client_oid'], lvl['miss'], lvl['fail'] = oid, coid, 0, 0
                 n += 1
@@ -1582,14 +1914,9 @@ def replenish_grid(client, symbol, sym_state, analysis, cfg, inst, dry_run=True)
 # TAKE PROFIT
 # ═══════════════════════════════════════════════════════════════
 def calculate_tp_price(entry_price, grid, is_long=True):
-    """
-    TP sesuai rencana strategi: level grid BERIKUTNYA searah profit; kalau tidak
-    ada → batas range (HH untuk long, HL untuk short; mode netral: mid dulu).
-    Jarak minimal tp_min_pct dari entry supaya TP menutup fee.
-    Cadangan terakhir: entry ± grid_spacing_atr × ATR.
-    """
     min_pct = CFG['tp_min_pct']
-    levels = sorted({l['price'] for _, ls in _entry_lists(grid) for l in ls})
+    levels = sorted({l['price'] for _, ls in _entry_lists(grid) for l in ls
+                     if l['price'] != entry_price})
     hh, hl, mid = grid.get('range_high'), grid.get('range_low'), grid.get('mid')
     netral = grid.get('mode') == 'netral'
     atr_v = grid.get('atr') or 0.0
@@ -1647,20 +1974,10 @@ def _place_tp(client, symbol, grid, kind, lvl, cfg, inst, dry_run):
 
 
 def sync_grid_fills(client, symbol, sym_state, cfg, inst, dry_run=True):
-    """
-    Sync state grid dengan kondisi aktual exchange.
-    - Entry filled → pasang TP (reduce-only)
-    - TP filled    → cycle selesai, level dikosongkan (lalu dipasang ulang)
-    - Posisi sisi itu sudah hilang (SL/likuidasi/close manual) → bersihkan
-    - Inventory cap tercapai → batalkan entry yang masih pending
-
-    Return: (sym_state, cycles_completed_this_sync)
-    """
     grid = sym_state.get('grid')
-    if not grid or dry_run:   # dry-run tidak punya order sungguhan untuk disinkronkan
+    if not grid or dry_run:
         return sym_state, 0
 
-    # Urutan fetch penting: posisi PALING AKHIR supaya tidak lebih basi dari history
     try:
         open_orders = client.get_open_orders(symbol)
         history = client.get_history_orders(symbol, limit=100)
@@ -1689,7 +2006,7 @@ def sync_grid_fills(client, symbol, sym_state, cfg, inst, dry_run=True):
     grid.setdefault('tp_levels', [])
     grid.setdefault('flat_miss', {'long': 0, 'short': 0})
 
-    # ═══ 1. DETEKSI FILL ENTRY ═══
+    # 1. Deteksi fill entry
     for kind, levels in _entry_lists(grid):
         for lvl in levels:
             oid = lvl.get('order_id')
@@ -1697,23 +2014,18 @@ def sync_grid_fills(client, symbol, sym_state, cfg, inst, dry_run=True):
                 continue
             if oid in open_ids:
                 lvl['miss'] = 0
-                continue  # masih pending
-
+                continue
             hist = history_map.get(oid)
             if not hist:
-                # Bisa jadi history belum terupdate → tunggu beberapa sync dulu
                 lvl['miss'] = lvl.get('miss', 0) + 1
                 if lvl['miss'] >= miss_limit:
-                    print(f"    ⚠ {kind.upper()} {str(oid)[:8]} hilang tanpa history — reset level")
+                    print(f"    ⚠ {kind.upper()} {str(oid)[:8]} hilang tanpa history — reset")
                     lvl.update(order_id=None, client_oid=None, miss=0)
                 continue
-
             lvl['miss'] = 0
             status = order_status(hist)
             exec_qty = order_exec_qty(hist)
-
             if status in FILLED_STATES and exec_qty > 0:
-                # filled / partially_filled / dibatalkan setelah terisi sebagian
                 lvl['filled'] = True
                 lvl['filled_qty'] = exec_qty
                 lvl['fill_price'] = order_avg_price(hist) or lvl['price']
@@ -1723,98 +2035,94 @@ def sync_grid_fills(client, symbol, sym_state, cfg, inst, dry_run=True):
                 print(f"    ⚪ {kind.upper()} canceled: {lvl['price']:.6g}")
                 lvl.update(order_id=None, client_oid=None)
 
-    # ═══ 2. PASANG TP untuk level terisi yang belum punya TP (juga retry TP gagal) ═══
-    for kind, levels in _entry_lists(grid):
-        for lvl in levels:
-            if not lvl.get('filled') or lvl.get('tp_fail', 0) >= 5:
+    # 2. Pasang TP untuk filled (jika SL/TP inline tidak dipakai)
+    # Skip jika client.tp_supported — TP sudah terpasang di entry
+    if not client.tp_supported:
+        for kind, levels in _entry_lists(grid):
+            for lvl in levels:
+                if not lvl.get('filled') or lvl.get('tp_fail', 0) >= 5:
+                    continue
+                if any(tp.get('level_price') == lvl['price'] and tp.get('side') == kind
+                       for tp in grid['tp_levels']):
+                    continue
+                _place_tp(client, symbol, grid, kind, lvl, cfg, inst, dry_run)
+
+    # 3. Cek TP (hanya jika tp_supported false, kalau true → exchange handle)
+    if not client.tp_supported:
+        remaining_tp = []
+        for tp in grid['tp_levels']:
+            oid = tp.get('order_id')
+            side = tp.get('side', 'long')
+            levels = grid.get('buy_levels') if side == 'long' else grid.get('sell_levels')
+            lvl = next((l for l in (levels or []) if l['price'] == tp.get('level_price')), None)
+
+            if oid and oid in open_ids:
+                tp['miss'] = 0
+                remaining_tp.append(tp)
                 continue
-            if any(tp.get('level_price') == lvl['price'] and tp.get('side') == kind
-                   for tp in grid['tp_levels']):
+
+            hist = history_map.get(oid) if oid else None
+            if not hist:
+                tp['miss'] = tp.get('miss', 0) + 1
+                if tp['miss'] >= miss_limit:
+                    print(f"    ⚠ TP {str(oid)[:8]} hilang — dipasang ulang")
+                else:
+                    remaining_tp.append(tp)
                 continue
-            _place_tp(client, symbol, grid, kind, lvl, cfg, inst, dry_run)
 
-    # ═══ 3. CEK TP ═══
-    remaining_tp = []
-    for tp in grid['tp_levels']:
-        oid = tp.get('order_id')
-        side = tp.get('side', 'long')
-        levels = grid.get('buy_levels') if side == 'long' else grid.get('sell_levels')
-        lvl = next((l for l in (levels or []) if l['price'] == tp.get('level_price')), None)
+            status = order_status(hist)
+            exec_qty = order_exec_qty(hist)
+            if status in FILLED_STATES and exec_qty > 0:
+                exit_px = order_avg_price(hist) or tp['tp_price']
+                if side == 'long':
+                    pnl_gross = (exit_px - tp['entry_price']) * exec_qty
+                else:
+                    pnl_gross = (tp['entry_price'] - exit_px) * exec_qty
+                fee_est = (tp['entry_price'] + exit_px) * exec_qty * (cfg['maker_bps'] / 10_000)
+                net_pnl = pnl_gross - fee_est
+                grid['total_pnl'] = grid.get('total_pnl', 0.0) + net_pnl
+                sisa = tp['qty'] - exec_qty
 
-        if oid and oid in open_ids:
-            tp['miss'] = 0
-            remaining_tp.append(tp)
-            continue
+                if sisa > tp['qty'] * 0.01:
+                    print(f"    🔵 TP partial {side}: {exec_qty:.6g}/{tp['qty']:.6g} "
+                          f"PnL=${net_pnl:+.4f}")
+                    if lvl:
+                        lvl['filled_qty'] = sisa
+                        lvl['tp_fail'] = 0
+                    continue
 
-        hist = history_map.get(oid) if oid else None
-        if not hist:
-            tp['miss'] = tp.get('miss', 0) + 1
-            if tp['miss'] >= miss_limit:
-                print(f"    ⚠ TP {str(oid)[:8]} hilang tanpa history — dipasang ulang")
-                # level tetap 'filled' → langkah 2 memasang TP lagi di sync berikutnya
+                print(f"    🔵 TP filled: {side} entry={tp['entry_price']:.6g} "
+                      f"exit={exit_px:.6g} PnL=${net_pnl:+.4f}")
+                cycles += 1
+                grid['cycles_completed'] = grid.get('cycles_completed', 0) + 1
+                log_journal({
+                    'event': 'grid_cycle_complete', 'symbol': symbol,
+                    'side': side, 'entry': tp['entry_price'], 'exit': exit_px,
+                    'qty': exec_qty, 'pnl_gross': round(pnl_gross, 6),
+                    'fee_est': round(fee_est, 6), 'pnl_net': round(net_pnl, 6),
+                })
+                telegram_alert(
+                    f"✅ Grid cycle {symbol} {side}: {net_pnl:+.4f} USDT "
+                    f"({tp['entry_price']:.6g}→{exit_px:.6g})", 'OK')
+                if lvl:
+                    reset_level(lvl)
+
+            elif status in ('canceled', 'cancelled'):
+                print(f"    ⚪ TP canceled: {tp['tp_price']:.6g} — akan dipasang ulang")
             else:
                 remaining_tp.append(tp)
-            continue
 
-        status = order_status(hist)
-        exec_qty = order_exec_qty(hist)
+        grid['tp_levels'] = remaining_tp
 
-        if status in FILLED_STATES and exec_qty > 0:
-            exit_px = order_avg_price(hist) or tp['tp_price']
-            if side == 'long':
-                pnl_gross = (exit_px - tp['entry_price']) * exec_qty
-            else:
-                pnl_gross = (tp['entry_price'] - exit_px) * exec_qty
-            # entry & TP sama-sama limit → fee maker di dua sisi
-            fee_est = (tp['entry_price'] + exit_px) * exec_qty * (cfg['maker_bps'] / 10_000)
-            net_pnl = pnl_gross - fee_est
-            grid['total_pnl'] = grid.get('total_pnl', 0.0) + net_pnl
-            sisa = tp['qty'] - exec_qty
-
-            if sisa > tp['qty'] * 0.01:
-                # TP terisi sebagian lalu berhenti: sisa posisi dapat TP baru
-                print(f"    🔵 TP partial {side}: {exec_qty:.6g}/{tp['qty']:.6g} "
-                      f"PnL=${net_pnl:+.4f}")
-                if lvl:
-                    lvl['filled_qty'] = sisa
-                    lvl['tp_fail'] = 0
-                continue
-
-            print(f"    🔵 TP filled: {side} entry={tp['entry_price']:.6g} "
-                  f"exit={exit_px:.6g} PnL=${net_pnl:+.4f}")
-            cycles += 1
-            grid['cycles_completed'] = grid.get('cycles_completed', 0) + 1
-            log_journal({
-                'event': 'grid_cycle_complete', 'symbol': symbol,
-                'side': side, 'entry': tp['entry_price'], 'exit': exit_px,
-                'qty': exec_qty, 'pnl_gross': round(pnl_gross, 6),
-                'fee_est': round(fee_est, 6), 'pnl_net': round(net_pnl, 6),
-            })
-            telegram_alert(
-                f"✅ Grid cycle {symbol} {side}: {net_pnl:+.4f} USDT "
-                f"({tp['entry_price']:.6g}→{exit_px:.6g})", 'OK')
-            if lvl:
-                reset_level(lvl)   # level kosong → replenish_grid memasangnya lagi
-
-        elif status in ('canceled', 'cancelled'):
-            # TP dibatalkan, posisi (kalau masih ada) harus tetap dilindungi:
-            # level dibiarkan 'filled' sehingga TP baru dipasang di langkah 2.
-            print(f"    ⚪ TP canceled: {tp['tp_price']:.6g} — akan dipasang ulang")
-        else:
-            remaining_tp.append(tp)
-
-    grid['tp_levels'] = remaining_tp
-
-    # ═══ 4. REKONSILIASI: posisi sisi itu sudah hilang (SL exchange / likuidasi / manual) ═══
+    # 4. Rekonsiliasi posisi
     if not unknown_side:
         for kind, levels in _entry_lists(grid):
             has_state = (any(l.get('filled') for l in levels)
                          or any(tp.get('side') == kind for tp in grid['tp_levels']))
             if has_state and pos_qty[kind] <= 0:
                 grid['flat_miss'][kind] = grid['flat_miss'].get(kind, 0) + 1
-                if grid['flat_miss'][kind] >= 2:   # 2x berturut-turut → bukan sekadar telat update
-                    print(f"    🧹 Posisi {kind.upper()} sudah tidak ada (SL/likuidasi/manual) "
-                          f"— bersihkan TP & level")
+                if grid['flat_miss'][kind] >= 2:
+                    print(f"    🧹 Posisi {kind.upper()} sudah tidak ada — bersihkan")
                     tp_ids = [tp.get('order_id') for tp in grid['tp_levels']
                               if tp.get('side') == kind and tp.get('order_id') in open_ids]
                     client.cancel_orders(symbol, tp_ids)
@@ -1827,11 +2135,11 @@ def sync_grid_fills(client, symbol, sym_state, cfg, inst, dry_run=True):
             else:
                 grid['flat_miss'][kind] = 0
 
-    # ═══ 5. INVENTORY CAP ═══
+    # 5. Inventory cap
     inv_value = grid_inventory_value(grid)
     max_inv = max_inventory_value(cfg)
     if inv_value >= max_inv * 0.90:
-        print(f"    🛡 Inventory cap: {inv_value:.2f} / {max_inv:.2f} — cancel entry pending")
+        print(f"    🛡 Inventory cap: {inv_value:.2f} / {max_inv:.2f} — cancel pending")
         for kind, levels in _entry_lists(grid):
             for lvl in levels:
                 oid = lvl.get('order_id')
@@ -1850,9 +2158,6 @@ def sync_grid_fills(client, symbol, sym_state, cfg, inst, dry_run=True):
 # TRAILING STOP
 # ═══════════════════════════════════════════════════════════════
 def stop_out_side(client, symbol, sym_state, side, dry_run=True):
-    """Tutup 1 sisi dengan benar: batalkan TP & entry pending sisi itu DULU
-    (TP reduce-only menahan qty posisi), baru market close, lalu bersihkan
-    state grid sisi itu dan beri cooldown."""
     grid = sym_state.get('grid') or {}
     levels = grid.get('buy_levels') if side == 'long' else grid.get('sell_levels')
 
@@ -1879,13 +2184,8 @@ def stop_out_side(client, symbol, sym_state, side, dry_run=True):
 
 
 def update_trailing_stop(client, symbol, analysis, sym_state, cfg, inst, dry_run=True):
-    """
-    Trailing stop per SISI (long & short punya state sendiri di sym_state['trend']).
-    Stop client-side dicek tiap putaran; stop keras tambahan ada di exchange
-    (SL ikut order entry, lihat place_entry).
-    """
     trend = sym_state.get('trend')
-    if not isinstance(trend, dict) or 'side' in trend:   # format lama → buang
+    if not isinstance(trend, dict) or 'side' in trend:
         trend = {}
     sym_state['trend'] = trend
 
@@ -1911,7 +2211,7 @@ def update_trailing_stop(client, symbol, analysis, sym_state, cfg, inst, dry_run
 
     for side in ('long', 'short'):
         if side not in open_sides:
-            trend.pop(side, None)   # posisi sisi itu tutup → reset trailing sisi itu
+            trend.pop(side, None)
 
     if not cfg['trail_enabled']:
         return sym_state
@@ -1953,6 +2253,7 @@ def update_trailing_stop(client, symbol, analysis, sym_state, cfg, inst, dry_run
 
     return sym_state
 
+
 # ═══════════════════════════════════════════════════════════════
 # EMERGENCY CHECK
 # ═══════════════════════════════════════════════════════════════
@@ -1976,12 +2277,8 @@ def check_emergency_bar(candles):
             threshold = min(fixed_thresh, adaptive)
 
     if abs(bar_return) > threshold:
-        return {
-            'bar_return': bar_return,
-            'threshold_used': threshold,
-            'fixed_thresh': fixed_thresh,
-            'adaptive_thresh': adaptive,
-        }
+        return {'bar_return': bar_return, 'threshold_used': threshold,
+                'fixed_thresh': fixed_thresh, 'adaptive_thresh': adaptive}
     return None
 
 
@@ -2000,7 +2297,6 @@ def check_emergency_liq(positions):
 
 
 def check_emergency_trend_flip(client, held_positions):
-    """Trend berbalik melawan posisi aktif. held_positions = posisi mentah (qty>0)."""
     actions = []
     analysis_cache = {}
     for p in held_positions:
@@ -2027,20 +2323,69 @@ def check_emergency_trend_flip(client, held_positions):
 
 
 # ═══════════════════════════════════════════════════════════════
-# RUN STEP — MAIN LOOP
+# EXPOSURE CHECK (fix #8 & #9)
+# ═══════════════════════════════════════════════════════════════
+def compute_total_exposure(client, state):
+    """Total notional exposure saat ini (dari posisi aktual, bukan state)."""
+    try:
+        positions = client.get_positions()
+    except Exception:
+        return 0.0
+    total = 0.0
+    for p in positions:
+        qty = pos_qty_of(p)
+        mark = _f(p.get('markPrice'))
+        if qty > 0 and mark > 0:
+            total += qty * mark
+    return total
+
+
+def check_exposure_limits(client, state, symbol, new_notional, cfg):
+    """Return (allowed: bool, reason: str)."""
+    equity = state.get('last_equity', cfg['capital_usdt'])
+    if equity <= 0:
+        return False, 'equity_unknown'
+
+    # Per symbol exposure
+    try:
+        positions = client.get_positions(symbol)
+    except Exception:
+        positions = []
+    sym_exposure = sum(pos_qty_of(p) * _f(p.get('markPrice')) for p in positions
+                        if pos_qty_of(p) > 0 and _f(p.get('markPrice')) > 0)
+
+    max_sym = equity * cfg['leverage'] * cfg['max_per_symbol_exposure_pct']
+    if sym_exposure + new_notional > max_sym:
+        return False, f'per_symbol ({sym_exposure+new_notional:.2f} > {max_sym:.2f})'
+
+    # Global exposure
+    total = compute_total_exposure(client, state)
+    max_total = equity * cfg['leverage'] * cfg['max_total_exposure_pct']
+    if total + new_notional > max_total:
+        return False, f'global ({total+new_notional:.2f} > {max_total:.2f})'
+
+    return True, 'ok'
+
+
+# ═══════════════════════════════════════════════════════════════
+# RUN STEP
 # ═══════════════════════════════════════════════════════════════
 def run_step(client, state, cfg, dry_run):
     kind = 'dry' if dry_run else cfg['mode']
     print(f"\n{'═' * 65}")
     print(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] STEP  (mode={'DRY' if dry_run else cfg['mode'].upper()})")
 
-    # Pengaman: state hasil mode lain (mis. file lama bot_state.json yang dipakai
-    # bersama) tidak boleh dianggap "grid sudah aktif".
     if state.get('run_kind') and state['run_kind'] != kind:
-        print(f"  ⚠ State berasal dari mode '{state['run_kind']}', sekarang '{kind}' — state grid dibuang")
+        print(f"  ⚠ State berasal dari mode '{state['run_kind']}', sekarang '{kind}' — state dibuang")
         for k in ('symbols', 'picked', 'sym_state', 'analyses', 'last_scan_ts', 'peak_equity'):
             state.pop(k, None)
     state['run_kind'] = kind
+
+    # Circuit breaker check
+    if client.circuit_is_open():
+        print(f"  🚨 CIRCUIT OPEN ({client.circuit_remaining():.0f}s) — skip")
+        display_positions(client)
+        return state
 
     if state.get('paused'):
         print("  ⏸  PAUSED")
@@ -2051,13 +2396,14 @@ def run_step(client, state, cfg, dry_run):
         display_positions(client)
         return state
 
-    # ═══ 1. EMERGENCY CHECK ═══
+    # 1. EMERGENCY CHECK
     print("\n  [EMERGENCY CHECK]")
     try:
         positions_raw = client.get_positions()
     except Exception as e:
         print(f"  ⚠ get_positions gagal ({e}) — step dilewati")
         return state
+
     held_positions = [p for p in positions_raw if pos_qty_of(p) > 0]
 
     flips = check_emergency_trend_flip(client, held_positions)
@@ -2104,7 +2450,14 @@ def run_step(client, state, cfg, dry_run):
                          'liq_dist': r['liq_dist']})
             telegram_alert(f"🚨 NEAR LIQ {r['symbol']} {r['liq_dist']:.2%}", 'CRIT')
 
-    # ═══ 2. EQUITY & DRAWDOWN (equity akun dari /account/assets) ═══
+    # FIX: Refresh held positions setelah emergency
+    try:
+        positions_raw = client.get_positions()
+        held_positions = [p for p in positions_raw if pos_qty_of(p) > 0]
+    except Exception:
+        pass
+
+    # 2. EQUITY & DD
     total_eq = None
     try:
         total_eq = client.get_balance().get('USDT')
@@ -2112,6 +2465,7 @@ def run_step(client, state, cfg, dry_run):
         print(f"\n  ⚠ equity tidak terbaca ({e})")
 
     if total_eq and total_eq > 0:
+        state['last_equity'] = total_eq
         peak = max(state.get('peak_equity', total_eq), total_eq)
         state['peak_equity'] = peak
         dd = (total_eq - peak) / peak if peak > 0 else 0
@@ -2129,11 +2483,20 @@ def run_step(client, state, cfg, dry_run):
             log_journal({'event': 'killswitch_dd', 'dd': dd})
             telegram_alert(f"🚨 KILL SWITCH DD {dd:.2%}", 'CRIT')
             return state
-    else:
-        # Jangan pernah pakai angka cadangan (mis. modal) — itu memicu kill switch palsu
-        print("\n  ⚠ Equity tidak tersedia — cek drawdown dilewati step ini")
 
-    # ═══ 3. RESCAN berdasarkan WAKTU (RESCAN_AFTER_BARS × durasi 1 bar) ═══
+        # Daily loss limit
+        if update_daily_stats(state, total_eq, cfg):
+            for sym in sorted(all_managed_symbols(client, state)):
+                emergency_close(client, state, sym, dry_run)
+            save_state(state)
+            return state
+
+        maybe_send_daily_report(state, cfg)
+        maybe_send_heartbeat(state, client, cfg)
+    else:
+        print("\n  ⚠ Equity tidak tersedia — DD check dilewati")
+
+    # 3. RESCAN
     now = time.time()
     rescan_sec = max(1, cfg['rescan_after_bars']) * granularity_to_seconds(cfg['granularity'])
     last_scan = state.get('last_scan_ts')
@@ -2152,12 +2515,10 @@ def run_step(client, state, cfg, dry_run):
         state['last_scan_ts'] = now
         log_journal({'event': 'rescan', 'picked': picked})
 
-        # Simbol yang masih punya grid / posisi / order TETAP dikelola
-        # (sebelumnya daftar ditimpa picked → muncul ghost order).
         held = all_managed_symbols(client, state, positions=held_positions)
         extra = sorted(held - set(picked))
         if extra:
-            print(f"  🔗 Tetap dikelola (masih ada grid/posisi/order): {extra}")
+            print(f"  🔗 Tetap dikelola: {extra}")
         state['symbols'] = list(dict.fromkeys(list(picked) + extra))
 
         if not state['symbols']:
@@ -2169,26 +2530,22 @@ def run_step(client, state, cfg, dry_run):
     picked_set = set(state.get('picked', symbols))
     print(f"\n  Trading {len(symbols)} symbols: {symbols}")
 
-    # ═══ SCANNER ONLY MODE — log saja, tidak trade ═══
+    # SCANNER ONLY MODE
     if cfg.get('scanner_only_mode'):
         print(f"\n  🔍 SCANNER ONLY MODE — tidak place order")
         print(f"  {len(symbols)} token lolos filter:")
         for i, sym in enumerate(symbols, 1):
             a = state.get('analyses', {}).get(sym, {})
-            mode = a.get('mode', '?')
-            label = a.get('label', '?')
-            skor = a.get('skor', 0)
-            atr = a.get('atr', 0)
-            harga = a.get('harga', 0)
-            atr_pct = (atr / harga * 100) if harga > 0 else 0
-            print(f"    {i:2d}. {sym:15s} mode={mode:6s} label={label:8s} "
-                  f"skor={skor:5.1f} atr={atr_pct:5.2f}%")
+            atr_pct = (a.get('atr', 0) / a.get('harga', 1) * 100) if a.get('harga') else 0
+            print(f"    {i:2d}. {sym:15s} mode={a.get('mode','?'):6s} "
+                  f"label={a.get('label','?'):8s} skor={a.get('skor',0):5.1f} "
+                  f"atr={atr_pct:5.2f}%")
         state['bar_count'] = state.get('bar_count', 0) + 1
         state['last_run'] = datetime.now().isoformat()
         save_state(state)
         return state
 
-    # ═══ 4. PER SIMBOL: sync → analisis → trailing → grid ═══
+    # 4. PER SIMBOL
     for symbol in symbols:
         sym_state = state.setdefault('sym_state', {}).setdefault(symbol, {})
         try:
@@ -2199,13 +2556,11 @@ def run_step(client, state, cfg, dry_run):
 
             print(f"\n  ── {symbol} ──")
 
-            # 4a. SYNC FILLS dulu
             if sym_state.get('grid'):
                 sym_state, cycles = sync_grid_fills(client, symbol, sym_state, cfg, inst, dry_run)
                 if cycles > 0:
-                    print(f"    ✅ {cycles} cycle(s) completed")
+                    print(f"    ✅ {cycles} cycle(s)")
 
-            # 4b. Candle & analisis
             candles = parse_candles(client.get_candles(symbol, limit=cfg['candle_limit']))
             if len(candles) < max(100, cfg['candle_limit'] // 2):
                 print(f"    ⚠ candle kurang ({len(candles)})")
@@ -2214,41 +2569,34 @@ def run_step(client, state, cfg, dry_run):
 
             print(f"    mode={analysis['mode']} label={analysis['label']} "
                   f"adx={analysis['adx']:.1f} skor={analysis['skor']}")
-            if analysis['HL'] and analysis['HH']:
-                print(f"    range ${analysis['HL']:.6g} .. ${analysis['HH']:.6g} "
-                      f"(mid ${analysis['mid']:.6g})")
 
-            # 4c. TRAILING STOP (per sisi)
-            sym_state = update_trailing_stop(client, symbol, analysis, sym_state, cfg, inst, dry_run)
+            sym_state = update_trailing_stop(client, symbol, analysis, sym_state,
+                                             cfg, inst, dry_run)
 
-            # Grid kosong (0 order, tanpa posisi/TP) tidak boleh memblokir simbol
             if sym_state.get('grid') and not grid_is_active(sym_state['grid']):
-                print("    🧹 Grid kosong (0 order aktif) — dibersihkan")
+                print("    🧹 Grid kosong — dibersihkan")
                 sym_state['grid'] = None
                 sym_state['grid_mode'] = None
 
-            # Simbol di luar hasil scan terbaru: hanya dikelola sampai selesai
             if symbol not in picked_set:
                 g_old = sym_state.get('grid')
                 if g_old and not grid_has_inventory(g_old) and not sym_state.get('has_position'):
-                    # Tidak ada posisi/TP lagi → batalkan sisa entry pending (wind-down)
-                    print("    ↘ di luar daftar scan & tanpa posisi — batalkan sisa entry pending")
+                    print("    ↘ di luar scan & tanpa posisi — batalkan sisa")
                     if not dry_run:
                         client.cancel_all(symbol)
                     sym_state['grid'] = None
                     sym_state['grid_mode'] = None
                 else:
-                    print("    ↘ di luar daftar scan terbaru — tidak ada entry baru")
+                    print("    ↘ di luar scan terbaru — no new entry")
                 continue
 
-            # 4d. Grid baru / pasang ulang
             if not analysis['layak']:
                 print(f"    ⏭  Tidak layak ({analysis['alasan_tren']})")
                 continue
 
             if time.time() < sym_state.get('cooldown_until', 0):
                 sisa = int(sym_state['cooldown_until'] - time.time())
-                print(f"    ⏳ Cooldown setelah stop/emergency ({sisa}s lagi)")
+                print(f"    ⏳ Cooldown ({sisa}s)")
                 continue
 
             grid = sym_state.get('grid')
@@ -2257,21 +2605,30 @@ def run_step(client, state, cfg, dry_run):
             if grid:
                 if sym_state.get('grid_mode') == new_mode:
                     if dry_run:
-                        print(f"    ⏭  Grid {new_mode} sudah aktif (dry-run)")
+                        print(f"    ⏭  Grid {new_mode} aktif (dry-run)")
                     else:
                         replenish_grid(client, symbol, sym_state, analysis, cfg, inst, dry_run)
-                        print(f"    ⏭  Grid {new_mode} aktif, sync terus")
+                        print(f"    ⏭  Grid {new_mode} aktif")
                     continue
 
                 if grid_has_inventory(grid) or sym_state.get('has_position'):
-                    print(f"    ⏭  Mode {sym_state.get('grid_mode')}→{new_mode} tapi masih ada "
-                          f"posisi/TP — grid lama dipertahankan sampai selesai")
+                    print(f"    ⏭  Mode {sym_state.get('grid_mode')}→{new_mode} "
+                          f"tapi masih ada posisi — tunggu")
                     continue
 
-                print(f"    🔄 Mode {sym_state.get('grid_mode')}→{new_mode}, cancel grid lama")
+                print(f"    🔄 Mode {sym_state.get('grid_mode')}→{new_mode}")
                 if not dry_run:
                     client.cancel_all(symbol)
                 sym_state['grid'] = None
+
+            # Cek exposure sebelum place grid (fix #8 & #9)
+            slot_notional = cfg['capital_usdt'] * cfg['qty_per_grid_pct'] * cfg['leverage']
+            n_levels = len(analysis['grid'])
+            total_new = slot_notional * n_levels
+            allowed, reason = check_exposure_limits(client, state, symbol, total_new, cfg)
+            if not allowed:
+                print(f"    ⛔ Exposure limit: {reason}")
+                continue
 
             try:
                 client.set_margin_mode(symbol, cfg['margin_mode'])
@@ -2292,7 +2649,7 @@ def run_step(client, state, cfg, dry_run):
             else:
                 sym_state['grid'] = None
                 sym_state['grid_mode'] = None
-                print("    ⚠ 0 order terpasang — grid tidak disimpan, dicoba lagi step berikutnya")
+                print("    ⚠ 0 order — dicoba lagi step berikutnya")
 
         except Exception as e:
             print(f"  ❌ {symbol}: {e}")
@@ -2300,7 +2657,7 @@ def run_step(client, state, cfg, dry_run):
         finally:
             state['sym_state'][symbol] = sym_state
 
-    # Bersihkan simbol yang sudah selesai & tidak lagi terpilih
+    # Bersihkan simbol selesai
     keep = []
     for s in state.get('symbols', []):
         ss = state['sym_state'].get(s, {})
@@ -2310,7 +2667,7 @@ def run_step(client, state, cfg, dry_run):
             state['sym_state'].pop(s, None)
     state['symbols'] = keep
 
-    # ═══ 5. SUMMARY ═══
+    # 5. SUMMARY
     total_cycles = 0
     total_pnl = 0.0
     for sym, ss in state.get('sym_state', {}).items():
@@ -2325,8 +2682,39 @@ def run_step(client, state, cfg, dry_run):
     state['last_run'] = datetime.now().isoformat()
     save_state(state)
 
-    print(f"\n  Summary: {total_cycles} cycles | total PnL ${total_pnl:+.4f}")
+    print(f"\n  Summary: {total_cycles} cycles | PnL ${total_pnl:+.4f}")
     return state
+
+
+# ═══════════════════════════════════════════════════════════════
+# GRACEFUL SHUTDOWN
+# ═══════════════════════════════════════════════════════════════
+_shutdown_requested = False
+_shutdown_state = None
+_shutdown_client = None
+_shutdown_dry_run = True
+
+
+def _handle_signal(signum, frame):
+    global _shutdown_requested
+    print(f"\n⏹  Signal {signum} — graceful shutdown")
+    _shutdown_requested = True
+
+
+def graceful_shutdown():
+    """Dipanggil setelah loop berhenti."""
+    global _shutdown_client, _shutdown_state, _shutdown_dry_run
+    if not _shutdown_state or not _shutdown_client:
+        return
+    print("\n  🔄 Shutdown handler...")
+    telegram_alert("⏹ Bot stopping", 'INFO')
+    if CFG['flatten_on_shutdown'] and not _shutdown_dry_run:
+        print("  🧹 FLATTEN_ON_SHUTDOWN=true — flatten semua posisi")
+        syms = sorted(all_managed_symbols(_shutdown_client, _shutdown_state))
+        for sym in syms:
+            emergency_close(_shutdown_client, _shutdown_state, sym, False)
+    save_state(_shutdown_state)
+    print("  ✅ State tersimpan")
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -2334,14 +2722,23 @@ def run_step(client, state, cfg, dry_run):
 # ═══════════════════════════════════════════════════════════════
 def test_connection(client, cfg):
     print("\n[TEST-CONNECTION]")
-    print(f"  Mode: {cfg['mode']} | Demo header: {client.demo}")
-    print(f"  Granularity: {cfg['granularity']} (interval={to_interval(cfg['granularity'])}) "
-          f"| Candle limit: {cfg['candle_limit']}")
+    print(f"  Mode: {cfg['mode']} | Demo: {client.demo}")
+    print(f"  Granularity: {cfg['granularity']} (interval={to_interval(cfg['granularity'])})")
     print(f"  Leverage: {cfg['leverage']}x | Modal: {cfg['capital_usdt']} USDT")
+    print(f"  Margin mode: {cfg['margin_mode']}")
+
+    if cfg['margin_mode'] == 'crossed':
+        print("  ⚠ MARGIN CROSSED: satu posisi rugi bisa likuidasi seluruh akun")
+        print("     Untuk live, pertimbangkan MARGIN_MODE=isolated")
     print(f"  Max symbols: {cfg['screener_max_symbols']}")
-    print(f"  Trailing stop: {'ON' if cfg['trail_enabled'] else 'OFF'} "
-          f"| SL exchange: {'ON' if cfg['exchange_sl'] else 'OFF'}")
     print(f"  ATR% filter: {cfg['min_atr_pct']:.2%} .. {cfg['max_atr_pct']:.2%}")
+    print(f"  Daily DD limit: {cfg['daily_dd_limit']:.2%}")
+    print(f"  Total exposure cap: {cfg['max_total_exposure_pct']:.2%}")
+    print(f"  Circuit: {cfg['circuit_threshold']} errors → {cfg['circuit_cooldown_sec']}s")
+    print(f"  Rate limit: {cfg['rate_limit_per_sec']}/s, {cfg['rate_limit_per_min']}/min")
+    print(f"  SL exchange: {'ON' if cfg['exchange_sl'] else 'OFF'} | "
+          f"TP exchange: {'ON' if cfg['exchange_tp'] else 'OFF'}")
+    print(f"  Heartbeat: every {cfg['heartbeat_interval_sec']}s")
 
     ok = True
 
@@ -2349,26 +2746,24 @@ def test_connection(client, cfg):
         bal = client.get_balance()
         print(f"\n  Equity: {bal}")
         if not bal.get('USDT'):
-            print("  ⚠ equity USDT tidak terbaca dari /account/assets")
+            print("  ⚠ equity USDT tidak terbaca")
     except Exception as e:
         print(f"  ❌ balance: {e}")
         ok = False
 
     try:
         hm = client.hold_mode(force=True)
-        print(f"  Hold mode: {hm or '(tidak terbaca)'}"
-              f"{'' if client.is_hedge() else '  ⚠ ONE-WAY: mode netral tidak bisa jalan'}")
+        hedge = client.is_hedge()
+        print(f"  Hold mode: {hm or '(tidak terbaca)'} → {'HEDGE' if hedge else 'ONE-WAY'}")
+        if not hedge and cfg.get('hold_mode_override') == '':
+            print("  ⚠ ONE-WAY mode: mode netral tidak akan jalan. "
+                  "Set HOLD_MODE=one_way di .env untuk eksplisit")
     except Exception as e:
         print(f"  ⚠ hold mode: {e}")
 
     try:
         insts = client.get_instruments()
         print(f"  Instruments: {len(insts)} pair")
-        btc = next((i for i in insts if i.get('symbol') == 'BTCUSDT'), None)
-        if btc:
-            print(f"    BTCUSDT pricePrecision={btc.get('pricePrecision')} "
-                  f"quantityPrecision={btc.get('quantityPrecision')} "
-                  f"minOrderAmount={btc.get('minOrderAmount')} isRwa={btc.get('isRwa')}")
     except Exception as e:
         print(f"  ❌ instruments: {e}")
         ok = False
@@ -2376,10 +2771,6 @@ def test_connection(client, cfg):
     try:
         tickers = client.get_tickers_all()
         print(f"  Tickers: {len(tickers)} pair")
-        t = next((x for x in tickers if x.get('symbol') == 'BTCUSDT'), None)
-        if t:
-            print(f"    BTCUSDT last={t.get('lastPrice')} bid1={t.get('bid1Price')} "
-                  f"ask1={t.get('ask1Price')} turnover24h={t.get('turnover24h')}")
     except Exception as e:
         print(f"  ❌ tickers: {e}")
         ok = False
@@ -2387,21 +2778,15 @@ def test_connection(client, cfg):
     try:
         raw = client.get_candles('BTCUSDT', limit=100)
         print(f"  BTCUSDT candles: {len(raw)} bar")
-        if len(raw) < 2:
-            ok = False
     except Exception as e:
         print(f"  ❌ candles: {e}")
         ok = False
 
     try:
         hist = client.get_history_orders('BTCUSDT', limit=5)
-        print(f"  History orders (BTCUSDT): {len(hist)} records")
-        if hist:
-            print(f"    Sample: orderId={str(hist[0].get('orderId', '?'))[:12]}... "
-                  f"orderStatus={hist[0].get('orderStatus', '?')} "
-                  f"cumExecQty={hist[0].get('cumExecQty', '?')}")
+        print(f"  History: {len(hist)} records")
     except Exception as e:
-        print(f"  ❌ history_orders: {e}")
+        print(f"  ❌ history: {e}")
         ok = False
 
     try:
@@ -2417,6 +2802,11 @@ def test_connection(client, cfg):
     print(f"  Min ATR% for grid: {min_atr:.4%}")
     print(f"  Config MIN_ATR_PCT: {cfg['min_atr_pct']:.4%}")
 
+    if cfg['telegram_token'] and cfg['telegram_chat_id']:
+        print(f"  Telegram: configured")
+    else:
+        print(f"  Telegram: NOT configured (opsional, tapi sangat disarankan)")
+
     print(f"\n  {'✅ CONNECTION OK' if ok else '❌ ADA MASALAH'}")
     return ok
 
@@ -2425,11 +2815,13 @@ def test_connection(client, cfg):
 # CLI
 # ═══════════════════════════════════════════════════════════════
 def main():
+    global _shutdown_state, _shutdown_client, _shutdown_dry_run
+
     p = argparse.ArgumentParser()
     p.add_argument('--test', action='store_true')
+    p.add_argument('--test-telegram', action='store_true')
     p.add_argument('--scan', action='store_true')
-    p.add_argument('--scan-full', action='store_true',
-                   help='Scan semua token eligible (tanpa batas max_symbols)')
+    p.add_argument('--scan-full', action='store_true')
     p.add_argument('--once', action='store_true')
     p.add_argument('--loop', action='store_true')
     p.add_argument('--status', action='store_true')
@@ -2460,7 +2852,9 @@ def main():
         dry_run = True
         print(f"MODE: DRY-RUN (mode={CFG['mode']})")
 
-    # --reset tidak butuh kredensial
+    if args.test_telegram:
+        sys.exit(0 if telegram_test() else 1)
+
     if args.reset:
         kinds = [explicit] if explicit else list(STATE_KINDS)
         removed = []
@@ -2469,24 +2863,22 @@ def main():
             if f.exists():
                 f.unlink()
                 removed.append(f.name)
-        legacy = Path('bot_state.json')   # file state lama (dipakai bersama semua mode)
+            b = Path(f'bot_state_{k}.json.bak')
+            if b.exists():
+                b.unlink()
+        legacy = Path('bot_state.json')
         if not explicit and legacy.exists():
             legacy.unlink()
             removed.append(legacy.name)
-        print(f"🗑  state reset: {', '.join(removed) if removed else '(tidak ada file)'}")
+        print(f"🗑  reset: {', '.join(removed) if removed else '(kosong)'}")
         sys.exit(0)
 
-    # Kredensial mengikuti mode yang dipilih (bukan hanya MODE di .env)
     CFG['api_key'], CFG['secret'], CFG['passphrase'] = credentials_for(CFG['mode'])
     if not (CFG['api_key'] and CFG['secret'] and CFG['passphrase']):
         print("❌ Kredensial tidak lengkap di .env")
-        print("   Demo: BITGET_DEMO_KEY/SECRET/PASS")
-        print("   Live: BITGET_API_KEY/SECRET_KEY/PASSPHRASE")
         sys.exit(1)
 
     client = BitgetClient(CFG)
-
-    # State terpisah per mode. Perintah kontrol tanpa flag mengikuti MODE di .env.
     run_kind = 'dry' if dry_run else CFG['mode']
     control_kind = explicit or CFG['mode']
 
@@ -2498,14 +2890,13 @@ def main():
         sys.exit(0 if picked else 1)
 
     if args.scan_full:
-        picked, _ = scan_full_report(client)
+        scan_full_report(client)
         sys.exit(0)
 
     if args.status:
         use_state_file(control_kind)
         print(f"(state: {STATE_FILE.name})")
-        st = load_state()
-        print(json.dumps(st, indent=2, default=str))
+        print(json.dumps(load_state(), indent=2, default=str))
         display_positions(client)
         sys.exit(0)
 
@@ -2524,6 +2915,7 @@ def main():
         st['halted'] = False
         st['halted_reason'] = None
         client.telemetry['consec_errors'] = 0
+        client.circuit_open_until = 0.0
         save_state(st)
         print(f"▶️  RESUMED ({STATE_FILE.name})")
         sys.exit(0)
@@ -2539,31 +2931,69 @@ def main():
         st['symbols'] = []
         st['picked'] = []
         save_state(st)
-        print("✅ all closed" if not dry_run else "✅ dry-run: tidak ada yang benar-benar ditutup")
+        print("✅ all closed" if not dry_run else "✅ dry-run")
         sys.exit(0)
 
     state = load_state()
 
     if args.once:
+        if CFG['startup_reconcile'] and not state.get('_reconciled'):
+            state = startup_reconciliation(client, state, CFG)
+            save_state(state)
+            if state.get('halted'):
+                print("⏸  Halted setelah reconciliation")
+                sys.exit(1)
         run_step(client, state, CFG, dry_run)
         print("\n✅ Selesai (--once)")
+
     elif args.loop:
         print(f"\n🔁 Loop {CFG['poll_interval_sec']}s (Ctrl+C stop)")
-        telegram_alert(f"Bot started, mode={'DRY' if dry_run else CFG['mode']}, "
-                       f"symbols={CFG['screener_max_symbols']}", 'INFO')
+
+        # Install signal handlers
+        signal.signal(signal.SIGINT, _handle_signal)
+        signal.signal(signal.SIGTERM, _handle_signal)
+
+        # Startup reconciliation
+        if CFG['startup_reconcile'] and not state.get('_reconciled'):
+            state = startup_reconciliation(client, state, CFG)
+            save_state(state)
+            if state.get('halted'):
+                print(f"⏸  Halted setelah reconciliation: {state.get('halted_reason')}")
+                sys.exit(1)
+
+        _shutdown_state = state
+        _shutdown_client = client
+        _shutdown_dry_run = dry_run
+
+        telegram_alert(
+            f"🤖 Bot started\n"
+            f"Mode: {'DRY' if dry_run else CFG['mode'].upper()}\n"
+            f"Symbols: {CFG['screener_max_symbols']}\n"
+            f"Equity: ${state.get('last_equity', 0):.2f}",
+            'INFO')
+
         try:
-            while True:
+            while not _shutdown_requested:
                 try:
                     state = run_step(client, state, CFG, dry_run)
+                    _shutdown_state = state
                 except Exception as e:
                     print(f"  ❌ error: {e}")
                     log_journal({'event': 'loop_error', 'error': str(e)})
-                time.sleep(CFG['poll_interval_sec'])
+                    telegram_alert(f"❌ Loop error: {e}", 'WARN')
+
+                # Sleep dengan interrupt check
+                for _ in range(CFG['poll_interval_sec']):
+                    if _shutdown_requested:
+                        break
+                    time.sleep(1)
         except KeyboardInterrupt:
-            print(f"\n⏹  stop. state di {STATE_FILE.name}")
-            telegram_alert("Bot stopped by user", 'INFO')
+            _shutdown_requested = True
+
+        graceful_shutdown()
     else:
-        p.error('Pilih: --test / --scan / --once / --loop / --status / --pause / --resume / --close-all / --reset')
+        p.error('Pilih: --test / --test-telegram / --scan / --once / --loop / '
+                '--status / --pause / --resume / --close-all / --reset')
 
 
 if __name__ == '__main__':

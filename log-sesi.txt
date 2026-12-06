@@ -1,336 +1,87 @@
-Script started on 2026-12-06 09:01:24+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="88" LINES="43"]
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mcp env.example .env[27m[C[C[C[C[C[C[C[C[C[C[C[C[Ccp env.example .env
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m nano .env
-[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;32H(B[0;1m[37m[41m[ '.env' is a directory ][39;49m(B[m[H(B[0;7m  GNU nano 9.3                           New Buffer                                     [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[2d[?12l[?25h[?25l[41d[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m ls -la
-[?2004ltotal 244
-drwx------. 5 u0_a260 u0_a260   4096 Dec  6 08:53  [0m[01;34m.[0m
-drwx------. 8 u0_a260 u0_a260   4096 Dec  4 11:02  [01;34m..[0m
-drwx------. 2 u0_a260 u0_a260   4096 Dec  6 09:02  [01;34m.env[0m
-drwx------. 7 u0_a260 u0_a260   4096 Dec  6 08:53  [01;34m.git[0m
--rw-------. 1 u0_a260 u0_a260    129 Dec  3 09:19  .gitignore
--rw-------. 1 u0_a260 u0_a260     95 Dec  3 09:19  .gitkeep
--rw-------. 1 u0_a260 u0_a260 103582 Dec  6 08:53  Bot-Tree_v3.py
--rw-------. 1 u0_a260 u0_a260   1068 Dec  3 09:19  LICENSE
--rw-------. 1 u0_a260 u0_a260  20172 Dec  6 07:52  README.md
--rw-------. 1 u0_a260 u0_a260  19902 Dec  6 07:52 'Rencana Sistematis Bot-Tree.md'
--rw-------. 1 u0_a260 u0_a260   1761 Dec  6 07:52  env.example
--rw-------. 1 u0_a260 u0_a260   1168 Dec  6 09:02  log-sesi.txt
--rw-------. 1 u0_a260 u0_a260     34 Dec  3 09:19  requirements.txt
-drwx------. 5 u0_a260 u0_a260   4096 Dec  6 08:10  [01;34mvenv[0m
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m nano .env
-[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;32H(B[0;1m[37m[41m[ '.env' is a directory ][39;49m(B[m[H(B[0;7m  GNU nano 9.3                           New Buffer                                     [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[2d[?12l[?25h[?25l[41d[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m nano e[Kenv.example
-[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;38H(B[0;7m[ Reading... ](B[m[41;36H(B[0;7m[ Read 98 lines ](B[m[H(B[0;7m  GNU nano 9.3                          env.example                                     [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[2d[?12l[?25h[?25l[?12l[?25h[3d[?25l[?12l[?25h[A[?25l[?12l[?25h[3d[?25l[?12l[?25h[4d[?25l[?12l[?25h[A[?25l[1;79H(B[0;7mModified(B[m[?12l[?25h[3;8H[38;5;208m[1K [36m# ═══ MODE & KREDENSIAL ═══[3;9H[39m(B[m[?25l[?12l[?25h[4d[?25l[?12l[?25h[A[?25l[8P[?12l[?25h[?25l[?12l[?25h[4d[?25l[?12l[?25h[A[43;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;76r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J[?2004h[?1h=[?1h=(B[0;7m  GNU nano 9.3                          env.example                           Modified  [1;87H(B[m[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[43dUBAH_IDEAL_SKOR=10[44dUBAH_MAKS_SKOR=30[45dWATCHLIST=[47d[36m# ═══ INDIKATOR ═══[48d[39m(B[mSTRUCT_PIVOT_W=4[49dEMA_FAST=20[50dEMA_SLOW=50[51dEMA_MACRO=200[52dATR_PERIOD=14[53dADX_PERIOD=14[54dADX_TREND_MIN=25[55dADX_SIDEWAYS_MAX=20[56dRSI_PERIOD=14[58d[36m# ═══ GRID ═══[59d[39m(B[mGRID_SPACING_ATR=2.0[60dGRID_MAX_LEVELS=8[61dNEAR_ATR_MULT=3.0[62dRANGE_MIN_ATR=1.5[63dGRID_QTY_PCT=0.04[64dGRID_MAX_INV=0.40[66d[36m# ═══ SIDEWAYS ═══[67d[39m(B[mSIDEWAYS_ENABLED=true[68dSIDEWAYS_LOOKBACK=200[69dSIDEWAYS_MIN_SWINGS=2[70dSIDEWAYS_RANGE_MIN_ATR=1.0[72d[36m# ═══ EXTREME ═══[73d[39m(B[mEXTREME_BODY_ATR=3.0[75d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[75;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[76d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[3d[?25l[?12l[?25h[76;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;43r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                          env.example                           Modified  [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[43dUBAH_IDEAL_SKOR=10[H[?2004h[?1h=[?1h=[41d[J[1;87H[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[3d[?25l[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;76r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                          env.example                           Modified  [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[H[?2004h[?1h=[?1h=[87G[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[K[43dUBAH_IDEAL_SKOR=10[K[44dUBAH_MAKS_SKOR=30[45dWATCHLIST=[47d[36m# ═══ INDIKATOR ═══[48d[39m(B[mSTRUCT_PIVOT_W=4[49dEMA_FAST=20[50dEMA_SLOW=50[51dEMA_MACRO=200[52dATR_PERIOD=14[53dADX_PERIOD=14[54dADX_TREND_MIN=25[55dADX_SIDEWAYS_MAX=20[56dRSI_PERIOD=14[58d[36m# ═══ GRID ═══[59d[39m(B[mGRID_SPACING_ATR=2.0[60dGRID_MAX_LEVELS=8[61dNEAR_ATR_MULT=3.0[62dRANGE_MIN_ATR=1.5[63dGRID_QTY_PCT=0.04[64dGRID_MAX_INV=0.40[66d[36m# ═══ SIDEWAYS ═══[67d[39m(B[mSIDEWAYS_ENABLED=true[68dSIDEWAYS_LOOKBACK=200[69dSIDEWAYS_MIN_SWINGS=2[70dSIDEWAYS_RANGE_MIN_ATR=1.0[72d[36m# ═══ EXTREME ═══[73d[39m(B[mEXTREME_BODY_ATR=3.0[75d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[75;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[76d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[3d[?25l[?12l[?25h[76;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;43r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                          env.example                           Modified  [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[43dUBAH_IDEAL_SKOR=10[H[?2004h[?1h=[?1h=[41d[J[1;87H[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[3d[?25l[?12l[?25h[?25l[41d(B[0;7mSave modified buffer?                                                                   [42;1H Y(B[m Yes[K[43d(B[0;7m N(B[m No  [15G  (B[0;7m^C(B[m Cancel[K[41;23H[?12l[?25h[?25l[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m mkdir [K[0;32m~/Bot-Tree[0m [0;97m$[0m mkdir [K[0;32m~/Bot-Tree[0m [0;97m$[0m mkdir [K[0;32m~/Bot-Tree[0m [0;97m$[0m mkdir [K[0;32m~/Bot-Tree[0m [0;97m$[0m mkdir [K[K[K[K[K[K[7mmkdir -p ~/.termux[27m
-[A[0;32m~/Bot-Tree[0m [0;97m$[0m mkdir -p ~/.termux
-[K[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mcat << 'EOF' > ~/.termux/termux.properties[27m
-[7mextra-keys = [['ESC','/','-','HOME','UP','END','PGUP'],['TAB','CTRL','ALT','SHIFT','LEFT[27m[7m'[27m[7m,'DOWN','RIGHT']] [27m
-[7mEOF[27m
-[A[A[A[A[0;32m~/Bot-Tree[0m [0;97m$[0m cat << 'EOF' > ~/.termux/termux.properties
-extra-keys = [['ESC','/','-','HOME','UP','END','PGUP'],['TAB','CTRL','ALT','SHIFT','LEFT','DOWN','RIGHT']]
-EOF
-[A
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mtermux-reload-settings[27m
-[A[0;32m~/Bot-Tree[0m [0;97m$[0m termux-reload-settings
-[A
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m nano env.example
-[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;38H(B[0;7m[ Reading... ](B[m[41;36H(B[0;7m[ Read 98 lines ](B[m[H(B[0;7m  GNU nano 9.3                          env.example                                     [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[2d[?12l[?25h[?25l[?12l[?25h[3d[?25l[4d[?12l[?25h[?25l[?12l[?25h[5d[?25l[?12l[?25h[A[?25l[?12l[?25h[A(B[0;7m# ═══ MODE & KREDENSIAL ═══(B[m[?25l[36m# ═══ MODE & KREDENSIAL ═══[A[39m(B[m[?12l[?25h[?25l[?12l[?25h[3d[?25l[4d[?12l[?25h[?25l[?12l[?25h[A[?25l[?12l[?25h(B[0;7m# ═══ MODE & KREDENSIAL ═══[4d(B[m[?25l[?12l[?25h(B[0;7mMODE=demo[5d(B[m[?25l[?12l[?25h(B[0;7mBITGET_DEMO_KEY=your_demo_key[6d(B[m[?25l[?12l[?25h(B[0;7mBITGET_DEMO_SECRET=your_demo_secret[7d(B[m[?25l[?12l[?25h(B[0;7mBITGET_DEMO_PASS=your_demo_passphrase(B[m[?25l[?12l[?25h[8d[?25l[?12l[?25h[9d(B[0;7m# Live (jika MODE=live)(B[m[?25l[?12l[?25h[10d(B[0;7mBITGET_API_KEY=(B[m[?25l[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11;19H[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;76r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J[?2004h[?1h=[?1h=(B[0;7m  GNU nano 9.3                          env.example                                     [1;87H(B[m[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[43dUBAH_IDEAL_SKOR=10[44dUBAH_MAKS_SKOR=30[45dWATCHLIST=[47d[36m# ═══ INDIKATOR ═══[48d[39m(B[mSTRUCT_PIVOT_W=4[49dEMA_FAST=20[50dEMA_SLOW=50[51dEMA_MACRO=200[52dATR_PERIOD=14[53dADX_PERIOD=14[54dADX_TREND_MIN=25[55dADX_SIDEWAYS_MAX=20[56dRSI_PERIOD=14[58d[36m# ═══ GRID ═══[59d[39m(B[mGRID_SPACING_ATR=2.0[60dGRID_MAX_LEVELS=8[61dNEAR_ATR_MULT=3.0[62dRANGE_MIN_ATR=1.5[63dGRID_QTY_PCT=0.04[64dGRID_MAX_INV=0.40[66d[36m# ═══ SIDEWAYS ═══[67d[39m(B[mSIDEWAYS_ENABLED=true[68dSIDEWAYS_LOOKBACK=200[69dSIDEWAYS_MIN_SWINGS=2[70dSIDEWAYS_RANGE_MIN_ATR=1.0[72d[36m# ═══ EXTREME ═══[73d[39m(B[mEXTREME_BODY_ATR=3.0[75d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[75;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[76d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[11;19H[?25l[?12l[?25h[?25l[74d[?12l[?25h[12;19H[?25l[?12l[?25h[14;38H[?25l[?12l[?25h[15;9H[?25l[?12l[?25h[16;12H[?25l[?12l[?25h[17;20H[?25l[?12l[?25h[18d[?25l[?12l[?25h[19;14H[?25l[?12l[?25h[20d[76;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;43r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                          env.example                                     [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[43dUBAH_IDEAL_SKOR=10[H[?2004h[?1h=[?1h=[41d[J[1;87H[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[20;12H[?25l[?12l[?25h[?25l[42d[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m /[K[7mcat << 'EOF' > ~/.termux/termux.properties[27m
-[7mextra-keys = [ \[27m
-[7m ['TAB', 'CTRL', 'ALT', 'SHIFT', 'DEL', 'UP', 'PGUP'], \[27m
-[7m ['HOME', 'END', 'PGDN', 'LEFT', 'DOWN', 'RIGHT', 'INS'] \[27m
-[7m][27m
-[7mEOF[27m[A[A[A[A[A[0;32m~/Bot-Tree[0m [0;97m$[0m cat << 'EOF' > ~/.termux/termux.properties
-extra-keys = [ \
- ['TAB', 'CTRL', 'ALT', 'SHIFT', 'DEL', 'UP', 'PGUP'], \
- ['HOME', 'END', 'PGDN', 'LEFT', 'DOWN', 'RIGHT', 'INS'] \
-]
-EOF
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mtermux-reload-settings[27m[C[C[C[C[C[C[C[C[C[C[C[C[Ctermux-reload-settings
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m ^[[200~cat << 'EOF' > ~/.termux/termux.properties
-[?2004l[?2004h> extra-keys = [ \
-[?2004l[?2004h>  ['TAB', 'CTRL', 'ALT', 'SHIFT', 'DEL', 'UP', 'PGUP'], \
-[?2004l[?2004h>  ['HOME', 'END', 'PGDN', 'LEFT', 'DOWN', 'RIGHT', 'INS'] \
-[?2004l[?2004h> ]
-[?2004l[?2004h> EOF~[K> EOF~[K> EOF~[K[K[K[K^C[?2004l[?2004h[?2004l
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [7mcat << 'EOF' > ~/.termux/termux.properties[27m
-[7mextra-keys = [ \[27m
-[7m ['DRAWER', 'TAB', 'CTRL', 'ALT', 'SHIFT', 'UP', 'PGUP'], \[27m
-[7m ['HOME', 'END', 'PASTE', 'LEFT', 'DOWN', 'RIGHT', 'PGDN'] \[27m
-[7m][27m
-[7mEOF[27m[A[A[A[A[A[0;32m~/Bot-Tree[0m [0;97m$[0m cat << 'EOF' > ~/.termux/termux.properties
-extra-keys = [ \
- ['DRAWER', 'TAB', 'CTRL', 'ALT', 'SHIFT', 'UP', 'PGUP'], \
- ['HOME', 'END', 'PASTE', 'LEFT', 'DOWN', 'RIGHT', 'PGDN'] \
-]
-EOF
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mtermux-reload-settings[27m[C[C[C[C[C[C[C[C[C[C[C[C[Ctermux-reload-settings
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m nano .env[K[K[K[Kenv.example
-[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;38H(B[0;7m[ Reading... ](B[m[41;36H(B[0;7m[ Read 98 lines ](B[m[H(B[0;7m  GNU nano 9.3                          env.example                                     [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[2d[?12l[?25h[?25l[41d[K[?12l[?25h7[2;41r8[5S[1;43r[36;1HJUMLAH_PER_SISI=1[37dEXCLUDE_RWA=true[38dUBAH_IDEAL_SKOR=10[39dUBAH_MAKS_SKOR=30[40dWATCHLIST=[?25l[?12l[?25h[2dEMA_SLOW=50[K[3dEMA_MACRO=200[4dATR_PERIOD=14[K[5dADX_PERIOD=14[K[6dADX_TREND_MIN=25[K[7dADX_SIDEWAYS_MAX=20[8dRSI_PERIOD=14[9d[K[10d[36m# ═══ GRID ═══[11d[39m(B[mGRID_SPACING_ATR=2.0[12dGRID_MAX_LEVELS=8[K[13dNEAR_ATR_MULT=3.0[14dRANGE_MIN_ATR=1.5[15dGRID_QTY_PCT=0.04[16dGRID_MAX_INV=0.40[17d[K[18d[36m# ═══ SIDEWAYS ═══[19d[39m(B[mSIDEWAYS_ENABLED=true[K[20dSIDEWAYS_LOOKBACK=200[21dSIDEWAYS_MIN_SWINGS=2[22dSIDEWAYS_RANGE_MIN_ATR=1.0[23d[K[24d[36m# ═══ EXTREME ═══[25d[39m(B[mEXTREME_BODY_ATR=3.0[26dSCORE_MIN=50[K[27d[K[28d[36m# ═══ TREND ═══[39m(B[m[K[29dATR_STOP_MULT=2.5[30dRISK_PER_TRADE=0.008[31d[K[32d[36m# ═══ TRAILING STOP (baru di v3) ═══[33d[39m(B[mTRAIL_ENABLED=true[K[34dTRAIL_ATR_MULT=3.0[K[35d[K[36d[36m# ═══ EMERGENCY HALT ═══[37;2H[39m(B[mMERGENCY_SINGLE_BAR_PCT=0.20[38dEMERGENCY_USE_ADAPTIVE=true[39dEMERGENCY_ATR_MULT=10[40dEMERGENCY_NEAR_LIQ_DIST=0.05[?25l[?12l[?25h7[2;41r8[41d[12S[1;43r[29;1HEMERGENCY_HALT_AFTER=true[31d[36m# ═══ RISK ═══[32d[39m(B[mMAX_DD=0.20[34d[36m# ═══ TELEGRAM ═══[35d[39m(B[mTELEGRAM_TOKEN=[36dTELEGRAM_CHAT_ID=[40d[?25l[2dGRANULARITY=15m[K[3dCANDLE_LIMIT=800[K[4dPOLL_INTERVAL=60[K[5dRESCAN_AFTER_BARS=8[6d[K[7d[36m# ═══ SCREENER ═══[39m(B[m[K[8dMIN_VOL24_USDT=50000000[9dMAX_SPREAD_BPS=5[K[10dMIN_ATR_PCT=0.0084[K[11dMAX_ATR_PCT=3.0[12d[K[13dSCANNER_ONLY_MODE=true[14;3HREENER_MAX_SYMBOLS=99999[15dSCREENER_BLACKLIST=[16dPENYARING_VOL_MIN_USDT=50000000[17dPENYARING_TOP_VOLUME=20[18dJUMLAH_PER_SISI=1[K[19dEXCLUDE_RWA=true[20dUBAH_IDEAL_SKOR=10[K[21dUBAH_MAKS_SKOR=30[K[22dWATCHLIST=[K[24;7H[36mINDIKATOR ═══[39m(B[m[K[25dSTRUCT_PIVOT_W=4[K[26;3HA_FAST=20[K[27;3HA_SLOW=50[K[28;3HA_MACRO=200[K[29dATR_PERIOD=14[K[30dADX_PERIOD=14[31dADX_TREND_MIN=25[32dADX_SIDEWAYS_MAX=20[33dRSI_PERIOD=14[34d[K[35d[36m# ═══ GRID ═══[39m(B[m[K[36dGRID_SPACING_ATR=2.0[37dGRID_MAX_LEVELS=8[38dNEAR_ATR_MULT=3.0[39dRANGE_MIN_ATR=1.5[40dGRID_QTY_PCT=0.04[?12l[?25h[?25l[2d[K[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[K[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[8d[K[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[K[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[13d[K[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[K[16dLEVERAGE=20[K[17dMARGIN_MODE=crossed[K[18d[K[19d[36m# ═══ FEE ═══[39m(B[m[K[20dMAKER_BPS=2[K[21dTAKER_BPS=6[K[22dSLIPPAGE_BPS=3[24;7H[36mTIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[K[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[29d[K[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[K[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[35d[K[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[26d[?12l[?25h[?25l[2d[?12l[?25h[?25l[?12l[?25h[?25lPENYARING_VOL_MIN_USDT=50000000[3dPENYARING_TOP_VOLUME=20[K[4dJUMLAH_PER_SISI=1[5dEXCLUDE_RWA=true[K[6dUBAH_IDEAL_SKOR=10[K[7dUBAH_MAKS_SKOR=30[K[8dWATCHLIST=[9d[K[10d[36m# ═══ INDIKATOR ═══[11d[39m(B[mSTRUCT_PIVOT_W=4[K[12dEMA_FAST=20[K[13dEMA_SLOW=50[14dEMA_MACRO=200[K[15dATR_PERIOD=14[16dADX_PERIOD=14[17dADX_TREND_MIN=25[K[18dADX_SIDEWAYS_MAX=20[19dRSI_PERIOD=14[20d[K[21d[36m# ═══ GRID ═══[22d[39m(B[mGRID_SPACING_ATR=2.0[23dGRID_MAX_LEVELS=8[24dNEAR_ATR_MULT=3.0[K[25dRANGE_MIN_ATR=1.5[26dGRID_QTY_PCT=0.04[27dGRID_MAX_INV=0.40[28d[K[29d[36m# ═══ SIDEWAYS ═══[30d[39m(B[mSIDEWAYS_ENABLED=true[31dSIDEWAYS_LOOKBACK=200[K[32dSIDEWAYS_MIN_SWINGS=2[33dSIDEWAYS_RANGE_MIN_ATR=1.0[34d[K[35d[36m# ═══ EXTREME ═══[36d[39m(B[mEXTREME_BODY_ATR=3.0[K[37;3HORE_MIN=50[K[38d[K[39d[36m# ═══ TREND ═══[39m(B[m[K[40dATR_STOP_MULT=2.5[K[2d[?12l[?25h[?25l[K[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[K[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[8d[K[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[K[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[13d[K[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[K[16dLEVERAGE=20[K[17dMARGIN_MODE=crossed[18d[K[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[K[22dSLIPPAGE_BPS=3[K[23d[K[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[K[26dCANDLE_LIMIT=800[K[27dPOLL_INTERVAL=60[K[28dRESCAN_AFTER_BARS=8[29d[K[30d[36m# ═══ SCREENER ═══[39m(B[m[K[31dMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[K[33dMIN_ATR_PCT=0.0084[K[34dMAX_ATR_PCT=3.0[35d[K[36dSCANNER_ONLY_MODE=true[37;3HREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[2d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;76r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J[?2004h[?1h=[?1h=(B[0;7m  GNU nano 9.3                          env.example                                     [1;87H(B[m[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[43dUBAH_IDEAL_SKOR=10[44dUBAH_MAKS_SKOR=30[45dWATCHLIST=[47d[36m# ═══ INDIKATOR ═══[48d[39m(B[mSTRUCT_PIVOT_W=4[49dEMA_FAST=20[50dEMA_SLOW=50[51dEMA_MACRO=200[52dATR_PERIOD=14[53dADX_PERIOD=14[54dADX_TREND_MIN=25[55dADX_SIDEWAYS_MAX=20[56dRSI_PERIOD=14[58d[36m# ═══ GRID ═══[59d[39m(B[mGRID_SPACING_ATR=2.0[60dGRID_MAX_LEVELS=8[61dNEAR_ATR_MULT=3.0[62dRANGE_MIN_ATR=1.5[63dGRID_QTY_PCT=0.04[64dGRID_MAX_INV=0.40[66d[36m# ═══ SIDEWAYS ═══[67d[39m(B[mSIDEWAYS_ENABLED=true[68dSIDEWAYS_LOOKBACK=200[69dSIDEWAYS_MIN_SWINGS=2[70dSIDEWAYS_RANGE_MIN_ATR=1.0[72d[36m# ═══ EXTREME ═══[73d[39m(B[mEXTREME_BODY_ATR=3.0[75d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[75;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[76d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[2d[?25l[?12l[?25h[76;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;43r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                          env.example                                     [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[43dUBAH_IDEAL_SKOR=10[H[?2004h[?1h=[?1h=[41d[J[1;87H[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[2d[?25l[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;76r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                          env.example                                     [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[H[?2004h[?1h=[?1h=[87G[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[K[43dUBAH_IDEAL_SKOR=10[K[44dUBAH_MAKS_SKOR=30[45dWATCHLIST=[47d[36m# ═══ INDIKATOR ═══[48d[39m(B[mSTRUCT_PIVOT_W=4[49dEMA_FAST=20[50dEMA_SLOW=50[51dEMA_MACRO=200[52dATR_PERIOD=14[53dADX_PERIOD=14[54dADX_TREND_MIN=25[55dADX_SIDEWAYS_MAX=20[56dRSI_PERIOD=14[58d[36m# ═══ GRID ═══[59d[39m(B[mGRID_SPACING_ATR=2.0[60dGRID_MAX_LEVELS=8[61dNEAR_ATR_MULT=3.0[62dRANGE_MIN_ATR=1.5[63dGRID_QTY_PCT=0.04[64dGRID_MAX_INV=0.40[66d[36m# ═══ SIDEWAYS ═══[67d[39m(B[mSIDEWAYS_ENABLED=true[68dSIDEWAYS_LOOKBACK=200[69dSIDEWAYS_MIN_SWINGS=2[70dSIDEWAYS_RANGE_MIN_ATR=1.0[72d[36m# ═══ EXTREME ═══[73d[39m(B[mEXTREME_BODY_ATR=3.0[75d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[75;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[76d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[2d[?25l[?12l[?25h[76;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;43r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                          env.example                                     [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[43dUBAH_IDEAL_SKOR=10[H[?2004h[?1h=[?1h=[41d[J[1;87H[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[2d[?25l[?12l[?25h[?25l[42d[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m rm .env
-[?2004lrm: cannot remove '.env': Is a directory
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m rm -rf en[K[K.env
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m ls -la
-[?2004ltotal 276
-drwx------. 4 u0_a260 u0_a260   4096 Dec  6 09:33  [0m[01;34m.[0m
-drwx------. 8 u0_a260 u0_a260   4096 Dec  4 11:02  [01;34m..[0m
-drwx------. 7 u0_a260 u0_a260   4096 Dec  6 08:53  [01;34m.git[0m
--rw-------. 1 u0_a260 u0_a260    129 Dec  3 09:19  .gitignore
--rw-------. 1 u0_a260 u0_a260     95 Dec  3 09:19  .gitkeep
--rw-------. 1 u0_a260 u0_a260 103582 Dec  6 08:53  Bot-Tree_v3.py
--rw-------. 1 u0_a260 u0_a260   1068 Dec  3 09:19  LICENSE
--rw-------. 1 u0_a260 u0_a260  20172 Dec  6 07:52  README.md
--rw-------. 1 u0_a260 u0_a260  19902 Dec  6 07:52 'Rencana Sistematis Bot-Tree.md'
--rw-------. 1 u0_a260 u0_a260   1761 Dec  6 07:52  env.example
--rw-------. 1 u0_a260 u0_a260  40592 Dec  6 09:33  log-sesi.txt
--rw-------. 1 u0_a260 u0_a260     34 Dec  3 09:19  requirements.txt
-drwx------. 5 u0_a260 u0_a260   4096 Dec  6 08:10  [01;34mvenv[0m
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m cd env.examole .env
-[?2004lbash: cd: too many arguments
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m cp en[Knv.example .env
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m ls -la
-[?2004ltotal 288
-drwx------. 4 u0_a260 u0_a260   4096 Dec  6 09:34  [0m[01;34m.[0m
-drwx------. 8 u0_a260 u0_a260   4096 Dec  4 11:02  [01;34m..[0m
--rw-------. 1 u0_a260 u0_a260   1761 Dec  6 09:34  .env
-drwx------. 7 u0_a260 u0_a260   4096 Dec  6 08:53  [01;34m.git[0m
--rw-------. 1 u0_a260 u0_a260    129 Dec  3 09:19  .gitignore
--rw-------. 1 u0_a260 u0_a260     95 Dec  3 09:19  .gitkeep
--rw-------. 1 u0_a260 u0_a260 103582 Dec  6 08:53  Bot-Tree_v3.py
--rw-------. 1 u0_a260 u0_a260   1068 Dec  3 09:19  LICENSE
--rw-------. 1 u0_a260 u0_a260  20172 Dec  6 07:52  README.md
--rw-------. 1 u0_a260 u0_a260  19902 Dec  6 07:52 'Rencana Sistematis Bot-Tree.md'
--rw-------. 1 u0_a260 u0_a260   1761 Dec  6 07:52  env.example
--rw-------. 1 u0_a260 u0_a260  41794 Dec  6 09:34  log-sesi.txt
--rw-------. 1 u0_a260 u0_a260     34 Dec  3 09:19  requirements.txt
-drwx------. 5 u0_a260 u0_a260   4096 Dec  6 08:10  [01;34mvenv[0m
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m nano .env
-[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;38H(B[0;7m[ Reading... ](B[m[41;36H(B[0;7m[ Read 98 lines ](B[m[H(B[0;7m  GNU nano 9.3                              .env                                        [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[2d[?12l[?25h[?25l[41d[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m nano .gitti[K[Kignore
-[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;38H(B[0;7m[ Reading... ](B[m[41;36H(B[0;7m[ Read 14 lines ](B[m[H(B[0;7m  GNU nano 9.3                           .gitignore                                     [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[2d.env[3dvenv/[4d__pycache__/[5d*.log[6d*.pyc[8d[36m# Runtime / output (jangan di-commit)[10d[39m(B[m*.bak*[11d*.rusak[12d*.old[14d[36m# State runtime grid / hybrid[2d[39m(B[m[?12l[?25h[?25l[41d[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m nano .env
-[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;38H(B[0;7m[ Reading... ](B[m[41;36H(B[0;7m[ Read 98 lines ](B[m[H(B[0;7m  GNU nano 9.3                              .env                                        [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[2d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;76r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J[?2004h[?1h=[?1h=(B[0;7m  GNU nano 9.3                              .env                                        [1;87H(B[m[3d[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[43dUBAH_IDEAL_SKOR=10[44dUBAH_MAKS_SKOR=30[45dWATCHLIST=[47d[36m# ═══ INDIKATOR ═══[48d[39m(B[mSTRUCT_PIVOT_W=4[49dEMA_FAST=20[50dEMA_SLOW=50[51dEMA_MACRO=200[52dATR_PERIOD=14[53dADX_PERIOD=14[54dADX_TREND_MIN=25[55dADX_SIDEWAYS_MAX=20[56dRSI_PERIOD=14[58d[36m# ═══ GRID ═══[59d[39m(B[mGRID_SPACING_ATR=2.0[60dGRID_MAX_LEVELS=8[61dNEAR_ATR_MULT=3.0[62dRANGE_MIN_ATR=1.5[63dGRID_QTY_PCT=0.04[64dGRID_MAX_INV=0.40[66d[36m# ═══ SIDEWAYS ═══[67d[39m(B[mSIDEWAYS_ENABLED=true[68dSIDEWAYS_LOOKBACK=200[69dSIDEWAYS_MIN_SWINGS=2[70dSIDEWAYS_RANGE_MIN_ATR=1.0[72d[36m# ═══ EXTREME ═══[73d[39m(B[mEXTREME_BODY_ATR=3.0[75d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[75;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[76d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[2d[?25l[?12l[?25h[76;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;43r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                              .env                                        [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[5dBITGET_DEMO_KEY=your_demo_key[6dBITGET_DEMO_SECRET=your_demo_secret[7dBITGET_DEMO_PASS=your_demo_passphrase[9d[36m# Live (jika MODE=live)[10d[39m(B[mBITGET_API_KEY=[11dBITGET_SECRET_KEY=[12dBITGET_PASSPHRASE=[14d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[15d[39m(B[mMODAL=40[16dLEVERAGE=20[17dMARGIN_MODE=crossed[19d[36m# ═══ FEE ═══[20d[39m(B[mMAKER_BPS=2[21dTAKER_BPS=6[22dSLIPPAGE_BPS=3[24d[36m# ═══ TIMEFRAME & DATA ═══[25d[39m(B[mGRANULARITY=15m[26dCANDLE_LIMIT=800[27dPOLL_INTERVAL=60[28dRESCAN_AFTER_BARS=8[30d[36m# ═══ SCREENER ═══[31d[39m(B[mMIN_VOL24_USDT=50000000[32dMAX_SPREAD_BPS=5[33dMIN_ATR_PCT=0.0084[34dMAX_ATR_PCT=3.0[36dSCANNER_ONLY_MODE=true[37dSCREENER_MAX_SYMBOLS=99999[38dSCREENER_BLACKLIST=[39dPENYARING_VOL_MIN_USDT=50000000[40dPENYARING_TOP_VOLUME=20[41dJUMLAH_PER_SISI=1[42dEXCLUDE_RWA=true[43dUBAH_IDEAL_SKOR=10[H[?2004h[?1h=[?1h=[41d[J[1;87H[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[2d[?25l[?12l[?25h[?25l[?12l[?25h[3d[?25l[?12l[?25h[4d[?25l[?12l[?25h[5d[?25l[?12l[?25hB[?25l[?12l[?25hI[?25l[?12l[?25hT[?25l[?12l[?25hG[?25l[?12l[?25hE[?25l[?12l[?25hT[?25l[?12l[?25h_[?25l[?12l[?25hD[?25l[?12l[?25hE[?25l[?12l[?25hM[?25l[?12l[?25hO[?25l[?12l[?25h_[?25l[?12l[?25hK[?25l[?12l[?25hE[?25l[41d[?12l[?25h[5;16H[?25l[?12l[?25h=[?25l[?12l[?25hy[?25l[?12l[?25ho[?25l[?12l[?25hu[?25l[?12l[?25hr[?25l[?12l[?25h_[?25l[?12l[?25hd[?25l[?12l[?25he[?25l[?12l[?25hm[?25l[?12l[?25ho[?25l[?12l[?25h_[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[4;10H[?25l[1;79H(B[0;7mModified(B[m[5;40r[5;1HM[1;43r[5;1H[?12l[?25h[?25l[?12l[?25h[6d[?25l[?12l[?25hB[?25l[?12l[?25hI[?25l[?12l[?25hT[?25l[?12l[?25hG[?25l[?12l[?25hE[?25l[?12l[?25hT[?25l[?12l[?25h_[?25l[?12l[?25hD[?25l[?12l[?25hE[?25l[?12l[?25hM[?25l[?12l[?25hO[?25l[?12l[?25h_[?25l[?12l[?25hK[?25l[?12l[?25hE[?25l[?12l[?25hY[?25l[?12l[?25h=[?25l[?12l[?25hy[?25l[?12l[?25ho[?25l[?12l[?25hu[?25l[?12l[?25hr[?25l[?12l[?25h_[?25l[?12l[?25hd[?25l[?12l[?25he[?25l[?12l[?25hm[?25l[?12l[?25ho[?25l[?12l[?25h_[?25l[?12l[?25hk[?25l[?12l[?25he[?25l[?12l[?25hy[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25lbg_c927a7f5a658927b3559689ee17bfecd[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;76r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                              .env                              Modified  [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[6dBITGET_DEMO_KEY=bg_c927a7f5a658927b3559689ee17bfecd[7dBITGET_DEMO_SECRET=your_demo_secret[8dBITGET_DEMO_PASS=your_demo_passphrase[10d[36m# Live (jika MODE=live)[11d[39m(B[mBITGET_API_KEY=[12dBITGET_SECRET_KEY=[13dBITGET_PASSPHRASE=[15d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[16d[39m(B[mMODAL=40[17dLEVERAGE=20[18dMARGIN_MODE=crossed[20d[36m# ═══ FEE ═══[21d[39m(B[mMAKER_BPS=2[22dTAKER_BPS=6[23dSLIPPAGE_BPS=3[25d[36m# ═══ TIMEFRAME & DATA ═══[26d[39m(B[mGRANULARITY=15m[27dCANDLE_LIMIT=800[28dPOLL_INTERVAL=60[29dRESCAN_AFTER_BARS=8[31d[36m# ═══ SCREENER ═══[32d[39m(B[mMIN_VOL24_USDT=50000000[33dMAX_SPREAD_BPS=5[34dMIN_ATR_PCT=0.0084[35dMAX_ATR_PCT=3.0[37dSCANNER_ONLY_MODE=true[38dSCREENER_MAX_SYMBOLS=99999[39dSCREENER_BLACKLIST=[40dPENYARING_VOL_MIN_USDT=50000000[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[H[?2004h[?1h=[?1h=[87G[41dPENYARING_TOP_VOLUME=20[42dJUMLAH_PER_SISI=1[K[43dEXCLUDE_RWA=true[K[44dUBAH_IDEAL_SKOR=10[45dUBAH_MAKS_SKOR=30[46dWATCHLIST=[48d[36m# ═══ INDIKATOR ═══[49d[39m(B[mSTRUCT_PIVOT_W=4[50dEMA_FAST=20[51dEMA_SLOW=50[52dEMA_MACRO=200[53dATR_PERIOD=14[54dADX_PERIOD=14[55dADX_TREND_MIN=25[56dADX_SIDEWAYS_MAX=20[57dRSI_PERIOD=14[59d[36m# ═══ GRID ═══[60d[39m(B[mGRID_SPACING_ATR=2.0[61dGRID_MAX_LEVELS=8[62dNEAR_ATR_MULT=3.0[63dRANGE_MIN_ATR=1.5[64dGRID_QTY_PCT=0.04[65dGRID_MAX_INV=0.40[67d[36m# ═══ SIDEWAYS ═══[68d[39m(B[mSIDEWAYS_ENABLED=true[69dSIDEWAYS_LOOKBACK=200[70dSIDEWAYS_MIN_SWINGS=2[71dSIDEWAYS_RANGE_MIN_ATR=1.0[73d[36m# ═══ EXTREME ═══[75d[39m(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[75;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[76d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[6;52H[?25l[?12l[?25h[76;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;43r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                              .env                              Modified  [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[6dBITGET_DEMO_KEY=bg_c927a7f5a658927b3559689ee17bfecd[7dBITGET_DEMO_SECRET=your_demo_secret[8dBITGET_DEMO_PASS=your_demo_passphrase[10d[36m# Live (jika MODE=live)[11d[39m(B[mBITGET_API_KEY=[12dBITGET_SECRET_KEY=[13dBITGET_PASSPHRASE=[15d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[16d[39m(B[mMODAL=40[17dLEVERAGE=20[18dMARGIN_MODE=crossed[20d[36m# ═══ FEE ═══[21d[39m(B[mMAKER_BPS=2[22dTAKER_BPS=6[23dSLIPPAGE_BPS=3[25d[36m# ═══ TIMEFRAME & DATA ═══[26d[39m(B[mGRANULARITY=15m[27dCANDLE_LIMIT=800[28dPOLL_INTERVAL=60[29dRESCAN_AFTER_BARS=8[31d[36m# ═══ SCREENER ═══[32d[39m(B[mMIN_VOL24_USDT=50000000[33dMAX_SPREAD_BPS=5[34dMIN_ATR_PCT=0.0084[35dMAX_ATR_PCT=3.0[37dSCANNER_ONLY_MODE=true[38dSCREENER_MAX_SYMBOLS=99999[39dSCREENER_BLACKLIST=[40dPENYARING_VOL_MIN_USDT=50000000[41dPENYARING_TOP_VOLUME=20[42dJUMLAH_PER_SISI=1[43dEXCLUDE_RWA=true[H[?2004h[?1h=[?1h=[41d[J[1;87H[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[6;52H[?25l[?12l[?25h[?25l[?12l[?25h[7;36H[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l93b893541a1c8e666aafa20c52f84eb580f07ee6a482e9ff99e5ed740fc6d9be[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;76r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                              .env                              Modified  [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[6dBITGET_DEMO_KEY=bg_c927a7f5a658927b3559689ee17bfecd[7dBITGET_DEMO_SECRET=93b893541a1c8e666aafa20c52f84eb580f07ee6a482e9ff99e5ed740fc6d9be[8dBITGET_DEMO_PASS=your_demo_passphrase[10d[36m# Live (jika MODE=live)[11d[39m(B[mBITGET_API_KEY=[12dBITGET_SECRET_KEY=[13dBITGET_PASSPHRASE=[15d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[16d[39m(B[mMODAL=40[17dLEVERAGE=20[18dMARGIN_MODE=crossed[20d[36m# ═══ FEE ═══[21d[39m(B[mMAKER_BPS=2[22dTAKER_BPS=6[23dSLIPPAGE_BPS=3[25d[36m# ═══ TIMEFRAME & DATA ═══[26d[39m(B[mGRANULARITY=15m[27dCANDLE_LIMIT=800[28dPOLL_INTERVAL=60[29dRESCAN_AFTER_BARS=8[31d[36m# ═══ SCREENER ═══[32d[39m(B[mMIN_VOL24_USDT=50000000[33dMAX_SPREAD_BPS=5[34dMIN_ATR_PCT=0.0084[35dMAX_ATR_PCT=3.0[37dSCANNER_ONLY_MODE=true[38dSCREENER_MAX_SYMBOLS=99999[39dSCREENER_BLACKLIST=[40dPENYARING_VOL_MIN_USDT=50000000[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[H[?2004h[?1h=[?1h=[87G[41dPENYARING_TOP_VOLUME=20[42dJUMLAH_PER_SISI=1[K[43dEXCLUDE_RWA=true[K[44dUBAH_IDEAL_SKOR=10[45dUBAH_MAKS_SKOR=30[46dWATCHLIST=[48d[36m# ═══ INDIKATOR ═══[49d[39m(B[mSTRUCT_PIVOT_W=4[50dEMA_FAST=20[51dEMA_SLOW=50[52dEMA_MACRO=200[53dATR_PERIOD=14[54dADX_PERIOD=14[55dADX_TREND_MIN=25[56dADX_SIDEWAYS_MAX=20[57dRSI_PERIOD=14[59d[36m# ═══ GRID ═══[60d[39m(B[mGRID_SPACING_ATR=2.0[61dGRID_MAX_LEVELS=8[62dNEAR_ATR_MULT=3.0[63dRANGE_MIN_ATR=1.5[64dGRID_QTY_PCT=0.04[65dGRID_MAX_INV=0.40[67d[36m# ═══ SIDEWAYS ═══[68d[39m(B[mSIDEWAYS_ENABLED=true[69dSIDEWAYS_LOOKBACK=200[70dSIDEWAYS_MIN_SWINGS=2[71dSIDEWAYS_RANGE_MIN_ATR=1.0[73d[36m# ═══ EXTREME ═══[75d[39m(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[75;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[76d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[7d[?25l[?12l[?25h[76;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;43r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                              .env                              Modified  [3;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[4d[39m(B[mMODE=demo[6dBITGET_DEMO_KEY=bg_c927a7f5a658927b3559689ee17bfecd[7dBITGET_DEMO_SECRET=93b893541a1c8e666aafa20c52f84eb580f07ee6a482e9ff99e5ed740fc6d9be[8dBITGET_DEMO_PASS=your_demo_passphrase[10d[36m# Live (jika MODE=live)[11d[39m(B[mBITGET_API_KEY=[12dBITGET_SECRET_KEY=[13dBITGET_PASSPHRASE=[15d[36m# ═══ MODAL & LEVERAGE (tidak ada guard) ═══[16d[39m(B[mMODAL=40[17dLEVERAGE=20[18dMARGIN_MODE=crossed[20d[36m# ═══ FEE ═══[21d[39m(B[mMAKER_BPS=2[22dTAKER_BPS=6[23dSLIPPAGE_BPS=3[25d[36m# ═══ TIMEFRAME & DATA ═══[26d[39m(B[mGRANULARITY=15m[27dCANDLE_LIMIT=800[28dPOLL_INTERVAL=60[29dRESCAN_AFTER_BARS=8[31d[36m# ═══ SCREENER ═══[32d[39m(B[mMIN_VOL24_USDT=50000000[33dMAX_SPREAD_BPS=5[34dMIN_ATR_PCT=0.0084[35dMAX_ATR_PCT=3.0[37dSCANNER_ONLY_MODE=true[38dSCREENER_MAX_SYMBOLS=99999[39dSCREENER_BLACKLIST=[40dPENYARING_VOL_MIN_USDT=50000000[41dPENYARING_TOP_VOLUME=20[42dJUMLAH_PER_SISI=1[43dEXCLUDE_RWA=true[H[?2004h[?1h=[?1h=[41d[J[1;87H[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[7d[?25l[?12l[?25h[?25l[?12l[?25h[8;38H[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25lGandaria123[?12l[?25h[?25l[?12l[?25h[9d[?25l[?12l[?25h[10;24H[?25l[?12l[?25h[11;16H[?25l[?12l[?25h[12;19H[?25l[?12l[?25h[13d[?25l[?12l[?25h[14d[?25l[?12l[?25h[15;29H[?25l[?12l[?25h[16;9H[?25l[?12l[?25h[17;12H[?25l[?12l[?25h[18;20H[?25l[?12l[?25h[19d[?25l[?12l[?25h[20;14H[?25l[?12l[?25h[21d[?25l[?12l[?25h[22d[?25l[?12l[?25h[23;15H[?25l[?12l[?25h[24d[?25l[?12l[?25h[25;27H[?25l[?12l[?25h[26;16H[?25l[?12l[?25h[27d0[?25l[?12l[?25h[28d[?25l[?12l[?25h[29;20H[?25l[?12l[?25h[30d[?25l[?12l[?25h[31;19H[?25l[?12l[?25h[32;24H[?25l[?12l[?25h[33;17H[?25l[?12l[?25h[34d84[?25l[?12l[?25h[35;16H[?25l[?12l[?25h[36d[?25l[?12l[?25h[37;23H[?25l[?12l[?25h[38;27H[?25l[?12l[?25h[39;20H[?25l[?12l[?25h[40;29H[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HPENYARING_TOP_VOLUME=20[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HJUMLAH_PER_SISI=1[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HEXCLUDE_RWA=true[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HUBAH_IDEAL_SKOR=10[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HUBAH_MAKS_SKOR=30[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HWATCHLIST=[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[36m# ═══ INDIKATOR ═══[39m(B[m[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HSTRUCT_PIVOT_W=4[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HEMA_FAST=20[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HEMA_SLOW=50[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HEMA_MACRO=200[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HATR_PERIOD=14[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HADX_PERIOD=14[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HADX_TREND_MIN=25[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HADX_SIDEWAYS_MAX=20[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HRSI_PERIOD=14[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[36m# ═══ GRID ═══[39m(B[m[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HGRID_SPACING_ATR=2.0[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HGRID_MAX_LEVELS=8[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HNEAR_ATR_MULT=3.0[?25l[?12l[?25h[A[?25l[?12l[?25h[A2.0[?25l[?12l[?25h[36d[?25l[?12l[?25h[33;17H[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[28d[?25l[?12l[?25h[25d[?25l[?12l[?25h[24;11H[?25l[?12l[?25h[23;18H[?25l[?12l[?25h[21d[?25l[?12l[?25h[A1[?25l[?12l[?25h[18;29H[?25l[?12l[?25h[17;20H[?25l[?12l[?25h[16;27H[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h[17;20H[?25l[?12l[?25h[18;32H[?25l[?12l[?25h[19;24H[?25l[?12l[?25h[20;18H[?25l[?12l[?25h[21d[?25l[?12l[?25h[22d10[?25l[?12l[?25h[23d[?25l[?12l[?25h[25d[?25l[?12l[?25h[26;20H[?25l[?12l[?25h[27;17H[?25l[?12l[?25h[28;12H[?25l[?12l[?25h[30d00[?25l[?12l[?25h[31d[?25l[?12l[?25h[34;20H[?25l[?12l[?25h[35;14H[?25l[?12l[?25h[36d[?25l[?12l[?25h[37;15H[?25l[?12l[?25h[38;21H[?25l[?12l[?25h[39;18H[?25l[?12l[?25h[40d[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HRANGE_MIN_ATR=1.5[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HGRID_QTY_PCT=0.04[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HGRID_MAX_INV=0.40[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[36m# ═══ SIDEWAYS ═══[39m(B[m[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HSIDEWAYS_ENABLED=true[?25l[?12l[?25h7[2;41r8[41d[2S[1;43r[39;1HSIDEWAYS_LOOKBACK=200[40dSIDEWAYS_MIN_SWINGS=2[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HSIDEWAYS_RANGE_MIN_ATR=1.0[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[36m# ═══ EXTREME ═══[39m(B[m[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HEXTREME_BODY_ATR=3.0[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HSCORE_MIN=50[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[36m# ═══ TREND ═══[39m(B[m[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HATR_STOP_MULT=2.5[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HRISK_PER_TRADE=0.008[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[36m# ═══ TRAILING STOP (baru di v3) ═══[39m(B[m[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HTRAIL_ENABLED=true[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HTRAIL_ATR_MULT=3.0[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[36m# ═══ EMERGENCY HALT ═══[39m(B[m[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HEMERGENCY_SINGLE_BAR_PCT=0.20[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HEMERGENCY_USE_ADAPTIVE=true[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HEMERGENCY_ATR_MULT=10[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HEMERGENCY_NEAR_LIQ_DIST=0.05[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1HEMERGENCY_HALT_AFTER=true[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d[2S[1;43r[39;1H[36m# ═══ RISK ═══[40d[39m(B[mMAX_DD=0.20[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[36m# ═══ TELEGRAM ═══[39m(B[m[?25l[?12l[?25h7[2;41r8[41d[2S[1;43r[39;1HTELEGRAM_TOKEN=[40dTELEGRAM_CHAT_ID=[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d[2S[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d
-[1;43r[40;1H[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[38d[?25l[?12l[?25h[A[?25l[?12l[?25h[36;18H[?25l[?12l[?25h[A[?25l[?12l[?25h[34;19H[?25l[?12l[?25h[35;16H[?25l[?12l[?25h[36dD=[?25l[?12l[?25h[37d[?25l[?12l[?25h[36;18H[?25l[?12l[?25h[A[43;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;76r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                              .env                              Modified  [2;1H(B[mRANGE_MIN_ATR=1.5[3dGRID_QTY_PCT=0.04[4dGRID_MAX_INV=0.40[6d[36m# ═══ SIDEWAYS ═══[7d[39m(B[mSIDEWAYS_ENABLED=true[8dSIDEWAYS_LOOKBACK=200[9dSIDEWAYS_MIN_SWINGS=2[10dSIDEWAYS_RANGE_MIN_ATR=1.0[12d[36m# ═══ EXTREME ═══[13d[39m(B[mEXTREME_BODY_ATR=3.0[14dSCORE_MIN=50[16d[36m# ═══ TREND ═══[17d[39m(B[mATR_STOP_MULT=2.5[18dRISK_PER_TRADE=0.008[20d[36m# ═══ TRAILING STOP (baru di v3) ═══[21d[39m(B[mTRAIL_ENABLED=true[22dTRAIL_ATR_MULT=3.0[24d[36m# ═══ EMERGENCY HALT ═══[25d[39m(B[mEMERGENCY_SINGLE_BAR_PCT=0.20[26dEMERGENCY_USE_ADAPTIVE=true[27dEMERGENCY_ATR_MULT=10[28dEMERGENCY_NEAR_LIQ_DIST=0.05[29dEMERGENCY_HALT_AFTER=true[31d[36m# ═══ RISK ═══[32d[39m(B[mMAX_DD=0.20[34d[36m# ═══ TELEGRAM ═══[35d[39m(B[mTELEGRAM_TOKEN=[36dTELEGRAM_CHAT_ID=[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[H[?2004h[?1h=[?1h=[87G[42d[K[43d[K[75d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[75;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[76d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[35;16H[?25l[?12l[?25h[76;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;43r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                              .env                              Modified  [2;1H(B[mRANGE_MIN_ATR=1.5[3dGRID_QTY_PCT=0.04[4dGRID_MAX_INV=0.40[6d[36m# ═══ SIDEWAYS ═══[7d[39m(B[mSIDEWAYS_ENABLED=true[8dSIDEWAYS_LOOKBACK=200[9dSIDEWAYS_MIN_SWINGS=2[10dSIDEWAYS_RANGE_MIN_ATR=1.0[12d[36m# ═══ EXTREME ═══[13d[39m(B[mEXTREME_BODY_ATR=3.0[14dSCORE_MIN=50[16d[36m# ═══ TREND ═══[17d[39m(B[mATR_STOP_MULT=2.5[18dRISK_PER_TRADE=0.008[20d[36m# ═══ TRAILING STOP (baru di v3) ═══[21d[39m(B[mTRAIL_ENABLED=true[22dTRAIL_ATR_MULT=3.0[24d[36m# ═══ EMERGENCY HALT ═══[25d[39m(B[mEMERGENCY_SINGLE_BAR_PCT=0.20[26dEMERGENCY_USE_ADAPTIVE=true[27dEMERGENCY_ATR_MULT=10[28dEMERGENCY_NEAR_LIQ_DIST=0.05[29dEMERGENCY_HALT_AFTER=true[31d[36m# ═══ RISK ═══[32d[39m(B[mMAX_DD=0.20[34d[36m# ═══ TELEGRAM ═══[35d[39m(B[mTELEGRAM_TOKEN=[36dTELEGRAM_CHAT_ID=[H[?2004h[?1h=[?1h=[87G[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[35;16H[?25l[?12l[?25h[?25l8687375945:AAEL-9S-B85wI_7wMy_vO05gRZaBBRsfduE[?12l[?25h[?25l[?12l[?25h[36;18H[43;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;76r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                              .env                              Modified  [2;1H(B[mRANGE_MIN_ATR=1.5[3dGRID_QTY_PCT=0.04[4dGRID_MAX_INV=0.40[6d[36m# ═══ SIDEWAYS ═══[7d[39m(B[mSIDEWAYS_ENABLED=true[8dSIDEWAYS_LOOKBACK=200[9dSIDEWAYS_MIN_SWINGS=2[10dSIDEWAYS_RANGE_MIN_ATR=1.0[12d[36m# ═══ EXTREME ═══[13d[39m(B[mEXTREME_BODY_ATR=3.0[14dSCORE_MIN=50[16d[36m# ═══ TREND ═══[17d[39m(B[mATR_STOP_MULT=2.5[18dRISK_PER_TRADE=0.008[20d[36m# ═══ TRAILING STOP (baru di v3) ═══[21d[39m(B[mTRAIL_ENABLED=true[22dTRAIL_ATR_MULT=3.0[24d[36m# ═══ EMERGENCY HALT ═══[25d[39m(B[mEMERGENCY_SINGLE_BAR_PCT=0.20[26dEMERGENCY_USE_ADAPTIVE=true[27dEMERGENCY_ATR_MULT=10[28dEMERGENCY_NEAR_LIQ_DIST=0.05[29dEMERGENCY_HALT_AFTER=true[31d[36m# ═══ RISK ═══[32d[39m(B[mMAX_DD=0.20[34d[36m# ═══ TELEGRAM ═══[35d[39m(B[mTELEGRAM_TOKEN=8687375945:AAEL-9S-B85wI_7wMy_vO05gRZaBBRsfduE[36dTELEGRAM_CHAT_ID=[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[H[?2004h[?1h=[?1h=[87G[42d[K[43d[K[75d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[75;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[76d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[36;18H[?25l[?12l[?25h[76;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;43r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                              .env                              Modified  [2;1H(B[mRANGE_MIN_ATR=1.5[3dGRID_QTY_PCT=0.04[4dGRID_MAX_INV=0.40[6d[36m# ═══ SIDEWAYS ═══[7d[39m(B[mSIDEWAYS_ENABLED=true[8dSIDEWAYS_LOOKBACK=200[9dSIDEWAYS_MIN_SWINGS=2[10dSIDEWAYS_RANGE_MIN_ATR=1.0[12d[36m# ═══ EXTREME ═══[13d[39m(B[mEXTREME_BODY_ATR=3.0[14dSCORE_MIN=50[16d[36m# ═══ TREND ═══[17d[39m(B[mATR_STOP_MULT=2.5[18dRISK_PER_TRADE=0.008[20d[36m# ═══ TRAILING STOP (baru di v3) ═══[21d[39m(B[mTRAIL_ENABLED=true[22dTRAIL_ATR_MULT=3.0[24d[36m# ═══ EMERGENCY HALT ═══[25d[39m(B[mEMERGENCY_SINGLE_BAR_PCT=0.20[26dEMERGENCY_USE_ADAPTIVE=true[27dEMERGENCY_ATR_MULT=10[28dEMERGENCY_NEAR_LIQ_DIST=0.05[29dEMERGENCY_HALT_AFTER=true[31d[36m# ═══ RISK ═══[32d[39m(B[mMAX_DD=0.20[34d[36m# ═══ TELEGRAM ═══[35d[39m(B[mTELEGRAM_TOKEN=8687375945:AAEL-9S-B85wI_7wMy_vO05gRZaBBRsfduE[36dTELEGRAM_CHAT_ID=[H[?2004h[?1h=[?1h=[87G[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[?25l[?12l[?25h[36;18H[?25l[?12l[?25h[?25l1465139073[?12l[?25h[?25l[41;38H(B[0;7m[ Writing... ](B[m[1;79H(B[0;7m        (B[m[41;36H(B[0;7m[ Wrote 99 lines ](B[m[?12l[?25h[36;28H[?25l[41d[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m jerm[K[K[K[Krmus[K[K[K[Kyer[K[K[Ky[Ktermux-ea[K[Kwake-lock
-[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m puyj[K[K[Kh[K[0;32m~/Bot-Tree[0m [0;97m$[0m ph[K[0;32m~/Bot-Tree[0m [0;97m$[0m ph[K[0;32m~/Bot-Tree[0m [0;97m$[0m ph[K[0;32m~/Bot-Tree[0m [0;97m$[0m ph[K[0;32m~/Bot-Tree[0m [0;97m$[0m ph[K[0;32m~/Bot-Tree[0m [0;97m$[0m ph[K[K[7mpython Bot-Tree_v3.py --test[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --test
-[?2004lTraceback (most recent call last):
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/Bot-Tree_v3.py"[0m, line [35m47[0m, in [35m<module>[0m
-    import requests
-[1;35mModuleNotFoundError[0m: [35mNo module named 'requests'[0m
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m pip ins8alk[K[K[K[K[K[K[K[K[K[K[K[K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpip install requests ccxt[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpip install requests ccxt
-[?2004lCollecting requests
-  Using cached requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
-Collecting ccxt
-  Using cached ccxt-4.5.96-py3-none-any.whl.metadata (159 kB)
-Collecting charset_normalizer<4,>=2 (from requests)
-  Using cached charset_normalizer-3.5.3-cp314-cp314-android_24_arm64_v8a.whl.metadata (43 kB)
-Collecting idna<4,>=2.5 (from requests)
-  Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
-Collecting urllib3<3,>=1.26 (from requests)
-  Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
-Collecting certifi>=2023.5.7 (from requests)
-  Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
-Collecting cryptography<51,>=50 (from ccxt)
-  Using cached cryptography-50.0.2.tar.gz (880 kB)
-  Installing build dependencies ... [?25l- \ | / - \ | / - \ | / - \ | / - \ | / - \ | / done
-[?25h  Getting requirements to build wheel ... [?25ldone
-[?25h  Preparing metadata (pyproject.toml) ... [?25l- \ | / - \ | / - \ | error
-  [1;31merror[0m: [1msubprocess-exited-with-error[0m
-  
-  [31m×[0m [32mPreparing metadata [0m[1;32m([0m[32mpyproject.toml[0m[1;32m)[0m did not run successfully.
-  [31m│[0m exit code: [1;36m1[0m
-  [31m╰─>[0m [31m[34 lines of output][0m
-  [31m   [0m     Updating crates.io index
-  [31m   [0m  Downloading crates ...
-  [31m   [0m   Downloaded asn1_derive v0.24.1
-  [31m   [0m   Downloaded openssl-macros v0.1.1
-  [31m   [0m   Downloaded foreign-types v0.3.2
-  [31m   [0m   Downloaded foreign-types-shared v0.1.1
-  [31m   [0m   Downloaded pyo3-macros v0.29.2
-  [31m   [0m   Downloaded self_cell v1.3.0
-  [31m   [0m   Downloaded cc v1.4.0
-  [31m   [0m   Downloaded pem v4.0.0
-  [31m   [0m   Downloaded shlex v2.0.1
-  [31m   [0m   Downloaded pyo3-build-config v0.29.2
-  [31m   [0m   Downloaded bitflags v2.13.1
-  [31m   [0m   Downloaded quote v1.0.47
-  [31m   [0m   Downloaded proc-macro2 v1.0.107
-  [31m   [0m   Downloaded asn1 v0.24.1
-  [31m   [0m   Downloaded openssl-sys v0.9.117
-  [31m   [0m   Downloaded base64 v0.23.0
-  [31m   [0m   Downloaded pyo3-ffi v0.29.2
-  [31m   [0m   Downloaded pyo3-macros-backend v0.29.2
-  [31m   [0m   Downloaded vcpkg v0.2.15
-  [31m   [0m   Downloaded portable-atomic v1.14.0
-  [31m   [0m   Downloaded syn v2.0.119
-  [31m   [0m   Downloaded openssl v0.10.81
-  [31m   [0m   Downloaded pyo3 v0.29.2
-  [31m   [0m 🍹 Building a mixed python/rust project
-  [31m   [0m 🐍 Found CPython 3.14 at /data/data/com.termux/files/usr/bin/python3.14
-  [31m   [0m 🔗 Found pyo3 bindings with abi3 support
-  [31m   [0m 📡 Using build options locked from pyproject.toml
-  [31m   [0m 💥 maturin failed
-  [31m   [0m   Caused by: Failed to determine Android API level. Please set the ANDROID_API_LEVEL environment variable.
-  [31m   [0m Error running maturin: Command '['maturin', 'pep517', 'write-dist-info', '--metadata-directory', '/data/data/com.termux/files/usr/tmp/pip-modern-metadata-x9u53vxb', '--interpreter', '/data/data/com.termux/files/usr/bin/python3.14']' returned non-zero exit status 1.
-  [31m   [0m Checking for Rust toolchain....
-  [31m   [0m Running `maturin pep517 write-dist-info --metadata-directory /data/data/com.termux/files/usr/tmp/pip-modern-metadata-x9u53vxb --interpreter /data/data/com.termux/files/usr/bin/python3.14`
-  [31m   [0m [31m[end of output][0m
-  
-  [1;35mnote[0m: This error originates from a subprocess, and is likely not a problem with pip.
-[1;31merror[0m: [1mmetadata-generation-failed[0m
-
-[31m×[0m Encountered error while generating package metadata.
-[31m╰─>[0m cryptography
-
-[1;35mnote[0m: This is an issue with the package mentioned above, not pip.
-[1;36mhint[0m: See above for details.
-[?25h[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython -c "import requests; print('requests OK')"[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython -c "import requests; print('requests OK')"
-[?2004lTraceback (most recent call last):
-  File [35m"<string>"[0m, line [35m1[0m, in [35m<module>[0m
-    [1;31mimport requests[0m; print('requests OK')
-    [1;31m^^^^^^^^^^^^^^^[0m
-[1;35mModuleNotFoundError[0m: [35mNo module named 'requests'[0m
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --test[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --test
-[?2004lTraceback (most recent call last):
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/Bot-Tree_v3.py"[0m, line [35m47[0m, in [35m<module>[0m
-    import requests
-[1;35mModuleNotFoundError[0m: [35mNo module named 'requests'[0m
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpip install requests[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpip install requests
-[?2004lCollecting requests
-  Using cached requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
-Collecting charset_normalizer<4,>=2 (from requests)
-  Using cached charset_normalizer-3.5.3-cp314-cp314-android_24_arm64_v8a.whl.metadata (43 kB)
-Collecting idna<4,>=2.5 (from requests)
-  Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
-Collecting urllib3<3,>=1.26 (from requests)
-  Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
-Collecting certifi>=2023.5.7 (from requests)
-  Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
-Using cached requests-2.34.2-py3-none-any.whl (73 kB)
-Using cached charset_normalizer-3.5.3-cp314-cp314-android_24_arm64_v8a.whl (230 kB)
-Using cached idna-3.21-py3-none-any.whl (69 kB)
-Using cached urllib3-2.8.0-py3-none-any.whl (135 kB)
-Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
-Installing collected packages: urllib3, idna, charset_normalizer, certifi, requests
-[?25l[2K   [38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0/5[0m [urllib3][2K   [38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0/5[0m [urllib3][2K   [38;2;249;38;114m━━━━━━━━[0m[38;5;237m╺[0m[38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m1/5[0m [idna][2K   [38;2;249;38;114m━━━━━━━━[0m[38;5;237m╺[0m[38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m1/5[0m [idna][2K   [38;2;249;38;114m━━━━━━━━━━━━━━━━[0m[38;5;237m╺[0m[38;5;237m━━━━━━━━━━━━━━━━━━━━━━━[0m [32m2/5[0m [charset_normalizer][2K   [38;2;249;38;114m━━━━━━━━━━━━━━━━━━━━━━━━[0m[38;5;237m╺[0m[38;5;237m━━━━━━━━━━━━━━━[0m [32m3/5[0m [certifi][2K   [38;2;249;38;114m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m[38;5;237m╺[0m[38;5;237m━━━━━━━[0m [32m4/5[0m [requests][2K   [38;2;114;156;31m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m5/5[0m [requests]
-[?25h[1A[2KSuccessfully installed certifi-2026.11.20 charset_normalizer-3.5.3 idna-3.21 requests-2.34.2 urllib3-2.8.0
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython -c "import requests; print('requests OK', requests.__version__)"[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython -c "import requests; print('requests OK', requests.__version__)"
-[?2004lrequests OK 2.34.2
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --test[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --test
-[?2004l⚠ MAX_ATR_PCT=3.0 terbaca sebagai persen → dipakai 0.0300
-MODE: DRY-RUN (mode=demo)
+Script started on 2026-12-06 14:05:53+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="88" LINES="43"]
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --test[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --test
+[?2004lMODE: DRY-RUN (mode=demo)
 
 [TEST-CONNECTION]
-  Mode: demo | Demo header: True
-  Granularity: 15m (interval=15m) | Candle limit: 800
-  Leverage: 20x | Modal: 40.0 USDT
-  Max symbols: 9999999999999
-  Trailing stop: ON | SL exchange: ON
+  Mode: demo | Demo: True
+  Granularity: 5m (interval=5m)
+  Leverage: 10x | Modal: 40.0 USDT
+  Margin mode: crossed           # ⚠ untuk live: isolated lebih aman
+  Max symbols: 1
   ATR% filter: 0.84% .. 3.00%
+  Daily DD limit: 5.00%
+  Total exposure cap: 80.00%
+  Circuit: 5 errors → 120.0s
+  Rate limit: 10/s, 200/min
+  SL exchange: OFF | TP exchange: OFF
+  Heartbeat: every 3600s
   ❌ balance: Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/account/assets (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))
-    ⚠ hold mode tidak terbaca (Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/account/settings (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))) — dianggap hedge
-    ⚠ hold mode tidak terbaca (Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/account/settings (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))) — dianggap hedge
-  Hold mode: (tidak terbaca)
-  ❌ instruments: Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/market/instruments?category=USDT-FUTURES (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))
-  ❌ tickers: Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/market/tickers?category=USDT-FUTURES (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))
-  ❌ candles: Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/market/candles?category=USDT-FUTURES&symbol=BTCUSDT&interval=15m&limit=100 (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))
-  ❌ history_orders: Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/trade/history-orders?category=USDT-FUTURES&limit=5&symbol=BTCUSDT (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))
-  ❌ positions: Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/position/current-position?category=USDT-FUTURES (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))
-
-  Fee roundtrip: 0.1400%
-  Min ATR% for grid: 0.4200%
-  Config MIN_ATR_PCT: 0.8400%
-
-  ❌ ADA MASALAH
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --test
-[?2004l⚠ MAX_ATR_PCT=3.0 terbaca sebagai persen → dipakai 0.0300
-MODE: DRY-RUN (mode=demo)
-
-[TEST-CONNECTION]
-  Mode: demo | Demo header: True
-  Granularity: 15m (interval=15m) | Candle limit: 800
-  Leverage: 20x | Modal: 40.0 USDT
-  Max symbols: 9999999999999
-  Trailing stop: ON | SL exchange: ON
-  ATR% filter: 0.84% .. 3.00%
-
-  Equity: {'USDT': 50.0894182, 'USDT_available': 50.0894182}
-  Hold mode: hedge_mode
+    ⚠ hold mode tidak terbaca (Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/account/settings (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))) — default one-way
+  Hold mode: (tidak terbaca) → HEDGE
   Instruments: 45 pair
-    BTCUSDT pricePrecision=1 quantityPrecision=4 minOrderAmount=5 isRwa=NO
   Tickers: 66 pair
-    BTCUSDT last=44059.7 bid1=44061.1 ask1=44068.6 turnover24h=2365555350.25235
   BTCUSDT candles: 100 bar
-  History orders (BTCUSDT): 2 records
-    Sample: orderId=151162462994... orderStatus=filled cumExecQty=0.0001
+  History: 2 records
   Positions: 0 terbuka
 
   Fee roundtrip: 0.1400%
   Min ATR% for grid: 0.4200%
   Config MIN_ATR_PCT: 0.8400%
+  Telegram: configured
+
+  ❌ ADA MASALAH
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --test[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --test
+[?2004lMODE: DRY-RUN (mode=demo)
+
+[TEST-CONNECTION]
+  Mode: demo | Demo: True
+  Granularity: 5m (interval=5m)
+  Leverage: 10x | Modal: 40.0 USDT
+  Margin mode: crossed           # ⚠ untuk live: isolated lebih aman
+  Max symbols: 1
+  ATR% filter: 0.84% .. 3.00%
+  Daily DD limit: 5.00%
+  Total exposure cap: 80.00%
+  Circuit: 5 errors → 120.0s
+  Rate limit: 10/s, 200/min
+  SL exchange: OFF | TP exchange: OFF
+  Heartbeat: every 3600s
+
+  Equity: {'USDT': 50.0894182, 'USDT_available': 50.0894182}
+  Hold mode: hedge_mode → HEDGE
+  Instruments: 45 pair
+  Tickers: 66 pair
+  BTCUSDT candles: 100 bar
+  History: 2 records
+  Positions: 0 terbuka
+
+  Fee roundtrip: 0.1400%
+  Min ATR% for grid: 0.4200%
+  Config MIN_ATR_PCT: 0.8400%
+  Telegram: configured
 
   ✅ CONNECTION OK
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --scan[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --scan
-[?2004l⚠ MAX_ATR_PCT=3.0 terbaca sebagai persen → dipakai 0.0300
-MODE: DRY-RUN (mode=demo)
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --test-telegram[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --test-telegram
+[?2004lMODE: DRY-RUN (mode=demo)
+✅ Bot: @AutFroogBot
+✅ Pesan test terkirim ke Telegram
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --scan[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --scan
+[?2004lMODE: DRY-RUN (mode=demo)
 
-[SCAN] granularity=15m, bars=800, max_symbols=9999999999999
+[SCAN] granularity=5m, bars=800, max_symbols=1
   Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 28 | data kosong: 0 | min-notional: 0
   Kandidat setelah filter awal: 3
   Eligible setelah deep-scan: 0
   PICKED: []
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --once --dry-run[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --once --dry-run
-[?2004l⚠ MAX_ATR_PCT=3.0 terbaca sebagai persen → dipakai 0.0300
-MODE: DRY-RUN (mode=demo)
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --once --dry-run[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --once --dry-run
+[?2004lMODE: DRY-RUN (mode=demo)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi terbuka: 0 | Open orders: 0
+  ✅ Tidak ada posisi/order lama — clean start
 
 ═════════════════════════════════════════════════════════════════
-[2026-12-06 10:21:19] STEP  (mode=DRY)
+[2026-12-06 14:15:20] STEP  (mode=DRY)
 
   [EMERGENCY CHECK]
   Positions: (none)
@@ -339,20 +90,23 @@ MODE: DRY-RUN (mode=demo)
 
   🔍 RESCAN universe...
 
-[SCAN] granularity=15m, bars=800, max_symbols=9999999999999
+[SCAN] granularity=5m, bars=800, max_symbols=1
   Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 28 | data kosong: 0 | min-notional: 0
-  Kandidat setelah filter awal: 1
+  Kandidat setelah filter awal: 3
   Eligible setelah deep-scan: 0
   PICKED: []
   ⚠ Tidak ada simbol eligible
 
 ✅ Selesai (--once)
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --once --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --once --demo
-[?2004l⚠ MAX_ATR_PCT=3.0 terbaca sebagai persen → dipakai 0.0300
-MODE: DEMO (paptrading:1)
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --once --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --once --demo
+[?2004lMODE: DEMO (paptrading:1)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi terbuka: 0 | Open orders: 0
+  ✅ Tidak ada posisi/order lama — clean start
 
 ═════════════════════════════════════════════════════════════════
-[2026-12-06 10:21:46] STEP  (mode=DEMO)
+[2026-12-06 14:15:48] STEP  (mode=DEMO)
 
   [EMERGENCY CHECK]
   Positions: (none)
@@ -361,41 +115,23 @@ MODE: DEMO (paptrading:1)
 
   🔍 RESCAN universe...
 
-[SCAN] granularity=15m, bars=800, max_symbols=9999999999999
+[SCAN] granularity=5m, bars=800, max_symbols=1
   Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 28 | data kosong: 0 | min-notional: 0
-  Kandidat setelah filter awal: 2
+  Kandidat setelah filter awal: 3
   Eligible setelah deep-scan: 0
   PICKED: []
   ⚠ Tidak ada simbol eligible
 
 ✅ Selesai (--once)
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m ls -la
-[?2004ltotal 360
-drwx------. 4 u0_a260 u0_a260   4096 Dec  6 10:21  [0m[01;34m.[0m
-drwx------. 8 u0_a260 u0_a260   4096 Dec  4 11:02  [01;34m..[0m
--rw-------. 1 u0_a260 u0_a260   1887 Dec  6 09:37  .env
-drwx------. 7 u0_a260 u0_a260   4096 Dec  6 08:53  [01;34m.git[0m
--rw-------. 1 u0_a260 u0_a260    129 Dec  3 09:19  .gitignore
--rw-------. 1 u0_a260 u0_a260     95 Dec  3 09:19  .gitkeep
--rw-------. 1 u0_a260 u0_a260 103582 Dec  6 08:53  Bot-Tree_v3.py
--rw-------. 1 u0_a260 u0_a260   1068 Dec  3 09:19  LICENSE
--rw-------. 1 u0_a260 u0_a260  20172 Dec  6 07:52  README.md
--rw-------. 1 u0_a260 u0_a260  19902 Dec  6 07:52 'Rencana Sistematis Bot-Tree.md'
--rw-------. 1 u0_a260 u0_a260    140 Dec  6 10:21  bot_journal.jsonl
--rw-------. 1 u0_a260 u0_a260    142 Dec  6 10:21  bot_state_demo.json
--rw-------. 1 u0_a260 u0_a260    141 Dec  6 10:21  bot_state_dry.json
--rw-------. 1 u0_a260 u0_a260   1761 Dec  6 07:52  env.example
--rw-------. 1 u0_a260 u0_a260  92754 Dec  6 10:22  log-sesi.txt
--rw-------. 1 u0_a260 u0_a260     34 Dec  3 09:19  requirements.txt
-drwx------. 5 u0_a260 u0_a260   4096 Dec  6 08:10  [01;34mvenv[0m
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m nano .gitignore
-[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;38H(B[0;7m[ Reading... ](B[m[41;36H(B[0;7m[ Read 14 lines ](B[m[H(B[0;7m  GNU nano 9.3                           .gitignore                                     [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[2d.env[3dvenv/[4d__pycache__/[5d*.log[6d*.pyc[8d[36m# Runtime / output (jangan di-commit)[10d[39m(B[m*.bak*[11d*.rusak[12d*.old[14d[36m# State runtime grid / hybrid[2d[39m(B[m[?12l[?25h[?25l[41d[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m nano [7mbot_state_demo.json[27mbot_state_demo.json
-[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;38H(B[0;7m[ Reading... ](B[m[41;37H(B[0;7m[ Read 8 lines ](B[m[H(B[0;7m  GNU nano 9.3                      bot_state_demo.json                                 [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[2d(B[0;1m[31m{[3;3H[34m"run_kind"[31m:[35m "demo"[31m,[4;3H[34m"peak_equity"[31m:(B[0m[32m 50.0894182(B[0;1m[31m,[5;3H[34m"picked"[31m:[39m(B[m (B[0;1m[34m[][31m,[6;3H[34m"analyses"[31m:[39m(B[m (B[0;1m[31m{},[7;3H[34m"last_scan_ts"[31m:(B[0m[32m 1796527310.6182575(B[0;1m[31m,[8;3H[34m"symbols"[31m:[39m(B[m (B[0;1m[34m[][9d[31m}[2d[39m(B[m[?12l[?25h[?25l[41d[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --once --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --once --demo
-[?2004l⚠ MAX_ATR_PCT=3.0 terbaca sebagai persen → dipakai 0.0300
-MODE: DEMO (paptrading:1)
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --once --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --once --demo
+[?2004lMODE: DEMO (paptrading:1)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi terbuka: 0 | Open orders: 0
+  ✅ Tidak ada posisi/order lama — clean start
 
 ═════════════════════════════════════════════════════════════════
-[2026-12-06 10:34:09] STEP  (mode=DEMO)
+[2026-12-06 14:17:04] STEP  (mode=DEMO)
 
   [EMERGENCY CHECK]
   Positions: (none)
@@ -404,109 +140,28 @@ MODE: DEMO (paptrading:1)
 
   Trading 0 symbols: []
 
-  🔍 SCANNER ONLY MODE — tidak place order
-  0 token lolos filter:
+  Summary: 0 cycles | PnL $+0.0000
 
 ✅ Selesai (--once)
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --loop --demo[27m[K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --loop --demo[27m[K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --loop --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[1Ppython Bot-Tree_v3.py --loop --dem[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[7mpython Bot-Tree_v3.py --status[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --status
-[?2004l⚠ MAX_ATR_PCT=3.0 terbaca sebagai persen → dipakai 0.0300
-MODE: DRY-RUN (mode=demo)
-(state: bot_state_demo.json)
-{
-  "run_kind": "demo",
-  "peak_equity": 50.0894182,
-  "picked": [],
-  "analyses": {},
-  "last_scan_ts": 1796527310.6182575,
-  "symbols": [],
-  "bar_count": 1,
-  "last_run": "2026-12-06T10:34:11.251868"
-}
-  Positions: (none)
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --loop --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --loop --demo
-[?2004l⚠ MAX_ATR_PCT=3.0 terbaca sebagai persen → dipakai 0.0300
-MODE: DEMO (paptrading:1)
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --loop --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --loop --demo
+[?2004lMODE: DEMO (paptrading:1)
 
 🔁 Loop 60s (Ctrl+C stop)
 
-═════════════════════════════════════════════════════════════════
-[2026-12-06 10:36:01] STEP  (mode=DEMO)
-
-  [EMERGENCY CHECK]
-  Positions: (none)
-
-  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
-
-  Trading 0 symbols: []
-
-  🔍 SCANNER ONLY MODE — tidak place order
-  0 token lolos filter:
-
-═════════════════════════════════════════════════════════════════
-[2026-12-06 10:37:08] STEP  (mode=DEMO)
-
-  [EMERGENCY CHECK]
-  Positions: (none)
-
-  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
-
-  Trading 0 symbols: []
-
-  🔍 SCANNER ONLY MODE — tidak place order
-  0 token lolos filter:
-
-═════════════════════════════════════════════════════════════════
-[2026-12-06 10:38:09] STEP  (mode=DEMO)
-
-  [EMERGENCY CHECK]
-  Positions: (none)
-
-  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
-
-  Trading 0 symbols: []
-
-  🔍 SCANNER ONLY MODE — tidak place order
-  0 token lolos filter:
-
-═════════════════════════════════════════════════════════════════
-[2026-12-06 10:39:09] STEP  (mode=DEMO)
-
-  [EMERGENCY CHECK]
-  Positions: (none)
-
-  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
-
-  Trading 0 symbols: []
-
-  🔍 SCANNER ONLY MODE — tidak place order
-  0 token lolos filter:
-
-═════════════════════════════════════════════════════════════════
-[2026-12-06 10:40:13] STEP  (mode=DEMO)
-
-  [EMERGENCY CHECK]
-  Positions: (none)
-
-  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
-
-  Trading 0 symbols: []
-
-  🔍 SCANNER ONLY MODE — tidak place order
-  0 token lolos filter:
-
-═════════════════════════════════════════════════════════════════
-[2026-12-06 10:41:13] STEP  (mode=DEMO)
-
-  [EMERGENCY CHECK]
-  Positions: (none)
-
-  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
-
-  Trading 0 symbols: []
-
-  🔍 SCANNER ONLY MODE — tidak place order
-  0 token lolos filter:
-^C
-⏹  stop. state di bot_state_demo.json
-[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m git add .
+  🔄 STARTUP RECONCILIATION
+  Posisi terbuka: 0 | Open orders: 0
+  ✅ Tidak ada posisi/order lama — clean start
+Traceback (most recent call last):
+  File [35m"/data/data/com.termux/files/home/Bot-Tree/Bot-Tree_v3.py"[0m, line [35m3000[0m, in [35m<module>[0m
+    [31mmain[0m[1;31m()[0m
+    [31m~~~~[0m[1;31m^^[0m
+  File [35m"/data/data/com.termux/files/home/Bot-Tree/Bot-Tree_v3.py"[0m, line [35m2976[0m, in [35mmain[0m
+    while not [1;31m_shutdown_requested[0m:
+              [1;31m^^^^^^^^^^^^^^^^^^^[0m
+[1;35mUnboundLocalError[0m: [35mcannot access local variable '_shutdown_requested' where it is not associated with a value[0m
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git add 
+[?2004lNothing specified, nothing added.
+[33mhint: Maybe you wanted to say 'git add .'?[m
+[33mhint: Disable this message with "git config set advice.addEmptyPathspec false"[m
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git add .
 [?2004l

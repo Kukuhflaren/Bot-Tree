@@ -1,50 +1,21 @@
-Script started on 2026-12-06 14:05:53+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="88" LINES="43"]
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --test[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --test
+Script started on 2026-12-06 15:20:31+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="88" LINES="43"]
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m py[h[K[Kthon Bot-Tree_v3.py --test
 [?2004lMODE: DRY-RUN (mode=demo)
 
 [TEST-CONNECTION]
   Mode: demo | Demo: True
   Granularity: 5m (interval=5m)
   Leverage: 10x | Modal: 40.0 USDT
-  Margin mode: crossed           # ⚠ untuk live: isolated lebih aman
+  Margin mode: crossed
+  ⚠ MARGIN CROSSED: satu posisi rugi bisa likuidasi seluruh akun
+     Untuk live, pertimbangkan MARGIN_MODE=isolated
   Max symbols: 1
   ATR% filter: 0.84% .. 3.00%
   Daily DD limit: 5.00%
   Total exposure cap: 80.00%
   Circuit: 5 errors → 120.0s
   Rate limit: 10/s, 200/min
-  SL exchange: OFF | TP exchange: OFF
-  Heartbeat: every 3600s
-  ❌ balance: Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/account/assets (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))
-    ⚠ hold mode tidak terbaca (Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/account/settings (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))) — default one-way
-  Hold mode: (tidak terbaca) → HEDGE
-  Instruments: 45 pair
-  Tickers: 66 pair
-  BTCUSDT candles: 100 bar
-  History: 2 records
-  Positions: 0 terbuka
-
-  Fee roundtrip: 0.1400%
-  Min ATR% for grid: 0.4200%
-  Config MIN_ATR_PCT: 0.8400%
-  Telegram: configured
-
-  ❌ ADA MASALAH
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --test[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --test
-[?2004lMODE: DRY-RUN (mode=demo)
-
-[TEST-CONNECTION]
-  Mode: demo | Demo: True
-  Granularity: 5m (interval=5m)
-  Leverage: 10x | Modal: 40.0 USDT
-  Margin mode: crossed           # ⚠ untuk live: isolated lebih aman
-  Max symbols: 1
-  ATR% filter: 0.84% .. 3.00%
-  Daily DD limit: 5.00%
-  Total exposure cap: 80.00%
-  Circuit: 5 errors → 120.0s
-  Rate limit: 10/s, 200/min
-  SL exchange: OFF | TP exchange: OFF
+  SL exchange: ON | TP exchange: ON
   Heartbeat: every 3600s
 
   Equity: {'USDT': 50.0894182, 'USDT_available': 50.0894182}
@@ -61,11 +32,11 @@ Script started on 2026-12-06 14:05:53+07:00 [TERM="xterm-256color" TTY="/dev/pts
   Telegram: configured
 
   ✅ CONNECTION OK
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --test-telegram[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --test-telegram
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_ve[K3.py --test-telegram
 [?2004lMODE: DRY-RUN (mode=demo)
 ✅ Bot: @AutFroogBot
 ✅ Pesan test terkirim ke Telegram
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --scan[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --scan
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py[27mpython Bot-Tree_v3.py --scan
 [?2004lMODE: DRY-RUN (mode=demo)
 
 [SCAN] granularity=5m, bars=800, max_symbols=1
@@ -73,7 +44,32 @@ Script started on 2026-12-06 14:05:53+07:00 [TERM="xterm-256color" TTY="/dev/pts
   Kandidat setelah filter awal: 3
   Eligible setelah deep-scan: 0
   PICKED: []
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --once --dry-run[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --once --dry-run
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m nano .env
+[?2004l[?2004h[?1049h[22;0;0t[1;43r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[41;38H(B[0;7m[ Reading... ](B[m[41;36H(B[0;7m[ Read 127 lines ](B[m[H(B[0;7m  GNU nano 9.3                              .env                                        [1;87H(B[m[42d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[42;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location[43d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line[2d[36m# ═══ MODE & KREDENSIAL ═══[3d[39m(B[mMODE=demo[5dHOLD_MODE=[6d[36m# 'hedge' | 'one_way' | kosong (auto-detect)[8d[39m(B[mBITGET_DEMO_KEY=bg_c927a7f5a658927b3559689ee17bfecd[9dBITGET_DEMO_SECRET=93b893541a1c8e666aafa20c52f84eb580f07ee6a482e9ff99e5ed740fc6d9be[10dBITGET_DEMO_PASS=Gandaria123[12dBITGET_API_KEY=[13dBITGET_SECRET_KEY=[14dBITGET_PASSPHRASE=[16d[36m# ═══ MODAL & LEVERAGE ═══[17d[39m(B[mMODAL=40[18dLEVERAGE=10[19dMARGIN_MODE=crossed[20d[36m# ⚠ untuk live: isolated lebih aman[22d# ═══ FEE ═══[23d[39m(B[mMAKER_BPS=2[24dTAKER_BPS=6[25dSLIPPAGE_BPS=3[27d[36m# ═══ TIMEFRAME ═══[28d[39m(B[mGRANULARITY=5m[29dCANDLE_LIMIT=800[30dPOLL_INTERVAL=60[31dRESCAN_AFTER_BARS=8[33d[36m# ═══ SCREENER ═══[34d[39m(B[mMIN_VOL24_USDT=50000000[35dMAX_SPREAD_BPS=5[36dMIN_ATR_PCT=0.0084[37dMAX_ATR_PCT=0.03[38dSCREENER_MAX_SYMBOLS=1[39dSCREENER_BLACKLIST=[40dPENYARING_VOL_MIN_USDT=50000000[2d[?12l[?25h[?25l[?12l[?25h[3d[?25l[?12l[?25h[4d[?25l[?12l[?25h[5d[?25l[?12l[?25h[6d[?25l[?12l[?25h[7d[?25l[?12l[?25h[8d[?25l[?12l[?25h[9d[?25l[?12l[?25h[11d[?25l[?12l[?25h[12d[?25l[?12l[?25h[13d[?25l[?12l[?25h[15d[?25l[?12l[?25h[16d[?25l[?12l[?25h[17d[?25l[?12l[?25h[19d[?25l[?12l[?25h[20d[?25l[?12l[?25h[21d[?25l[41d[K[?12l[?25h[22d[?25l[?12l[?25h[24d[?25l[?12l[?25h[25d[?25l[?12l[?25h[26d[?25l[?12l[?25h[27d[?25l[?12l[?25h[28d[?25l[?12l[?25h[29d[?25l[?12l[?25h[30d[?25l[?12l[?25h[32d[?25l[?12l[?25h[33d[?25l[?12l[?25h[34d[?25l[?12l[?25h[36d[?25l[?12l[?25h[37d[?25l[?12l[?25h[38d[?25l[?12l[?25h[39d[?25l[?12l[?25h[40d[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HPENYARING_TOP_VOLUME=20[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HEXCLUDE_RWA=true[?25l[?12l[?25h7[2;41r8[41d[2S[1;43r[39;1HWATCHLIST=[40dSCANNER_ONLY_MODE=false[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[40d[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d[2S[1;43r[39;1H[36m# ═══ INDIKATOR ═══[40d[39m(B[mSTRUCT_PIVOT_W=4[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HEMA_FAST=20[?25l[?12l[?25h7[2;41r8[41d[2S[1;43r[39;1HEMA_SLOW=50[40dEMA_MACRO=200[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HATR_PERIOD=14[?25l[?12l[?25h7[2;41r8[41d[2S[1;43r[39;1HADX_PERIOD=14[40dADX_TREND_MIN=25[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[30d[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[22d[?25l[?12l[?25h[A[?25l[?12l[?25h[21;24H[?25l[1;79H(B[0;7mModified(B[m[?12l[?25h[21;23H [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h1[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h[22;17H[?25l[?12l[?25h[23d84[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h5[?25l[?12l[?25h[24d[?25l[?12l[?25h[25dB[?25l[?12l[?25hO[?25l[?12l[?25hL[?25l[?12l[?25hS[?25l[?12l[?25h=[?25l[?12l[?25h1[?25l[?12l[?25h [?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h9[?25l[?12l[?25h[26;20H[?25l[?12l[?25h[27;32H[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h99999999999[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25hD[?25l[?12l[?25hT[?25l[?12l[?25h=[?25l[?12l[?25h1[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h[28;24H[?25l[?12l[?25h[29;17H[?25l[?12l[?25h[30;11H[?25l[?12l[?25h[31;24H[?25l[?12l[?25h[32d[?25l[?12l[?25h[33;20H[?25l[?12l[?25h[34;17H[?25l[?12l[?25h[35;12H[?25l[?12l[?25h[36d[?25l[?12l[?25h[37d00[?25l[?12l[?25h[38d[?25l[?12l[?25h[39d[?25l[?12l[?25h[40;17H[?25l[?12l[?25h [?25l[?12l[?25h0[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HADX_SIDEWAYS_MAX=20[?25l[?12l[?25h=[?25l[?12l[?25h2[?25l[?12l[?25h0[?25l[?12l[?25h [?25l[?12l[?25h2[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HRSI_PERIOD=14[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1H[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1H[36m# ═══ GRID ═══[39m(B[m[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HGRID_SPACING_ATR=2.0[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HGRID_MAX_LEVELS=8[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HNEAR_ATR_MULT=3.0[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HRANGE_MIN_ATR=1.5[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HGRID_QTY_PCT=0.04[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1HGRID_MAX_INV=0.40[?25l[?12l[?25h7[2;41r8[41d
+[1;43r[40;1H[?25l[41;38H(B[0;7m[ Writing... ](B[m[1;79H(B[0;7m        (B[m[41;35H(B[0;7m[ Wrote 127 lines ](B[m[?12l[?25h[A[?25l[41d[J[43d[?12l[?25h[43;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python[K[K[K[K[K[K[7mpython Bot-Tree_v3.py[27mpython Bot-Tree_v3.py --s'an[K[K[Kcan
+[?2004lMODE: DRY-RUN (mode=demo)
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 2
+  Eligible setelah deep-scan: 0
+  PICKED: []
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m -h[K[K[7mpython Bot-Tree_v3.py[27mpython Bot-Tree_v3.py --one[Kce -[K[K-[K --dry-run
 [?2004lMODE: DRY-RUN (mode=demo)
 
   🔄 STARTUP RECONCILIATION
@@ -81,7 +77,7 @@ Script started on 2026-12-06 14:05:53+07:00 [TERM="xterm-256color" TTY="/dev/pts
   ✅ Tidak ada posisi/order lama — clean start
 
 ═════════════════════════════════════════════════════════════════
-[2026-12-06 14:15:20] STEP  (mode=DRY)
+[2026-12-06 15:25:32] STEP  (mode=DRY)
 
   [EMERGENCY CHECK]
   Positions: (none)
@@ -90,15 +86,15 @@ Script started on 2026-12-06 14:05:53+07:00 [TERM="xterm-256color" TTY="/dev/pts
 
   🔍 RESCAN universe...
 
-[SCAN] granularity=5m, bars=800, max_symbols=1
-  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 28 | data kosong: 0 | min-notional: 0
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
   Kandidat setelah filter awal: 3
   Eligible setelah deep-scan: 0
   PICKED: []
   ⚠ Tidak ada simbol eligible
 
 ✅ Selesai (--once)
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --once --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --once --demo
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py[27mpython Bot-Tree_v3.py --once --demo
 [?2004lMODE: DEMO (paptrading:1)
 
   🔄 STARTUP RECONCILIATION
@@ -106,7 +102,7 @@ Script started on 2026-12-06 14:05:53+07:00 [TERM="xterm-256color" TTY="/dev/pts
   ✅ Tidak ada posisi/order lama — clean start
 
 ═════════════════════════════════════════════════════════════════
-[2026-12-06 14:15:48] STEP  (mode=DEMO)
+[2026-12-06 15:25:55] STEP  (mode=DEMO)
 
   [EMERGENCY CHECK]
   Positions: (none)
@@ -115,23 +111,25 @@ Script started on 2026-12-06 14:05:53+07:00 [TERM="xterm-256color" TTY="/dev/pts
 
   🔍 RESCAN universe...
 
-[SCAN] granularity=5m, bars=800, max_symbols=1
-  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 28 | data kosong: 0 | min-notional: 0
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
   Kandidat setelah filter awal: 3
   Eligible setelah deep-scan: 0
   PICKED: []
   ⚠ Tidak ada simbol eligible
 
 ✅ Selesai (--once)
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --once --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --once --demo
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m h[K[7mpython Bot-Tree_v3.py[27mpython Bot-Tree_v3.py --loop --demo
 [?2004lMODE: DEMO (paptrading:1)
+
+🔁 Loop 60s (Ctrl+C stop)
 
   🔄 STARTUP RECONCILIATION
   Posisi terbuka: 0 | Open orders: 0
   ✅ Tidak ada posisi/order lama — clean start
 
 ═════════════════════════════════════════════════════════════════
-[2026-12-06 14:17:04] STEP  (mode=DEMO)
+[2026-12-06 15:26:20] STEP  (mode=DEMO)
 
   [EMERGENCY CHECK]
   Positions: (none)
@@ -142,26 +140,3786 @@ Script started on 2026-12-06 14:05:53+07:00 [TERM="xterm-256color" TTY="/dev/pts
 
   Summary: 0 cycles | PnL $+0.0000
 
-✅ Selesai (--once)
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --loop --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --loop --demo
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:27:21] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:28:22] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:29:23] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:30:24] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:31:25] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:32:25] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:33:26] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:34:27] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:35:28] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:40:18] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:46:56] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 15:55:58] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 16:00:58] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 16:06:13] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 3
+  Eligible setelah deep-scan: 0
+  PICKED: []
+  ⚠ Tidak ada simbol eligible
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 16:21:42] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 16:41:36] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 16:51:30] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 3
+  Eligible setelah deep-scan: 0
+  PICKED: []
+  ⚠ Tidak ada simbol eligible
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 16:52:33] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 16:53:36] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 16:56:15] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 17:04:10] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 17:18:05] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 17:27:05] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 17:34:24] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 3
+  Eligible setelah deep-scan: 1
+    ✅ BCHUSDT         score=  95.6 mode=tren   label=bullish  atr= 0.68% adx= 57.6
+  PICKED: ['BCHUSDT']
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=57.6 skor=89
+    ⚠ set_margin_mode: API 40404: Request URL NOT FOUND
+    → LIMIT BUY BCHUSDT qty=0.09 @171.89 SL=168.92 TP=174.07
+    📊 GRID TREN placed: 1 buy + 0 sell
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 17:43:23] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=60.7 skor=90
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 17:55:09] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=61.9 skor=88
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 17:57:06] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=61.9 skor=87
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 17:58:21] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=61.9 skor=89
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 17:59:27] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=61.9 skor=90
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:00:29] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=62.0 skor=87
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:01:35] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=62.0 skor=99
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:02:45] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=62.0 skor=99
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:03:53] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=62.0 skor=100
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:05:01] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=62.1 skor=98
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:06:06] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=62.1 skor=97
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:07:13] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=62.2 skor=96
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:12:10] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=62.4 skor=96
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:15:19] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 2
+  Eligible setelah deep-scan: 0
+  PICKED: []
+  🔗 Tetap dikelola: ['BCHUSDT']
+
+  Trading 1 symbols: ['BCHUSDT']
+
+  ── BCHUSDT ──
+    mode=tren label=bullish adx=60.9 skor=97
+    ↘ di luar scan & tanpa posisi — batalkan sisa
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:20:21] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:25:32] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:26:38] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:27:39] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:28:48] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:29:53] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:30:58] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:36:16] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:42:43] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:43:54] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:45:31] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:46:44] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:47:53] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:48:58] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:50:07] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:51:13] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:52:20] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:53:29] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:54:39] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:55:44] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 2
+  Eligible setelah deep-scan: 0
+  PICKED: []
+  ⚠ Tidak ada simbol eligible
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:56:55] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:58:00] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 18:59:06] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:00:11] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:01:14] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:02:24] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:03:24] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:04:30] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:05:31] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:06:37] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:07:38] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:08:44] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:09:50] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:10:53] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:11:54] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:12:55] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:14:02] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:15:14] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:16:20] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:17:25] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:18:31] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:19:33] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:20:54] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:22:55] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:23:58] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:25:08] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:26:09] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:27:10] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:28:13] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:30:14] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:37:25] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 0
+  Eligible setelah deep-scan: 0
+  PICKED: []
+  ⚠ Tidak ada simbol eligible
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:42:32] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:48:59] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:55:27] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 19:59:55] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:04:03] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:05:04] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:06:06] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:07:07] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:08:07] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:09:08] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:10:09] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:11:10] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:12:11] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:13:12] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:14:13] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:15:14] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:16:15] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:17:16] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:18:17] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 4
+  Eligible setelah deep-scan: 2
+    ✅ ETHUSDT         score= 111.1 mode=tren   label=bullish  atr= 0.59% adx= 38.4
+    ✅ SOLUSDT         score= 110.5 mode=tren   label=bullish  atr= 0.70% adx= 48.0
+  PICKED: ['ETHUSDT', 'SOLUSDT']
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=38.4 skor=99
+    ⚠ set_margin_mode: API 40404: Request URL NOT FOUND
+    → LIMIT BUY ETHUSDT qty=0.01 @1429.53 SL=1408.26 TP=1452.69
+    → LIMIT BUY ETHUSDT qty=0.01 @1412.51 SL=1391.23 TP=1429.53
+    📊 GRID TREN placed: 2 buy + 0 sell
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=48.0 skor=99
+    ⚠ set_margin_mode: API 40404: Request URL NOT FOUND
+    → LIMIT BUY SOLUSDT qty=0.2 @61.803 SL=60.721 TP=62.996
+    → LIMIT BUY SOLUSDT qty=0.2 @60.938 SL=59.856 TP=61.803
+    📊 GRID TREN placed: 2 buy + 0 sell
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:19:23] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=38.4 skor=99
+    ⏭  Grid tren aktif
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=48.0 skor=99
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:20:26] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.09 | Peak: 50.09 | DD: 0.00%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=37.8 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=48.2 skor=80
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:21:29] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.00
+
+  Equity: 50.08 | Peak: 50.09 | DD: -0.01%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=37.8 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    🟢 LONG filled: 61.803 qty=0.2
+    mode=tren label=bullish adx=47.8 skor=87
+    📈 Trail stop LONG: 0 → 60.72
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:22:33] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.00
+
+  Equity: 50.08 | Peak: 50.09 | DD: -0.01%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=37.8 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=47.8 skor=87
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:23:37] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.00
+
+  Equity: 50.08 | Peak: 50.09 | DD: -0.01%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=37.8 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=47.7 skor=88
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:24:40] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.03
+
+  Equity: 50.06 | Peak: 50.09 | DD: -0.07%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=37.8 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=47.2 skor=89
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:25:45] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.03
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL +$0.01
+
+  Equity: 50.07 | Peak: 50.09 | DD: -0.05%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    🟢 LONG filled: 1429.53 qty=0.01
+    mode=tren label=bullish adx=36.9 skor=80
+    📈 Trail stop LONG: 0 → 1409.83
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=46.5 skor=89
+    📈 Trail stop LONG: 60.72 → 60.7576
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:26:50] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.03
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL +$0.01
+
+  Equity: 50.06 | Peak: 50.09 | DD: -0.05%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=36.9 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=46.5 skor=89
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:27:54] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.01
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL $-0.00
+
+  Equity: 50.07 | Peak: 50.09 | DD: -0.04%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=36.9 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=46.5 skor=87
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:28:59] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.03
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL $-0.01
+
+  Equity: 50.05 | Peak: 50.09 | DD: -0.08%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=36.9 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=46.5 skor=88
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:30:03] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.04
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL $-0.01
+
+  Equity: 50.03 | Peak: 50.09 | DD: -0.11%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=35.8 skor=80
+    📈 Trail stop LONG: 1409.83 → 1410.03
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=45.9 skor=87
+    📈 Trail stop LONG: 60.7576 → 60.7976
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:31:08] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.03
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL +$0.02
+
+  Equity: 50.07 | Peak: 50.09 | DD: -0.05%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=35.8 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=45.7 skor=89
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:32:13] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.01
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL +$0.04
+
+  Equity: 50.11 | Peak: 50.11 | DD: 0.00%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=36.1 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=45.7 skor=87
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:33:17] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.01
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL +$0.03
+
+  Equity: 50.10 | Peak: 50.11 | DD: -0.02%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=36.1 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=45.7 skor=100
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:34:23] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.02
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL +$0.02
+
+  Equity: 50.08 | Peak: 50.11 | DD: -0.06%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=36.1 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=45.7 skor=87
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:35:29] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL $-0.03
+
+  Equity: 50.00 | Peak: 50.11 | DD: -0.22%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=35.5 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=43.8 skor=94
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:36:35] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.11
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL $-0.10
+
+  Equity: 49.88 | Peak: 50.11 | DD: -0.47%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=34.0 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=43.5 skor=95
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:37:42] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.14
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL $-0.13
+
+  Equity: 49.82 | Peak: 50.11 | DD: -0.58%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=33.7 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=43.0 skor=98
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:38:48] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.803 | liq $0 | PnL $-0.16
+    ETHUSDT      long  | qty 0.010000 | entry $1429.53 | liq $0 | PnL $-0.15
+
+  Equity: 49.78 | Peak: 50.11 | DD: -0.66%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=34.1 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=42.6 skor=80
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:39:53] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.18
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.18
+
+  Equity: 49.73 | Peak: 50.11 | DD: -0.76%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    🟢 LONG filled: 1412.51 qty=0.01
+    mode=tren label=bullish adx=34.1 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    🟢 LONG filled: 60.938 qty=0.2
+    mode=tren label=bullish adx=42.5 skor=80
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:40:59] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.15
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.09
+
+  Equity: 49.84 | Peak: 50.11 | DD: -0.53%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=32.3 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=39.5 skor=98
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:42:05] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.21
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.20
+
+  Equity: 49.67 | Peak: 50.11 | DD: -0.88%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=32.5 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=39.5 skor=80
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:43:09] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.20
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.14
+
+  Equity: 49.73 | Peak: 50.11 | DD: -0.76%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=32.5 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=39.7 skor=80
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:44:14] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.19
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.12
+
+  Equity: 49.78 | Peak: 50.11 | DD: -0.67%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=32.5 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=39.7 skor=80
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:45:19] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.16
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.09
+
+  Equity: 49.83 | Peak: 50.11 | DD: -0.57%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=31.1 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=37.1 skor=99
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:46:26] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.16
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.08
+
+  Equity: 49.84 | Peak: 50.11 | DD: -0.54%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=31.1 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=37.1 skor=99
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:47:31] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.15
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.09
+
+  Equity: 49.83 | Peak: 50.11 | DD: -0.56%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=31.0 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=37.1 skor=98
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:48:36] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.19
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.15
+
+  Equity: 49.74 | Peak: 50.11 | DD: -0.73%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=31.0 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=37.1 skor=98
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:49:43] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.15
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.19
+
+  Equity: 49.74 | Peak: 50.11 | DD: -0.75%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=31.0 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=37.1 skor=98
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:50:57] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.10
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.13
+
+  Equity: 49.85 | Peak: 50.11 | DD: -0.53%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=29.5 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=34.5 skor=94
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:52:05] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.10
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.11
+
+  Equity: 49.88 | Peak: 50.11 | DD: -0.47%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=29.5 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=34.5 skor=95
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:53:12] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.05
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.07
+
+  Equity: 49.96 | Peak: 50.11 | DD: -0.31%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=29.5 skor=79
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=34.8 skor=93
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:54:17] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.04
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.06
+
+  Equity: 49.97 | Peak: 50.11 | DD: -0.28%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=29.5 skor=79
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=34.8 skor=93
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:55:23] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.02
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.00
+
+  Equity: 50.09 | Peak: 50.11 | DD: -0.03%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=27.9 skor=78
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=33.1 skor=88
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:56:28] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.04
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL +$0.01
+
+  Equity: 50.13 | Peak: 50.13 | DD: 0.00%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=27.3 skor=77
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=33.1 skor=88
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:57:35] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.03
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.02
+
+  Equity: 50.08 | Peak: 50.13 | DD: -0.10%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=27.3 skor=77
+    ⏭  Tidak layak (ok)
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=33.2 skor=88
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:58:40] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.00
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.05
+
+  Equity: 50.03 | Peak: 50.13 | DD: -0.21%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 2
+  Eligible setelah deep-scan: 1
+    ✅ SOLUSDT         score= 100.5 mode=tren   label=bullish  atr= 0.53% adx= 33.2
+  PICKED: ['SOLUSDT']
+  🔗 Tetap dikelola: ['ETHUSDT']
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=33.2 skor=89
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=27.3 skor=77
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 20:59:47] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.03
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.04
+
+  Equity: 50.01 | Peak: 50.13 | DD: -0.25%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=33.2 skor=90
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=27.3 skor=77
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:00:52] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.02
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.05
+
+  Equity: 50.01 | Peak: 50.13 | DD: -0.25%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=31.8 skor=94
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.3 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:01:57] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.02
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.07
+
+  Equity: 49.99 | Peak: 50.13 | DD: -0.28%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=31.8 skor=94
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.5 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:03:03] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.02
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.00
+
+  Equity: 50.09 | Peak: 50.13 | DD: -0.09%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=31.8 skor=93
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.5 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:04:09] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.01
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL $-0.04
+
+  Equity: 50.04 | Peak: 50.13 | DD: -0.20%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=31.8 skor=94
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.5 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:05:15] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.03
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL +$0.00
+
+  Equity: 50.11 | Peak: 50.13 | DD: -0.05%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=30.4 skor=93
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.8 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:06:20] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.07
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL +$0.07
+
+  Equity: 50.21 | Peak: 50.21 | DD: 0.00%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=30.9 skor=90
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=24.2 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:09:34] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.06
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL +$0.06
+
+  Equity: 50.20 | Peak: 50.21 | DD: -0.03%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=30.9 skor=91
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=24.2 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:10:40] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.06
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL +$0.03
+
+  Equity: 50.18 | Peak: 50.21 | DD: -0.07%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=30.1 skor=87
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:11:44] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.04
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL +$0.02
+
+  Equity: 50.14 | Peak: 50.21 | DD: -0.14%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=30.1 skor=90
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:12:49] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.09
+    ETHUSDT      long  | qty 0.020000 | entry $1421.02 | liq $0 | PnL +$0.13
+
+  Equity: 50.29 | Peak: 50.29 | DD: 0.00%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=30.1 skor=89
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.1 skor=10
+    📈 Trail stop LONG: 1410.03 → 1410.65
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:13:53] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.10
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.11
+
+  Equity: 50.39 | Peak: 50.39 | DD: 0.00%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=30.3 skor=100
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.8 skor=10
+    📈 Trail stop LONG: 1410.65 → 1413.32
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:14:58] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.09
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.09
+
+  Equity: 50.35 | Peak: 50.39 | DD: -0.06%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=29.7 skor=93
+    📈 Trail stop LONG: 60.7976 → 60.9298
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.4 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:16:04] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.04
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.04
+
+  Equity: 50.26 | Peak: 50.39 | DD: -0.26%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=29.7 skor=87
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.4 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:17:10] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.01
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.04
+
+  Equity: 50.23 | Peak: 50.39 | DD: -0.31%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=29.7 skor=87
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.4 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:18:15] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.03
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.04
+
+  Equity: 50.19 | Peak: 50.39 | DD: -0.39%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=29.1 skor=92
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.4 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:19:20] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.02
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.03
+
+  Equity: 50.19 | Peak: 50.39 | DD: -0.39%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=29.1 skor=91
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.4 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:20:25] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.04
+
+  Equity: 50.16 | Peak: 50.39 | DD: -0.44%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=27.9 skor=89
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:21:30] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.01
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.08
+
+  Equity: 50.26 | Peak: 50.39 | DD: -0.25%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=27.9 skor=88
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:22:34] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.03
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.06
+
+  Equity: 50.20 | Peak: 50.39 | DD: -0.36%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=27.9 skor=89
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:23:39] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.04
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.05
+
+  Equity: 50.18 | Peak: 50.39 | DD: -0.40%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=27.8 skor=92
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:24:45] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.06
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.05
+
+  Equity: 50.17 | Peak: 50.39 | DD: -0.44%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=27.8 skor=92
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:26:04] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.04
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.08
+
+  Equity: 50.21 | Peak: 50.39 | DD: -0.35%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.5 skor=90
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=22.8 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:27:14] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.06
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.07
+
+  Equity: 50.18 | Peak: 50.39 | DD: -0.41%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.4 skor=90
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=22.9 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:28:28] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.08
+
+  Equity: 50.21 | Peak: 50.39 | DD: -0.35%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.4 skor=89
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=22.9 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:29:42] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.06
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.06
+
+  Equity: 50.18 | Peak: 50.39 | DD: -0.42%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.4 skor=90
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=22.9 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:30:49] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL $-0.09
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.06
+
+  Equity: 50.15 | Peak: 50.39 | DD: -0.48%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=25.0 skor=10
+    ⏭  Tidak layak (struktur campur)
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=22.5 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:31:53] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.01
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.12
+
+  Equity: 50.32 | Peak: 50.39 | DD: -0.14%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=25.5 skor=10
+    ⏭  Tidak layak (struktur campur)
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.4 skor=10
+    📈 Trail stop LONG: 1413.32 → 1414.07
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:33:03] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.09
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.19
+
+  Equity: 50.45 | Peak: 50.45 | DD: 0.00%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.1 skor=83
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=24.0 skor=10
+    📈 Trail stop LONG: 1414.07 → 1417.17
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:34:13] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.08
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.16
+
+  Equity: 50.42 | Peak: 50.45 | DD: -0.07%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.1 skor=95
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=24.0 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:35:30] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.400000 | entry $61.3705 | liq $0 | PnL +$0.16
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.19
+
+  Equity: 50.52 | Peak: 50.52 | DD: 0.00%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.2 skor=92
+    📈 Trail stop LONG: 60.9298 → 60.9874
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.1 skor=10
+    📈 Trail stop LONG: 1417.17 → 1418.27
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:36:40] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.10
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.18
+
+  Equity: 50.53 | Peak: 50.53 | DD: 0.00%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.6 skor=91
+    📈 Trail stop LONG: 60.9874 → 61.0174
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:37:48] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.07
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.16
+
+  Equity: 50.49 | Peak: 50.53 | DD: -0.08%
+
+  Trading 2 symbols: ['SOLUSDT', 'ETHUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.6 skor=91
+    ⏭  Grid tren aktif
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:38:53] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.15
+
+  Equity: 50.46 | Peak: 50.53 | DD: -0.14%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 2
+  Eligible setelah deep-scan: 0
+  PICKED: []
+  🔗 Tetap dikelola: ['ETHUSDT', 'SOLUSDT']
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.6 skor=95
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:40:00] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.14
+
+  Equity: 50.45 | Peak: 50.53 | DD: -0.16%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=26.0 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.8 skor=93
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:41:06] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.16
+
+  Equity: 50.47 | Peak: 50.53 | DD: -0.14%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.9 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.6 skor=83
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:42:11] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.16
+
+  Equity: 50.46 | Peak: 50.53 | DD: -0.14%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.9 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.6 skor=95
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:43:16] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.15
+
+  Equity: 50.47 | Peak: 50.53 | DD: -0.14%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.9 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.6 skor=96
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:44:21] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.15
+
+  Equity: 50.46 | Peak: 50.53 | DD: -0.16%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=25.9 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.6 skor=96
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:54:29] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.07
+
+  Equity: 50.38 | Peak: 50.53 | DD: -0.30%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=24.9 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=26.2 skor=87
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:57:02] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.06
+
+  Equity: 50.37 | Peak: 50.53 | DD: -0.32%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=24.3 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=26.0 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:58:09] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.04
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.03
+
+  Equity: 50.33 | Peak: 50.53 | DD: -0.40%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=24.3 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=26.0 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 21:59:14] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.06
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.05
+
+  Equity: 50.36 | Peak: 50.53 | DD: -0.34%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=26.0 skor=10
+    📈 Trail stop LONG: 61.0174 → 61.0187
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:00:18] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.06
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.04
+
+  Equity: 50.35 | Peak: 50.53 | DD: -0.37%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=22.3 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=26.1 skor=10
+    📈 Trail stop LONG: 61.0187 → 61.056
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:01:23] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.07
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.03
+
+  Equity: 50.36 | Peak: 50.53 | DD: -0.34%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=22.3 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=26.1 skor=10
+    📈 Trail stop LONG: 61.056 → 61.103
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:02:28] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.04
+
+  Equity: 50.35 | Peak: 50.53 | DD: -0.36%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=22.3 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=26.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:03:32] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.04
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.04
+
+  Equity: 50.34 | Peak: 50.53 | DD: -0.39%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=22.3 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=26.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:04:36] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.02
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL $-0.00
+
+  Equity: 50.28 | Peak: 50.53 | DD: -0.50%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=21.9 skor=86
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=25.4 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:05:41] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.05
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.02
+
+  Equity: 50.33 | Peak: 50.53 | DD: -0.41%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=20.4 skor=85
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=24.6 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:06:49] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.04
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.01
+
+  Equity: 50.31 | Peak: 50.53 | DD: -0.45%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=20.5 skor=84
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=24.6 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:10:04] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  ⚠ get_positions gagal (API 40008: Request timestamp expired) — step dilewati
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:16:41] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.13
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.10
+
+  Equity: 50.49 | Peak: 50.53 | DD: -0.09%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=19.3 skor=83
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=25.5 skor=10
+    📈 Trail stop LONG: 61.103 → 61.3506
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:26:50] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.23
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.21
+
+  Equity: 50.69 | Peak: 50.69 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 2
+  Eligible setelah deep-scan: 0
+  PICKED: []
+  🔗 Tetap dikelola: ['ETHUSDT', 'SOLUSDT']
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=19.9 skor=81
+    📈 Trail stop LONG: 1418.27 → 1425.57
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=27.8 skor=10
+    📈 Trail stop LONG: 61.3506 → 61.8846
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:29:14] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.22
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.23
+
+  Equity: 50.70 | Peak: 50.70 | DD: 0.00%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=20.2 skor=86
+    📈 Trail stop LONG: 1425.57 → 1427.4
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=27.8 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:30:23] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.21
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.21
+
+  Equity: 50.68 | Peak: 50.70 | DD: -0.04%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=21.1 skor=83
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=29.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:31:30] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.17
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.19
+
+  Equity: 50.62 | Peak: 50.70 | DD: -0.16%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=21.1 skor=80
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=29.0 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:32:40] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.21
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.26
+
+  Equity: 50.73 | Peak: 50.73 | DD: 0.00%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=21.5 skor=70
+    📈 Trail stop LONG: 1427.4 → 1429.99
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=28.8 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:33:45] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.23
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.25
+
+  Equity: 50.74 | Peak: 50.74 | DD: 0.00%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=21.5 skor=90
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=28.8 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:34:55] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.21
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.22
+
+  Equity: 50.68 | Peak: 50.74 | DD: -0.10%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=21.5 skor=90
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=28.8 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:35:59] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.19
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.20
+
+  Equity: 50.64 | Peak: 50.74 | DD: -0.18%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=22.7 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=29.7 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:46:42] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.19
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.15
+
+  Equity: 50.59 | Peak: 50.74 | DD: -0.28%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=skip label=campur adx=24.3 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=skip label=campur adx=31.1 skor=10
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-06 22:52:11] STEP  (mode=DEMO)
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.19
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.18
+
+  Equity: 50.63 | Peak: 50.74 | DD: -0.20%
+
+  Trading 2 symbols: ['ETHUSDT', 'SOLUSDT']
+
+  ── ETHUSDT ──
+    mode=tren label=bullish adx=24.0 skor=90
+    ↘ di luar scan terbaru — no new entry
+
+  ── SOLUSDT ──
+    mode=tren label=bullish adx=30.9 skor=89
+    ↘ di luar scan terbaru — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+^C
+⏹  Signal 2 — graceful shutdown
+
+  🔄 Shutdown handler...
+  ✅ State tersimpan
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --status[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --status
+[?2004lMODE: DRY-RUN (mode=demo)
+(state: bot_state_demo.json)
+{
+  "run_kind": "demo",
+  "peak_equity": 50.73541642,
+  "picked": [],
+  "analyses": {},
+  "last_scan_ts": 1796570816.0629869,
+  "symbols": [
+    "ETHUSDT",
+    "SOLUSDT"
+  ],
+  "bar_count": 211,
+  "last_run": "2026-12-06T22:52:15.627025",
+  "last_equity": 50.63261642,
+  "daily_stats": {
+    "2026-12-06": {
+      "start_equity": 50.0894182,
+      "end_equity": 50.63261642,
+      "cycles": 0,
+      "trades": 0,
+      "report_sent": false
+    }
+  },
+  "last_heartbeat": 1796568871.5066636,
+  "total_cycles": 0,
+  "total_pnl": 0.0,
+  "sym_state": {
+    "ETHUSDT": {
+      "trend": {
+        "long": {
+          "stop": 1429.99,
+          "entry": 1421.02,
+          "qty": 0.01
+        }
+      },
+      "has_position": true,
+      "grid": {
+        "mode": "tren",
+        "buy_levels": [
+          {
+            "price": 1429.534285714286,
+            "order_id": "1513460834808254466",
+            "client_oid": "bt1796563101298850",
+            "filled": true,
+            "filled_qty": 0.01,
+            "fill_price": 1429.53,
+            "filled_at": "2026-12-06T20:25:48.053027",
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          },
+          {
+            "price": 1412.5114285714287,
+            "order_id": "1513460835714224128",
+            "client_oid": "bt1796563101699245",
+            "filled": true,
+            "filled_qty": 0.01,
+            "fill_price": 1412.51,
+            "filled_at": "2026-12-06T20:39:56.714231",
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          }
+        ],
+        "sell_levels": [],
+        "tp_levels": [],
+        "range_low": 1404.0,
+        "range_high": 1452.69,
+        "mid": 1428.345,
+        "atr": 8.511428571428626,
+        "created_at": "2026-12-06T20:18:21.901858",
+        "cycles_completed": 0,
+        "total_pnl": 0.0,
+        "flat_miss": {
+          "long": 0,
+          "short": 0
+        }
+      },
+      "grid_mode": "tren",
+      "analysis_arah": 1
+    },
+    "SOLUSDT": {
+      "trend": {
+        "long": {
+          "stop": 61.884571428571434,
+          "entry": 61.3705,
+          "qty": 0.2
+        }
+      },
+      "has_position": true,
+      "grid": {
+        "mode": "tren",
+        "buy_levels": [
+          {
+            "price": 61.80314285714286,
+            "order_id": "1513460841607221248",
+            "client_oid": "bt1796563103068381",
+            "filled": true,
+            "filled_qty": 0.2,
+            "fill_price": 61.803,
+            "filled_at": "2026-12-06T20:21:32.965584",
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          },
+          {
+            "price": 60.937714285714286,
+            "order_id": "1513460842454470712",
+            "client_oid": "bt1796563103335756",
+            "filled": true,
+            "filled_qty": 0.2,
+            "fill_price": 60.938,
+            "filled_at": "2026-12-06T20:39:57.952880",
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          }
+        ],
+        "sell_levels": [],
+        "tp_levels": [],
+        "range_low": 60.505,
+        "range_high": 62.996,
+        "mid": 61.7505,
+        "atr": 0.4327142857142857,
+        "created_at": "2026-12-06T20:18:23.495589",
+        "cycles_completed": 0,
+        "total_pnl": 0.0,
+        "flat_miss": {
+          "long": 0,
+          "short": 0
+        }
+      },
+      "grid_mode": "tren",
+      "analysis_arah": 1
+    }
+  }
+}
+  Positions (2 open):
+    SOLUSDT      long  | qty 0.200000 | entry $61.3705 | liq $0 | PnL +$0.17
+    ETHUSDT      long  | qty 0.010000 | entry $1421.02 | liq $0 | PnL +$0.17
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --close-all --demo[27m[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --close-all --demo
 [?2004lMODE: DEMO (paptrading:1)
-
-🔁 Loop 60s (Ctrl+C stop)
-
-  🔄 STARTUP RECONCILIATION
-  Posisi terbuka: 0 | Open orders: 0
-  ✅ Tidak ada posisi/order lama — clean start
-Traceback (most recent call last):
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/Bot-Tree_v3.py"[0m, line [35m3000[0m, in [35m<module>[0m
-    [31mmain[0m[1;31m()[0m
-    [31m~~~~[0m[1;31m^^[0m
-  File [35m"/data/data/com.termux/files/home/Bot-Tree/Bot-Tree_v3.py"[0m, line [35m2976[0m, in [35mmain[0m
-    while not [1;31m_shutdown_requested[0m:
-              [1;31m^^^^^^^^^^^^^^^^^^^[0m
-[1;35mUnboundLocalError[0m: [35mcannot access local variable '_shutdown_requested' where it is not associated with a value[0m
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git add 
-[?2004lNothing specified, nothing added.
-[33mhint: Maybe you wanted to say 'git add .'?[m
-[33mhint: Disable this message with "git config set advice.addEmptyPathspec false"[m
-[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git add .
+  Menutup 2 simbol: ['ETHUSDT', 'SOLUSDT']
+  🔴 CLOSE ALL ETHUSDT
+    ⚠ close long: API 25238: posSide and reduceOnly do not assign values at the same
+  🔴 CLOSE ALL SOLUSDT
+    ⚠ close long: API 25238: posSide and reduceOnly do not assign values at the same
+✅ all closed
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git add .
 [?2004l

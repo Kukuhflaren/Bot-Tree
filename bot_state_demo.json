@@ -1,23 +1,41 @@
 {
   "run_kind": "demo",
-  "peak_equity": 50.0894182,
+  "peak_equity": 50.73541642,
   "picked": [],
   "analyses": {},
-  "last_scan_ts": 1796541350.7936387,
+  "last_scan_ts": 1796570816.0629869,
   "symbols": [],
-  "bar_count": 8,
-  "last_run": "2026-12-06T14:17:05.231210",
-  "last_equity": 50.0894182,
+  "bar_count": 211,
+  "last_run": "2026-12-06T22:52:15.627025",
+  "last_equity": 50.63261642,
   "daily_stats": {
     "2026-12-06": {
       "start_equity": 50.0894182,
-      "end_equity": 50.0894182,
+      "end_equity": 50.63261642,
       "cycles": 0,
       "trades": 0,
       "report_sent": false
     }
   },
-  "last_heartbeat": 1796541349.1404724,
+  "last_heartbeat": 1796568871.5066636,
   "total_cycles": 0,
-  "total_pnl": 0.0
+  "total_pnl": 0.0,
+  "sym_state": {
+    "ETHUSDT": {
+      "trend": {},
+      "has_position": false,
+      "grid": null,
+      "grid_mode": null,
+      "analysis_arah": 1,
+      "cooldown_until": 1796574227.3859131
+    },
+    "SOLUSDT": {
+      "trend": {},
+      "has_position": false,
+      "grid": null,
+      "grid_mode": null,
+      "analysis_arah": 1,
+      "cooldown_until": 1796574228.1752439
+    }
+  }
 }

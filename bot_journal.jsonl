@@ -2,3 +2,18 @@
 {"ts": "2026-12-06T10:21:51.371842", "event": "rescan", "picked": []}
 {"ts": "2026-12-06T14:15:23.529916", "event": "rescan", "picked": []}
 {"ts": "2026-12-06T14:15:52.293003", "event": "rescan", "picked": []}
+{"ts": "2026-12-06T15:25:35.723416", "event": "rescan", "picked": []}
+{"ts": "2026-12-06T15:25:59.347564", "event": "rescan", "picked": []}
+{"ts": "2026-12-06T16:06:15.359960", "event": "rescan", "picked": []}
+{"ts": "2026-12-06T16:51:32.224404", "event": "rescan", "picked": []}
+{"ts": "2026-12-06T17:34:32.786284", "event": "rescan", "picked": ["BCHUSDT"]}
+{"ts": "2026-12-06T17:34:34.036643", "event": "grid_placed", "symbol": "BCHUSDT", "mode": "tren", "orders": 1, "skor": 89}
+{"ts": "2026-12-06T18:15:21.310967", "event": "rescan", "picked": []}
+{"ts": "2026-12-06T18:55:46.446490", "event": "rescan", "picked": []}
+{"ts": "2026-12-06T19:37:39.053846", "event": "rescan", "picked": []}
+{"ts": "2026-12-06T20:18:19.908324", "event": "rescan", "picked": ["ETHUSDT", "SOLUSDT"]}
+{"ts": "2026-12-06T20:18:21.902618", "event": "grid_placed", "symbol": "ETHUSDT", "mode": "tren", "orders": 2, "skor": 99}
+{"ts": "2026-12-06T20:18:23.496000", "event": "grid_placed", "symbol": "SOLUSDT", "mode": "tren", "orders": 2, "skor": 99}
+{"ts": "2026-12-06T20:58:44.605837", "event": "rescan", "picked": ["SOLUSDT"]}
+{"ts": "2026-12-06T21:38:57.717121", "event": "rescan", "picked": []}
+{"ts": "2026-12-06T22:26:57.479755", "event": "rescan", "picked": []}

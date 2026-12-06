@@ -3,7 +3,7 @@
   "peak_equity": 50.0894182,
   "picked": [],
   "analyses": {},
-  "last_scan_ts": 1796541322.6469646,
+  "last_scan_ts": 1796545534.7293396,
   "symbols": [],
   "last_equity": 50.0894182,
   "daily_stats": {
@@ -15,5 +15,5 @@
       "report_sent": false
     }
   },
-  "last_heartbeat": 1796541321.1662247
+  "last_heartbeat": 1796545533.0508423
 }

@@ -2815,7 +2815,7 @@ def test_connection(client, cfg):
 # CLI
 # ═══════════════════════════════════════════════════════════════
 def main():
-    global _shutdown_state, _shutdown_client, _shutdown_dry_run
+    global _shutdown_state, _shutdown_client, _shutdown_dry_run, _shutdown_requested
 
     p = argparse.ArgumentParser()
     p.add_argument('--test', action='store_true')

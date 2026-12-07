@@ -2563,17 +2563,16 @@ def check_exposure_limits(client, state, symbol, new_notional, cfg):
 
 
 def is_candle_stale(candles, max_age_sec=None):
-    """Cek apakah candle terakhir terlalu lama (stale feed)."""
     if not candles:
         return True
-    max_age = max_age_sec or CFG.get('feed_stale_sec', 60)
+    granularity_sec = granularity_to_seconds(CFG['granularity'])
+    max_age = max_age_sec or (granularity_sec * 3)
     try:
         last_ts = candles[-1]['t']
-        # Bitget candle timestamp biasanya dalam ms
         if last_ts > 1e12:
             last_ts = last_ts / 1000.0
         age = time.time() - last_ts
-        return age > max_age * 3  # toleransi 3x granularity
+        return age > max_age
     except Exception:
         return True
 

@@ -39,9 +39,14 @@ Usage:
   python Bot-Tree_v3.py --test
   python Bot-Tree_v3.py --test-telegram
   python Bot-Tree_v3.py --scan
+  python Bot-Tree_v3.py --scan-full
+  python Bot-Tree_v3.py --diagnose
+  # Output: tabel semua pair dengan ADX, ATR%, skor, alasan tolak
+  
   python Bot-Tree_v3.py --once --dry-run
   python Bot-Tree_v3.py --once --demo
   python Bot-Tree_v3.py --loop --demo
+  python Bot-Tree_v3.py --replay
   python Bot-Tree_v3.py --status
   python Bot-Tree_v3.py --pause / --resume
   python Bot-Tree_v3.py --close-all --demo
@@ -1385,9 +1390,13 @@ def screen_universe(client):
 
     # ===== PRINT RINGKASAN FILTER =====
     print(f"  Universe: {stats['total']} | stablecoin: {stats['stbl']} | blacklist: {stats['bl']} "
-          f"| RWA: {stats['rwa']} | vol rendah: {stats['vol']} | spread: {stats['spread']} "
-          f"| data kosong: {stats['data']} | min-notional: {stats['min']}")
-    print(f"  Kandidat setelah filter awal: {len(candidates)}")
+      f"| RWA: {stats['rwa']} | vol rendah: {stats['vol']} | spread: {stats['spread']} "
+      f"| data kosong: {stats['data']} | min-notional: {stats['min']}")
+    print(f"  Threshold aktif: vol≥${CFG['penyaring_vol_min_usdt']/1e6:.1f}M | "
+      f"spread≤{CFG['max_spread_bps']}bps | "
+      f"ATR {CFG['min_atr_pct']*100:.2f}–{CFG['max_atr_pct']*100:.2f}% | "
+      f"skor≥{CFG['score_min']}")
+    print(f"  Kandidat setelah filter awal: {len(candidates)} (dari {stats['total']})")
 
     # Tampilkan contoh token yang ditolak (biar gampang debug)
     if rejected['rwa']:
@@ -2619,6 +2628,28 @@ def is_candle_stale(candles, max_age_sec=None):
     except Exception:
         return True
 
+ def send_scan_summary_telegram(picked, analyses, deep_reject, deep_reject_samples):
+    """Kirim ringkasan scan ke Telegram (1 pesan per scan)."""
+    if not (CFG['telegram_token'] and CFG['telegram_chat_id']):
+        return
+    lines = [f"📊 Scan @ {datetime.now().strftime('%H:%M:%S')}"]
+    if picked:
+        lines.append(f"✅ {len(picked)} eligible:")
+        for sym in picked[:5]:
+            a = analyses.get(sym, {})
+            lines.append(f"  {sym} {a.get('mode','?')} skor={a.get('skor','?')}")
+    else:
+        lines.append("⚠️ 0 eligible")
+    if deep_reject:
+        gagal_str = (f"candle={deep_reject.get('candle',0)} "
+                     f"analyze={deep_reject.get('analyze',0)} "
+                     f"layak={deep_reject.get('layak',0)} "
+                     f"atr_lo={deep_reject.get('atr_low',0)}")
+        lines.append(f"❌ Gagal: {gagal_str}")
+    if deep_reject_samples:
+        lines.append(f"Contoh: {', '.join(deep_reject_samples[:3])}")
+    telegram_alert("\n".join(lines), 'INFO')
+
 # ═══════════════════════════════════════════════════════════════
 # RUN STEP
 # ═══════════════════════════════════════════════════════════════
@@ -2778,7 +2809,7 @@ def run_step(client, state, cfg, dry_run):
         }
         state['last_scan_ts'] = now
         log_journal({'event': 'rescan', 'picked': picked})
-
+        send_scan_summary_telegram(picked, analyses, deep_reject, deep_reject_samples)
         held = all_managed_symbols(client, state, positions=held_positions)
         extra = sorted(held - set(picked))
         if extra:
@@ -3100,6 +3131,139 @@ def test_connection(client, cfg):
     print(f"\n  {'✅ CONNECTION OK' if ok else '❌ ADA MASALAH'}")
     return ok
 
+ def cmd_diagnose(client):
+    """Diagnosa semua pair demo tanpa place order. Print tabel lengkap."""
+    insts = client.get_instruments()
+    tickers = client.get_tickers_all()
+    ticker_map = {t['symbol']: t for t in tickers if t.get('symbol')}
+
+    print(f"\n{'═'*100}")
+    print(f"  DIAGNOSE — semua pair Bitget Demo")
+    print(f"  Granularity: {CFG['granularity']} | Bars: {CFG['candle_limit']}")
+    print(f"  Filter: vol≥${CFG['penyaring_vol_min_usdt']/1e6:.1f}M | "
+          f"spread≤{CFG['max_spread_bps']}bps | "
+          f"ATR {CFG['min_atr_pct']*100:.2f}–{CFG['max_atr_pct']*100:.2f}% | "
+          f"skor≥{CFG['score_min']}")
+    print(f"{'═'*100}")
+    print(f"  {'Symbol':14s} {'Vol(M)':>8s} {'Spr':>5s} {'ATR%':>6s} {'ADX':>5s} {'Skor':>5s} {'Mode':8s} {'Layak':6s} Alasan")
+    print(f"{'─'*100}")
+
+    ok_count = 0
+    for inst in insts:
+        sym = inst.get('symbol')
+        if not sym or not sym.endswith('USDT'):
+            continue
+        base = sym.replace('USDT', '').upper()
+
+        if base in STABLECOIN:
+            print(f"  {sym:14s} {'-':>8s} {'-':>5s} {'-':>6s} {'-':>5s} {'-':>5s} {'-':8s} {'NO':6s} stablecoin")
+            continue
+        if CFG['exclude_rwa'] and is_rwa_inst(inst):
+            print(f"  {sym:14s} {'-':>8s} {'-':>5s} {'-':>6s} {'-':>5s} {'-':>5s} {'-':8s} {'NO':6s} RWA")
+            continue
+
+        t = ticker_map.get(sym)
+        if not t:
+            print(f"  {sym:14s} {'-':>8s} {'-':>5s} {'-':>6s} {'-':>5s} {'-':>5s} {'-':8s} {'NO':6s} no ticker")
+            continue
+
+        vol24 = _f(t.get('turnover24h'))
+        bid = _f(t.get('bid1Price'))
+        ask = _f(t.get('ask1Price'))
+        last = _f(t.get('lastPrice'))
+        vol_m = vol24 / 1e6
+        spread_bps = ((ask - bid) / last * 10000) if last > 0 else 0
+
+        if vol24 < CFG['penyaring_vol_min_usdt']:
+            print(f"  {sym:14s} {vol_m:>7.2f}M {spread_bps:>4.1f} {'-':>6s} {'-':>5s} {'-':>5s} {'-':8s} {'NO':6s} vol {vol_m:.2f}M < {CFG['penyaring_vol_min_usdt']/1e6:.1f}M")
+            continue
+        if spread_bps > CFG['max_spread_bps']:
+            print(f"  {sym:14s} {vol_m:>7.2f}M {spread_bps:>4.1f} {'-':>6s} {'-':>5s} {'-':>5s} {'-':8s} {'NO':6s} spread {spread_bps:.1f}bps > {CFG['max_spread_bps']}")
+            continue
+
+        try:
+            raw = client.get_candles(sym, limit=CFG['candle_limit'])
+            if not raw or len(raw) < 100:
+                print(f"  {sym:14s} {vol_m:>7.2f}M {spread_bps:>4.1f} {'-':>6s} {'-':>5s} {'-':>5s} {'-':8s} {'NO':6s} candle<100")
+                continue
+            candles = parse_candles(raw)
+            a = analyze_token(candles)
+        except Exception as e:
+            print(f"  {sym:14s} {vol_m:>7.2f}M {spread_bps:>4.1f} {'-':>6s} {'-':>5s} {'-':>5s} {'-':8s} {'NO':6s} err {str(e)[:30]}")
+            continue
+
+        atr_pct = (a['atr'] / a['harga']) * 100 if a['harga'] > 0 else 0
+        reasons = []
+        if not a['layak']:
+            reasons.append(a.get('alasan_tren', 'tidak layak'))
+        if atr_pct < CFG['min_atr_pct'] * 100:
+            reasons.append(f"ATR {atr_pct:.2f}% < {CFG['min_atr_pct']*100:.2f}%")
+        if atr_pct > CFG['max_atr_pct'] * 100:
+            reasons.append(f"ATR {atr_pct:.2f}% > {CFG['max_atr_pct']*100:.2f}%")
+        if a['skor'] < CFG['score_min']:
+            reasons.append(f"skor {a['skor']} < {CFG['score_min']}")
+
+        layak = a['layak'] and not reasons
+        if layak:
+            ok_count += 1
+        tag = 'YES' if layak else 'NO'
+        print(f"  {sym:14s} {vol_m:>7.2f}M {spread_bps:>4.1f} {atr_pct:>5.2f}% {a['adx']:>5.1f} {a['skor']:>5d} {a['mode']:8s} {tag:6s} {', '.join(reasons) if reasons else 'OK'}")
+
+    print(f"{'═'*100}")
+    print(f"  Layak: {ok_count} pair")
+    print(f"{'═'*100}\n")
+
+ def cmd_replay(client, symbol=None):
+    """Replay analyze_token pada 1000 candle terakhir. Berapa kali lolos?"""
+    symbols = [symbol] if symbol else list(load_state().get('symbols', []))
+    if not symbols:
+        print("❌ Tidak ada simbol. Pakai --replay BTCUSDT atau jalankan --scan dulu.")
+        return
+
+    for sym in symbols:
+        print(f"\n{'═'*70}")
+        print(f"  REPLAY: {sym}")
+        print(f"{'═'*70}")
+        try:
+            raw = client.get_candles(sym, limit=1000)
+            if len(raw) < 250:
+                print(f"  ⚠ candle hanya {len(raw)}, butuh ≥250")
+                continue
+            candles = parse_candles(raw)
+
+            lookback = 200
+            stats = {'tren': 0, 'netral': 0, 'skip': 0, 'total': 0}
+            contoh_lolos = []
+
+            for i in range(lookback, len(candles)):
+                window = candles[i-lookback:i+1]
+                try:
+                    a = analyze_token(window)
+                    stats['total'] += 1
+                    stats[a['mode']] = stats.get(a['mode'], 0) + 1
+                    if a['layak']:
+                        contoh_lolos.append((candles[i]['t'], a['mode'], a['skor']))
+                except Exception:
+                    continue
+
+            total = stats['total']
+            pass_count = stats['tren'] + stats['netral']
+            pct = (pass_count / total * 100) if total > 0 else 0
+
+            print(f"  Total window    : {total}")
+            print(f"  Pass tren       : {stats['tren']}")
+            print(f"  Pass netral     : {stats['netral']}")
+            print(f"  Skip            : {stats['skip']}")
+            print(f"  Pass rate       : {pct:.1f}%")
+            print(f"  Window lolos    : {len(contoh_lolos)}")
+            if contoh_lolos[:5]:
+                print(f"  5 contoh:")
+                for ts, mode, skor in contoh_lolos[:5]:
+                    dt = datetime.fromtimestamp(ts/1000).strftime('%Y-%m-%d %H:%M')
+                    print(f"    {dt} | {mode} skor={skor}")
+        except Exception as e:
+            print(f"  ❌ Error: {e}")
+
 
 # ═══════════════════════════════════════════════════════════════
 # CLI
@@ -3112,8 +3276,10 @@ def main():
     p.add_argument('--test-telegram', action='store_true')
     p.add_argument('--scan', action='store_true')
     p.add_argument('--scan-full', action='store_true')
+    p.add_argument('--diagnose', action='store_true', help='Diagnosa semua pair tanpa order')
     p.add_argument('--once', action='store_true')
     p.add_argument('--loop', action='store_true')
+    p.add_argument('--replay', nargs='?', const='', default=None, help='Replay simbol atau semua simbol state')
     p.add_argument('--status', action='store_true')
     p.add_argument('--pause', action='store_true')
     p.add_argument('--resume', action='store_true')
@@ -3123,6 +3289,7 @@ def main():
     p.add_argument('--demo', action='store_true')
     p.add_argument('--live', action='store_true')
     p.add_argument('--interval', type=int, default=None)
+  
     args = p.parse_args()
 
     if args.interval:
@@ -3182,12 +3349,20 @@ def main():
     if args.scan_full:
         scan_full_report(client)
         sys.exit(0)
+      
+    if args.diagnose:
+        cmd_diagnose(client)
+        sys.exit(0)
 
     if args.status:
         use_state_file(control_kind)
         print(f"(state: {STATE_FILE.name})")
         print(json.dumps(load_state(), indent=2, default=str))
         display_positions(client)
+        sys.exit(0)
+
+    if args.replay is not None:
+        cmd_replay(client, args.replay or None)
         sys.exit(0)
 
     if args.pause:

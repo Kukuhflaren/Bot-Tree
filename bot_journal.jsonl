@@ -66,3 +66,26 @@
 {"ts": "2026-12-07T21:00:10.189339", "event": "rescan", "picked": ["BTCUSDT", "BCHUSDT"]}
 {"ts": "2026-12-07T21:07:55.090348", "event": "emergency_close", "symbol": "BCHUSDT", "dry_run": false}
 {"ts": "2026-12-07T21:07:55.830260", "event": "emergency_close", "symbol": "BTCUSDT", "dry_run": false}
+{"ts": "2026-12-07T21:21:33.633370", "event": "rescan", "picked": ["BTCUSDT", "BCHUSDT", "HYPEUSDT"]}
+{"ts": "2026-12-07T21:32:31.523815", "event": "rescan", "picked": ["SOLUSDT", "ETHUSDT", "BTCUSDT", "HYPEUSDT"]}
+{"ts": "2026-12-07T21:36:57.031186", "event": "grid_placed", "symbol": "HYPEUSDT", "mode": "tren", "orders": 1, "skor": 91}
+{"ts": "2026-12-07T21:39:25.052440", "event": "emergency_close", "symbol": "BTCUSDT", "dry_run": false}
+{"ts": "2026-12-07T21:39:26.110043", "event": "emergency_close", "symbol": "ETHUSDT", "dry_run": false}
+{"ts": "2026-12-07T21:39:26.825485", "event": "emergency_close", "symbol": "HYPEUSDT", "dry_run": false}
+{"ts": "2026-12-07T21:39:27.768248", "event": "emergency_close", "symbol": "SOLUSDT", "dry_run": false}
+{"ts": "2026-12-07T21:55:01.349117", "event": "rescan", "picked": []}
+{"ts": "2026-12-07T22:21:06.935626", "event": "rescan", "picked": ["GOOGLUSDT"]}
+{"ts": "2026-12-07T22:42:54.344422", "event": "rescan", "picked": ["PEPEUSDT", "GOOGLUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T22:43:00.643663", "event": "grid_placed", "symbol": "GOOGLUSDT", "mode": "netral", "orders": 2, "skor": 86}
+{"ts": "2026-12-07T22:59:34.199923", "event": "rescan", "picked": ["PEPEUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T23:00:42.344299", "event": "daily_report", "date": "2026-12-07", "pnl": -0.21804353999999648}
+{"ts": "2026-12-07T23:01:45.938487", "event": "emergency_close", "symbol": "BCHUSDT", "dry_run": false}
+{"ts": "2026-12-07T23:01:46.723830", "event": "emergency_close", "symbol": "PEPEUSDT", "dry_run": false}
+{"ts": "2026-12-07T23:09:56.047415", "event": "rescan", "picked": ["PEPEUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T23:22:25.885717", "event": "rescan", "picked": ["BCHUSDT"]}
+{"ts": "2026-12-07T23:52:34.320942", "event": "rescan", "picked": ["BCHUSDT"]}
+{"ts": "2026-12-07T23:52:36.603693", "event": "grid_placed", "symbol": "BCHUSDT", "mode": "tren", "orders": 1, "skor": 78}
+{"ts": "2026-12-08T00:02:54.608517", "event": "rescan", "picked": []}
+{"ts": "2026-12-08T00:16:57.024133", "event": "rescan", "picked": []}
+{"ts": "2026-12-08T00:27:25.831660", "event": "rescan", "picked": []}
+{"ts": "2026-12-08T05:46:07.757915", "event": "rescan", "picked": []}

@@ -1,19 +1,19 @@
 {
   "run_kind": "dry",
-  "peak_equity": 50.0894182,
+  "peak_equity": 50.86386767,
   "picked": [],
   "analyses": {},
-  "last_scan_ts": 1796545534.7293396,
+  "last_scan_ts": 1796600408.1812901,
   "symbols": [],
-  "last_equity": 50.0894182,
+  "last_equity": 50.86386767,
   "daily_stats": {
-    "2026-12-06": {
-      "start_equity": 50.0894182,
-      "end_equity": 50.0894182,
+    "2026-12-07": {
+      "start_equity": 50.86386767,
+      "end_equity": 50.86386767,
       "cycles": 0,
       "trades": 0,
       "report_sent": false
     }
   },
-  "last_heartbeat": 1796545533.0508423
+  "last_heartbeat": 1796600406.94047
 }

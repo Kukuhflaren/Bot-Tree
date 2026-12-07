@@ -163,7 +163,8 @@ CFG = {
     'max_atr_pct': _envf('MAX_ATR_PCT', 0.03),
     'scanner_only_mode': _envb('SCANNER_ONLY_MODE', False),
     'screener_max_symbols': _envi('SCREENER_MAX_SYMBOLS', 3),
-    'hard_max_symbols': _envi('HARD_MAX_SYMBOLS', 3),  # hard limit runtime
+    'hard_max_symbols': _envi('HARD_MAX_SYMBOLS', 5), 
+    # hard limit runtime
     'screener_blacklist': _env('SCREENER_BLACKLIST', default='').split(','),
     'penyaring_vol_min_usdt': _envf('PENYARING_VOL_MIN_USDT', 50_000_000),
     'penyaring_top_volume': _envi('PENYARING_TOP_VOLUME', 20),
@@ -205,7 +206,8 @@ CFG = {
     'trail_enabled': _envb('TRAIL_ENABLED', True),
     'risk_per_trade': _envf('RISK_PER_TRADE', 0.008),
     'exchange_sl': _envb('EXCHANGE_SL', True),
-    'exchange_tp': _envb('EXCHANGE_TP', True),      # preset TP juga
+    'exchange_tp': _envb('EXCHANGE_TP', True),     
+     # preset TP juga
     'stop_cooldown_bars': _envi('STOP_COOLDOWN_BARS', 6),
     'tp_min_pct': _envf('TP_MIN_PCT', 0.0015),
     'tp_slippage_tolerance_pct': _envf('TP_SLIPPAGE_TOLERANCE_PCT', 0.002),

@@ -11,13 +11,13 @@
       "report_sent": false
     }
   },
-  "last_heartbeat": 1796619134.7742054,
+  "last_heartbeat": 1796633037.8193774,
   "picked": [],
   "analyses": {},
-  "last_scan_ts": 1796619136.2183292,
+  "last_scan_ts": 1796633039.4088135,
   "symbols": [],
   "total_cycles": 0,
   "total_pnl": 0.0,
-  "bar_count": 22,
-  "last_run": "2026-12-07T12:16:25.099364"
+  "bar_count": 58,
+  "last_run": "2026-12-07T15:48:09.393683"
 }

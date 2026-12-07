@@ -318,3 +318,709 @@ Script started on 2026-12-07 11:52:01+07:00 [TERM="xterm-256color" TTY="/dev/pts
 [?2004lexit
 
 Script done on 2026-12-07 12:16:42+07:00 [COMMAND_EXIT_CODE="0"]
+Script started on 2026-12-07 14:16:13+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="101" LINES="48"]
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m exit[Kpython Bot-Tree_v3.py --test
+[?2004l  File [35m"/data/data/com.termux/files/home/Bot-Tree/Bot-Tree_v3.py"[0m, line [35m1372[0m
+    deep_ok = [][1;31m[0m
+                [1;31m^[0m
+[1;35mIndentationError[0m: [35munindent does not match any outer indentation level[0m
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m 9m[K[0;32m~/Bot-Tree[0m [0;97m$[0m 9m[K[0;32m~/Bot-Tree[0m [0;97m$[0m 9m[K[0;32m~/Bot-Tree[0m [0;97m$[0m 9m[K[0;32m~/Bot-Tree[0m [0;97m$[0m 9m[K[K[7msed -i 's/^  deep_ok = \[\]/    deep_ok = []/' Bot-Tree_v3.py[27m[C[C[C[C[C[C[C[C[C[C[C[C[Csed -i 's/^  deep_ok = \[\]/    deep_ok = []/' Bot-Tree_v3.py
+[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython -m py_compile Bot-Tree_v3.py[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython -m py_compile Bot-Tree_v3.py
+[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython Bot-Tree_v3.py --test[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree_v3.py --test
+[?2004lMODE: DRY-RUN (mode=demo)
+
+[TEST-CONNECTION]
+  Mode: demo | Demo: True
+  Granularity: 5m (interval=5m)
+  Leverage: 10x | Modal: 40.0 USDT
+  Margin mode: isolated
+  ✅ Margin mode: isolated (lebih aman)
+  Max symbols: 99999999999999999
+  ATR% filter: 0.50% .. 3.00%
+  Daily DD limit: 5.00%
+  Total exposure cap: 60.00%
+  Circuit: 5 errors → 120.0s
+  Rate limit: 10/s, 200/min
+  SL exchange: ON | TP exchange: ON
+  Heartbeat: every 3600s
+
+  Equity: {'USDT': 50.86386767, 'USDT_available': 50.86386767}
+  Hold mode: hedge_mode → HEDGE
+  Instruments: 45 pair
+  Tickers: 66 pair
+  BTCUSDT candles: 100 bar
+  History: 2 records
+  Positions: 0 terbuka
+
+  Fee roundtrip: 0.1400%
+  Min ATR% for grid: 0.4200%
+  Config MIN_ATR_PCT: 0.5000%
+  Telegram: configured
+
+  ✅ CONNECTION OK
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --test-telegram
+[?2004lMODE: DRY-RUN (mode=demo)
+✅ Bot: @AutFroogBot
+✅ Pesan test terkirim ke Telegram
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --test-telegram[K[K[K[K[K[K[K[K[K[K[K[K[Konce --demo
+[?2004lMODE: DEMO (paptrading:1)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi terbuka: 0 | Open orders: 0
+  ✅ Tidak ada posisi/order lama — clean start
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:28:10] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 23 | spread: 4 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 4
+    ↪ RWA contoh : BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT, SP500USDT
+    ↪ Vol rendah : ADAUSDT(0.8M), AVAXUSDT(0.1M), DOTUSDT(0.1M), LINKUSDT(0.2M), NEARUSDT(0.3M), PEPEUSDT(0.4M)
+    ↪ Spread lebar: ETHUSDT(7.0bps), DOGEUSDT(14.0bps), BNBUSDT(17.7bps), LTCUSDT(8.3bps)
+  Eligible setelah deep-scan: 0
+    (gagal: candle=0 | analyze=0 | tidak layak=1 | ATR rendah=3 | ATR tinggi=0)
+    ↪ Contoh gagal: BTCUSDT(ATR 0.36% < min), SOLUSDT(ATR 0.29% < min), GOOGLUSDT(struktur campur), BCHUSDT(ATR 0.40% < min)
+  PICKED: []
+  ⚠ Tidak ada simbol eligible
+
+✅ Selesai (--once)
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m 7[Kpython Bot-Tree_v3.py --once --demo[K[K[K[K[K[K[K[K[K[K[Klooo --demi[Ko
+[?2004l[1;34musage: [0m[1;35mBot-Tree_v3.py[0m [[32m-h[0m] [[36m--test[0m] [[36m--test-telegram[0m] [[36m--scan[0m] [[36m--scan-full[0m] [[36m--once[0m] [[36m--loop[0m]
+                      [[36m--status[0m] [[36m--pause[0m] [[36m--resume[0m] [[36m--close-all[0m] [[36m--reset[0m] [[36m--dry-run[0m] [[36m--demo[0m]
+                      [[36m--live[0m] [[36m--interval [33mINTERVAL[0m]
+Bot-Tree_v3.py: error: unrecognized arguments: --looo
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --looo --demo[K[K[K[K[K[K[K[Kp --demo
+[?2004lMODE: DEMO (paptrading:1)
+
+🔁 Loop 60s (Ctrl+C stop)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi terbuka: 0 | Open orders: 0
+  ✅ Tidak ada posisi/order lama — clean start
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:31:10] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:32:13] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:33:18] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:34:23] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+^[[A^[[B^[[B     ^[[5~            ^[[A    bo  python Bot-Tree_v3.py --pause
+^C
+⏹  Signal 2 — graceful shutdown
+
+  🔄 Shutdown handler...
+  ✅ State tersimpan
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m exi[Kit
+[?2004lexit
+
+Script done on 2026-12-07 14:35:19+07:00 [COMMAND_EXIT_CODE="0"]
+Script started on 2026-12-07 14:36:20+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="70" LINES="38"]
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m exitpython Bot-Tree_v3.py --loop --demoo[C[C[C[C[C[C[Cp[C[C[C[C[C[C[C
+[?2004lMODE: DEMO (paptrading:1)
+
+🔁 Loop 60s (Ctrl+C stop)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi terbuka: 0 | Open orders: 0
+  ✅ Tidak ada posisi/order lama — clean start
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:36:30] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:37:36] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:38:43] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:39:44] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:40:49] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+^C
+⏹  Signal 2 — graceful shutdown
+
+  🔄 Shutdown handler...
+  ✅ State tersimpan
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m exit
+[?2004lexit
+
+Script done on 2026-12-07 14:41:09+07:00 [COMMAND_EXIT_CODE="0"]
+Script started on 2026-12-07 14:44:44+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="70" LINES="38"]
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m exitpython Bot-Tree_v3.py --loop --demo
+[?2004lMODE: DEMO (paptrading:1)
+
+🔁 Loop 60s (Ctrl+C stop)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi terbuka: 0 | Open orders: 0
+  ✅ Tidak ada posisi/order lama — clean start
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:44:59] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | spread: 2 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 3
+    ↪ RWA contoh : BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT, SP500USDT
+    ↪ Vol rendah : DOGEUSDT(3.6M), ADAUSDT(1.0M), AVAXUSDT(0.1M), BCHUSDT(3.3M), BNBUSDT(2.2M), DOTUSDT(0.1M)
+    ↪ Spread lebar: ETHUSDT(6.2bps), LTCUSDT(13.8bps)
+  Eligible setelah deep-scan: 0
+    (gagal: candle=0 | analyze=0 | tidak layak=2 | ATR rendah=1 | ATR tinggi=0)
+    ↪ Contoh gagal: BTCUSDT(ok), SOLUSDT(ATR 0.30% < min), GOOGLUSDT(struktur campur)
+  PICKED: []
+  ⚠ Tidak ada simbol eligible
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:46:07] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:47:08] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:48:09] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:49:10] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:50:11] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:52:00] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:53:02] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:54:07] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:55:08] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 26 | spread: 2 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 3
+    ↪ RWA contoh : BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT, SP500USDT
+    ↪ Vol rendah : DOGEUSDT(3.6M), ADAUSDT(1.0M), AVAXUSDT(0.1M), BCHUSDT(3.3M), BNBUSDT(2.2M), DOTUSDT(0.1M)
+    ↪ Spread lebar: ETHUSDT(7.9bps), LTCUSDT(8.3bps)
+  Eligible setelah deep-scan: 0
+    (gagal: candle=0 | analyze=0 | tidak layak=2 | ATR rendah=1 | ATR tinggi=0)
+    ↪ Contoh gagal: BTCUSDT(struktur campur), SOLUSDT(ATR 0.27% < min), GOOGLUSDT(struktur campur)
+  PICKED: []
+  ⚠ Tidak ada simbol eligible
+^C
+⏹  Signal 2 — graceful shutdown
+
+  🔄 Shutdown handler...
+  ✅ State tersimpan
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m exit
+[?2004lexit
+
+Script done on 2026-12-07 14:55:38+07:00 [COMMAND_EXIT_CODE="0"]
+Script started on 2026-12-07 14:59:26+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="70" LINES="38"]
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m exitpython Bot-Tree_v3.py --loop --demo
+[?2004lMODE: DEMO (paptrading:1)
+
+🔁 Loop 60s (Ctrl+C stop)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi terbuka: 0 | Open orders: 0
+  ✅ Tidak ada posisi/order lama — clean start
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 14:59:33] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:00:34] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:01:35] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:02:36] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:03:36] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:04:37] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:05:38] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:06:39] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:07:39] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:08:40] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:09:41] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:15:17] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:16:18] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:17:19] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:18:20] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+^C
+⏹  Signal 2 — graceful shutdown
+
+  🔄 Shutdown handler...
+  ✅ State tersimpan
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m bm[K[Kexit
+[?2004lexit
+
+Script done on 2026-12-07 15:19:20+07:00 [COMMAND_EXIT_CODE="0"]
+Script started on 2026-12-07 15:43:50+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="64" LINES="33"]
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m exitpython Bot-Tree_v3.py --loop --demo
+[?2004lMODE: DEMO (paptrading:1)
+
+🔁 Loop 60s (Ctrl+C stop)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi terbuka: 0 | Open orders: 0
+  ✅ Tidak ada posisi/order lama — clean start
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:43:57] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  🔍 RESCAN universe...
+
+[SCAN] granularity=10m, bars=300, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 21 | spread: 5 | data kosong: 0 | min-notional: 0
+  Kandidat setelah filter awal: 5
+    ↪ RWA contoh : BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT, SP500USDT
+    ↪ Vol rendah : AVAXUSDT(0.1M), DOTUSDT(0.1M), LINKUSDT(0.2M), NEARUSDT(0.4M), PEPEUSDT(0.5M), SHIBUSDT(0.2M)
+    ↪ Spread lebar: DOGEUSDT(11.9bps), ADAUSDT(45.6bps), BNBUSDT(12.6bps), LTCUSDT(16.4bps), XAUUSDT(35.3bps)
+  Eligible setelah deep-scan: 0
+    (gagal: candle=5 | analyze=0 | tidak layak=0 | ATR rendah=0 | ATR tinggi=0)
+  PICKED: []
+  ⚠ Tidak ada simbol eligible
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:45:01] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:46:05] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:47:07] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 15:48:08] STEP  (mode=DEMO)
+  Symbols aktif: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0 symbols: []
+
+  Summary: 0 cycles | PnL $+0.0000
+^C
+⏹  Signal 2 — graceful shutdown
+
+  🔄 Shutdown handler...
+  ✅ State tersimpan
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --loop --demo[C[C[C[C[C[C[C[C[C[C[C[C[Cexit[K
+[?2004lexit
+
+Script done on 2026-12-07 15:48:56+07:00 [COMMAND_EXIT_CODE="0"]

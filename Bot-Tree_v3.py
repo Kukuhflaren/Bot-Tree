@@ -1369,7 +1369,7 @@ def screen_universe(client):
     candidates.sort(key=lambda x: x['vol24'], reverse=True)
     candidates = candidates[:CFG['penyaring_top_volume']]
 
-  deep_ok = []
+    deep_ok = []
     deep_reject = {'candle': 0, 'analyze': 0, 'layak': 0, 'atr_low': 0, 'atr_high': 0}
     deep_reject_samples = []   # simpan alasan gagal
 

@@ -465,6 +465,8 @@ class BitgetClient:
         self.cfg = cfg
         self.demo = cfg['mode'] == 'demo'
         self.session = requests.Session()
+        self._time_offset_ms = 0
+        self._time_offset_ts = 0.0
         self.rate_limiter = RateLimiter(cfg['rate_limit_per_sec'], cfg['rate_limit_per_min'])
         self.telemetry = {
             'total_requests': 0, 'retry_count': 0,
@@ -484,6 +486,37 @@ class BitgetClient:
         msg = ts + method.upper() + path + ('?' + query if query else '') + body
         mac = hmac.new(self.cfg['secret'].encode(), msg.encode(), hashlib.sha256)
         return base64.b64encode(mac.digest()).decode()
+
+   def _get_server_offset_ms(self):
+     """Cache offset ke server Bitget. Refresh tiap 1 jam."""
+    if self._time_offset_ts > 0 and time.time() - self._time_offset_ts < 3600:
+        return self._time_offset_ms
+    # Try /api/v3/public/time
+    try:
+        r = self.session.get(self.cfg['base_url'] + '/api/v3/public/time', timeout=5)
+        data = r.json()
+        server_ms = int((data.get('data') or {}).get('serverTime', 0))
+        if server_ms > 0:
+            self._time_offset_ms = server_ms - int(time.time() * 1000)
+            self._time_offset_ts = time.time()
+            print(f"  ⏱  Server offset: {self._time_offset_ms:+d} ms")
+            return self._time_offset_ms
+    except Exception:
+        pass
+    # Fallback: Date header
+    try:
+        r = self.session.head(self.cfg['base_url'], timeout=5)
+        date_str = r.headers.get('Date', '')
+        if date_str:
+            from email.utils import parsedate_to_datetime
+            server_dt = parsedate_to_datetime(date_str)
+            server_ms = int(server_dt.timestamp() * 1000)
+            self._time_offset_ms = server_ms - int(time.time() * 1000)
+            self._time_offset_ts = time.time()
+            return self._time_offset_ms
+    except Exception:
+        pass
+    return 0
 
     def _sleep_backoff(self, attempt):
         base = self.cfg['http_backoff_base_sec']
@@ -521,7 +554,7 @@ class BitgetClient:
         last_exc = None
 
         for attempt in range(max_retries + 1):
-            ts = str(int(time.time() * 1000))
+            ts = str(int(time.time() * 1000) + self._get_server_offset_ms())
             headers = {
                 'ACCESS-KEY': self.cfg['api_key'],
                 'ACCESS-SIGN': self._sign(ts, method, path, query, body_str),
@@ -1679,7 +1712,17 @@ def startup_reconciliation(client, state, cfg):
         print(f"  ⚠ reconciliation gagal fetch: {e}")
         return state
 
-    held = [p for p in positions if pos_qty_of(p) > 0]
+    owned = set(state.get('symbols', [])) | set(state.get('picked', []))
+    held = [p for p in positions
+          if pos_qty_of(p) > 0 and p.get('symbol') in owned]
+    ignored = [p for p in positions
+         if pos_qty_of(p) > 0 and p.get('symbol') not in owned]
+
+    if ignored:
+        print(f"  ℹ  {len(ignored)} posisi manual di luar kelolaan bot — diabaikan")
+        for p in ignored[:5]:
+            print(f"     {p.get('symbol')} {pos_side_of(p)} qty={pos_qty_of(p):.6f}")
+    
     print(f"  Posisi terbuka: {len(held)} | Open orders: {len(orders)}")
 
     if not held and not orders:
@@ -2613,6 +2656,18 @@ def run_step(client, state, cfg, dry_run):
         print(f"  ⚠ get_positions gagal ({e}) — step dilewati")
         return state
 
+    # FIX: hanya kelola simbol milik bot. Posisi manual di pair lain diabaikan.
+    owned = set(state.get('symbols', [])) | set(state.get('picked', []))
+    held_positions = [
+        p for p in positions_raw
+        if pos_qty_of(p) > 0 and p.get('symbol') in owned
+    ]
+    ignored = [p for p in positions_raw
+           if pos_qty_of(p) > 0 and p.get('symbol') not in owned]
+    if ignored:
+        syms_ignored = ', '.join(p.get('symbol', '?') for p in ignored[:5])
+        print(f"  ℹ  Posisi di luar kelolaan bot diabaikan: {syms_ignored}")
+      
     held_positions = [p for p in positions_raw if pos_qty_of(p) > 0]
 
     flips = check_emergency_trend_flip(client, held_positions)
@@ -2867,10 +2922,6 @@ def run_step(client, state, cfg, dry_run):
                 print(f"    ⛔ Exposure limit: {reason}")
                 continue
 
-            try:
-                client.set_margin_mode(symbol, cfg['margin_mode'])
-            except Exception as e:
-                print(f"    ⚠ set_margin_mode: {e}")
             try:
                 client.set_leverage(symbol, cfg['leverage'])
             except Exception as e:

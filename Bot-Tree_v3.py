@@ -1273,26 +1273,39 @@ def screen_universe(client):
     slot_notional = CFG['capital_usdt'] * CFG['qty_per_grid_pct'] * CFG['leverage']
 
     candidates = []
-    stats = {'total': 0, 'stbl': 0, 'bl': 0, 'rwa': 0, 'vol': 0, 'data': 0, 'min': 0}
+    stats = {'total': 0, 'stbl': 0, 'bl': 0, 'rwa': 0, 'vol': 0, 'data': 0, 'min': 0, 'spread': 0}
+    rejected = {          # simpan contoh token yang ditolak
+        'stablecoin': [], 'blacklist': [], 'rwa': [], 'vol': [],
+        'data': [], 'spread': [], 'min': []
+    }
 
     for symbol, inst in inst_map.items():
         stats['total'] += 1
         if not symbol.endswith('USDT'):
             continue
         base = symbol.replace('USDT', '').upper()
+
         if base in STABLECOIN:
             stats['stbl'] += 1
+            if len(rejected['stablecoin']) < 5:
+                rejected['stablecoin'].append(symbol)
             continue
         if base in blacklist:
             stats['bl'] += 1
+            if len(rejected['blacklist']) < 5:
+                rejected['blacklist'].append(symbol)
             continue
         if CFG['exclude_rwa'] and is_rwa_inst(inst) and base not in watchlist:
             stats['rwa'] += 1
+            if len(rejected['rwa']) < 8:
+                rejected['rwa'].append(symbol)
             continue
 
         t = ticker_map.get(symbol)
         if not t:
             stats['data'] += 1
+            if len(rejected['data']) < 5:
+                rejected['data'].append(symbol)
             continue
 
         vol24 = _f(t.get('turnover24h'))
@@ -1302,23 +1315,34 @@ def screen_universe(client):
 
         if vol24 < CFG['penyaring_vol_min_usdt']:
             stats['vol'] += 1
+            if len(rejected['vol']) < 8:
+                rejected['vol'].append(f"{symbol}({vol24/1e6:.1f}M)")
             continue
         if bid <= 0 or ask <= 0 or last <= 0:
             stats['data'] += 1
+            if len(rejected['data']) < 5:
+                rejected['data'].append(symbol)
             continue
 
         spread_bps = (ask - bid) / last * 10_000
         if spread_bps > CFG['max_spread_bps']:
+            stats['spread'] += 1
+            if len(rejected['spread']) < 5:
+                rejected['spread'].append(f"{symbol}({spread_bps:.1f}bps)")
             continue
 
         min_notional = _f(inst.get('minOrderAmount')) or 5.0
         if min_notional > slot_notional * 0.9:
             stats['min'] += 1
+            if len(rejected['min']) < 5:
+                rejected['min'].append(symbol)
             continue
         qty_chk = snap_qty(slot_notional / last, inst)
         min_qty = _f(inst.get('minOrderQty'))
         if qty_chk <= 0 or (min_qty and qty_chk < min_qty):
             stats['min'] += 1
+            if len(rejected['min']) < 5:
+                rejected['min'].append(symbol)
             continue
 
         candidates.append({
@@ -1326,37 +1350,64 @@ def screen_universe(client):
             'vol24': vol24, 'spread_bps': spread_bps,
         })
 
+    # ===== PRINT RINGKASAN FILTER =====
     print(f"  Universe: {stats['total']} | stablecoin: {stats['stbl']} | blacklist: {stats['bl']} "
-          f"| RWA: {stats['rwa']} | vol rendah: {stats['vol']} | data kosong: {stats['data']} "
-          f"| min-notional: {stats['min']}")
+          f"| RWA: {stats['rwa']} | vol rendah: {stats['vol']} | spread: {stats['spread']} "
+          f"| data kosong: {stats['data']} | min-notional: {stats['min']}")
     print(f"  Kandidat setelah filter awal: {len(candidates)}")
+
+    # Tampilkan contoh token yang ditolak (biar gampang debug)
+    if rejected['rwa']:
+        print(f"    ↪ RWA contoh : {', '.join(rejected['rwa'][:6])}")
+    if rejected['vol']:
+        print(f"    ↪ Vol rendah : {', '.join(rejected['vol'][:6])}")
+    if rejected['spread']:
+        print(f"    ↪ Spread lebar: {', '.join(rejected['spread'][:5])}")
+    if rejected['min']:
+        print(f"    ↪ Min notional: {', '.join(rejected['min'][:5])}")
 
     candidates.sort(key=lambda x: x['vol24'], reverse=True)
     candidates = candidates[:CFG['penyaring_top_volume']]
 
-    deep_ok = []
+  deep_ok = []
+    deep_reject = {'candle': 0, 'analyze': 0, 'layak': 0, 'atr_low': 0, 'atr_high': 0}
+    deep_reject_samples = []   # simpan alasan gagal
+
     for c in candidates:
         try:
             raw = client.get_candles(c['symbol'], limit=CFG['candle_limit'])
         except Exception:
+            deep_reject['candle'] += 1
             continue
         if not raw or len(raw) < max(100, CFG['candle_limit'] // 2):
+            deep_reject['candle'] += 1
             continue
 
         candles = parse_candles(raw)
         try:
             analysis = analyze_token(candles)
         except Exception as e:
+            deep_reject['analyze'] += 1
             print(f"  ⚠ {c['symbol']}: analyze gagal ({e})")
             continue
 
         if not analysis['layak']:
+            deep_reject['layak'] += 1
+            if len(deep_reject_samples) < 8:
+                alasan = analysis.get('alasan_tren') or analysis.get('label') or 'tidak layak'
+                deep_reject_samples.append(f"{c['symbol']}({alasan})")
             continue
 
         atr_pct = (analysis['atr'] / analysis['harga']) if analysis['harga'] > 0 else 0
         if atr_pct < CFG['min_atr_pct']:
+            deep_reject['atr_low'] += 1
+            if len(deep_reject_samples) < 8:
+                deep_reject_samples.append(f"{c['symbol']}(ATR {atr_pct*100:.2f}% < min)")
             continue
         if atr_pct > CFG['max_atr_pct']:
+            deep_reject['atr_high'] += 1
+            if len(deep_reject_samples) < 8:
+                deep_reject_samples.append(f"{c['symbol']}(ATR {atr_pct*100:.2f}% > max)")
             continue
 
         liq_bonus = min(math.log10(max(c['vol24'], 1e6) / 1e6) * 5, 15)
@@ -1370,6 +1421,12 @@ def screen_universe(client):
     deep_ok.sort(key=lambda x: x['final_score'], reverse=True)
 
     print(f"  Eligible setelah deep-scan: {len(deep_ok)}")
+    print(f"    (gagal: candle={deep_reject['candle']} | analyze={deep_reject['analyze']} "
+          f"| tidak layak={deep_reject['layak']} | ATR rendah={deep_reject['atr_low']} "
+          f"| ATR tinggi={deep_reject['atr_high']})")
+    if deep_reject_samples:
+        print(f"    ↪ Contoh gagal: {', '.join(deep_reject_samples[:6])}")
+
     for a in deep_ok[:10]:
         print(f"    ✅ {a['symbol']:15s} score={a['final_score']:6.1f} "
               f"mode={a['mode']:6s} label={a['label']:8s} "
@@ -2527,7 +2584,7 @@ def run_step(client, state, cfg, dry_run):
     kind = 'dry' if dry_run else cfg['mode']
     print(f"\n{'═' * 65}")
     print(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] STEP  (mode={'DRY' if dry_run else cfg['mode'].upper()})")
-
+    print(f"  Symbols aktif: {state.get('symbols', [])} | Halted: {state.get('halted', False)} | Paused: {state.get('paused', False)}")
     if state.get('run_kind') and state['run_kind'] != kind:
         print(f"  ⚠ State berasal dari mode '{state['run_kind']}', sekarang '{kind}' — state dibuang")
         for k in ('symbols', 'picked', 'sym_state', 'analyses', 'last_scan_ts', 'peak_equity'):

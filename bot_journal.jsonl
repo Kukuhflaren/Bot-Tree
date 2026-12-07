@@ -31,3 +31,38 @@
 {"ts": "2026-12-07T14:45:07.343007", "event": "rescan", "picked": []}
 {"ts": "2026-12-07T14:55:10.876700", "event": "rescan", "picked": []}
 {"ts": "2026-12-07T15:44:01.073591", "event": "rescan", "picked": []}
+{"ts": "2026-12-07T17:45:10.305079", "event": "rescan", "picked": []}
+{"ts": "2026-12-07T17:46:42.965867", "event": "rescan", "picked": []}
+{"ts": "2026-12-07T17:57:46.789401", "event": "rescan", "picked": ["LTCUSDT", "PEPEUSDT"]}
+{"ts": "2026-12-07T17:57:49.587064", "event": "grid_placed", "symbol": "LTCUSDT", "mode": "tren", "orders": 2, "skor": 96}
+{"ts": "2026-12-07T17:57:50.713865", "event": "grid_placed", "symbol": "PEPEUSDT", "mode": "tren", "orders": 2, "skor": 95}
+{"ts": "2026-12-07T18:08:28.626832", "event": "rescan", "picked": []}
+{"ts": "2026-12-07T18:18:42.346919", "event": "rescan", "picked": []}
+{"ts": "2026-12-07T18:28:53.424862", "event": "rescan", "picked": []}
+{"ts": "2026-12-07T18:42:48.948676", "event": "rescan", "picked": ["PEPEUSDT"]}
+{"ts": "2026-12-07T18:55:41.589896", "event": "rescan", "picked": ["SOLUSDT"]}
+{"ts": "2026-12-07T18:55:44.224740", "event": "grid_cycle_complete", "symbol": "PEPEUSDT", "side": "long", "entry": 3.6759e-06, "exit": 3.7314999999999998e-06, "qty": 3985000.0, "pnl_net": 0.209759, "source": "position_flat"}
+{"ts": "2026-12-07T18:55:44.230957", "event": "grid_cycle_complete", "symbol": "PEPEUSDT", "side": "long", "entry": 3.6518e-06, "exit": 3.7314999999999998e-06, "qty": 3985000.0, "pnl_net": 0.305836, "source": "position_flat"}
+{"ts": "2026-12-07T18:58:40.017446", "event": "grid_placed", "symbol": "SOLUSDT", "mode": "tren", "orders": 1, "skor": 87}
+{"ts": "2026-12-07T19:06:31.272847", "event": "rescan", "picked": ["BTCUSDT", "SOLUSDT"]}
+{"ts": "2026-12-07T19:17:23.273489", "event": "rescan", "picked": ["BTCUSDT", "SOLUSDT"]}
+{"ts": "2026-12-07T19:34:03.192129", "event": "rescan", "picked": ["BTCUSDT", "SOLUSDT", "ETHUSDT", "BCHUSDT", "PEPEUSDT"]}
+{"ts": "2026-12-07T19:34:06.385158", "event": "grid_cycle_complete", "symbol": "LTCUSDT", "side": "short", "entry": 35.95, "exit": 36.0, "qty": 0.3, "pnl_net": -0.023634, "source": "position_flat"}
+{"ts": "2026-12-07T19:34:06.388885", "event": "grid_cycle_complete", "symbol": "LTCUSDT", "side": "short", "entry": 36.2, "exit": 36.0, "qty": 0.3, "pnl_net": 0.051336, "source": "position_flat"}
+{"ts": "2026-12-07T19:36:41.026680", "event": "grid_placed", "symbol": "BTCUSDT", "mode": "tren", "orders": 2, "skor": 97}
+{"ts": "2026-12-07T19:44:14.325554", "event": "rescan", "picked": ["SOLUSDT", "BTCUSDT", "ETHUSDT", "LTCUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T19:54:38.537507", "event": "rescan", "picked": ["ETHUSDT", "SOLUSDT", "BTCUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T20:05:21.083797", "event": "rescan", "picked": ["BTCUSDT", "PEPEUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T20:06:29.954817", "event": "grid_placed", "symbol": "PEPEUSDT", "mode": "tren", "orders": 2, "skor": 94}
+{"ts": "2026-12-07T20:15:36.313826", "event": "rescan", "picked": ["BTCUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T20:17:08.889437", "event": "grid_placed", "symbol": "BCHUSDT", "mode": "netral", "orders": 3, "skor": 82}
+{"ts": "2026-12-07T20:27:51.053415", "event": "rescan", "picked": ["SOLUSDT", "ETHUSDT", "BTCUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T20:38:43.352909", "event": "rescan", "picked": ["BTCUSDT", "SOLUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T20:44:17.379163", "event": "grid_cycle_complete", "symbol": "BCHUSDT", "side": "short", "entry": 185.91, "exit": 183.99, "qty": 0.07, "pnl_net": 0.124043, "source": "position_flat"}
+{"ts": "2026-12-07T20:44:18.048341", "event": "grid_replenish", "symbol": "BCHUSDT", "orders": 1}
+{"ts": "2026-12-07T20:49:52.308491", "event": "rescan", "picked": ["BTCUSDT", "SOLUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T20:49:55.635989", "event": "grid_cycle_complete", "symbol": "BCHUSDT", "side": "long", "entry": 184.63, "exit": 183.99, "qty": 0.07, "pnl_net": -0.055121, "source": "position_flat"}
+{"ts": "2026-12-07T20:49:56.352099", "event": "grid_replenish", "symbol": "BCHUSDT", "orders": 1}
+{"ts": "2026-12-07T21:00:10.189339", "event": "rescan", "picked": ["BTCUSDT", "BCHUSDT"]}
+{"ts": "2026-12-07T21:07:55.090348", "event": "emergency_close", "symbol": "BCHUSDT", "dry_run": false}
+{"ts": "2026-12-07T21:07:55.830260", "event": "emergency_close", "symbol": "BTCUSDT", "dry_run": false}

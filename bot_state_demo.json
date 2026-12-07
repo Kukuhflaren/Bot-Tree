@@ -1,23 +1,76 @@
 {
   "run_kind": "demo",
-  "last_equity": 50.86386767,
-  "peak_equity": 50.86386767,
+  "last_equity": 50.61300547,
+  "peak_equity": 50.88677398,
   "daily_stats": {
     "2026-12-07": {
       "start_equity": 50.86386767,
-      "end_equity": 50.86386767,
-      "cycles": 0,
+      "end_equity": 50.61300547,
+      "cycles": 2,
       "trades": 0,
       "report_sent": false
     }
   },
-  "last_heartbeat": 1796633037.8193774,
+  "last_heartbeat": 1796651665.7036808,
   "picked": [],
-  "analyses": {},
-  "last_scan_ts": 1796633039.4088135,
+  "analyses": {
+    "BTCUSDT": {
+      "mode": "tren",
+      "arah_trade": -1,
+      "label": "bearish",
+      "harga": 46605.0,
+      "atr": 155.21428571428572,
+      "HL": 46364.7,
+      "HH": 46778.5,
+      "mid": 46571.6,
+      "grid": [
+        [
+          "R1",
+          46623.28571428572
+        ]
+      ],
+      "skor": 99
+    },
+    "BCHUSDT": {
+      "mode": "netral",
+      "arah_trade": -1,
+      "label": "sideways",
+      "harga": 185.1,
+      "atr": 0.6242857142857109,
+      "HL": 178.88,
+      "HH": 189.1,
+      "mid": 183.99,
+      "grid": [
+        [
+          "R1",
+          185.97857142857143
+        ]
+      ],
+      "skor": 81
+    }
+  },
+  "last_scan_ts": 1796652003.8058293,
   "symbols": [],
-  "total_cycles": 0,
-  "total_pnl": 0.0,
-  "bar_count": 58,
-  "last_run": "2026-12-07T15:48:09.393683"
+  "total_cycles": 2,
+  "total_pnl": 0.0689,
+  "bar_count": 109,
+  "last_run": "2026-12-07T21:07:15.565416",
+  "sym_state": {
+    "BTCUSDT": {
+      "trend": {},
+      "has_position": false,
+      "grid": null,
+      "grid_mode": null,
+      "analysis_arah": -1,
+      "cooldown_until": 1796653675.8299625
+    },
+    "BCHUSDT": {
+      "trend": {},
+      "has_position": false,
+      "grid": null,
+      "grid_mode": null,
+      "analysis_arah": 0,
+      "cooldown_until": 1796653675.0753055
+    }
+  }
 }

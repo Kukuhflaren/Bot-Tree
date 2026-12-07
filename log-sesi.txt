@@ -1024,3 +1024,2851 @@ Script started on 2026-12-07 15:43:50+07:00 [TERM="xterm-256color" TTY="/dev/pts
 [?2004lexit
 
 Script done on 2026-12-07 15:48:56+07:00 [COMMAND_EXIT_CODE="0"]
+Script started on 2026-12-07 17:42:01+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="64" LINES="33"]
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m exit[24@python Bot-Tree_v3.py --tes[C
+[?2004lMODE: DRY-RUN (mode=demo)
+
+[TEST-CONNECTION]
+  Mode: demo | Demo: True
+  Granularity: 5m | Bars: 800
+  Leverage: 10x | Modal: 40.0 USDT
+  Margin mode: isolated (manual, bot tidak set)
+  ✅ Isolated (set manual di Bitget UI)
+  Max symbols: 99999999999999999 (hard max 2)
+  ATR% filter: 0.30% .. 5.00%
+  ADX: trend≥20.0 sideways<18.0
+  Volume min: $0.50M
+  Daily DD: 10.00% | Max DD: 20.00%
+  Exposure: total≤60% per-sym≤40%
+  Circuit: 5 err → 120s
+  Rate: 20/s, 300/min
+  SL/TP exchange: ON/ON
+  Heartbeat: 1800s
+  Scan telegram: ON
+
+  Equity: {'USDT': 50.86386767, 'USDT_available': 50.86386767}
+  Server offset: +809 ms
+  Hold mode: hedge_mode → HEDGE
+  Instruments: 45 pair
+  Tickers: 66 pair
+  BTCUSDT candles: 100 bar
+  History: 2 records
+  Positions: 0
+
+  Fee roundtrip: 0.1400%
+  Config MIN_ATR_PCT: 0.3000%
+  Telegram: configured
+
+  ✅ CONNECTION OK
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --test[K[K[K[Ktest-telegram
+[?2004lMODE: DRY-RUN (mode=demo)
+✅ Bot: @AutFroogBot
+✅ Pesan test terkirim ke Telegram
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --test-telegram[K[K[K[K[K[K[K[K[K[K[K[K[Kdiagnose
+[?2004lMODE: DRY-RUN (mode=demo)
+
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  DIAGNOSE — semua pair Bitget Demo
+  TF=5m | Bars=800 | vol≥$0.50M | spr≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  Symbol          Vol(M)   Spr   ATR%   ADX  Skor Mode     OK  Alasan
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  BTCUSDT        1415.36M  0.4  0.26%  28.3    10 skip     NO  skor 10 < 20.0, ATR 0.26% < 0.30%, EMA berlawanan
+  ETHUSDT         300.83M  1.2  0.29%  31.2    80 tren     NO  ATR 0.29% < 0.30%, ok
+  USDCUSDT             -     -      -     -     - -        NO  stablecoin
+  DOGEUSDT          3.80M 15.9      -     -     - -        NO  spread 15.9bps
+  SOLUSDT         100.55M  2.3  0.27%  29.8    10 skip     NO  skor 10 < 20.0, ATR 0.27% < 0.30%, struktur campur
+  ADAUSDT           1.10M 30.4      -     -     - -        NO  spread 30.4bps
+  AVAXUSDT          0.11M 85.2      -     -     - -        NO  vol 0.11M
+  BCHUSDT           3.32M  2.1  0.28%  16.4    83 netral   NO  ATR 0.28% < 0.30%
+  BNBUSDT           2.28M 16.1      -     -     - -        NO  spread 16.1bps
+  DOTUSDT           0.06M 57.7      -     -     - -        NO  vol 0.06M
+  LINKUSDT          0.25M 17.0      -     -     - -        NO  vol 0.25M
+  LTCUSDT          20.55M 11.1      -     -     - -        NO  spread 11.1bps
+  NEARUSDT          0.46M 31.4      -     -     - -        NO  vol 0.46M
+  PEPEUSDT          1.60M  3.5  0.41%  33.0    92 tren     YES OK
+  SHIBUSDT          0.21M 54.2      -     -     - -        NO  vol 0.21M
+  TRXUSDT           0.16M  4.9      -     -     - -        NO  vol 0.16M
+  UNIUSDT           0.16M 24.9      -     -     - -        NO  vol 0.16M
+  XRPUSDT           0.47M 19.8      -     -     - -        NO  vol 0.47M
+  TESTZEUSUSDT      0.00M -10000.0      -     -     - -        NO  vol 0.00M
+  BGTEST002USDT        -     -      -     -     - -        NO  RWA
+  RWATEST01USDT        -     -      -     -     - -        NO  RWA
+  HOODUSDT          0.22M  7.2      -     -     - -        NO  vol 0.22M
+  COINUSDT          0.37M  5.4      -     -     - -        NO  vol 0.37M
+  MSTRUSDT          0.26M  7.6      -     -     - -        NO  vol 0.26M
+  METAUSDT          0.15M  1.8      -     -     - -        NO  vol 0.15M
+  AMZNUSDT          0.00M 1978.4      -     -     - -        NO  vol 0.00M
+  GOOGLUSDT         8.26M  3.1  0.16%  35.5    10 skip     NO  skor 10 < 20.0, ATR 0.16% < 0.30%, struktur campur
+  AAPLUSDT          0.61M  1.4  0.09%  44.5    10 skip     NO  skor 10 < 20.0, ATR 0.09% < 0.30%, struktur campur
+  CRCLUSDT          0.21M 11.2      -     -     - -        NO  vol 0.21M
+  NVDAUSDT          0.42M  4.5      -     -     - -        NO  vol 0.42M
+  TSLAUSDT             -     -      -     -     - -        NO  RWA
+  XAUUSDT           0.60M 26.8      -     -     - -        NO  spread 26.8bps
+  龙虾USDT            0.00M 57.5      -     -     - -        NO  vol 0.00M
+  SAMSUNGUSDT          -     -      -     -     - -        NO  RWA
+  TOELYUSDT         0.15M 17.4      -     -     - -        NO  vol 0.15M
+  KORUUSDT             -     -      -     -     - -        NO  RWA
+  SP500USDT            -     -      -     -     - -        NO  RWA
+  SNDKUSDT             -     -      -     -     - -        NO  RWA
+  SPCXUSDT             -     -      -     -     - -        NO  RWA
+  SKHYUSDT             -     -      -     -     - -        NO  RWA
+  HYPEUSDT          0.49M  2.8      -     -     - -        NO  vol 0.49M
+  CLUSDT               -     -      -     -     - -        NO  RWA
+  XAGUSDT              -     -      -     -     - -        NO  RWA
+  BZUSDT               -     -      -     -     - -        NO  RWA
+  NDX100USDT           -     -      -     -     - -        NO  RWA
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  Layak: 1 pair
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --diagnose[K[K[K[K[K[K[K[Konce  --dry-run
+[?2004lMODE: DRY-RUN (mode=demo)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi bot: 0 | Posisi manual (diabaikan): 0 | Open orders: 0
+  ✅ Clean start
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:45:04] STEP  (mode=DRY)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 19 | spread: 5 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 7 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.25M), NEARUSDT(0.46M), SHIBUSDT(0.21M)
+    ↪ Spread: DOGEUSDT(13.9bps), ADAUSDT(53.2bps), BNBUSDT(15.3bps)
+  Eligible: 0 (gagal: candle=0 | analyze=0 | tidak layak=4 | atr_low=3 | atr_high=0)
+    ↪ Contoh gagal: BTCUSDT(EMA berlawanan), ETHUSDT(ok), SOLUSDT(struktur campur), LTCUSDT(ATR 0.28% < 0.30%), GOOGLUSDT(struktur campur), BCHUSDT(ATR 0.25% < 0.30%)
+  PICKED: []
+  ⚠ Tidak ada simbol eligible
+
+✅ Selesai (--once)
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --once  --dry-run[K[K[K[K[K[K[K[K[K[K[K[K[K[K[Kloop -- demo[K[K[K[K[K[K[K[K[K[K[K[Kclose-all --demo
+[?2004lMODE: DEMO (paptrading:1)
+  Menutup 0: []
+✅ done
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --close-all --demo[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[Kreset
+[?2004lMODE: DRY-RUN (mode=demo)
+🗑  reset: bot_state_dry.json, bot_state_dry.json.bak, bot_state_demo.json, bot_state_demo.json.bak
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --reset[K[K[K[K[Kloop --demo
+[?2004lMODE: DEMO (paptrading:1)
+
+🔁 Loop 60s (Ctrl+C stop)
+
+  🔄 STARTUP RECONCILIATION
+  Posisi bot: 0 | Posisi manual (diabaikan): 0 | Open orders: 0
+  ✅ Clean start
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:46:38] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 19 | spread: 5 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 7 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.25M), NEARUSDT(0.46M), SHIBUSDT(0.21M)
+    ↪ Spread: DOGEUSDT(11.9bps), ADAUSDT(37.9bps), BNBUSDT(15.9bps)
+  Eligible: 0 (gagal: candle=0 | analyze=0 | tidak layak=4 | atr_low=3 | atr_high=0)
+    ↪ Contoh gagal: BTCUSDT(EMA berlawanan), ETHUSDT(ok), SOLUSDT(struktur campur), LTCUSDT(ATR 0.29% < 0.30%), GOOGLUSDT(struktur campur), BCHUSDT(ATR 0.26% < 0.30%)
+  PICKED: []
+  ⚠ Tidak ada simbol eligible
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:47:44] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:48:45] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:49:47] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:50:48] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:51:48] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:52:49] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:53:50] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:54:51] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:55:52] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 0: []
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 17:57:43] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 19 | spread: 3 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 9 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), NEARUSDT(0.48M), SHIBUSDT(0.21M)
+    ↪ Spread: ADAUSDT(30.3bps), BNBUSDT(15.1bps), XAUUSDT(27.8bps)
+  Eligible: 2 (gagal: candle=0 | analyze=0 | tidak layak=4 | atr_low=2 | atr_high=0)
+    ↪ Contoh gagal: BTCUSDT(struktur campur), ETHUSDT(struktur campur), SOLUSDT(EMA berlawanan), GOOGLUSDT(EMA berlawanan), DOGEUSDT(ATR 0.27% < 0.30%), BCHUSDT(ATR 0.27% < 0.30%)
+    ✅ LTCUSDT         skor= 102.6 mode=tren   label=bearish  atr= 0.36% adx= 28.8
+    ✅ PEPEUSDT        skor=  96.0 mode=tren   label=bullish  atr= 0.33% adx= 28.2
+  PICKED: ['LTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=tren label=bearish adx=28.8 skor=96
+    → LIMIT SELL LTCUSDT qty=0.3 @35.95 SL=36.27 TP=35.67 short
+    → LIMIT SELL LTCUSDT qty=0.3 @36.2 SL=36.52 TP=35.95 short
+    📊 GRID TREN: 0 buy + 2 sell
+
+  ── PEPEUSDT ──
+    mode=tren label=bullish adx=28.2 skor=95
+    → LIMIT BUY PEPEUSDT qty=3985765 @0.0000036759 SL=0.0000036458 TP=0.0000038232 long
+    → LIMIT BUY PEPEUSDT qty=3985765 @0.0000036518 SL=0.0000036217 TP=0.0000036759 long
+    📊 GRID TREN: 2 buy + 0 sell
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:01:28] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=tren label=bearish adx=26.8 skor=93
+    ⏭  Grid tren aktif
+
+  ── PEPEUSDT ──
+    mode=tren label=bullish adx=26.9 skor=95
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:02:52] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=tren label=bearish adx=26.6 skor=93
+    ⏭  Grid tren aktif
+
+  ── PEPEUSDT ──
+    mode=tren label=bullish adx=26.9 skor=77
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:03:55] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=tren label=bearish adx=26.6 skor=93
+    ⏭  Grid tren aktif
+
+  ── PEPEUSDT ──
+    mode=tren label=bullish adx=26.9 skor=77
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:04:58] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.86 | Peak: 50.86 | DD: 0.00%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=24.7 skor=10
+    ⏭  Tidak layak (struktur campur)
+
+  ── PEPEUSDT ──
+    mode=tren label=bullish adx=25.7 skor=76
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:06:05] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.02
+
+  Equity: 50.84 | Peak: 50.86 | DD: -0.05%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=24.7 skor=10
+    ⏭  Tidak layak (struktur campur)
+
+  ── PEPEUSDT ──
+    🟢 LONG filled: 3.6759e-06 qty=3.985e+06
+    mode=tren label=bullish adx=25.9 skor=76
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:07:13] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.03
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.37 | PnL +$0.00
+
+  Equity: 50.83 | Peak: 50.86 | DD: -0.07%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    🟢 SHORT filled: 35.95 qty=0.3
+    mode=skip label=campur adx=25.1 skor=10
+    ⏭  Tidak layak (struktur campur)
+
+  ── PEPEUSDT ──
+    mode=tren label=bullish adx=26.2 skor=76
+    ⏭  Tidak layak (ok)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:08:22] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.03
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.37 | PnL $-0.01
+
+  Equity: 50.81 | Peak: 50.86 | DD: -0.10%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 5 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 8 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.20M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(15.9bps), ADAUSDT(53.4bps), BNBUSDT(20.1bps)
+  Eligible: 0 (gagal: candle=0 | analyze=0 | tidak layak=6 | atr_low=2 | atr_high=0)
+    ↪ Contoh gagal: BTCUSDT(struktur campur), ETHUSDT(EMA berlawanan), SOLUSDT(EMA berlawanan), LTCUSDT(struktur campur), GOOGLUSDT(EMA berlawanan), BCHUSDT(ATR 0.27% < 0.30%)
+  PICKED: []
+  🔗 Tetap dikelola: ['LTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=25.2 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=tren label=bullish adx=26.2 skor=76
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:09:32] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.03
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.36 | PnL $-0.01
+
+  Equity: 50.82 | Peak: 50.86 | DD: -0.09%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=25.2 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=tren label=bullish adx=26.2 skor=76
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:10:42] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.03
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.38 | PnL +$0.00
+
+  Equity: 50.83 | Peak: 50.86 | DD: -0.06%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.9 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=25.5 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:11:50] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.03
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.37 | PnL $-0.00
+
+  Equity: 50.82 | Peak: 50.86 | DD: -0.08%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.9 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=25.5 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:12:58] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.02
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.42 | PnL $-0.00
+
+  Equity: 50.84 | Peak: 50.86 | DD: -0.05%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.9 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=25.5 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:14:03] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL +$0.01
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.52 | PnL $-0.01
+
+  Equity: 50.84 | Peak: 50.86 | DD: -0.05%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.9 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=25.5 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:15:12] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL +$0.00
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.49 | PnL $-0.01
+
+  Equity: 50.85 | Peak: 50.86 | DD: -0.02%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=22.7 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=24.9 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:16:21] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL +$0.03
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.56 | PnL $-0.03
+
+  Equity: 50.86 | Peak: 50.86 | DD: -0.01%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.3 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=24.9 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:17:29] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL +$0.05
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.66 | PnL $-0.03
+
+  Equity: 50.89 | Peak: 50.89 | DD: 0.00%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.3 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=23.8 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:18:37] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL +$0.08
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.73 | PnL $-0.05
+
+  Equity: 50.88 | Peak: 50.89 | DD: -0.01%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 5 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 8 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.20M), TRXUSDT(0.16M)
+    ↪ Spread: ADAUSDT(45.8bps), BNBUSDT(13.8bps), NEARUSDT(24.6bps)
+  Eligible: 0 (gagal: candle=0 | analyze=0 | tidak layak=5 | atr_low=3 | atr_high=0)
+    ↪ Contoh gagal: BTCUSDT(struktur campur), ETHUSDT(EMA berlawanan), SOLUSDT(EMA berlawanan), LTCUSDT(struktur campur), GOOGLUSDT(EMA berlawanan), DOGEUSDT(ATR 0.25% < 0.30%)
+  PICKED: []
+  🔗 Tetap dikelola: ['LTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.5 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=23.7 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:19:46] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL +$0.07
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.7 | PnL $-0.06
+
+  Equity: 50.86 | Peak: 50.89 | DD: -0.04%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.7 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=23.7 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:20:51] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL +$0.04
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.62 | PnL $-0.05
+
+  Equity: 50.85 | Peak: 50.89 | DD: -0.07%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.5 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=22.1 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:21:55] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.00
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.46 | PnL $-0.04
+
+  Equity: 50.81 | Peak: 50.89 | DD: -0.15%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.5 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=22.1 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:23:00] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL +$0.01
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.5 | PnL $-0.07
+
+  Equity: 50.80 | Peak: 50.89 | DD: -0.17%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=22.1 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:24:32] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL +$0.05
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.62 | PnL $-0.07
+
+  Equity: 50.83 | Peak: 50.89 | DD: -0.10%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=22.1 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:25:37] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL +$0.05
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.62 | PnL $-0.06
+
+  Equity: 50.84 | Peak: 50.89 | DD: -0.09%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=20.5 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:26:41] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.02
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.42 | PnL $-0.06
+
+  Equity: 50.78 | Peak: 50.89 | DD: -0.21%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=20.7 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:27:45] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.01
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.44 | PnL $-0.05
+
+  Equity: 50.79 | Peak: 50.89 | DD: -0.18%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=20.7 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:28:48] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.02
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.42 | PnL $-0.06
+
+  Equity: 50.79 | Peak: 50.89 | DD: -0.20%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 6 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 7 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.20M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(14.0bps), ADAUSDT(38.1bps), BNBUSDT(14.0bps)
+  Eligible: 0 (gagal: candle=0 | analyze=0 | tidak layak=4 | atr_low=3 | atr_high=0)
+    ↪ Contoh gagal: BTCUSDT(struktur campur), ETHUSDT(struktur campur), SOLUSDT(ATR 0.27% < 0.30%), LTCUSDT(struktur campur), GOOGLUSDT(EMA berlawanan), BCHUSDT(ATR 0.28% < 0.30%)
+  PICKED: []
+  🔗 Tetap dikelola: ['LTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=20.7 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:29:57] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.03
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.37 | PnL $-0.06
+
+  Equity: 50.77 | Peak: 50.89 | DD: -0.23%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.5 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=19.5 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:31:01] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.03
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.37 | PnL $-0.06
+
+  Equity: 50.77 | Peak: 50.89 | DD: -0.24%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.5 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=19.7 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:32:05] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.05
+    LTCUSDT      short | qty 0.300000 | entry $35.95 | liq $205.31 | PnL $-0.03
+
+  Equity: 50.78 | Peak: 50.89 | DD: -0.22%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=19.7 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:34:42] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.03
+    LTCUSDT      short | qty 0.600000 | entry $36.075 | liq $120.78 | PnL $-0.05
+
+  Equity: 50.77 | Peak: 50.89 | DD: -0.22%
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    🟢 SHORT filled: 36.2 qty=0.3
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=19.7 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:42:45] STEP  (mode=DEMO)
+  Symbols: ['LTCUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.6759e-06 | liq $0 | PnL $-0.03
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $205.5 | PnL $-0.07
+
+  Equity: 50.70 | Peak: 50.89 | DD: -0.38%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 5 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 8 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.20M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(15.9bps), ADAUSDT(38.0bps), BNBUSDT(12.9bps)
+  Eligible: 1 (gagal: candle=0 | analyze=0 | tidak layak=4 | atr_low=3 | atr_high=0)
+    ↪ Contoh gagal: BTCUSDT(struktur campur), ETHUSDT(struktur campur), SOLUSDT(ATR 0.28% < 0.30%), LTCUSDT(struktur campur), GOOGLUSDT(EMA berlawanan, ADX 17.6 < 20), BCHUSDT(ATR 0.27% < 0.30%)
+    ✅ PEPEUSDT        skor=  87.0 mode=netral label=sideways atr= 0.31% adx= 17.7
+  PICKED: ['PEPEUSDT']
+  🔗 Tetap dikelola: ['LTCUSDT']
+
+  Trading 2: ['PEPEUSDT', 'LTCUSDT']
+
+  ── PEPEUSDT ──
+    mode=netral label=sideways adx=17.7 skor=86
+    ⏭  Mode tren→netral tapi ada posisi — tunggu
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=24.0 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:49:15] STEP  (mode=DEMO)
+  Symbols: ['PEPEUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (2 open):
+    PEPEUSDT     long  | qty 3985000.000000 | entry $3.66385e-06 | liq $0 | PnL $-0.11
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $205.09 | PnL +$0.00
+
+  Equity: 50.52 | Peak: 50.89 | DD: -0.71%
+
+  Trading 2: ['PEPEUSDT', 'LTCUSDT']
+
+  ── PEPEUSDT ──
+    🟢 LONG filled: 3.6518e-06 qty=3.985e+06
+    mode=skip label=campur adx=19.3 skor=10
+    ⏭  Tidak layak (struktur campur, ADX 19.3 < 20)
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.9 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:55:37] STEP  (mode=DEMO)
+  Symbols: ['PEPEUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $205.1 | PnL $-0.05
+
+  Equity: 50.37 | Peak: 50.89 | DD: -1.01%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 7 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 6 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.20M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(12.0bps), ADAUSDT(38.1bps), BNBUSDT(12.3bps)
+  Eligible: 1 (gagal: candle=0 | analyze=0 | tidak layak=3 | atr_low=2 | atr_high=0)
+    ↪ Contoh gagal: BTCUSDT(struktur campur), ETHUSDT(ATR 0.26% < 0.30%), GOOGLUSDT(EMA berlawanan, ADX 18.8 < 20), BCHUSDT(ADX 20.0 < 20), AAPLUSDT(ATR 0.13% < 0.30%)
+    ✅ SOLUSDT         skor=  95.0 mode=tren   label=bearish  atr= 0.33% adx= 25.2
+  PICKED: ['SOLUSDT']
+  🔗 Tetap dikelola: ['LTCUSDT', 'PEPEUSDT']
+  ⚠ Hard limit 2 — ['LTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['LTCUSDT', 'PEPEUSDT']
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.3 skor=10
+    ↘ di luar scan — no new entry
+
+  ── PEPEUSDT ──
+    🔵 CYCLE (flat) long entry=3.6759e-06 est_exit≈3.7315e-06 PnL≈$+0.2098
+    🔵 CYCLE (flat) long entry=3.6518e-06 est_exit≈3.7315e-06 PnL≈$+0.3058
+    ✅ 2 cycle(s)
+    mode=skip label=campur adx=22.6 skor=10
+    🧹 Grid kosong — bersihkan
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:58:37] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $205.1 | PnL $-0.05
+
+  Equity: 50.37 | Peak: 50.89 | DD: -1.01%
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=24.9 skor=87
+    → LIMIT SELL SOLUSDT qty=0.2 @61.919 SL=62.435 TP=61.137 short
+    📊 GRID TREN: 0 buy + 1 sell
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 18:59:40] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.82 | PnL $-0.05
+
+  Equity: 50.38 | Peak: 50.89 | DD: -1.00%
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=24.9 skor=83
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:00:43] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.82 | PnL $-0.04
+
+  Equity: 50.38 | Peak: 50.89 | DD: -1.00%
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=24.9 skor=84
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:01:52] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.82 | PnL $-0.06
+
+  Equity: 50.37 | Peak: 50.89 | DD: -1.01%
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=24.9 skor=84
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.6 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:03:07] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL $-0.03
+
+  Equity: 50.40 | Peak: 50.89 | DD: -0.96%
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=25.6 skor=90
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=23.5 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:04:12] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL $-0.02
+
+  Equity: 50.40 | Peak: 50.89 | DD: -0.95%
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=25.8 skor=88
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=22.9 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:05:17] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL $-0.02
+
+  Equity: 50.40 | Peak: 50.89 | DD: -0.95%
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=26.7 skor=84
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=22.2 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:06:26] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL $-0.02
+
+  Equity: 50.40 | Peak: 50.89 | DD: -0.95%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 5 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 8 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.20M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(12.1bps), ADAUSDT(53.6bps), BNBUSDT(12.3bps)
+  Eligible: 2 (gagal: candle=0 | analyze=0 | tidak layak=4 | atr_low=2 | atr_high=0)
+    ↪ Contoh gagal: ETHUSDT(ATR 0.27% < 0.30%), LTCUSDT(EMA berlawanan), GOOGLUSDT(EMA berlawanan), BCHUSDT(ok), PEPEUSDT(struktur campur), AAPLUSDT(ATR 0.15% < 0.30%)
+    ✅ BTCUSDT         skor= 103.0 mode=tren   label=bearish  atr= 0.34% adx= 32.4
+    ✅ SOLUSDT         skor=  96.0 mode=tren   label=bearish  atr= 0.35% adx= 26.7
+  PICKED: ['BTCUSDT', 'SOLUSDT']
+  🔗 Tetap dikelola: ['LTCUSDT']
+  ⚠ Hard limit 2 — ['SOLUSDT', 'LTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=26.7 skor=86
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=22.1 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:07:34] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL $-0.01
+
+  Equity: 50.42 | Peak: 50.89 | DD: -0.93%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'LTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=26.7 skor=85
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=22.1 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:08:42] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL $-0.01
+
+  Equity: 50.42 | Peak: 50.89 | DD: -0.93%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'LTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=26.9 skor=96
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=21.8 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:09:48] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL $-0.01
+
+  Equity: 50.41 | Peak: 50.89 | DD: -0.94%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'LTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=26.9 skor=96
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=21.8 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:10:58] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL $-0.00
+
+  Equity: 50.42 | Peak: 50.89 | DD: -0.91%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'LTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=27.9 skor=97
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=20.7 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:14:16] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL +$0.00
+
+  Equity: 50.42 | Peak: 50.89 | DD: -0.91%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'LTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=27.9 skor=85
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=20.3 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:17:15] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL $-0.03
+
+  Equity: 50.40 | Peak: 50.89 | DD: -0.96%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 7 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 6 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.20M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(14.1bps), ADAUSDT(61.2bps), BNBUSDT(12.0bps)
+  Eligible: 2 (gagal: candle=0 | analyze=0 | tidak layak=2 | atr_low=2 | atr_high=0)
+    ↪ Contoh gagal: ETHUSDT(ATR 0.27% < 0.30%), GOOGLUSDT(EMA berlawanan), BCHUSDT(ADX 18.3 < 20), AAPLUSDT(ATR 0.15% < 0.30%)
+    ✅ BTCUSDT         skor= 106.0 mode=tren   label=bearish  atr= 0.34% adx= 33.7
+    ✅ SOLUSDT         skor=  96.0 mode=tren   label=bearish  atr= 0.34% adx= 28.5
+  PICKED: ['BTCUSDT', 'SOLUSDT']
+  🔗 Tetap dikelola: ['LTCUSDT']
+  ⚠ Hard limit 2 — ['SOLUSDT', 'LTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=28.5 skor=86
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=skip label=campur adx=19.2 skor=10
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:21:22] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL +$0.02
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.88%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'LTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=29.1 skor=98
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=netral label=sideways adx=17.9 skor=83
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:26:17] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    LTCUSDT      short | qty 0.300000 | entry $36.075 | liq $204.83 | PnL +$0.02
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'LTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=29.4 skor=99
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    mode=netral label=sideways adx=16.9 skor=90
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:33:59] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'LTCUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 6 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 7 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.19M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(18.1bps), ADAUSDT(23.0bps), BNBUSDT(12.6bps)
+  Eligible: 5 (gagal: candle=0 | analyze=0 | tidak layak=1 | atr_low=1 | atr_high=0)
+    ↪ Contoh gagal: GOOGLUSDT(struktur campur, ADX 18.1 < 20), AAPLUSDT(ATR 0.15% < 0.30%)
+    ✅ BTCUSDT         skor= 111.0 mode=tren   label=bearish  atr= 0.39% adx= 36.3
+    ✅ SOLUSDT         skor= 106.0 mode=tren   label=bearish  atr= 0.35% adx= 30.8
+    ✅ ETHUSDT         skor= 105.8 mode=tren   label=bearish  atr= 0.35% adx= 36.2
+    ✅ BCHUSDT         skor=  89.6 mode=netral label=sideways atr= 0.40% adx= 16.6
+    ✅ PEPEUSDT        skor=  88.4 mode=tren   label=bearish  atr= 0.44% adx= 22.7
+  PICKED: ['BTCUSDT', 'SOLUSDT', 'ETHUSDT', 'BCHUSDT', 'PEPEUSDT']
+  🔗 Tetap dikelola: ['LTCUSDT']
+  ⚠ Hard limit 2 — ['SOLUSDT', 'LTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'LTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=30.8 skor=96
+    ⏭  Grid tren aktif
+
+  ── LTCUSDT ──
+    🔵 CYCLE (flat) short entry=35.95 est_exit≈36 PnL≈$-0.0236
+    🔵 CYCLE (flat) short entry=36.2 est_exit≈36 PnL≈$+0.0513
+    ✅ 2 cycle(s)
+    mode=netral label=sideways adx=16.5 skor=84
+    🧹 Grid kosong — bersihkan
+    ↘ di luar scan — no new entry
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:36:37] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'ETHUSDT', 'BCHUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=30.6 skor=91
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=37.4 skor=97
+    → LIMIT SELL BTCUSDT qty=0.0002 @47249.4 SL=47706.5 TP=46968.7 short
+    → LIMIT SELL BTCUSDT qty=0.0002 @47615.1 SL=48072.1 TP=47249.4 short
+    📊 GRID TREN: 0 buy + 2 sell
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:37:41] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'ETHUSDT', 'BCHUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'SOLUSDT']
+
+  Trading 2: ['BTCUSDT', 'SOLUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=37.4 skor=97
+    ⏭  Grid tren aktif
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=30.3 skor=93
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:38:46] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'ETHUSDT', 'BCHUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'SOLUSDT']
+
+  Trading 2: ['BTCUSDT', 'SOLUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=37.4 skor=97
+    ⏭  Grid tren aktif
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=30.3 skor=91
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:39:54] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'ETHUSDT', 'BCHUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'SOLUSDT']
+
+  Trading 2: ['BTCUSDT', 'SOLUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=37.4 skor=95
+    ⏭  Grid tren aktif
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=30.3 skor=91
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:40:57] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'ETHUSDT', 'BCHUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'SOLUSDT']
+
+  Trading 2: ['BTCUSDT', 'SOLUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=38.7 skor=92
+    ⏭  Grid tren aktif
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=29.9 skor=100
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:42:01] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'ETHUSDT', 'BCHUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'SOLUSDT']
+
+  Trading 2: ['BTCUSDT', 'SOLUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=39.0 skor=88
+    ⏭  Grid tren aktif
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=30.1 skor=97
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:43:05] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'ETHUSDT', 'BCHUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'SOLUSDT']
+
+  Trading 2: ['BTCUSDT', 'SOLUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=39.2 skor=90
+    ⏭  Grid tren aktif
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=30.1 skor=97
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:44:09] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'ETHUSDT', 'BCHUSDT', 'PEPEUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 6 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 7 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.19M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(14.2bps), ADAUSDT(53.7bps), BNBUSDT(10.4bps)
+  Eligible: 5 (gagal: candle=0 | analyze=0 | tidak layak=0 | atr_low=2 | atr_high=0)
+    ↪ Contoh gagal: GOOGLUSDT(ATR 0.21% < 0.30%), AAPLUSDT(ATR 0.14% < 0.30%)
+    ✅ SOLUSDT         skor= 108.0 mode=tren   label=bearish  atr= 0.38% adx= 30.1
+    ✅ BTCUSDT         skor= 105.0 mode=tren   label=bearish  atr= 0.40% adx= 39.2
+    ✅ ETHUSDT         skor=  99.8 mode=tren   label=bearish  atr= 0.33% adx= 37.7
+    ✅ LTCUSDT         skor=  84.6 mode=netral label=sideways atr= 0.34% adx= 15.5
+    ✅ BCHUSDT         skor=  83.5 mode=netral label=sideways atr= 0.41% adx= 15.5
+  PICKED: ['SOLUSDT', 'BTCUSDT', 'ETHUSDT', 'LTCUSDT', 'BCHUSDT']
+  🔗 Tetap dikelola: ['PEPEUSDT']
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=30.1 skor=98
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=39.2 skor=90
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:46:12] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'BTCUSDT', 'ETHUSDT', 'LTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=30.4 skor=91
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=40.8 skor=87
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:50:02] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'BTCUSDT', 'ETHUSDT', 'LTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=31.2 skor=89
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=42.4 skor=99
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:51:07] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'BTCUSDT', 'ETHUSDT', 'LTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=31.2 skor=94
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=42.4 skor=90
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:52:16] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'BTCUSDT', 'ETHUSDT', 'LTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=31.2 skor=94
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=42.4 skor=88
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:53:26] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'BTCUSDT', 'ETHUSDT', 'LTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=31.2 skor=96
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=42.4 skor=99
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:54:34] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'BTCUSDT', 'ETHUSDT', 'LTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 7 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 6 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.19M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(14.2bps), ADAUSDT(30.7bps), BNBUSDT(11.8bps)
+  Eligible: 4 (gagal: candle=0 | analyze=0 | tidak layak=0 | atr_low=2 | atr_high=0)
+    ↪ Contoh gagal: GOOGLUSDT(ATR 0.20% < 0.30%), AAPLUSDT(ATR 0.14% < 0.30%)
+    ✅ ETHUSDT         skor= 108.8 mode=tren   label=bearish  atr= 0.31% adx= 39.5
+    ✅ SOLUSDT         skor= 106.0 mode=tren   label=bearish  atr= 0.38% adx= 31.2
+    ✅ BTCUSDT         skor= 102.0 mode=tren   label=bearish  atr= 0.41% adx= 42.4
+    ✅ BCHUSDT         skor=  81.2 mode=netral label=sideways atr= 0.41% adx= 14.9
+  PICKED: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT']
+  🔗 Tetap dikelola: ['LTCUSDT']
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=31.2 skor=96
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=42.4 skor=87
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:55:43] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=31.7 skor=91
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=43.7 skor=96
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:56:46] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=31.7 skor=89
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=43.7 skor=95
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:57:50] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=31.7 skor=89
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=43.7 skor=95
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:58:54] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=31.8 skor=87
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=43.7 skor=92
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 19:59:58] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=32.3 skor=87
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=44.9 skor=91
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:01:03] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=32.3 skor=91
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=44.9 skor=94
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:02:06] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=32.3 skor=90
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=44.9 skor=92
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:03:09] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=32.3 skor=91
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=44.9 skor=95
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:04:13] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['SOLUSDT', 'BTCUSDT']
+
+  Trading 2: ['SOLUSDT', 'BTCUSDT']
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=32.3 skor=90
+    ⏭  Grid tren aktif
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=44.9 skor=93
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:05:17] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'SOLUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 6 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 7 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.19M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(16.3bps), ADAUSDT(46.2bps), BNBUSDT(12.0bps)
+  Eligible: 3 (gagal: candle=0 | analyze=0 | tidak layak=1 | atr_low=3 | atr_high=0)
+    ↪ Contoh gagal: ETHUSDT(ATR 0.26% < 0.30%), SOLUSDT(ATR 0.30% < 0.30%), GOOGLUSDT(ATR 0.19% < 0.30%), AAPLUSDT(ok)
+    ✅ BTCUSDT         skor= 109.0 mode=tren   label=bearish  atr= 0.33% adx= 46.0
+    ✅ PEPEUSDT        skor=  93.4 mode=tren   label=bearish  atr= 0.38% adx= 26.7
+    ✅ BCHUSDT         skor=  85.2 mode=netral label=sideways atr= 0.35% adx= 13.8
+  PICKED: ['BTCUSDT', 'PEPEUSDT', 'BCHUSDT']
+  🔗 Tetap dikelola: ['ETHUSDT', 'SOLUSDT']
+  ⚠ Hard limit 2 — ['BTCUSDT', 'SOLUSDT']
+
+  Trading 2: ['BTCUSDT', 'SOLUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=46.0 skor=94
+    ⏭  Grid tren aktif
+
+  ── SOLUSDT ──
+    mode=tren label=bearish adx=32.8 skor=89
+    ↘ di luar scan & flat — cancel sisa
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:06:25] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'PEPEUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['BTCUSDT', 'PEPEUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=45.7 skor=95
+    ⏭  Grid tren aktif
+
+  ── PEPEUSDT ──
+    mode=tren label=bearish adx=26.8 skor=94
+    → LIMIT SELL PEPEUSDT qty=3344947 @0.0000036304 SL=0.0000036662 TP=0.0000036125 short
+    → LIMIT SELL PEPEUSDT qty=3344947 @0.000003659 SL=0.0000036949 TP=0.0000036304 short
+    📊 GRID TREN: 0 buy + 2 sell
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:07:30] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'PEPEUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['BTCUSDT', 'PEPEUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=45.6 skor=94
+    ⏭  Grid tren aktif
+
+  ── PEPEUSDT ──
+    mode=tren label=bearish adx=26.4 skor=84
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:08:33] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'PEPEUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['BTCUSDT', 'PEPEUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=45.6 skor=93
+    ⏭  Grid tren aktif
+
+  ── PEPEUSDT ──
+    mode=tren label=bearish adx=26.4 skor=95
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:09:37] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'PEPEUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['BTCUSDT', 'PEPEUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=45.6 skor=92
+    ⏭  Grid tren aktif
+
+  ── PEPEUSDT ──
+    mode=tren label=bearish adx=26.4 skor=95
+    ⏭  Grid tren aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:11:04] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'PEPEUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['BTCUSDT', 'PEPEUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=46.4 skor=100
+    ⏭  Grid tren aktif
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=26.7 skor=10
+    ⏭  Tidak layak (struktur campur)
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:15:31] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'PEPEUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 5 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 8 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.19M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(12.2bps), ADAUSDT(30.7bps), BNBUSDT(12.3bps)
+  Eligible: 2 (gagal: candle=0 | analyze=0 | tidak layak=3 | atr_low=3 | atr_high=0)
+    ↪ Contoh gagal: ETHUSDT(ATR 0.27% < 0.30%), SOLUSDT(ATR 0.30% < 0.30%), LTCUSDT(EMA berlawanan), GOOGLUSDT(ATR 0.17% < 0.30%), PEPEUSDT(struktur campur), AAPLUSDT(struktur campur)
+    ✅ BTCUSDT         skor= 108.0 mode=tren   label=bearish  atr= 0.35% adx= 48.5
+    ✅ BCHUSDT         skor=  86.5 mode=netral label=sideways atr= 0.32% adx= 12.7
+  PICKED: ['BTCUSDT', 'BCHUSDT']
+  🔗 Tetap dikelola: ['PEPEUSDT']
+  ⚠ Hard limit 2 — ['BTCUSDT', 'PEPEUSDT']
+
+  Trading 2: ['BTCUSDT', 'PEPEUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=48.5 skor=94
+    ⏭  Grid tren aktif
+
+  ── PEPEUSDT ──
+    mode=skip label=campur adx=27.1 skor=10
+    ↘ di luar scan & flat — cancel sisa
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:17:02] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=48.7 skor=96
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=13.1 skor=82
+    → LIMIT BUY BCHUSDT qty=0.07 @184.63 SL=183.03 TP=185.91 long
+    → LIMIT BUY BCHUSDT qty=0.07 @183.35 SL=181.75 TP=184.63 long
+    → LIMIT SELL BCHUSDT qty=0.07 @185.91 SL=187.5 TP=184.63 short
+    📊 GRID NETRAL: 2 buy + 1 sell
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:18:08] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+
+  Equity: 50.44 | Peak: 50.89 | DD: -0.87%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=48.7 skor=96
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=13.1 skor=77
+    ⏭  Grid netral aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:19:13] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $907.21 | PnL $-0.01
+
+  Equity: 50.43 | Peak: 50.89 | DD: -0.89%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=48.7 skor=87
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    🟢 SHORT filled: 185.91 qty=0.07
+    mode=netral label=sideways adx=13.1 skor=78
+    ⏭  Grid netral aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:20:18] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $907.2 | PnL $-0.02
+
+  Equity: 50.42 | Peak: 50.89 | DD: -0.92%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=49.5 skor=90
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=13.1 skor=78
+    ⏭  Grid netral aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:21:23] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $907.21 | PnL +$0.01
+
+  Equity: 50.45 | Peak: 50.89 | DD: -0.87%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=49.5 skor=89
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=13.1 skor=78
+    ⏭  Grid netral aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:22:28] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $907.21 | PnL +$0.02
+
+  Equity: 50.46 | Peak: 50.89 | DD: -0.83%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=49.5 skor=87
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=13.1 skor=88
+    ⏭  Grid netral aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:27:43] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $907.21 | PnL +$0.02
+
+  Equity: 50.46 | Peak: 50.89 | DD: -0.85%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 5 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 8 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.19M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(14.3bps), ADAUSDT(38.6bps), BNBUSDT(12.0bps)
+  Eligible: 4 (gagal: candle=0 | analyze=0 | tidak layak=3 | atr_low=1 | atr_high=0)
+    ↪ Contoh gagal: LTCUSDT(EMA berlawanan), GOOGLUSDT(ATR 0.16% < 0.30%), PEPEUSDT(struktur campur), AAPLUSDT(struktur campur)
+    ✅ SOLUSDT         skor= 106.0 mode=tren   label=bearish  atr= 0.34% adx= 34.5
+    ✅ ETHUSDT         skor= 104.3 mode=tren   label=bearish  atr= 0.30% adx= 41.3
+    ✅ BTCUSDT         skor= 102.0 mode=tren   label=bearish  atr= 0.39% adx= 50.3
+    ✅ BCHUSDT         skor=  84.5 mode=netral label=sideways atr= 0.31% adx= 13.1
+  PICKED: ['SOLUSDT', 'ETHUSDT', 'BTCUSDT', 'BCHUSDT']
+  ⚠ Hard limit 2 — ['BTCUSDT', 'BCHUSDT']
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=50.3 skor=87
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=13.1 skor=84
+    ⏭  Grid netral aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:32:43] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'ETHUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $907.21 | PnL +$0.04
+
+  Equity: 50.48 | Peak: 50.89 | DD: -0.80%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'BCHUSDT']
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=50.0 skor=94
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=13.7 skor=82
+    ⏭  Grid netral aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:38:37] STEP  (mode=DEMO)
+  Symbols: ['SOLUSDT', 'ETHUSDT', 'BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $907.21 | PnL +$0.05
+
+  Equity: 50.49 | Peak: 50.89 | DD: -0.79%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 6 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 7 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.19M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(12.2bps), ADAUSDT(15.4bps), BNBUSDT(12.7bps)
+  Eligible: 3 (gagal: candle=0 | analyze=0 | tidak layak=2 | atr_low=2 | atr_high=0)
+    ↪ Contoh gagal: ETHUSDT(ATR 0.28% < 0.30%), LTCUSDT(EMA berlawanan), GOOGLUSDT(ATR 0.15% < 0.30%), AAPLUSDT(struktur campur)
+    ✅ BTCUSDT         skor= 115.0 mode=tren   label=bearish  atr= 0.37% adx= 50.0
+    ✅ SOLUSDT         skor= 102.0 mode=tren   label=bearish  atr= 0.31% adx= 35.2
+    ✅ BCHUSDT         skor=  80.4 mode=netral label=sideways atr= 0.32% adx= 14.2
+  PICKED: ['BTCUSDT', 'SOLUSDT', 'BCHUSDT']
+  🔗 Tetap dikelola: ['ETHUSDT']
+  ⚠ Hard limit 2 — ['BTCUSDT', 'BCHUSDT']
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=50.0 skor=87
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=14.2 skor=80
+    ⏭  Grid netral aktif
+
+  Summary: 0 cycles | PnL $+0.0000
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:44:13] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      long  | qty 0.070000 | entry $184.63 | liq $0 | PnL +$0.02
+
+  Equity: 50.55 | Peak: 50.89 | DD: -0.67%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'BCHUSDT']
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=50.5 skor=93
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    🟢 LONG filled: 184.63 qty=0.07
+    🔵 CYCLE (flat) short entry=185.91 est_exit≈183.99 PnL≈$+0.1240
+    ✅ 1 cycle(s)
+    mode=netral label=sideways adx=16.3 skor=80
+    → LIMIT SELL BCHUSDT qty=0.07 @185.91 SL=187.5 TP=184.63 short
+    ♻️  Replenish: 1 order
+    ⏭  Grid netral aktif
+
+  Summary: 1 cycles | PnL $+0.1240
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:49:47] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $910.66 | PnL $-0.01
+
+  Equity: 50.60 | Peak: 50.89 | DD: -0.56%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 5 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 8 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.19M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(10.2bps), ADAUSDT(38.5bps), BNBUSDT(12.2bps)
+  Eligible: 3 (gagal: candle=0 | analyze=0 | tidak layak=3 | atr_low=2 | atr_high=0)
+    ↪ Contoh gagal: ETHUSDT(ATR 0.28% < 0.30%), LTCUSDT(EMA berlawanan), GOOGLUSDT(ATR 0.15% < 0.30%), PEPEUSDT(struktur campur), AAPLUSDT(struktur campur)
+    ✅ BTCUSDT         skor= 108.0 mode=tren   label=bearish  atr= 0.38% adx= 50.7
+    ✅ SOLUSDT         skor=  97.0 mode=tren   label=bearish  atr= 0.33% adx= 38.5
+    ✅ BCHUSDT         skor=  80.4 mode=netral label=sideways atr= 0.37% adx= 15.6
+  PICKED: ['BTCUSDT', 'SOLUSDT', 'BCHUSDT']
+  ⚠ Hard limit 2 — ['BTCUSDT', 'BCHUSDT']
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=50.7 skor=93
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    🟢 SHORT filled: 185.91 qty=0.07
+    🔵 CYCLE (flat) long entry=184.63 est_exit≈183.99 PnL≈$-0.0551
+    ✅ 1 cycle(s)
+    mode=netral label=sideways adx=15.6 skor=80
+    → LIMIT BUY BCHUSDT qty=0.07 @184.63 SL=183.03 TP=185.91 long
+    ♻️  Replenish: 1 order
+    ⏭  Grid netral aktif
+
+  Summary: 2 cycles | PnL $+0.0689
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:54:23] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $909.64 | PnL +$0.04
+
+  Equity: 50.65 | Peak: 50.89 | DD: -0.47%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'BCHUSDT']
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=51.2 skor=99
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=15.0 skor=86
+    ⏭  Grid netral aktif
+
+  Summary: 2 cycles | PnL $+0.0689
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:58:51] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $909.64 | PnL +$0.04
+
+  Equity: 50.65 | Peak: 50.89 | DD: -0.46%
+  ⚠ Hard limit 2 — ['BTCUSDT', 'BCHUSDT']
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=51.8 skor=99
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=14.4 skor=87
+    ⏭  Grid netral aktif
+
+  Summary: 2 cycles | PnL $+0.0689
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 20:59:59] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'SOLUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $909.64 | PnL +$0.06
+
+  Equity: 50.67 | Peak: 50.89 | DD: -0.43%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=5m, bars=800, max_symbols=99999999999999999
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 18 | spread: 5 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤10.0bps | ATR 0.30–5.00% | skor≥20 | ADX≥20
+  Kandidat setelah filter awal: 8 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.11M), DOTUSDT(0.06M), LINKUSDT(0.24M), SHIBUSDT(0.19M), TRXUSDT(0.16M)
+    ↪ Spread: DOGEUSDT(16.3bps), ADAUSDT(38.5bps), LTCUSDT(14.1bps)
+  Eligible: 2 (gagal: candle=0 | analyze=0 | tidak layak=2 | atr_low=4 | atr_high=0)
+    ↪ Contoh gagal: ETHUSDT(ATR 0.27% < 0.30%), SOLUSDT(ATR 0.28% < 0.30%), GOOGLUSDT(ATR 0.14% < 0.30%), BNBUSDT(ATR 0.23% < 0.30%), PEPEUSDT(struktur campur), AAPLUSDT(EMA berlawanan)
+    ✅ BTCUSDT         skor= 114.0 mode=tren   label=bearish  atr= 0.33% adx= 52.3
+    ✅ BCHUSDT         skor=  81.4 mode=netral label=sideways atr= 0.34% adx= 14.5
+  PICKED: ['BTCUSDT', 'BCHUSDT']
+  🔗 Tetap dikelola: ['SOLUSDT']
+  ⚠ Hard limit 2 — ['BTCUSDT', 'BCHUSDT']
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=52.3 skor=98
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=14.5 skor=82
+    ⏭  Grid netral aktif
+
+  Summary: 2 cycles | PnL $+0.0689
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 21:01:15] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $909.64 | PnL +$0.05
+
+  Equity: 50.66 | Peak: 50.89 | DD: -0.45%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=51.6 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=14.5 skor=82
+    ⏭  Grid netral aktif
+
+  Summary: 2 cycles | PnL $+0.0689
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 21:02:32] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $909.64 | PnL +$0.05
+
+  Equity: 50.66 | Peak: 50.89 | DD: -0.44%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=51.0 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=14.5 skor=82
+    ⏭  Grid netral aktif
+
+  Summary: 2 cycles | PnL $+0.0689
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 21:03:36] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $909.64 | PnL +$0.05
+
+  Equity: 50.66 | Peak: 50.89 | DD: -0.44%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=50.9 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=14.5 skor=82
+    ⏭  Grid netral aktif
+
+  Summary: 2 cycles | PnL $+0.0689
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 21:04:53] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $909.63 | PnL +$0.01
+
+  Equity: 50.62 | Peak: 50.89 | DD: -0.53%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=50.9 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=14.2 skor=78
+    ⏭  Grid netral aktif
+
+  Summary: 2 cycles | PnL $+0.0689
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 21:05:59] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $909.63 | PnL $-0.00
+
+  Equity: 50.61 | Peak: 50.89 | DD: -0.55%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=50.0 skor=80
+    ⏭  Tidak layak (ok)
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=13.6 skor=77
+    ⏭  Grid netral aktif
+
+  Summary: 2 cycles | PnL $+0.0689
+
+═════════════════════════════════════════════════════════════════
+[2026-12-07 21:07:09] STEP  (mode=DEMO)
+  Symbols: ['BTCUSDT', 'BCHUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions (1 open):
+    BCHUSDT      short | qty 0.070000 | entry $185.91 | liq $909.63 | PnL +$0.00
+
+  Equity: 50.61 | Peak: 50.89 | DD: -0.54%
+
+  Trading 2: ['BTCUSDT', 'BCHUSDT']
+
+  ── BTCUSDT ──
+    mode=tren label=bearish adx=50.0 skor=100
+    ⏭  Grid tren aktif
+
+  ── BCHUSDT ──
+    mode=netral label=sideways adx=13.6 skor=90
+    ⏭  Grid netral aktif
+
+  Summary: 2 cycles | PnL $+0.0689
+^C
+⏹  Signal 2 — graceful shutdown
+
+  🔄 Shutdown handler...
+  ✅ State tersimpan
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --loop --demo[6Presetclose-all --demo
+[?2004lMODE: DEMO (paptrading:1)
+  Menutup 2: ['BCHUSDT', 'BTCUSDT']
+  🔴 CLOSE ALL BCHUSDT
+    🚨 25238 hedge — jangan fallback, raise
+    🚨 close short 25238 hedge — raise
+    ⚠ close short: API 25238: posSide and reduceOnly do not assign values at the same
+  🔴 CLOSE ALL BTCUSDT
+✅ done
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m [K[0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree_v3.py --close-all --demo[5Ploop[C[C[C[C[C[C[C[6Presetclose-all --demo[1Ponce  --dry-run[7Pdiagnosetest-telegram[K[C[C[C[C[C[C[C[C[C[C[C[C[Cexit[K
+[?2004lexit
+
+Script done on 2026-12-07 21:09:11+07:00 [COMMAND_EXIT_CODE="0"]

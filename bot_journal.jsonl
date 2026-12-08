@@ -119,3 +119,59 @@
 {"ts": "2026-12-08T13:47:27.340460", "event": "emergency_close", "symbol": "MSTRUSDT", "dry_run": false}
 {"ts": "2026-12-08T13:47:28.053674", "event": "emergency_close", "symbol": "SOLUSDT", "dry_run": false}
 {"ts": "2026-12-08T13:47:28.547185", "event": "emergency_close", "symbol": "XRPUSDT", "dry_run": false}
+{"ts": "2026-12-08T14:28:58.059981", "event": "rescan", "picked": ["LTCUSDT", "BCHUSDT", "HYPEUSDT", "NVDAUSDT", "BNBUSDT", "LINKUSDT"]}
+{"ts": "2026-12-08T14:29:01.445417", "event": "grid_placed", "symbol": "LTCUSDT", "mode": "netral", "orders": 4, "skor": 88}
+{"ts": "2026-12-08T14:29:02.819940", "event": "grid_placed", "symbol": "BCHUSDT", "mode": "tren", "orders": 2, "skor": 95}
+{"ts": "2026-12-08T14:29:04.175588", "event": "grid_placed", "symbol": "HYPEUSDT", "mode": "tren", "orders": 2, "skor": 94}
+{"ts": "2026-12-08T14:29:05.153812", "event": "grid_placed", "symbol": "NVDAUSDT", "mode": "tren", "orders": 1, "skor": 91}
+{"ts": "2026-12-08T14:29:07.037807", "event": "grid_placed", "symbol": "BNBUSDT", "mode": "netral", "orders": 4, "skor": 86}
+{"ts": "2026-12-08T14:32:32.790123", "event": "grid_cycle_complete", "symbol": "LTCUSDT", "side": "short", "entry": 36.77, "exit": 36.71, "qty": 0.4, "pnl_net": 0.024, "source": "bitget_fills", "exit_reason": "close"}
+{"ts": "2026-12-08T14:32:34.429588", "event": "grid_replenish", "symbol": "LTCUSDT", "orders": 1}
+{"ts": "2026-12-08T14:39:34.976045", "event": "rescan", "picked": ["NVDAUSDT", "BCHUSDT", "LINKUSDT", "LTCUSDT", "XRPUSDT", "DOGEUSDT", "BNBUSDT", "MSTRUSDT", "HYPEUSDT"]}
+{"ts": "2026-12-08T14:49:02.424016", "event": "grid_cycle_complete", "symbol": "LTCUSDT", "side": "long", "entry": 36.7, "exit": 36.76, "qty": 0.4, "pnl_net": 0.024, "source": "bitget_fills", "exit_reason": "close"}
+{"ts": "2026-12-08T14:49:04.664354", "event": "grid_replenish", "symbol": "LTCUSDT", "orders": 1}
+{"ts": "2026-12-08T14:50:21.536116", "event": "rescan", "picked": ["BCHUSDT", "BTCUSDT", "LTCUSDT", "DOGEUSDT", "LINKUSDT", "BNBUSDT", "NVDAUSDT", "MSTRUSDT", "XRPUSDT", "HYPEUSDT"]}
+{"ts": "2026-12-08T14:57:42.831741", "event": "grid_cycle_complete", "symbol": "LTCUSDT", "side": "short", "entry": 36.77, "exit": 36.74, "qty": 0.4, "pnl_net": 0.012, "source": "bitget_fills", "exit_reason": "close"}
+{"ts": "2026-12-08T14:57:48.829031", "event": "grid_replenish", "symbol": "LTCUSDT", "orders": 1}
+{"ts": "2026-12-08T15:00:22.951292", "event": "rescan", "picked": ["BCHUSDT", "BTCUSDT", "LTCUSDT", "XRPUSDT", "NEARUSDT", "NVDAUSDT", "MSTRUSDT", "BNBUSDT", "LINKUSDT", "DOGEUSDT"]}
+{"ts": "2026-12-08T15:02:54.752083", "event": "grid_cycle_complete", "symbol": "LTCUSDT", "side": "short", "entry": 36.77, "exit": 36.71, "qty": 0.4, "pnl_net": 0.024, "source": "bitget_fills", "exit_reason": "close"}
+{"ts": "2026-12-08T15:02:57.049609", "event": "grid_replenish", "symbol": "LTCUSDT", "orders": 1}
+{"ts": "2026-12-08T15:11:24.163278", "event": "rescan", "picked": ["SOLUSDT", "BCHUSDT", "LTCUSDT", "BTCUSDT", "NVDAUSDT", "LINKUSDT", "DOGEUSDT", "MSTRUSDT", "BNBUSDT", "HYPEUSDT", "XRPUSDT"]}
+{"ts": "2026-12-08T15:22:08.688576", "event": "emergency_close", "symbol": "BNBUSDT", "dry_run": false}
+{"ts": "2026-12-08T15:22:08.690673", "event": "emergency_trend_flip", "symbol": "BNBUSDT", "side": "long", "reason": "flip_bearish"}
+{"ts": "2026-12-08T15:22:17.638996", "event": "rescan", "picked": ["BCHUSDT", "SOLUSDT", "LTCUSDT", "BTCUSDT", "BNBUSDT", "NVDAUSDT", "HYPEUSDT", "MSTRUSDT", "LINKUSDT", "XRPUSDT", "DOGEUSDT"]}
+{"ts": "2026-12-08T15:22:25.393213", "event": "grid_placed", "symbol": "SOLUSDT", "mode": "tren", "orders": 1, "skor": 94}
+{"ts": "2026-12-08T15:28:22.297838", "event": "emergency_close", "symbol": "LTCUSDT", "dry_run": false}
+{"ts": "2026-12-08T15:28:22.388168", "event": "emergency_trend_flip", "symbol": "LTCUSDT", "side": "long", "reason": "flip_bearish"}
+{"ts": "2026-12-08T15:33:36.000289", "event": "rescan", "picked": ["SOLUSDT", "BTCUSDT", "LTCUSDT", "BCHUSDT", "BNBUSDT", "LINKUSDT", "XRPUSDT", "DOGEUSDT", "MSTRUSDT", "HYPEUSDT"]}
+{"ts": "2026-12-08T15:33:44.305767", "event": "grid_placed", "symbol": "BTCUSDT", "mode": "netral", "orders": 3, "skor": 86}
+{"ts": "2026-12-08T15:43:28.993023", "event": "grid_cycle_complete", "symbol": "HYPEUSDT", "side": "long", "entry": 58.898, "exit": 58.923, "qty": 0.27, "pnl_net": 0.106745, "source": "bitget_fills", "exit_reason": "close"}
+{"ts": "2026-12-08T15:44:54.058081", "event": "rescan", "picked": ["BTCUSDT", "SOLUSDT", "ETHUSDT", "BCHUSDT", "LTCUSDT", "XRPUSDT", "LINKUSDT", "DOGEUSDT", "HYPEUSDT", "BNBUSDT", "MSTRUSDT"]}
+{"ts": "2026-12-08T15:52:09.162609", "event": "grid_cycle_complete", "symbol": "BTCUSDT", "side": "short", "entry": 47491.8, "exit": 59.303, "qty": 0.0003, "pnl_net": -0.084665, "source": "bitget_fills", "exit_reason": "close"}
+{"ts": "2026-12-08T15:52:12.477623", "event": "grid_cycle_complete", "symbol": "SOLUSDT", "side": "short", "entry": 58.918, "exit": 59.303, "qty": 0.2, "pnl_net": -0.13421, "source": "bitget_fills", "exit_reason": "close"}
+{"ts": "2026-12-08T15:53:22.883225", "event": "emergency_close", "symbol": "BTCUSDT", "dry_run": false}
+{"ts": "2026-12-08T15:53:22.886222", "event": "emergency_trend_flip", "symbol": "BTCUSDT", "side": "short", "reason": "flip_bullish"}
+{"ts": "2026-12-08T15:55:43.867779", "event": "emergency_close", "symbol": "HYPEUSDT", "dry_run": false}
+{"ts": "2026-12-08T15:55:43.881535", "event": "emergency_trend_flip", "symbol": "HYPEUSDT", "side": "long", "reason": "flip_bearish"}
+{"ts": "2026-12-08T15:55:53.366274", "event": "rescan", "picked": ["PEPEUSDT", "LTCUSDT", "BCHUSDT", "BTCUSDT", "DOGEUSDT", "MSTRUSDT", "BNBUSDT", "NEARUSDT", "HYPEUSDT", "NVDAUSDT"]}
+{"ts": "2026-12-08T15:55:59.233928", "event": "grid_placed", "symbol": "PEPEUSDT", "mode": "tren", "orders": 1, "skor": 96}
+{"ts": "2026-12-08T15:58:14.177817", "event": "grid_placed", "symbol": "LTCUSDT", "mode": "tren", "orders": 1, "skor": 92}
+{"ts": "2026-12-08T16:06:19.409306", "event": "rescan", "picked": ["BTCUSDT", "PEPEUSDT", "MSTRUSDT", "LTCUSDT", "HYPEUSDT", "BCHUSDT", "BNBUSDT", "XRPUSDT"]}
+{"ts": "2026-12-08T16:08:43.969423", "event": "grid_placed", "symbol": "BTCUSDT", "mode": "tren", "orders": 2, "skor": 91}
+{"ts": "2026-12-08T16:16:42.338169", "event": "rescan", "picked": ["BTCUSDT", "PEPEUSDT", "ETHUSDT", "BCHUSDT", "MSTRUSDT", "DOGEUSDT", "LTCUSDT", "HYPEUSDT", "BNBUSDT", "XRPUSDT"]}
+{"ts": "2026-12-08T16:16:48.104261", "event": "grid_cycle_complete", "symbol": "LTCUSDT", "side": "short", "entry": 36.8, "exit": 37.07, "qty": 0.4, "pnl_net": -0.108, "source": "bitget_fills", "exit_reason": "close"}
+{"ts": "2026-12-08T16:16:51.494887", "event": "grid_placed", "symbol": "LTCUSDT", "mode": "netral", "orders": 3, "skor": 85}
+{"ts": "2026-12-08T16:27:01.083036", "event": "rescan", "picked": ["BTCUSDT", "ETHUSDT", "DOGEUSDT", "MSTRUSDT", "BCHUSDT", "LINKUSDT", "XRPUSDT", "BNBUSDT", "HYPEUSDT"]}
+{"ts": "2026-12-08T16:28:18.153106", "event": "grid_placed", "symbol": "ETHUSDT", "mode": "tren", "orders": 2, "skor": 93}
+{"ts": "2026-12-08T16:29:25.291610", "event": "grid_cycle_complete", "symbol": "LTCUSDT", "side": "short", "entry": 37.13, "exit": 37.05, "qty": 0.4, "pnl_net": 0.032, "source": "bitget_fills", "exit_reason": "close"}
+{"ts": "2026-12-08T16:37:27.018175", "event": "rescan", "picked": ["ETHUSDT", "BTCUSDT", "DOGEUSDT", "BCHUSDT", "LINKUSDT", "MSTRUSDT", "XRPUSDT"]}
+{"ts": "2026-12-08T16:43:08.646683", "event": "grid_cycle_complete", "symbol": "LTCUSDT", "side": "long", "entry": 37.04, "exit": 37.13, "qty": 0.4, "pnl_net": 0.068, "source": "bitget_fills", "exit_reason": "close"}
+{"ts": "2026-12-08T16:44:24.139318", "event": "grid_placed", "symbol": "DOGEUSDT", "mode": "tren", "orders": 2, "skor": 99}
+{"ts": "2026-12-08T16:44:52.691329", "event": "emergency_close", "symbol": "BCHUSDT", "dry_run": false}
+{"ts": "2026-12-08T16:44:53.125770", "event": "emergency_close", "symbol": "BTCUSDT", "dry_run": false}
+{"ts": "2026-12-08T16:44:53.646342", "event": "emergency_close", "symbol": "DOGEUSDT", "dry_run": false}
+{"ts": "2026-12-08T16:44:54.234570", "event": "emergency_close", "symbol": "ETHUSDT", "dry_run": false}
+{"ts": "2026-12-08T16:44:54.983558", "event": "emergency_close", "symbol": "LINKUSDT", "dry_run": false}
+{"ts": "2026-12-08T16:44:55.576676", "event": "emergency_close", "symbol": "MSTRUSDT", "dry_run": false}
+{"ts": "2026-12-08T16:44:56.396060", "event": "emergency_close", "symbol": "NVDAUSDT", "dry_run": false}
+{"ts": "2026-12-08T16:44:56.946244", "event": "emergency_close", "symbol": "XRPUSDT", "dry_run": false}

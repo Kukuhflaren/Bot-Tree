@@ -1,256 +1,497 @@
 {
   "reconciled": true,
   "run_kind": "demo",
-  "last_equity": 50.49278366,
+  "last_equity": 50.2050011,
   "peak_equity": 50.72759729,
   "daily_stats": {
     "2026-12-08": {
       "start_equity": 50.60018838,
-      "end_equity": 50.49278366,
-      "cycles": 0,
+      "end_equity": 50.2050011,
+      "cycles": 6,
       "trades": 0,
       "report_sent": false
     }
   },
-  "last_heartbeat": 1796722230.9178135,
+  "last_heartbeat": 1796733679.2344341,
   "picked": [
-    "ETHUSDT",
+    "PEPEUSDT",
     "BTCUSDT",
-    "DOGEUSDT",
-    "BCHUSDT",
-    "LINKUSDT",
     "MSTRUSDT",
-    "XRPUSDT"
+    "ETHUSDT",
+    "XRPUSDT",
+    "LTCUSDT",
+    "UNIUSDT",
+    "NVDAUSDT"
   ],
   "analyses": {
-    "ETHUSDT": {
+    "PEPEUSDT": {
       "mode": "tren",
       "arah_trade": 1,
       "label": "bullish",
-      "harga": 1453.15,
-      "atr": 2.9664285714285694,
-      "HL": 1435.67,
-      "HH": 1455.51,
-      "mid": 1445.5900000000001,
+      "harga": 3.6996e-06,
+      "atr": 1.3228571428571394e-08,
+      "HL": 3.6851e-06,
+      "HH": 3.7339e-06,
+      "mid": 3.7095e-06,
       "grid": [
         [
           "S1",
-          1449.0189285714287
+          3.6970057142857145e-06
         ]
       ],
-      "skor": 91
+      "skor": 99
     },
     "BTCUSDT": {
-      "mode": "tren",
-      "arah_trade": 1,
-      "label": "bullish",
-      "harga": 47844.4,
-      "atr": 104.67857142857194,
-      "HL": 47374.8,
-      "HH": 47999.9,
-      "mid": 47687.350000000006,
+      "mode": "netral",
+      "arah_trade": -1,
+      "label": "sideways",
+      "harga": 47555.1,
+      "atr": 118.67857142857194,
+      "HL": 46554.9,
+      "HH": 48112.3,
+      "mid": 47333.600000000006,
       "grid": [
         [
-          "S1",
-          47657.43214285715
-        ]
-      ],
-      "skor": 88
-    },
-    "DOGEUSDT": {
-      "mode": "tren",
-      "arah_trade": 1,
-      "label": "bullish",
-      "harga": 0.04929,
-      "atr": 0.00012785714285714334,
-      "HL": 0.04863,
-      "HH": 0.04936,
-      "mid": 0.048995,
-      "grid": [
-        [
-          "S1",
-          0.04920535714285715
+          "R1",
+          47578.24642857143
         ],
         [
-          "S2",
-          0.04897521428571429
+          "R2",
+          47791.86785714286
         ]
       ],
-      "skor": 96
-    },
-    "BCHUSDT": {
-      "mode": "tren",
-      "arah_trade": 1,
-      "label": "bullish",
-      "harga": 193.1,
-      "atr": 0.8657142857142921,
-      "HL": 188.21,
-      "HH": 194.1,
-      "mid": 191.155,
-      "grid": [
-        [
-          "S1",
-          192.10571428571433
-        ],
-        [
-          "S2",
-          190.5474285714286
-        ]
-      ],
-      "skor": 92
-    },
-    "LINKUSDT": {
-      "mode": "tren",
-      "arah_trade": 1,
-      "label": "bullish",
-      "harga": 7.51,
-      "atr": 0.01928571428571419,
-      "HL": 7.407,
-      "HH": 7.526,
-      "mid": 7.4665,
-      "grid": [
-        [
-          "S1",
-          7.493785714285714
-        ],
-        [
-          "S2",
-          7.459071428571428
-        ]
-      ],
-      "skor": 92
+      "skor": 89
     },
     "MSTRUSDT": {
       "mode": "tren",
       "arah_trade": 1,
       "label": "bullish",
-      "harga": 65.59,
-      "atr": 0.20857142857142869,
-      "HL": 64.34,
-      "HH": 65.8,
-      "mid": 65.07,
+      "harga": 64.94,
+      "atr": 0.1492857142857115,
+      "HL": 64.49,
+      "HH": 65.95,
+      "mid": 65.22,
       "grid": [
         [
           "S1",
-          65.27857142857144
+          64.89307142857142
+        ],
+        [
+          "S2",
+          64.62435714285714
         ]
       ],
-      "skor": 90
+      "skor": 98
     },
-    "XRPUSDT": {
+    "ETHUSDT": {
       "mode": "netral",
       "arah_trade": -1,
       "label": "sideways",
-      "harga": 0.7963,
-      "atr": 0.001978571428571409,
-      "HL": 0.7811,
-      "HH": 0.8027,
-      "mid": 0.7919,
+      "harga": 1449.81,
+      "atr": 3.2821428571428766,
+      "HL": 1424.97,
+      "HH": 1468.06,
+      "mid": 1446.5149999999999,
       "grid": [
         [
           "R1",
-          0.7973578571428571
+          1453.290357142857
         ],
         [
           "R2",
-          0.8009192857142857
+          1459.1982142857141
+        ]
+      ],
+      "skor": 83
+    },
+    "XRPUSDT": {
+      "mode": "tren",
+      "arah_trade": 1,
+      "label": "bullish",
+      "harga": 0.8009,
+      "atr": 0.0023785714285714443,
+      "HL": 0.7966,
+      "HH": 0.8063,
+      "mid": 0.80145,
+      "grid": [
+        [
+          "S1",
+          0.7987407142857142
+        ]
+      ],
+      "skor": 94
+    },
+    "LTCUSDT": {
+      "mode": "netral",
+      "arah_trade": -1,
+      "label": "sideways",
+      "harga": 36.77,
+      "atr": 0.07571428571428436,
+      "HL": 35.56,
+      "HH": 37.21,
+      "mid": 36.385000000000005,
+      "grid": [
+        [
+          "R1",
+          36.86928571428572
+        ]
+      ],
+      "skor": 81
+    },
+    "UNIUSDT": {
+      "mode": "netral",
+      "arah_trade": -1,
+      "label": "sideways",
+      "harga": 3.997,
+      "atr": 0.007928571428571412,
+      "HL": 3.897,
+      "HH": 4.007,
+      "mid": 3.952,
+      "grid": [
+        [
+          "R1",
+          3.999864285714285
+        ]
+      ],
+      "skor": 88
+    },
+    "NVDAUSDT": {
+      "mode": "netral",
+      "arah_trade": -1,
+      "label": "sideways",
+      "harga": 132.47,
+      "atr": 0.3192857142857101,
+      "HL": 129.67,
+      "HH": 134.66,
+      "mid": 132.165,
+      "grid": [
+        [
+          "R1",
+          132.6485
+        ],
+        [
+          "R2",
+          133.2232142857143
         ]
       ],
       "skor": 86
     }
   },
-  "last_scan_ts": 1796722640.4641144,
+  "last_scan_ts": 1796735037.5021024,
   "symbols": [
-    "ETHUSDT",
+    "PEPEUSDT",
     "BTCUSDT",
-    "DOGEUSDT",
-    "BCHUSDT",
-    "LINKUSDT",
     "MSTRUSDT",
+    "ETHUSDT",
     "XRPUSDT",
-    "NVDAUSDT"
+    "LTCUSDT",
+    "UNIUSDT",
+    "NVDAUSDT",
+    "BNBUSDT"
   ],
   "sym_state": {
-    "BCHUSDT": {
-      "trend": {},
-      "has_position": false,
-      "grid": null,
-      "grid_mode": null,
-      "analysis_arah": 1,
-      "pos_qty_prev": {
-        "long": 0.0,
-        "short": 0.0
-      },
-      "cooldown_until": 1796723992.689868
-    },
     "NVDAUSDT": {
       "trend": {},
-      "has_position": false,
-      "grid": null,
-      "grid_mode": null,
-      "analysis_arah": 1,
+      "has_position": true,
+      "grid": {
+        "mode": "tren",
+        "buy_levels": [],
+        "sell_levels": [
+          {
+            "price": 133.52657142857146,
+            "order_id": "1514152819495952384",
+            "client_oid": "bt1796728083082708",
+            "filled": true,
+            "filled_qty": 0.11,
+            "fill_price": 133.53,
+            "filled_at": "2026-12-08T18:28:53.322869",
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          },
+          {
+            "price": 134.14885714285717,
+            "order_id": "1514152820188012544",
+            "client_oid": "bt1796728083236423",
+            "filled": false,
+            "filled_qty": 0.0,
+            "fill_price": null,
+            "filled_at": null,
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          }
+        ],
+        "tp_levels": [],
+        "range_low": 132.25,
+        "range_high": 134.46,
+        "mid": 133.35500000000002,
+        "atr": 0.3457142857142819,
+        "created_at": "2026-12-08T18:08:03.389270",
+        "cycles_completed": 0,
+        "total_pnl": 0.0,
+        "flat_miss": {
+          "long": 0,
+          "short": 0
+        }
+      },
+      "grid_mode": "tren",
+      "analysis_arah": -1,
       "pos_qty_prev": {
-        "long": 0.11,
-        "short": 0.0
+        "long": 0.0,
+        "short": 0.11
       },
       "cooldown_until": 1796723996.3957906
     },
     "BTCUSDT": {
       "trend": {},
-      "has_position": false,
-      "grid": null,
-      "grid_mode": null,
-      "analysis_arah": 1,
+      "has_position": true,
+      "grid": {
+        "mode": "netral",
+        "buy_levels": [
+          {
+            "price": 47593.90499999999,
+            "order_id": "1514152824038383636",
+            "client_oid": "bt1796728084152250",
+            "filled": true,
+            "filled_qty": 0.0003,
+            "fill_price": 47593.9,
+            "filled_at": "2026-12-08T19:56:31.055554",
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          }
+        ],
+        "sell_levels": [
+          {
+            "price": 47933.445,
+            "order_id": "1514182041815896064",
+            "client_oid": "bt1796735050206317",
+            "filled": false,
+            "filled_qty": 0.0,
+            "fill_price": null,
+            "filled_at": null,
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          }
+        ],
+        "tp_levels": [],
+        "range_low": 46554.9,
+        "range_high": 48027.9,
+        "mid": 47291.4,
+        "atr": 104.94999999999916,
+        "created_at": "2026-12-08T18:08:04.764026",
+        "cycles_completed": 1,
+        "total_pnl": 0.181173024,
+        "flat_miss": {
+          "long": 0,
+          "short": 0
+        }
+      },
+      "grid_mode": "netral",
+      "analysis_arah": 0,
       "pos_qty_prev": {
-        "long": 0.0,
+        "long": 0.0003,
         "short": 0.0
       },
-      "cooldown_until": 1796723993.1255794
+      "cooldown_until": 1796723993.1255794,
+      "session_cycles": 1,
+      "session_pnl": 0.181173024
+    },
+    "BNBUSDT": {
+      "trend": {},
+      "has_position": true,
+      "grid": {
+        "mode": "netral",
+        "buy_levels": [
+          {
+            "price": 448.2582142857143,
+            "order_id": "1514154795654864896",
+            "client_oid": "bt1796728554177729",
+            "filled": true,
+            "filled_qty": 0.03,
+            "fill_price": 448.26,
+            "filled_at": "2026-12-08T19:53:57.131863",
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          }
+        ],
+        "sell_levels": [
+          {
+            "price": 450.1417857142857,
+            "order_id": "1514179486272606208",
+            "client_oid": "bt1796734440905849",
+            "filled": false,
+            "filled_qty": 0.0,
+            "fill_price": null,
+            "filled_at": null,
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          },
+          {
+            "price": 451.8170714285714,
+            "order_id": "1514154796892184576",
+            "client_oid": "bt1796728554537972",
+            "filled": false,
+            "filled_qty": 0.0,
+            "fill_price": null,
+            "filled_at": null,
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          }
+        ],
+        "tp_levels": [],
+        "range_low": 444.07,
+        "range_high": 454.33,
+        "mid": 449.2,
+        "atr": 0.9307142857142878,
+        "created_at": "2026-12-08T18:15:54.670113",
+        "cycles_completed": 1,
+        "total_pnl": 0.01740791999999993,
+        "flat_miss": {
+          "long": 0,
+          "short": 0
+        }
+      },
+      "grid_mode": "netral",
+      "analysis_arah": 0,
+      "pos_qty_prev": {
+        "long": 0.03,
+        "short": 0.0
+      },
+      "session_cycles": 1,
+      "session_pnl": 0.01740791999999993
+    },
+    "LTCUSDT": {
+      "trend": {},
+      "has_position": true,
+      "grid": {
+        "mode": "netral",
+        "buy_levels": [
+          {
+            "price": 36.98907142857144,
+            "order_id": null,
+            "client_oid": null,
+            "filled": false,
+            "filled_qty": 0.0,
+            "fill_price": null,
+            "filled_at": null,
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          },
+          {
+            "price": 36.83864285714287,
+            "order_id": "1514181374242082826",
+            "client_oid": "bt1796734891016324",
+            "filled": true,
+            "filled_qty": 0.4,
+            "fill_price": 36.82,
+            "filled_at": "2026-12-08T20:02:45.386340",
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          }
+        ],
+        "sell_levels": [
+          {
+            "price": 37.13478571428571,
+            "order_id": "1514158646680248320",
+            "client_oid": "bt1796729472390265",
+            "filled": false,
+            "filled_qty": 0.0,
+            "fill_price": null,
+            "filled_at": null,
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          }
+        ],
+        "tp_levels": [],
+        "range_low": 35.56,
+        "range_high": 37.21,
+        "mid": 36.385000000000005,
+        "atr": 0.0835714285714292,
+        "created_at": "2026-12-08T18:31:12.542700",
+        "cycles_completed": 3,
+        "total_pnl": -0.6691831999999946,
+        "flat_miss": {
+          "long": 0,
+          "short": 0
+        }
+      },
+      "grid_mode": "netral",
+      "analysis_arah": 0,
+      "pos_qty_prev": {
+        "long": 0.4,
+        "short": 0.0
+      },
+      "session_cycles": 3,
+      "session_pnl": -0.6691831999999946
     },
     "ETHUSDT": {
       "trend": {},
-      "has_position": false,
-      "grid": null,
-      "grid_mode": null,
+      "has_position": true,
+      "grid": {
+        "mode": "tren",
+        "buy_levels": [
+          {
+            "price": 1457.9921428571429,
+            "order_id": null,
+            "client_oid": null,
+            "filled": false,
+            "filled_qty": 0.0,
+            "fill_price": null,
+            "filled_at": null,
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          },
+          {
+            "price": 1451.7512857142858,
+            "order_id": "1514163639328071680",
+            "client_oid": "bt1796730662719727",
+            "filled": true,
+            "filled_qty": 0.01,
+            "fill_price": 1451.75,
+            "filled_at": "2026-12-08T19:57:41.185903",
+            "miss": 0,
+            "tp_fail": 0,
+            "fail": 0
+          }
+        ],
+        "sell_levels": [],
+        "tp_levels": [],
+        "range_low": 1442.39,
+        "range_high": 1468.06,
+        "mid": 1455.225,
+        "atr": 3.4671428571428384,
+        "created_at": "2026-12-08T18:51:02.890457",
+        "cycles_completed": 1,
+        "total_pnl": -0.039302860000001,
+        "flat_miss": {
+          "long": 0,
+          "short": 0
+        }
+      },
+      "grid_mode": "tren",
       "analysis_arah": 1,
       "pos_qty_prev": {
-        "long": 0.0,
+        "long": 0.01,
         "short": 0.0
       },
-      "cooldown_until": 1796723994.2342262
-    },
-    "DOGEUSDT": {
-      "trend": {},
-      "has_position": false,
-      "grid": null,
-      "grid_mode": null,
-      "analysis_arah": 1,
-      "cooldown_until": 1796723993.6461048
-    },
-    "LINKUSDT": {
-      "grid": null,
-      "grid_mode": null,
-      "trend": {},
-      "has_position": false,
-      "cooldown_until": 1796723994.9833753
-    },
-    "MSTRUSDT": {
-      "grid": null,
-      "grid_mode": null,
-      "trend": {},
-      "has_position": false,
-      "cooldown_until": 1796723995.57645
-    },
-    "XRPUSDT": {
-      "grid": null,
-      "grid_mode": null,
-      "trend": {},
-      "has_position": false,
-      "cooldown_until": 1796723996.94598
+      "session_cycles": 1,
+      "session_pnl": -0.039302860000001
     }
   },
-  "total_cycles": 0,
-  "total_pnl": 0.0,
-  "bar_count": 114,
-  "last_run": "2026-12-08T16:44:24.142144"
+  "total_cycles": 6,
+  "total_pnl": -0.5099,
+  "bar_count": 211,
+  "last_run": "2026-12-08T20:06:49.687742",
+  "session_cycles": 6,
+  "session_pnl": -0.5099
 }

@@ -1,0 +1,41 @@
+{
+  "sym_state": {
+    "BNBUSDT": {
+      "grid": null,
+      "grid_mode": null,
+      "trend": {},
+      "has_position": false,
+      "cooldown_until": 1796736145.8835647
+    },
+    "BTCUSDT": {
+      "grid": null,
+      "grid_mode": null,
+      "trend": {},
+      "has_position": false,
+      "cooldown_until": 1796736145.9126236
+    },
+    "ETHUSDT": {
+      "grid": null,
+      "grid_mode": null,
+      "trend": {},
+      "has_position": false,
+      "cooldown_until": 1796736145.917328
+    },
+    "LTCUSDT": {
+      "grid": null,
+      "grid_mode": null,
+      "trend": {},
+      "has_position": false,
+      "cooldown_until": 1796736145.920564
+    },
+    "NVDAUSDT": {
+      "grid": null,
+      "grid_mode": null,
+      "trend": {},
+      "has_position": false,
+      "cooldown_until": 1796736145.9241126
+    }
+  },
+  "symbols": [],
+  "picked": []
+}

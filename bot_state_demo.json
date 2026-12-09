@@ -1,256 +1,143 @@
 {
   "reconciled": true,
   "run_kind": "demo",
-  "last_equity": 49.83248754,
+  "last_equity": 48.33524645,
   "peak_equity": 50.72759729,
   "daily_stats": {
-    "2026-12-09": {
-      "start_equity": 49.9517027,
-      "end_equity": 49.83248754,
-      "cycles": 14,
+    "2026-12-10": {
+      "start_equity": 48.44743535,
+      "end_equity": 48.33524645,
+      "cycles": 0,
       "trades": 0,
       "report_sent": false
     }
   },
-  "last_heartbeat": 1796782411.963227,
+  "last_heartbeat": 1796835977.3697302,
   "picked": [],
   "analyses": {
-    "ETHUSDT": {
+    "GOOGLUSDT": {
       "mode": "tren",
       "arah_trade": -1,
       "label": "bearish",
-      "harga": 1434.66,
-      "atr": 3.412142857142872,
-      "HL": 1426.45,
-      "HH": 1437.98,
-      "mid": 1432.2150000000001,
+      "harga": 280.05,
+      "atr": 0.49357142857141817,
+      "HL": 279.92,
+      "HH": 282.51,
+      "mid": 281.21500000000003,
       "grid": [
         [
           "R1",
-          1434.9090714285715
-        ]
-      ],
-      "skor": 93
-    },
-    "DOGEUSDT": {
-      "mode": "tren",
-      "arah_trade": -1,
-      "label": "bearish",
-      "harga": 0.04866,
-      "atr": 7.714285714285797e-05,
-      "HL": 0.04839,
-      "HH": 0.04873,
-      "mid": 0.048560000000000006,
-      "grid": [
+          280.2889285714286
+        ],
         [
-          "R1",
-          0.04866057142857143
+          "R2",
+          281.17735714285715
         ]
       ],
       "skor": 97
     },
-    "LTCUSDT": {
+    "BCHUSDT": {
       "mode": "tren",
       "arah_trade": -1,
       "label": "bearish",
-      "harga": 35.74,
-      "atr": 0.06714285714285698,
-      "HL": 35.66,
-      "HH": 36.17,
-      "mid": 35.915,
+      "harga": 187.08,
+      "atr": 0.6471428571428552,
+      "HL": 187.08,
+      "HH": 189.49,
+      "mid": 188.28500000000003,
       "grid": [
         [
           "R1",
-          35.747
+          187.7427142857143
         ],
         [
           "R2",
-          35.86785714285715
+          188.90757142857143
         ]
       ],
-      "skor": 99
+      "skor": 92
     },
-    "BTCUSDT": {
+    "LTCUSDT": {
       "mode": "netral",
       "arah_trade": -1,
       "label": "sideways",
-      "harga": 47648.1,
-      "atr": 107.24285714285777,
-      "HL": 46186.7,
-      "HH": 48112.3,
-      "mid": 47149.5,
+      "harga": 36.91,
+      "atr": 0.09642857142857153,
+      "HL": 35.31,
+      "HH": 37.72,
+      "mid": 36.515,
       "grid": [
         [
           "R1",
-          47822.74428571429
+          36.93892857142857
+        ],
+        [
+          "R2",
+          37.1125
+        ]
+      ],
+      "skor": 88
+    },
+    "HYPEUSDT": {
+      "mode": "netral",
+      "arah_trade": -1,
+      "label": "sideways",
+      "harga": 63.204,
+      "atr": 0.20521428571428504,
+      "HL": 58.392,
+      "HH": 64.942,
+      "mid": 61.667,
+      "grid": [
+        [
+          "R1",
+          63.279764285714286
+        ],
+        [
+          "R2",
+          63.64915
+        ]
+      ],
+      "skor": 88
+    },
+    "COINUSDT": {
+      "mode": "netral",
+      "arah_trade": -1,
+      "label": "sideways",
+      "harga": 106.81,
+      "atr": 0.4349999999999982,
+      "HL": 96.97,
+      "HH": 111.66,
+      "mid": 104.315,
+      "grid": [
+        [
+          "R1",
+          107.35350000000001
+        ]
+      ],
+      "skor": 82
+    },
+    "NVDAUSDT": {
+      "mode": "netral",
+      "arah_trade": -1,
+      "label": "sideways",
+      "harga": 132.45,
+      "atr": 0.42142857142856777,
+      "HL": 127.65,
+      "HH": 134.27,
+      "mid": 130.96,
+      "grid": [
+        [
+          "R1",
+          133.13214285714287
         ]
       ],
       "skor": 79
-    },
-    "COINUSDT": {
-      "mode": "tren",
-      "arah_trade": 1,
-      "label": "bullish",
-      "harga": 98.68,
-      "atr": 0.23785714285714374,
-      "HL": 97.94,
-      "HH": 98.94,
-      "mid": 98.44,
-      "grid": [
-        [
-          "S1",
-          98.58221428571429
-        ],
-        [
-          "S2",
-          98.15407142857143
-        ]
-      ],
-      "skor": 93
-    },
-    "SOLUSDT": {
-      "mode": "netral",
-      "arah_trade": -1,
-      "label": "sideways",
-      "harga": 59.293,
-      "atr": 0.11185714285714253,
-      "HL": 57.983,
-      "HH": 60.483,
-      "mid": 59.233,
-      "grid": [
-        [
-          "R1",
-          59.375614285714285
-        ],
-        [
-          "R2",
-          59.57695714285714
-        ]
-      ],
-      "skor": 85
-    },
-    "BCHUSDT": {
-      "mode": "netral",
-      "arah_trade": 1,
-      "label": "sideways",
-      "harga": 187.46,
-      "atr": 0.3428571428571376,
-      "HL": 183.82,
-      "HH": 193.7,
-      "mid": 188.76,
-      "grid": [
-        [
-          "S1",
-          187.21428571428567
-        ],
-        [
-          "S2",
-          186.5971428571428
-        ]
-      ],
-      "skor": 85
-    },
-    "HYPEUSDT": {
-      "mode": "netral",
-      "arah_trade": -1,
-      "label": "sideways",
-      "harga": 59.434,
-      "atr": 0.14178571428571424,
-      "HL": 57.873,
-      "HH": 60.439,
-      "mid": 59.156,
-      "grid": [
-        [
-          "R1",
-          59.54575
-        ],
-        [
-          "R2",
-          59.80096428571429
-        ]
-      ],
-      "skor": 85
-    },
-    "NVDAUSDT": {
-      "mode": "netral",
-      "arah_trade": 1,
-      "label": "sideways",
-      "harga": 130.18,
-      "atr": 0.2478571428571367,
-      "HL": 128.84,
-      "HH": 133.89,
-      "mid": 131.365,
-      "grid": [
-        [
-          "S1",
-          129.9553571428571
-        ],
-        [
-          "S2",
-          129.50921428571428
-        ]
-      ],
-      "skor": 84
-    },
-    "UNIUSDT": {
-      "mode": "tren",
-      "arah_trade": -1,
-      "label": "bearish",
-      "harga": 3.853,
-      "atr": 0.009714285714285722,
-      "HL": 3.842,
-      "HH": 3.894,
-      "mid": 3.8680000000000003,
-      "grid": [
-        [
-          "R1",
-          3.867771428571429
-        ]
-      ],
-      "skor": 81
     }
   },
-  "last_scan_ts": 1796782120.1877267,
+  "last_scan_ts": 1796837543.8550975,
   "symbols": [],
   "sym_state": {
-    "BTCUSDT": {
-      "trend": {},
-      "has_position": false,
-      "grid": null,
-      "grid_mode": null,
-      "analysis_arah": 0,
-      "pos_qty_prev": {
-        "long": 0.0,
-        "short": 0.0
-      },
-      "cooldown_until": 1796783381.87625,
-      "session_cycles": 5,
-      "session_pnl": -0.141823212,
-      "_close_keys": [
-        "short:0.0006->0.0003",
-        "short:0.0003->0",
-        "short:0.0006->0"
-      ]
-    },
-    "ETHUSDT": {
-      "trend": {},
-      "has_position": false,
-      "grid": null,
-      "grid_mode": null,
-      "analysis_arah": 0,
-      "pos_qty_prev": {
-        "long": 0.0,
-        "short": 0.01
-      },
-      "session_cycles": 4,
-      "session_pnl": -0.09543076000000189,
-      "cooldown_until": 1796783384.0032089,
-      "_close_keys": [
-        "short:0.02->0.01",
-        "short:0.01->0"
-      ]
-    },
-    "PEPEUSDT": {
+    "GOOGLUSDT": {
       "trend": {},
       "has_position": false,
       "grid": null,
@@ -260,97 +147,48 @@
         "long": 0.0,
         "short": 0.0
       },
-      "cooldown_until": 1796774327.4952073
+      "cooldown_until": 1796838626.0710013
     },
     "BCHUSDT": {
       "grid": null,
       "grid_mode": null,
       "trend": {},
       "has_position": false,
-      "cooldown_until": 1796783381.3353941,
-      "analysis_arah": 0,
-      "pos_qty_prev": {
-        "long": 0.16,
-        "short": 0.0
-      },
-      "_close_keys": [
-        "short:0.08->0",
-        "long:0.16->0.08"
-      ],
-      "session_cycles": 2,
-      "session_pnl": 0.10120000000000001
-    },
-    "DOGEUSDT": {
-      "grid": null,
-      "grid_mode": null,
-      "trend": {},
-      "has_position": false,
-      "cooldown_until": 1796783383.2708066,
-      "analysis_arah": -1,
-      "pos_qty_prev": {
-        "long": 0.0,
-        "short": 328.0
-      }
-    },
-    "HYPEUSDT": {
-      "grid": null,
-      "grid_mode": null,
-      "trend": {},
-      "has_position": false,
-      "cooldown_until": 1796783384.6710835,
-      "analysis_arah": 0,
-      "pos_qty_prev": {
-        "long": 0.26,
-        "short": 0.0
-      },
-      "_close_keys": [
-        "short:0.52->0.26",
-        "short:0.52->0",
-        "long:0.27->0"
-      ],
-      "session_cycles": 3,
-      "session_pnl": 0.29469
-    },
-    "SOLUSDT": {
-      "grid": null,
-      "grid_mode": null,
-      "trend": {},
-      "has_position": false,
-      "cooldown_until": 1796783386.9206746
+      "cooldown_until": 1796838625.1190608
     },
     "COINUSDT": {
       "grid": null,
       "grid_mode": null,
       "trend": {},
       "has_position": false,
-      "cooldown_until": 1796783382.5836103
+      "cooldown_until": 1796838625.6844044
+    },
+    "HYPEUSDT": {
+      "grid": null,
+      "grid_mode": null,
+      "trend": {},
+      "has_position": false,
+      "cooldown_until": 1796838626.6514356
     },
     "LTCUSDT": {
       "grid": null,
       "grid_mode": null,
       "trend": {},
       "has_position": false,
-      "cooldown_until": 1796783385.4796596
+      "cooldown_until": 1796838627.2238853
     },
     "NVDAUSDT": {
       "grid": null,
       "grid_mode": null,
       "trend": {},
       "has_position": false,
-      "cooldown_until": 1796783386.2036433
-    },
-    "UNIUSDT": {
-      "grid": null,
-      "grid_mode": null,
-      "trend": {},
-      "has_position": false,
-      "cooldown_until": 1796783387.614863
+      "cooldown_until": 1796838627.8226857
     }
   },
-  "total_cycles": 14,
-  "total_pnl": 0.1586,
-  "bar_count": 326,
-  "last_run": "2026-12-09T09:13:41.665528",
-  "session_cycles": 14,
-  "session_pnl": 0.1586
+  "total_cycles": 0,
+  "total_pnl": 0.0,
+  "bar_count": 670,
+  "last_run": "2026-12-10T00:34:37.189104",
+  "session_cycles": 0,
+  "session_pnl": 0.0
 }

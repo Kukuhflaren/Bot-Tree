@@ -22,6 +22,19 @@ Perubahan v4.0 (classic futures grid):
   8. Breakout exit per-simbol (bukan sweep massal); BREAKOUT_HALT_BOT=false.
   9. Default TF 15m + parameter range grid disetel untuk 15m.
 
+Perbaikan v4.1 (hasil uji 12: 0 fill karena churn STALE->Replenish):
+  1. STALE cancel DIMATIKAN untuk range grid (level fixed memang jauh dari harga).
+     Pengganti: umur grid (GRID_MAX_AGE_HOURS) hanya jika flat, + breakout/stop.
+  2. Range dari HH/HL 24 jam (RANGE_SOURCE=24h) + batas atas lebar range
+     (MAX_RANGE_ATR, MAX_RANGE_PCT) + cek posisi harga di dalam range.
+  3. Filter tren kuat: tumpukan EMA 20>50>200, ADX kuat, veto ekstensi dari EMA
+     dan RSI ekstrem. Veto membatalkan masuk.
+  4. Rezim pasar: netral (hedge) hanya jika BTC sideway + lebar pasar >= 70% +
+     histeresis; selain itu hanya mode tren satu arah.
+  5. Stop otomatis: lonjakan ATR / candle ekstrem, tren berbalik, pasar tak lagi
+     sideway (netral), TP/SL gabungan (realized + mengambang) per grid.
+  6. Leverage exchange diturunkan bila jarak likuidasi tidak cukup untuk range.
+
 Warisan v3.4 tetap:
   1. close_position hedge/one-way + fallback 25238
   2. PnL dari Bitget fills + qty-diff
@@ -163,8 +176,8 @@ CFG = {
     'min_atr_pct': _envf('MIN_ATR_PCT', 0.004),
     'max_atr_pct': _envf('MAX_ATR_PCT', 0.04),
     'scanner_only_mode': _envb('SCANNER_ONLY_MODE', False),
-    'screener_max_symbols': _envi('SCREENER_MAX_SYMBOLS', 5),
-    'hard_max_symbols': _envi('HARD_MAX_SYMBOLS', 2),
+    'screener_max_symbols': _envi('SCREENER_MAX_SYMBOLS', 3),
+    'hard_max_symbols': _envi('HARD_MAX_SYMBOLS', 3),
     'screener_blacklist': _env('SCREENER_BLACKLIST', default='').split(','),
     'penyaring_vol_min_usdt': _envf('PENYARING_VOL_MIN_USDT', 1000000),
     'penyaring_top_volume': _envi('PENYARING_TOP_VOLUME', 12),
@@ -204,6 +217,38 @@ CFG = {
     'hold_grid_on_rescan': _envb('HOLD_GRID_ON_RESCAN', True),
     # Breakout per-simbol: jangan auto-halt bot global
     'breakout_halt_bot': _envb('BREAKOUT_HALT_BOT', False),
+
+    # ── v4.1 ──
+    'stale_cancel_range_grid': _envb('STALE_CANCEL_RANGE_GRID', False),
+    'grid_max_age_hours': _envf('GRID_MAX_AGE_HOURS', 24),
+    'range_source': _env('RANGE_SOURCE', default='24h').lower(),   # 24h | swing
+    'range_hours': _envf('RANGE_HOURS', 24),
+    'max_range_atr': _envf('MAX_RANGE_ATR', 24),
+    'max_range_pct': _envf('MAX_RANGE_PCT', 0.10),
+    'entry_pos_max_long': _envf('ENTRY_POS_MAX_LONG', 0.70),
+    'entry_pos_min_short': _envf('ENTRY_POS_MIN_SHORT', 0.30),
+    'neutral_pos_min': _envf('NEUTRAL_POS_MIN', 0.30),
+    'neutral_pos_max': _envf('NEUTRAL_POS_MAX', 0.70),
+    # filter tren kuat (veto)
+    'adx_strong_min': _envf('ADX_STRONG_MIN', 25),
+    'require_ema_stack': _envb('REQUIRE_EMA_STACK', True),
+    'veto_ext_atr': _envf('VETO_EXT_ATR', 3.0),
+    'veto_rsi_hi': _envf('VETO_RSI_HI', 75),
+    'veto_rsi_lo': _envf('VETO_RSI_LO', 25),
+    # rezim pasar (netral hanya jika semua pasar sideway)
+    'regime_enabled': _envb('REGIME_ENABLED', True),
+    'regime_breadth_min': _envf('REGIME_BREADTH_MIN', 0.70),
+    'regime_btc_symbol': _env('REGIME_BTC_SYMBOL', default='BTCUSDT'),
+    'regime_hysteresis_bars': _envi('REGIME_HYSTERESIS_BARS', 3),
+    # gejolak / TP-SL gabungan
+    'shock_atr_spike': _envf('SHOCK_ATR_SPIKE', 2.5),
+    'shock_bar_mult': _envf('SHOCK_BAR_MULT', 4.0),
+    'shock_cooldown_bars': _envi('SHOCK_COOLDOWN_BARS', 8),
+    'stop_on_trend_reversal': _envb('STOP_ON_TREND_REVERSAL', True),
+    'grid_alloc_pct': _envf('GRID_ALLOC_PCT', 0.30),
+    'grid_tp_pct': _envf('GRID_TP_PCT', 0.03),
+    'grid_sl_pct': _envf('GRID_SL_PCT', 0.05),
+    'liq_safety_mult': _envf('LIQ_SAFETY_MULT', 1.5),
 
     'sideways_enabled': _envb('SIDEWAYS_ENABLED', True),
     'sideways_lookback': _envi('SIDEWAYS_LOOKBACK', 96),
@@ -1135,6 +1180,13 @@ def range_bounds_sideways(candles, ph, pl):
     return min(pl_w), max(ph_w)
 
 
+def range_24h(candles):
+    """HL/HH dari N jam terakhir (default 24 jam) sesuai timeframe."""
+    bars = max(10, int(CFG['range_hours'] * 3600 // max(1, granularity_to_seconds(CFG['granularity']))))
+    seg = candles[-min(len(candles), bars):]
+    return min(x['l'] for x in seg), max(x['h'] for x in seg)
+
+
 def build_grid(arah, harga, hl, hh, atr_v, batas_atas=None, batas_bawah=None):
     if arah == 0 or atr_v <= 0 or hh <= hl:
         return []
@@ -1212,12 +1264,37 @@ def build_range_grid(arah, harga, hl, hh, atr_v, fee_bps=None, cfg=None):
             'width_atr': width_atr, 'min_width_atr': min_width_atr,
         }
 
+    max_w_atr = float(cfg.get('max_range_atr') or 0)
+    if max_w_atr > 0 and width_atr > max_w_atr:
+        return {'ok': False, 'reason': 'range_too_wide',
+                'range_low': range_low, 'range_high': range_high,
+                'width_atr': width_atr, 'max_width_atr': max_w_atr}
+    width_pct = width / harga
+    max_w_pct = float(cfg.get('max_range_pct') or 0)
+    if max_w_pct > 0 and width_pct > max_w_pct:
+        return {'ok': False, 'reason': 'range_too_wide_pct',
+                'range_low': range_low, 'range_high': range_high,
+                'width_pct': width_pct, 'max_width_pct': max_w_pct}
+
     edge_tol = float(cfg.get('range_entry_tol_atr', 0.5)) * atr_v
     if harga < range_low - edge_tol or harga > range_high + edge_tol:
         return {
             'ok': False, 'reason': 'price_outside_range',
             'range_low': range_low, 'range_high': range_high, 'harga': harga,
         }
+
+    # posisi harga di dalam range (0=bawah, 1=atas)
+    pos = (harga - range_low) / width
+    if arah > 0 and pos > float(cfg.get('entry_pos_max_long', 0.70)):
+        return {'ok': False, 'reason': 'price_near_top', 'pos': pos,
+                'range_low': range_low, 'range_high': range_high}
+    if arah < 0 and pos < float(cfg.get('entry_pos_min_short', 0.30)):
+        return {'ok': False, 'reason': 'price_near_bottom', 'pos': pos,
+                'range_low': range_low, 'range_high': range_high}
+    if arah == 0 and not (float(cfg.get('neutral_pos_min', 0.30)) <= pos
+                          <= float(cfg.get('neutral_pos_max', 0.70))):
+        return {'ok': False, 'reason': 'price_not_mid', 'pos': pos,
+                'range_low': range_low, 'range_high': range_high}
 
     # --- profit/level harus > fee × safety ---
     min_spacing_fee = harga * (fee_bps / 10_000.0) * float(cfg.get('fee_safety_mult', 2.0))
@@ -1341,6 +1418,9 @@ def build_range_grid(arah, harga, hl, hh, atr_v, fee_bps=None, cfg=None):
         'sell_plan': sell_plan,
         'atr': atr_v,
         'width_atr': width_atr,
+        'width_pct': width_pct,
+        'pos': pos,
+        'range_cost_ratio': (width / min_spacing) if min_spacing > 0 else 0.0,
         'status': 'active',
         'meta': {
             'min_spacing': min_spacing,
@@ -1417,10 +1497,204 @@ def log_grid_decision(symbol, analysis, plan, extra=None):
     log_journal(payload)
 
 
+
+# ═══════════════════════════════════════════════════════════════
+# v4.1 — FILTER TREN, REZIM PASAR, GEJOLAK, TP/SL GABUNGAN
+# ═══════════════════════════════════════════════════════════════
+MARKET_REGIME = {'sideways': False, 'streak': 0, 'last_bar_ts': None,
+                 'breadth': None, 'btc': {}, 'active_gate': False}
+
+
+def netral_allowed():
+    """Netral (hedge) hanya boleh jika pasar sideway semua (setelah histeresis)."""
+    if not CFG.get('regime_enabled', True) or not MARKET_REGIME.get('active_gate'):
+        return True
+    return bool(MARKET_REGIME.get('sideways'))
+
+
+def _tr_list(candles):
+    out, pc = [], None
+    for x in candles:
+        rng = x['h'] - x['l']
+        out.append(rng if pc is None else max(rng, abs(x['h'] - pc), abs(x['l'] - pc)))
+        pc = x['c']
+    return out
+
+
+def vol_shock(candles, cfg=None):
+    """Lonjakan volatilitas / candle ekstrem → alasan (str) atau None."""
+    cfg = cfg or CFG
+    if len(candles) < 60:
+        return None
+    tr = _tr_list(candles)
+    base = sorted(tr[-100:-4])
+    med = base[len(base) // 2]
+    if med <= 0:
+        return None
+    recent = sum(tr[-3:]) / 3.0
+    if recent >= cfg['shock_atr_spike'] * med:
+        return f"ATR melonjak {recent / med:.1f}x median"
+    if tr[-1] >= cfg['shock_bar_mult'] * med:
+        return f"candle ekstrem {tr[-1] / med:.1f}x median"
+    return None
+
+
+def trend_veto(candles, arah, harga, atr_v, adx_v, rsi_v=None):
+    """Gerbang teknikal: daftar alasan veto (kosong = lolos)."""
+    veto = []
+    if arah == 0 or atr_v <= 0:
+        return veto
+    cl = [x['c'] for x in candles]
+    e_f = ema_series(cl, CFG['ema_fast'])
+    e_s = ema_series(cl, CFG['ema_slow'])
+    if adx_v < CFG['adx_strong_min']:
+        veto.append(f"ADX {adx_v:.1f} < {CFG['adx_strong_min']:g}")
+    if CFG.get('require_ema_stack', True):
+        if len(cl) >= CFG['ema_macro'] + 5:
+            e_m = ema_series(cl, CFG['ema_macro'])
+            ok = (e_f[-1] > e_s[-1] > e_m[-1]) if arah > 0 else (e_f[-1] < e_s[-1] < e_m[-1])
+            if not ok:
+                veto.append('EMA 20/50/200 tidak berurutan')
+        k = 10
+        if len(e_s) > k:
+            slope_ok = (e_s[-1] > e_s[-1 - k]) if arah > 0 else (e_s[-1] < e_s[-1 - k])
+            if not slope_ok:
+                veto.append('kemiringan EMA50 berlawanan')
+    ext = abs(harga - e_f[-1]) / atr_v
+    if ext > CFG['veto_ext_atr']:
+        veto.append(f"ekstensi {ext:.1f} ATR dari EMA{CFG['ema_fast']}")
+    if rsi_v is not None:
+        if arah > 0 and rsi_v > CFG['veto_rsi_hi']:
+            veto.append(f"RSI {rsi_v:.0f} jenuh beli")
+        if arah < 0 and rsi_v < CFG['veto_rsi_lo']:
+            veto.append(f"RSI {rsi_v:.0f} jenuh jual")
+    shock = vol_shock(candles)
+    if shock:
+        veto.append(shock)
+    return veto
+
+
+def btc_sideways_check(client):
+    """Jangkar BTC: ADX rendah, tanpa breakout 24 jam, ATR tidak melonjak."""
+    sym = CFG['regime_btc_symbol']
+    raw = client.get_candles(sym, limit=CFG['candle_limit'])
+    candles = parse_candles(raw)
+    if len(candles) < 100:
+        return False, {'alasan': 'data BTC kurang'}, None
+    adx_v = adx_value(candles, CFG['adx_period'])
+    atr_v = atr_value(candles, CFG['atr_period'])
+    lo, hi = range_24h(candles[:-1])
+    px = candles[-1]['c']
+    buf = 0.3 * atr_v
+    breakout = px < lo - buf or px > hi + buf
+    shock = vol_shock(candles)
+    ok = adx_v < CFG['adx_sideways_max'] and not breakout and not shock
+    info = {'adx': round(adx_v, 1), 'breakout': breakout, 'shock': shock}
+    return ok, info, candles[-1]['t']
+
+
+def update_market_regime(client, breadth=None):
+    """Update rezim. Histeresis dihitung per BAR BARU (bukan per poll);
+    keluar dari kondisi sideway langsung mematikan flag."""
+    R = MARKET_REGIME
+    R['active_gate'] = True
+    try:
+        ok_btc, info, bar_ts = btc_sideways_check(client)
+    except Exception as e:
+        print(f"    ⚠ regime BTC gagal ({e}) — dianggap tidak sideway")
+        ok_btc, info, bar_ts = False, {'alasan': str(e)[:40]}, None
+    if breadth is not None:
+        R['breadth'] = breadth
+    br = R.get('breadth')
+    breadth_ok = (br is not None) and br >= CFG['regime_breadth_min']
+    raw_ok = ok_btc and breadth_ok
+    if raw_ok:
+        if bar_ts is None or bar_ts != R.get('last_bar_ts'):
+            R['streak'] += 1
+            R['last_bar_ts'] = bar_ts
+        if R['streak'] >= CFG['regime_hysteresis_bars']:
+            R['sideways'] = True
+    else:
+        R['streak'] = 0
+        R['sideways'] = False
+    R['btc'] = info
+    print(f"    🌐 REGIME sideway={R['sideways']} streak={R['streak']}/"
+          f"{CFG['regime_hysteresis_bars']} btc_ok={ok_btc} {info} "
+          f"breadth={'-' if br is None else f'{br:.0%}'}")
+    return R['sideways']
+
+
+def safe_exchange_leverage(plan, harga, atr_v, cfg):
+    """Leverage exchange: harga likuidasi harus di luar batas SL/breakout range."""
+    lev = int(cfg['leverage'])
+    if not plan or harga <= 0:
+        return lev
+    lo, hi = plan['range_low'], plan['range_high']
+    buf = cfg.get('breakout_buffer_atr', 0.5) * atr_v
+    dist = max(harga - (lo - buf), (hi + buf) - harga) / harga
+    lev_max = int(1.0 / (dist * cfg.get('liq_safety_mult', 1.5) + 0.005))
+    return max(1, min(lev, lev_max))
+
+
+def check_grid_stop(client, symbol, sym_state, grid, analysis, candles, cfg):
+    """Alasan berhenti (str) atau None. Dipanggil tiap step untuk grid aktif."""
+    shock = vol_shock(candles, cfg)
+    if shock:
+        return f"gejolak: {shock}"
+
+    if cfg.get('stop_on_trend_reversal', True) and grid.get('mode') == 'tren':
+        a0 = sym_state.get('analysis_arah') or 0
+        if a0 != 0 and analysis.get('arah') == -a0:
+            return 'tren berbalik terhadap grid'
+
+    if grid.get('mode') == 'netral' and cfg.get('regime_enabled', True):
+        if not MARKET_REGIME.get('sideways'):
+            return 'pasar tidak lagi sideway'
+
+    # TP/SL gabungan = realized grid + unrealized posisi simbol
+    alloc = cfg['capital_usdt'] * cfg['grid_alloc_pct'] * (2 if grid.get('mode') == 'netral' else 1)
+    if alloc > 0:
+        pnl = float(grid.get('total_pnl') or 0.0)
+        if grid_has_inventory(grid) or sym_state.get('has_position'):
+            try:
+                pnl += sum(_f(p.get('unrealisedPnl')) for p in client.get_positions(symbol)
+                           if pos_qty_of(p) > 0)
+            except Exception:
+                pass
+        frac = pnl / alloc
+        if frac >= cfg['grid_tp_pct']:
+            return f"TP gabungan {frac:.2%} (pnl ${pnl:+.3f})"
+        if frac <= -cfg['grid_sl_pct']:
+            return f"SL gabungan {frac:.2%} (pnl ${pnl:+.3f})"
+    return None
+
+
+def stop_grid(client, state, symbol, dry_run, reason, cooldown_bars=None):
+    cd = cooldown_bars if cooldown_bars is not None else CFG['shock_cooldown_bars']
+    print(f"    🛑 STOP GRID {symbol}: {reason}")
+    close_symbol_all(client, symbol, dry_run)
+    reset_symbol_state(state, symbol, cooldown_bars=cd)
+    log_journal({'event': 'grid_stop', 'symbol': symbol, 'reason': reason,
+                 'dry_run': dry_run})
+    telegram_alert(f"🛑 STOP GRID {symbol}\n{reason}", 'WARN')
+
+
+def grid_age_sec(grid):
+    try:
+        return (datetime.now() - datetime.fromisoformat(grid['created_at'])).total_seconds()
+    except Exception:
+        return 0.0
+
+
 def cancel_stale_grid_limits(client, symbol, grid, harga, atr_v, dry_run=True, cfg=None):
     """Cancel pending entry limits that are far from current price (zombie orders)."""
     cfg = cfg or CFG
     if not grid or harga <= 0 or atr_v <= 0:
+        return 0
+    # v4.1: range grid memakai level FIXED yang sengaja jauh dari harga.
+    # Cancel berbasis jarak ATR = churn cancel→replenish tiap poll (uji 12).
+    if (grid.get('ladder_levels') or cfg.get('use_range_grid', True)) \
+            and not cfg.get('stale_cancel_range_grid', False):
         return 0
     stale_dist = cfg.get('stale_atr_mult', 3.0) * atr_v
     n = 0
@@ -1472,7 +1746,8 @@ def analyze_token(candles, arah_hint=None):
     # 1) Arah dari analisis: bullish kuat → long, bearish kuat → short
     if arah_det != 0 and ph and pl:
         mode, arah_trade = 'tren', arah_det
-        hl, hh = range_bounds(candles, arah_det, ph, pl)
+        hl, hh = (range_24h(candles) if CFG.get('range_source') == '24h'
+                  else range_bounds(candles, arah_det, ph, pl))
         mid = (hl + hh) / 2
         if use_rg:
             range_plan = build_range_grid(arah_det, harga, hl, hh, atr_v)
@@ -1489,11 +1764,13 @@ def analyze_token(candles, arah_hint=None):
 
     # Netral HANYA jika overall bukan long/short (arah_det==0 + label sideways)
     elif (arah_det == 0 and label == 'sideways' and CFG['sideways_enabled']
-          and ph and pl and adx_v < CFG['adx_sideways_max']):
+          and ph and pl and adx_v < CFG['adx_sideways_max'] and netral_allowed()):
         batas = range_bounds_sideways(candles, ph, pl)
         range_min = CFG['sideways_range_min_atr'] if not use_rg else CFG.get('min_range_atr_v4', 4.0)
         if batas is not None:
             hl, hh = batas
+            if CFG.get('range_source') == '24h':
+                hl, hh = range_24h(candles)
             mid = (hl + hh) / 2
             if hl < harga < hh:
                 mode = 'netral'
@@ -1517,6 +1794,8 @@ def analyze_token(candles, arah_hint=None):
                     else:
                         grid = build_grid(-1, harga, hl, hh, atr_v, batas_bawah=mid)
 
+    netral_blok = (arah_det == 0 and label == 'sideways' and CFG['sideways_enabled']
+                   and not netral_allowed())
     # v4: range_min for layak uses min_range_atr_v4 when range grid on
     if use_rg:
         range_min = CFG.get('min_range_atr_v4', 4.0)
@@ -1540,6 +1819,10 @@ def analyze_token(candles, arah_hint=None):
     if grid and atr_v > 0:
         jarak_atr = min(abs(harga - h) for _, h in grid) / atr_v
 
+    cl0 = [x['c'] for x in candles]
+    rsi0 = (rsi_series(cl0) or [None])[-1] if len(cl0) > 15 else None
+    veto = trend_veto(candles, arah_det, harga, atr_v, adx_v, rsi0) if mode == 'tren' else []
+
     syarat = [
         mode in ('tren', 'netral') and cocok,
         adx_ok,
@@ -1556,7 +1839,7 @@ def analyze_token(candles, arah_hint=None):
     s_tenang = 0 if ekstrem else 10
     mentah = int(round(s_tren + s_adx + s_dekat + s_range + s_tenang))
     syarat[3] = mentah >= score_min
-    layak = all(syarat) and not ekstrem
+    layak = all(syarat) and not ekstrem and not veto
 
     if not grid:
         zona = 'tanpa_grid'
@@ -1568,6 +1851,12 @@ def analyze_token(candles, arah_hint=None):
     cl = [x['c'] for x in candles]
     rsi_all = rsi_series(cl) if len(cl) > 15 else []
     rsi_v = rsi_all[-1] if rsi_all else None
+
+    alasan_final = tren['alasan']
+    if veto:
+        alasan_final = 'VETO: ' + ', '.join(veto)
+    elif netral_blok:
+        alasan_final = f"{alasan_final} | pasar tidak sideway semua"
 
     range_reject = None
     if range_plan and not range_plan.get('ok'):
@@ -1583,7 +1872,8 @@ def analyze_token(candles, arah_hint=None):
         'tren_info': {'tren': tren['struktur'],
                       'puncak': [p for _, p in tren['puncak']],
                       'lembah': [p for _, p in tren['lembah']]},
-        'alasan_tren': tren['alasan'],
+        'alasan_tren': alasan_final,
+        'veto': veto,
         'range_plan': range_plan if (range_plan and range_plan.get('ok')) else None,
         'range_reject': range_reject,
     }
@@ -1746,17 +2036,33 @@ def screen_universe(client):
     candidates.sort(key=lambda x: x['vol24'], reverse=True)
     candidates = candidates[:CFG['penyaring_top_volume']]
 
+    # v4.1: prefetch candle sekali (dipakai untuk lebar pasar & analisis)
+    cmap, n_side, n_tot = {}, 0, 0
+    for c in candidates:
+        try:
+            raw = client.get_candles(c['symbol'], limit=CFG['candle_limit'])
+        except Exception:
+            continue
+        if not raw or len(raw) < max(100, CFG['candle_limit'] // 2):
+            continue
+        cmap[c['symbol']] = raw
+        try:
+            n_tot += 1
+            if classify_trend(parse_candles(raw))['label'] == 'sideways':
+                n_side += 1
+        except Exception:
+            n_tot -= 1
+    breadth = (n_side / n_tot) if n_tot else None
+    if CFG.get('regime_enabled', True):
+        update_market_regime(client, breadth)
+
     deep_ok = []
     deep_reject = {'candle': 0, 'analyze': 0, 'layak': 0, 'atr_low': 0, 'atr_high': 0}
     deep_reject_samples = []
 
     for c in candidates:
-        try:
-            raw = client.get_candles(c['symbol'], limit=CFG['candle_limit'])
-        except Exception:
-            deep_reject['candle'] += 1
-            continue
-        if not raw or len(raw) < max(100, CFG['candle_limit'] // 2):
+        raw = cmap.get(c['symbol'])
+        if not raw:
             deep_reject['candle'] += 1
             continue
 
@@ -1790,6 +2096,10 @@ def screen_universe(client):
 
         liq_bonus = min(math.log10(max(c['vol24'], 1e6) / 1e6) * 5, 15)
         analysis['final_score'] = analysis['skor'] + liq_bonus
+        rp = analysis.get('range_plan') or {}
+        if analysis['mode'] == 'netral' and rp:
+            # netral: peringkat juga menurut lebar range relatif biaya
+            analysis['final_score'] += min(15.0, rp.get('range_cost_ratio', 0) * 1.5)
         analysis['symbol'] = c['symbol']
         analysis['vol24'] = c['vol24']
         analysis['spread_bps'] = c['spread_bps']
@@ -1797,6 +2107,10 @@ def screen_universe(client):
         deep_ok.append(analysis)
 
     deep_ok.sort(key=lambda x: x['final_score'], reverse=True)
+    if CFG.get('regime_enabled', True) and MARKET_REGIME.get('active_gate'):
+        want = 'netral' if MARKET_REGIME.get('sideways') else 'tren'
+        deep_ok = [a for a in deep_ok if a['mode'] == want]
+        print(f"  Rezim → mode {want.upper()} saja")
 
     print(f"  Eligible: {len(deep_ok)} "
           f"(gagal: candle={deep_reject['candle']} | analyze={deep_reject['analyze']} "
@@ -4124,6 +4438,12 @@ def run_step(client, state, cfg, dry_run):
         save_state(state)
         return state
 
+    # 3b. rezim pasar: cek cepat tiap step bila ada grid netral aktif
+    if cfg.get('regime_enabled', True) and not need_scan:
+        if any((ss.get('grid') or {}).get('mode') == 'netral'
+               for ss in state.get('sym_state', {}).values()):
+            update_market_regime(client, None)
+
     # 4. PER SIMBOL
     for symbol in symbols:
         sym_state = state.setdefault('sym_state', {}).setdefault(symbol, {})
@@ -4172,6 +4492,15 @@ def run_step(client, state, cfg, dry_run):
             if sym_state.get('has_position'):
                 print(f"    📍 has_position=True")
 
+            # v4.1: stop otomatis (gejolak / tren berbalik / pasar tak sideway / TP-SL)
+            g_pre = sym_state.get('grid')
+            if g_pre and (grid_is_active(g_pre) or sym_state.get('has_position')):
+                stop_reason = check_grid_stop(client, symbol, sym_state, g_pre,
+                                              analysis, candles, cfg)
+                if stop_reason:
+                    stop_grid(client, state, symbol, dry_run, stop_reason)
+                    continue
+
             # v4 fitur 5: breakout keluar rentang → close HANYA simbol ini
             # (bukan emergency_close massal ke semua pair)
             g_active = sym_state.get('grid')
@@ -4212,8 +4541,20 @@ def run_step(client, state, cfg, dry_run):
                         save_state(state)
                         return state
                     continue
-                # v4: cancel limit entry yang sudah jauh dari harga
-                cancel_stale_grid_limits(
+                # v4.1: umur grid — hanya jika flat; re-plan dengan range 24 jam baru
+                if (grid_age_sec(g_active) > cfg['grid_max_age_hours'] * 3600
+                        and not grid_has_inventory(g_active)
+                        and not sym_state.get('has_position')):
+                    print(f"    ⌛ Grid > {cfg['grid_max_age_hours']:g} jam & flat — re-plan")
+                    if not dry_run:
+                        client.cancel_all(symbol)
+                    sym_state['grid'] = None
+                    sym_state['grid_mode'] = None
+                    log_journal({'event': 'grid_age_expired', 'symbol': symbol})
+                    g_active = None
+                # (stale cancel kini no-op untuk range grid)
+                if g_active:
+                  cancel_stale_grid_limits(
                     client, symbol, g_active, analysis['harga'],
                     analysis.get('atr') or g_active.get('atr') or 0,
                     dry_run=dry_run, cfg=cfg)
@@ -4294,7 +4635,13 @@ def run_step(client, state, cfg, dry_run):
             # Patch #3: set_margin_mode DIHAPUS
 
             try:
-                client.set_leverage(symbol, cfg['leverage'])
+                lev_ex = safe_exchange_leverage(analysis.get('range_plan'),
+                                                analysis['harga'],
+                                                analysis.get('atr') or 0, cfg)
+                if lev_ex < cfg['leverage']:
+                    print(f"    ⚙ leverage exchange {cfg['leverage']}x → {lev_ex}x "
+                          f"(jarak likuidasi vs range)")
+                client.set_leverage(symbol, lev_ex)
             except Exception as e:
                 print(f"    ❌ set_leverage gagal: {e} — skip simbol ini")
                 log_journal({'event': 'leverage_fail', 'symbol': symbol, 'error': str(e)})

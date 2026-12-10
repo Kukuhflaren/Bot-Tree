@@ -1,6 +1,6 @@
 """
 ============================================================
-BOT-TREE v5.0 — Classic Futures Grid Auto
+BOT-TREE v5.1 — Classic Futures Grid Auto (Bitget-style)
 ============================================================
 Alur utama:
   1. SCAN — hard filter (volume/spread/RWA) → soft filter (range 24h fee-safe)
@@ -9,7 +9,13 @@ Alur utama:
   3. BUILD GRID klasik — range = HL/HH 24 jam, level equidistant, spacing > fee×safety,
      SEMUA level di sisi yang relevan dipasang (bukan hanya 3 terdekat).
   4. ORDER — limit entry + TP level tetangga (seperti grid futures Bitget).
-  5. PENGAMAN — breakout range, gejolak ATR/candle, trailing, DD kill-switch.
+  5. PENGAMAN — hanya: breakout range (pause/close), DD kill-switch, jarak likuidasi.
+
+v5.1 (grid klasik): filter dipakai SEKALI saat membuat grid. Setelah itu grid
+BEKU (range/jumlah grid tetap) dan terus berputar: level yang kena TP dipasang
+ulang tanpa cek filter. Stop otomatis (gejolak, tren berbalik, regime, TP/SL
+gabungan) default MATI — aktifkan lewat .env bila perlu. Qty per level dibagi
+dari budget margin (MODAL × GRID_ALLOC_PCT × leverage / jumlah level).
 
 Default modal: 20 USDT | leverage: 20x (override via .env MODAL / LEVERAGE)
 
@@ -168,8 +174,10 @@ CFG = {
     'grid_max_levels': _envi('GRID_MAX_LEVELS', 5),
     'near_atr_mult': _envf('NEAR_ATR_MULT', 2.5),
     'range_min_atr': _envf('RANGE_MIN_ATR', 2.0),
-    'qty_per_grid_pct': _envf('GRID_QTY_PCT', 0.05),
-    'max_inventory_pct': _envf('GRID_MAX_INV', 0.40),
+    'qty_per_grid_pct': _envf('GRID_QTY_PCT', 0.05),   # legacy (SIZING_MODE=legacy)
+    'max_inventory_pct': _envf('GRID_MAX_INV', 1.00),  # v5.1: 1.0 = semua level boleh terisi
+    # v5.1 sizing: 'budget' = (MODAL×GRID_ALLOC_PCT×lev)/jumlah level | 'legacy'
+    'sizing_mode': _env('SIZING_MODE', default='budget').lower(),
 
     # ── v4 classic range grid (15m) ──
     'use_range_grid': _envb('USE_RANGE_GRID', True),
@@ -195,10 +203,11 @@ CFG = {
     'range_hours': _envf('RANGE_HOURS', 24),
     'max_range_atr': _envf('MAX_RANGE_ATR', 24),
     'max_range_pct': _envf('MAX_RANGE_PCT', 0.15),
-    'entry_pos_max_long': _envf('ENTRY_POS_MAX_LONG', 0.85),
-    'entry_pos_min_short': _envf('ENTRY_POS_MIN_SHORT', 0.15),
-    'neutral_pos_min': _envf('NEUTRAL_POS_MIN', 0.30),
-    'neutral_pos_max': _envf('NEUTRAL_POS_MAX', 0.70),
+    # v5.1: gerbang posisi harga dimatikan (1.0 / 0.0) — grid klasik boleh dibuat di mana saja
+    'entry_pos_max_long': _envf('ENTRY_POS_MAX_LONG', 1.0),
+    'entry_pos_min_short': _envf('ENTRY_POS_MIN_SHORT', 0.0),
+    'neutral_pos_min': _envf('NEUTRAL_POS_MIN', 0.0),
+    'neutral_pos_max': _envf('NEUTRAL_POS_MAX', 1.0),
     # filter tren kuat (veto)
     'adx_strong_min': _envf('ADX_STRONG_MIN', 20),
     'require_ema_stack': _envb('REQUIRE_EMA_STACK', False),
@@ -214,10 +223,19 @@ CFG = {
     'shock_atr_spike': _envf('SHOCK_ATR_SPIKE', 2.5),
     'shock_bar_mult': _envf('SHOCK_BAR_MULT', 4.0),
     'shock_cooldown_bars': _envi('SHOCK_COOLDOWN_BARS', 8),
-    'stop_on_trend_reversal': _envb('STOP_ON_TREND_REVERSAL', True),
-    'grid_alloc_pct': _envf('GRID_ALLOC_PCT', 0.50),
-    'grid_tp_pct': _envf('GRID_TP_PCT', 0.03),
-    'grid_sl_pct': _envf('GRID_SL_PCT', 0.05),
+    # v5.1: SEMUA stop otomatis default MATI (grid klasik tidak berhenti karena tren kecil)
+    'stop_on_shock': _envb('STOP_ON_SHOCK', False),
+    'stop_on_trend_reversal': _envb('STOP_ON_TREND_REVERSAL', False),
+    'stop_on_regime': _envb('STOP_ON_REGIME', False),
+    'grid_alloc_pct': _envf('GRID_ALLOC_PCT', 0.50),   # porsi MODAL untuk margin grid
+    'grid_tp_pct': _envf('GRID_TP_PCT', 0.0),          # 0 = mati (TP gabungan)
+    'grid_sl_pct': _envf('GRID_SL_PCT', 0.0),          # 0 = mati (SL gabungan)
+    # Breakout range: 'pause' (seperti Bitget: stop order baru, posisi ditahan,
+    # lanjut otomatis bila harga kembali ke range) | 'close' (tutup semua simbol itu)
+    'breakout_action': _env('BREAKOUT_ACTION', default='pause').lower(),
+    # True = leverage exchange diturunkan agar likuidasi di luar range (disarankan).
+    # False = pakai LEVERAGE apa adanya (bisa sampai 100x di Bitget, risiko likuidasi tinggi)
+    'lev_auto_clamp': _envb('LEV_AUTO_CLAMP', True),
     'liq_safety_mult': _envf('LIQ_SAFETY_MULT', 1.5),
 
     'sideways_enabled': _envb('SIDEWAYS_ENABLED', True),
@@ -240,18 +258,19 @@ CFG = {
     'tp_slippage_tolerance_pct': _envf('TP_SLIPPAGE_TOLERANCE_PCT', 0.002),
     'sync_miss_limit': _envi('SYNC_MISS_LIMIT', 4),
 
-    'emergency_single_bar_pct': _envf('EMERGENCY_SINGLE_BAR_PCT', 0.12),
-    'emergency_use_adaptive': _envb('EMERGENCY_USE_ADAPTIVE', True),
+    'emergency_single_bar_pct': _envf('EMERGENCY_SINGLE_BAR_PCT', 0.30),
+    'emergency_use_adaptive': _envb('EMERGENCY_USE_ADAPTIVE', False),
     'emergency_atr_mult': _envf('EMERGENCY_ATR_MULT', 8),
-    'emergency_near_liq_dist': _envf('EMERGENCY_NEAR_LIQ_DIST', 0.05),
+    # v5.1: 1.5% (dulu 5% — bentrok dengan leverage tinggi, posisi langsung ditutup paksa)
+    'emergency_near_liq_dist': _envf('EMERGENCY_NEAR_LIQ_DIST', 0.015),
     'emergency_halt_after': _envb('EMERGENCY_HALT_AFTER', False),
     # False = jangan close + halt karena pembalikan arah (demo / uji profit)
     'emergency_trend_flip': _envb('EMERGENCY_TREND_FLIP', False),
 
     'max_total_dd': _envf('MAX_DD', 0.15),
     'daily_dd_limit': _envf('DAILY_DD_LIMIT', 0.06),
-    'max_total_exposure_pct': _envf('MAX_TOTAL_EXPOSURE_PCT', 0.55),
-    'max_per_symbol_exposure_pct': _envf('MAX_PER_SYMBOL_EXPOSURE_PCT', 0.35),
+    'max_total_exposure_pct': _envf('MAX_TOTAL_EXPOSURE_PCT', 1.0),
+    'max_per_symbol_exposure_pct': _envf('MAX_PER_SYMBOL_EXPOSURE_PCT', 1.0),
 
     'circuit_threshold': _envi('CIRCUIT_THRESHOLD', 5),
     'circuit_cooldown_sec': _envf('CIRCUIT_COOLDOWN_SEC', 120),
@@ -1654,7 +1673,7 @@ def update_market_regime(client, breadth=None, counts=None):
 def safe_exchange_leverage(plan, harga, atr_v, cfg):
     """Leverage exchange: harga likuidasi harus di luar batas SL/breakout range."""
     lev = int(cfg['leverage'])
-    if not plan or harga <= 0:
+    if not plan or harga <= 0 or not cfg.get('lev_auto_clamp', True):
         return lev
     lo, hi = plan['range_low'], plan['range_high']
     buf = cfg.get('breakout_buffer_atr', 0.5) * atr_v
@@ -1665,22 +1684,24 @@ def safe_exchange_leverage(plan, harga, atr_v, cfg):
 
 def check_grid_stop(client, symbol, sym_state, grid, analysis, candles, cfg):
     """Alasan berhenti (str) atau None. Dipanggil tiap step untuk grid aktif."""
-    shock = vol_shock(candles, cfg)
-    if shock:
-        return f"gejolak: {shock}"
+    if cfg.get('stop_on_shock', False):
+        shock = vol_shock(candles, cfg)
+        if shock:
+            return f"gejolak: {shock}"
 
-    if cfg.get('stop_on_trend_reversal', True) and grid.get('mode') == 'tren':
+    if cfg.get('stop_on_trend_reversal', False) and grid.get('mode') == 'tren':
         a0 = sym_state.get('analysis_arah') or 0
         if a0 != 0 and analysis.get('arah') == -a0:
             return 'tren berbalik terhadap grid'
 
-    if grid.get('mode') == 'netral' and cfg.get('regime_enabled', True):
+    if (cfg.get('stop_on_regime', False) and grid.get('mode') == 'netral'
+            and cfg.get('regime_enabled', True)):
         if not MARKET_REGIME.get('sideways'):
             return 'pasar tidak lagi sideway'
 
-    # TP/SL gabungan = realized grid + unrealized posisi simbol
+    # TP/SL gabungan (opsional; 0 = mati) = realized grid + unrealized posisi simbol
     alloc = cfg['capital_usdt'] * cfg['grid_alloc_pct'] * (2 if grid.get('mode') == 'netral' else 1)
-    if alloc > 0:
+    if alloc > 0 and (cfg.get('grid_tp_pct', 0) > 0 or cfg.get('grid_sl_pct', 0) > 0):
         pnl = float(grid.get('total_pnl') or 0.0)
         if grid_has_inventory(grid) or sym_state.get('has_position'):
             try:
@@ -1689,9 +1710,9 @@ def check_grid_stop(client, symbol, sym_state, grid, analysis, candles, cfg):
             except Exception:
                 pass
         frac = pnl / alloc
-        if frac >= cfg['grid_tp_pct']:
+        if cfg.get('grid_tp_pct', 0) > 0 and frac >= cfg['grid_tp_pct']:
             return f"TP gabungan {frac:.2%} (pnl ${pnl:+.3f})"
-        if frac <= -cfg['grid_sl_pct']:
+        if cfg.get('grid_sl_pct', 0) > 0 and frac <= -cfg['grid_sl_pct']:
             return f"SL gabungan {frac:.2%} (pnl ${pnl:+.3f})"
     return None
 
@@ -1704,6 +1725,19 @@ def stop_grid(client, state, symbol, dry_run, reason, cooldown_bars=None):
     log_journal({'event': 'grid_stop', 'symbol': symbol, 'reason': reason,
                  'dry_run': dry_run})
     telegram_alert(f"🛑 STOP GRID {symbol}\n{reason}", 'WARN')
+
+
+def grid_budget_notional(cfg, lev=None):
+    """Total notional grid = MODAL × GRID_ALLOC_PCT × leverage efektif."""
+    lev = float(lev or cfg['leverage'])
+    return cfg['capital_usdt'] * cfg.get('grid_alloc_pct', 0.5) * lev
+
+
+def slot_notional_for(cfg, n_slots, lev=None):
+    """Notional per level. n_slots = jumlah level entry yang dipasang."""
+    if cfg.get('sizing_mode', 'budget') == 'legacy':
+        return cfg['capital_usdt'] * cfg['qty_per_grid_pct'] * float(lev or cfg['leverage'])
+    return grid_budget_notional(cfg, lev) / max(1, int(n_slots))
 
 
 def grid_age_sec(grid):
@@ -1964,7 +1998,8 @@ def screen_universe(client):
 
     blacklist = {s.strip().upper() for s in CFG['screener_blacklist'] if s.strip()}
     watchlist = {s.strip().upper() for s in CFG['watchlist'] if s.strip()}
-    slot_notional = CFG['capital_usdt'] * CFG['qty_per_grid_pct'] * CFG['leverage']
+    # v5.1: worst-case slot = budget dibagi max_grids (level terbanyak)
+    slot_notional = slot_notional_for(CFG, max(1, CFG.get('max_grids', 10)))
 
     candidates = []
     stats = {'total': 0, 'stbl': 0, 'bl': 0, 'rwa': 0, 'vol': 0, 'data': 0, 'min': 0, 'spread': 0}
@@ -3376,8 +3411,12 @@ def reset_level(lvl):
 # ═══════════════════════════════════════════════════════════════
 # GRID PLACEMENT
 # ═══════════════════════════════════════════════════════════════
-def place_entry(client, symbol, kind, price, tp_price, atr_v, cfg, inst, dry_run):
-    if atr_v > 0 and cfg.get('risk_per_trade', 0) > 0:
+def place_entry(client, symbol, kind, price, tp_price, atr_v, cfg, inst, dry_run,
+                slot_notional=None):
+    if slot_notional and slot_notional > 0 and cfg.get('sizing_mode', 'budget') != 'legacy':
+        # v5.1: qty per level dari budget margin (tanpa pembatas risk_per_trade)
+        qty = slot_notional / price
+    elif atr_v > 0 and cfg.get('risk_per_trade', 0) > 0:
         stop_dist = cfg['atr_stop_mult'] * atr_v
         risk_usdt = cfg['capital_usdt'] * cfg['risk_per_trade']
         qty_risk = risk_usdt / stop_dist if stop_dist > 0 else 0
@@ -3463,6 +3502,12 @@ def place_grid_orders(client, symbol, analysis, cfg, inst, dry_run=True):
             specs += [('long', px, None) for _, px in build_grid(1, harga, hl, hh, atr_v, batas_atas=hh)]
             specs += [('short', px, None) for _, px in build_grid(-1, harga, hl, hh, atr_v, batas_bawah=hl)]
 
+    lev_eff = analysis.get('lev_ex') or cfg['leverage']
+    slot_notional = slot_notional_for(cfg, len(specs), lev_eff)
+    print(f"       sizing: {len(specs)} level × ${slot_notional:.2f} notional "
+          f"(budget ${grid_budget_notional(cfg, lev_eff):.2f} @ {lev_eff}x, "
+          f"margin ≈ ${cfg['capital_usdt'] * cfg.get('grid_alloc_pct', 0.5):.2f})")
+
     temp_grid = new_grid_state(mode, [], [], hl, hh, mid, atr_v)
     if ladder_levels:
         temp_grid['ladder_levels'] = ladder_levels
@@ -3479,7 +3524,7 @@ def place_grid_orders(client, symbol, analysis, cfg, inst, dry_run=True):
         else:
             tp_price = calculate_tp_price(price, temp_grid, is_long=(kind == 'long'))
         oid, coid = place_entry(client, symbol, kind, price, tp_price, atr_v,
-                                cfg, inst, dry_run)
+                                cfg, inst, dry_run, slot_notional=slot_notional)
         lvl = make_level(price, oid, coid)
         if oid:
             n_placed += 1
@@ -3496,6 +3541,8 @@ def place_grid_orders(client, symbol, analysis, cfg, inst, dry_run=True):
               f"{n_buy} BUY limit + {n_sell} SELL limit terpasang (TP level tetangga)")
 
     grid_state = new_grid_state(mode, buy_levels, sell_levels, hl, hh, mid, atr_v)
+    grid_state['slot_notional'] = slot_notional
+    grid_state['paused'] = False
     if ladder_levels:
         grid_state['ladder_levels'] = ladder_levels
         grid_state['spacing'] = spacing
@@ -3508,6 +3555,8 @@ def replenish_grid(client, symbol, sym_state, analysis, cfg, inst, dry_run=True)
     grid = sym_state.get('grid')
     if not grid or dry_run:
         return 0
+    if grid.get('paused'):
+        return 0
     if time.time() < sym_state.get('cooldown_until', 0):
         return 0
     if grid_inventory_value(grid) >= max_inventory_value(cfg) * 0.90:
@@ -3516,6 +3565,7 @@ def replenish_grid(client, symbol, sym_state, analysis, cfg, inst, dry_run=True)
         return 0
 
     harga = analysis['harga']
+    slot_n = grid.get('slot_notional')
     atr_v = grid.get('atr') or analysis['atr']
     n = 0
     for kind, levels in _entry_lists(grid):
@@ -3529,7 +3579,7 @@ def replenish_grid(client, symbol, sym_state, analysis, cfg, inst, dry_run=True)
 
             tp_price = calculate_tp_price(lvl['price'], grid, is_long=(kind == 'long'))
             oid, coid = place_entry(client, symbol, kind, lvl['price'], tp_price,
-                                    atr_v, cfg, inst, dry_run)
+                                    atr_v, cfg, inst, dry_run, slot_notional=slot_n)
             if oid:
                 lvl['order_id'], lvl['client_oid'], lvl['miss'], lvl['fail'] = oid, coid, 0, 0
                 n += 1
@@ -4584,6 +4634,39 @@ def run_step(client, state, cfg, dry_run):
             g_active = sym_state.get('grid')
             if g_active and cfg.get('use_range_grid', True):
                 br = is_range_breakout(analysis['harga'], g_active, analysis.get('atr'), cfg)
+                # v5.1: grid yang di-PAUSE lanjut otomatis begitu harga kembali ke range
+                if (not br and g_active.get('paused')
+                        and g_active['range_low'] <= analysis['harga'] <= g_active['range_high']):
+                    g_active['paused'] = False
+                    print(f"    ▶️  Harga kembali ke range — grid {symbol} dilanjutkan")
+                    log_journal({'event': 'grid_resume', 'symbol': symbol})
+                if br and cfg.get('breakout_action', 'pause') != 'close':
+                    # PAUSE (seperti Bitget): stop order baru, batalkan entry pending,
+                    # posisi + TP yang sudah ada tetap jalan.
+                    if not g_active.get('paused'):
+                        print(f"    ⏸  RANGE BREAKOUT ({br}) — PAUSE {symbol} "
+                              f"| px={analysis['harga']:.6g} "
+                              f"range={g_active.get('range_low'):.6g}..{g_active.get('range_high'):.6g}")
+                        pend = []
+                        for _k, _lv in _entry_lists(g_active):
+                            for _l in _lv:
+                                if _l.get('order_id') and not _l.get('filled'):
+                                    pend.append(_l['order_id'])
+                                    _l.update(order_id=None, client_oid=None, miss=0)
+                        if pend and not dry_run:
+                            client.cancel_orders(symbol, pend)
+                        g_active['paused'] = True
+                        log_journal({'event': 'range_breakout_pause', 'symbol': symbol,
+                                     'dir': br, 'harga': analysis['harga'],
+                                     'cancelled': len(pend)})
+                        telegram_alert(f"⏸ RANGE BREAKOUT {symbol} {br} — pause "
+                                       f"(posisi ditahan, {len(pend)} limit dibatalkan)", 'WARN')
+                    else:
+                        print(f"    ⏸  paused ({br}) — menunggu harga kembali ke range")
+                    if not grid_is_active(g_active) and not sym_state.get('has_position'):
+                        sym_state['grid'] = None
+                        sym_state['grid_mode'] = None
+                    continue
                 if br:
                     atr_b = analysis.get('atr') or g_active.get('atr') or 0
                     print(f"    🚨 RANGE BREAKOUT ({br}) — close {symbol} only "
@@ -4653,6 +4736,19 @@ def run_step(client, state, cfg, dry_run):
                 sym_state['grid'] = None
                 sym_state['grid_mode'] = None
 
+            # v5.1: GRID BEKU — selama grid aktif, tidak ada cek filter/layak/mode.
+            # Level yang kena TP dipasang ulang selama harga masih di dalam range.
+            g_live = sym_state.get('grid')
+            if g_live and grid_is_active(g_live):
+                if g_live.get('paused'):
+                    print("    ⏸  grid paused — tidak ada order baru")
+                elif dry_run:
+                    print(f"    ⏭  Grid {g_live.get('mode')} aktif (dry)")
+                else:
+                    replenish_grid(client, symbol, sym_state, analysis, cfg, inst, dry_run)
+                    print(f"    ⏭  Grid {g_live.get('mode')} berjalan (beku, replenish aktif)")
+                continue
+
             if symbol not in picked_set:
                 g_old = sym_state.get('grid')
                 # v4: HOLD_GRID_ON_RESCAN — jangan cabut grid aktif hanya karena ranking
@@ -4702,9 +4798,12 @@ def run_step(client, state, cfg, dry_run):
                     client.cancel_all(symbol)
                 sym_state['grid'] = None
 
-            slot_notional = cfg['capital_usdt'] * cfg['qty_per_grid_pct'] * cfg['leverage']
             n_levels = len(analysis['grid'])
-            total_new = slot_notional * n_levels
+            if cfg.get('sizing_mode', 'budget') == 'legacy':
+                total_new = (cfg['capital_usdt'] * cfg['qty_per_grid_pct']
+                             * cfg['leverage'] * n_levels)
+            else:
+                total_new = grid_budget_notional(cfg)
             allowed, reason = check_exposure_limits(client, state, symbol, total_new, cfg)
             if not allowed:
                 print(f"    ⛔ Exposure: {reason}")
@@ -4720,6 +4819,7 @@ def run_step(client, state, cfg, dry_run):
                     print(f"    ⚙ leverage exchange {cfg['leverage']}x → {lev_ex}x "
                           f"(jarak likuidasi vs range)")
                 client.set_leverage(symbol, lev_ex)
+                analysis['lev_ex'] = lev_ex
             except Exception as e:
                 print(f"    ❌ set_leverage gagal: {e} — skip simbol ini")
                 log_journal({'event': 'leverage_fail', 'symbol': symbol, 'error': str(e)})

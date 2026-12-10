@@ -1549,4 +1549,1209 @@ Script started on 2026-12-10 16:18:09+07:00 [TERM="xterm-256color" TTY="/dev/pts
   🔄 Shutdown handler...
   ✅ State tersimpan
 [?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git add .
-[?2004l
+[?2004l[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git coo[Kmmit -m "uji 13[K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git commit -m "uji 13[K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git commit -m "uji 13 - perubahan strategi setengah mateng, ga ada order yg masuk "
+[?2004l[Grid-loop a1bee8c] uji 13 - perubahan strategi setengah mateng, ga ada order yg masuk
+ 3 files changed, 666 insertions(+), 3967 deletions(-)
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git push
+[?2004lUsername for 'https://github.com': kukuhflaren
+Password for 'https://kukuhflaren@github.com': 
+Enumerating objects: 9, done.
+Counting objects:  11% (1/9)Counting objects:  22% (2/9)Counting objects:  33% (3/9)Counting objects:  44% (4/9)Counting objects:  55% (5/9)Counting objects:  66% (6/9)Counting objects:  77% (7/9)Counting objects:  88% (8/9)Counting objects: 100% (9/9)Counting objects: 100% (9/9), done.
+Delta compression using up to 8 threads
+Compressing objects:  20% (1/5)Compressing objects:  40% (2/5)Compressing objects:  60% (3/5)Compressing objects:  80% (4/5)Compressing objects: 100% (5/5)Compressing objects: 100% (5/5), done.
+Writing objects:  20% (1/5)Writing objects:  40% (2/5)Writing objects:  60% (3/5)Writing objects:  80% (4/5)Writing objects: 100% (5/5)Writing objects: 100% (5/5), 2.07 KiB | 141.00 KiB/s, done.
+Total 5 (delta 4), reused 0 (delta 0), pack-reused 0 (from 0)
+[Kremote: Resolving deltas:   0% (0/4)[Kremote: Resolving deltas:  25% (1/4)[Kremote: Resolving deltas:  50% (2/4)[Kremote: Resolving deltas:  75% (3/4)[Kremote: Resolving deltas: 100% (4/4)[Kremote: Resolving deltas: 100% (4/4), completed with 4 local objects.
+To https://github.com/Kukuhflaren/Bot-Tree.git
+   a5221e0..a1bee8c  Grid-loop -> Grid-loop
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m termusx[K[Kx [K-wake-lock
+[?2004l[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git pull
+[?2004l[Kremote: Enumerating objects: 7, done.
+[Kremote: Counting objects:  14% (1/7)[Kremote: Counting objects:  28% (2/7)[Kremote: Counting objects:  42% (3/7)[Kremote: Counting objects:  57% (4/7)[Kremote: Counting objects:  71% (5/7)[Kremote: Counting objects:  85% (6/7)[Kremote: Counting objects: 100% (7/7)[Kremote: Counting objects: 100% (7/7), done.
+[Kremote: Compressing objects:  25% (1/4)[Kremote: Compressing objects:  50% (2/4)[Kremote: Compressing objects:  75% (3/4)[Kremote: Compressing objects: 100% (4/4)[Kremote: Compressing objects: 100% (4/4), done.
+[Kremote: Total 4 (delta 3), reused 0 (delta 0), pack-reused 0 (from 0)
+Unpacking objects:  25% (1/4)Unpacking objects:  50% (2/4)Unpacking objects:  75% (3/4)Unpacking objects: 100% (4/4)Unpacking objects: 100% (4/4), 5.43 KiB | 142.00 KiB/s, done.
+From https://github.com/Kukuhflaren/Bot-Tree
+   a1bee8c..3321ac2  Grid-loop  -> origin/Grid-loop
+Updating a1bee8c..3321ac2
+Fast-forward
+ Bot-Tree.py | 309 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++[m[31m------------------------------[m
+ env.example |  99 [32m++++++++++++++++++++[m[31m------[m
+ 2 files changed, 272 insertions(+), 136 deletions(-)
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git [K[K[K[Kcp[K[Kls -la
+[?2004ltotal 560
+drwx------. 5 u0_a260 u0_a260   4096 Dec 10 18:44 [0m[01;34m.[0m
+drwx------. 8 u0_a260 u0_a260   4096 Dec  4 11:02 [01;34m..[0m
+-rw-------. 1 u0_a260 u0_a260   3442 Dec 10 09:46 .env
+drwx------. 7 u0_a260 u0_a260   4096 Dec 10 18:44 [01;34m.git[0m
+-rw-------. 1 u0_a260 u0_a260    129 Dec  3 09:19 .gitignore
+-rw-------. 1 u0_a260 u0_a260     95 Dec  3 09:19 .gitkeep
+-rw-------. 1 u0_a260 u0_a260 218575 Dec 10 18:44 Bot-Tree.py
+-rw-------. 1 u0_a260 u0_a260   1068 Dec  3 09:19 LICENSE
+-rw-------. 1 u0_a260 u0_a260   7413 Dec 10 09:39 README.md
+drwx------. 2 u0_a260 u0_a260   4096 Dec  7 14:26 [01;34m__pycache__[0m
+-rw-------. 1 u0_a260 u0_a260   9286 Dec  8 11:06 bot.log
+-rw-------. 1 u0_a260 u0_a260 131204 Dec 10 17:19 bot_journal.jsonl
+-rw-------. 1 u0_a260 u0_a260   1111 Dec 10 18:07 bot_state_demo.json
+-rw-------. 1 u0_a260 u0_a260   1111 Dec 10 18:07 bot_state_demo.json.bak
+-rw-------. 1 u0_a260 u0_a260   5660 Dec 10 18:44 env.example
+-rw-------. 1 u0_a260 u0_a260  56283 Dec 10 18:44 log-sesi.txt
+-rw-------. 1 u0_a260 u0_a260      9 Dec  7 14:13 requirements.txt
+drwx------. 5 u0_a260 u0_a260   4096 Dec  6 08:10 [01;34mvenv[0m
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m c[Kcp [7menv.example[27menv.example .env
+[?2004l[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m nano en[K[K.env
+[?2004l[?2004h[?1049h[22;0;0t[1;48r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[46;44H(B[0;7m[ Reading... ](B[m[46;42H(B[0;7m[ Read 211 lines ](B[m[H(B[0;7m  GNU nano 9.3                                    .env                                               [1;100H(B[m[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[2d[36m# ═══════════════════════════════════════════════════════════[3d# Bot-Tree v5.0 — Classic Futures Grid Auto[4d# Copy ke .env dan isi kredensial.[5d# ═══════════════════════════════════════════════════════════[7d# ═══ MODE & KREDENSIAL ═══[8d[39m(B[mMODE=demo[10dHOLD_MODE=hedge[11d[36m# 'hedge' | 'one_way' | kosong (auto-detect)[12d# Netral (buy+sell) WAJIB hedge mode di Bitget[13d# Long-only / short-only bisa one_way[15d[39m(B[mBITGET_DEMO_KEY=[16dBITGET_DEMO_SECRET=[17dBITGET_DEMO_PASS=[19dBITGET_API_KEY=[20dBITGET_SECRET_KEY=[21dBITGET_PASSPHRASE=[23d[36m# ═══ MODAL & LEVERAGE (default v5) ═══[24d# Modal yang dipakai bot untuk sizing = MODAL (bukan saldo exchange).[25d# Demo bisa 40U di akun, tetap set MODAL=20 agar ukuran order = live.[26d[39m(B[mMODAL=20[27dLEVERAGE=20[28d[36m# Sementara boleh 20–100. Bot bisa menurunkan leverage exchange[29d# jika jarak likuidasi tidak cukup untuk lebar range.[30d[39m(B[mMARGIN_MODE=isolated[31d[36m# ⚠ live: wajib isolated di Bitget UI[33d# ═══ FEE (untuk fee-safe spacing range grid) ═══[34d[39m(B[mMAKER_BPS=2[35dTAKER_BPS=6[36dSLIPPAGE_BPS=3[37d[36m# min spacing ≈ harga × (maker+taker+2×slip) / 10000 × FEE_SAFETY_MULT[39d# ═══ TIMEFRAME — classic grid stabil di 15m ═══[40d[39m(B[mGRANULARITY=15m[41dCANDLE_LIMIT=800[42dPOLL_INTERVAL=60[43d[36m# Rescan tiap 4 bar 15m ≈ 1 jam[44d[39m(B[mRESCAN_AFTER_BARS=4[2d[?12l[?25h[?25l[?12l[?25h[3d[?25l[?12l[?25h[4d[?25l[?12l[?25h[5d[?25l[?12l[?25h[7d[?25l[?12l[?25h[8d[?25l[?12l[?25h[6d[?25l[?12l[?25h[7d[?25l[1;92H(B[0;7mModified(B[m[6;45r[45;1H
+[1;48r[45;1H[36m# ═══ SCREENER ═══[6d[39m(B[m[?12l[?25h[?25l[6;45r[45;1H
+[1;48r[5;62H[36m# ═══ MODE & KREDENSIAL ═══[45d[39m(B[mMIN_VOL24_USDT=1000000[5;62H[?12l[?25h[?25l[?12l[?25h[3G[1P[5;61H[?25l[?12l[?25h[3G[1P[5;60H[?25l[?12l[?25h[3G[1P[5;59H[?25l[?12l[?25h[3G[1P[5;58H[?25l[?12l[?25h[3G[1P[5;57H[?25l[?12l[?25h[3G[1P[5;56H[?25l[?12l[?25h[3G[1P[5;55H[?25l[?12l[?25h[3G[1P[5;54H[?25l[46d[K[?12l[?25h[5;3H[1P[5;53H[?25l[?12l[?25h[3G[1P[5;52H[?25l[?12l[?25h[3G[1P[5;51H[?25l[?12l[?25h[3G[1P[5;50H[?25l[?12l[?25h[3G[1P[5;49H[?25l[?12l[?25h[3G[1P[5;48H[?25l[?12l[?25h[3G[1P[5;47H[?25l[?12l[?25h[3G[1P[5;46H[?25l[?12l[?25h[3G[1P[5;45H[?25l[?12l[?25h[3G[1P[5;44H[?25l[?12l[?25h[3G[1P[5;43H[?25l[?12l[?25h[3G[1P[5;42H[?25l[?12l[?25h[3G[1P[5;41H[?25l[?12l[?25h[3G[1P[5;40H[?25l[?12l[?25h[3G[1P[5;39H[?25l[?12l[?25h[3G[1P[5;38H[?25l[?12l[?25h[3G[1P[5;37H[?25l[?12l[?25h[3G[1P[5;36H[?25l[?12l[?25h[3G[1P[5;35H[?25l[?12l[?25h[3G[1P[5;34H[?25l[?12l[?25h[3G[1P[5;33H[?25l[?12l[?25h[3G[1P[5;32H[?25l[?12l[?25h[3G[1P[5;31H[?25l[?12l[?25h[3G[1P[5;30H[?25l[?12l[?25h[3G[1P[5;29H[?25l[?12l[?25h[3G[1P[5;28H[?25l[?12l[?25h[3G[1P[5;27H[?25l[?12l[?25h[3G[1P[5;26H[?25l[?12l[?25h[3G[1P[5;25H[?25l[?12l[?25h[3G[1P[5;24H[?25l[?12l[?25h[3G[1P[5;23H[?25l[?12l[?25h[3G[1P[5;22H[?25l[?12l[?25h[3G[1P[5;21H[?25l[?12l[?25h[3G[1P[5;20H[?25l[?12l[?25h[3G[1P[5;19H[?25l[?12l[?25h[3G[1P[5;18H[?25l[?12l[?25h[3G[1P[5;17H[?25l[?12l[?25h[3G[1P[5;16H[?25l[?12l[?25h[3G[1P[5;15H[?25l[?12l[?25h[3G[1P[5;14H[?25l[?12l[?25h[3G[1P[5;13H[?25l[?12l[?25h[3G[1P[5;12H[?25l[?12l[?25h[3G[1P[5;11H[?25l[?12l[?25h[3G[1P[10G[?25l[?12l[?25h[3G[1P[9G[?25l[?12l[?25h[3G[1P[8G[?25l[?12l[?25h[3G[1P[7G[?25l[?12l[?25h[1P[6G[?25l[?12l[?25h[1P[5G[?25l[?12l[?25h[1P[C[?25l[1P[?12l[?25h[?25l[1P[?12l[?25h[?25l[1P[?12l[?25h[?25l[5;46r[46;1H
+[1;48r[4;35H[36m# ═══ MODE & KREDENSIAL ═══[45d[39m(B[mMAX_SPREAD_BPS=8[4;35H[?12l[?25h[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[1P[?12l[?25h[?25l[1P[?12l[?25h[?25l[1P[?12l[?25h[?25l[4;46r[46;1H
+[1;48r[3;44H[36m# ═══ MODE & KREDENSIAL ═══[45d[39m(B[mMIN_ATR_PCT=0.004[3;44H[?12l[?25h[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[C[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[C[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[?12l[?25h[1P[?25l[1P[?12l[?25h[?25l[1P[?12l[?25h[?25l[1P[?12l[?25h[?25l[3;46r[46;1H
+[1;48r[2;62H[36m# ═══ MODE & KREDENSIAL ═══[45d[39m(B[mMAX_ATR_PCT=0.04[2;62H[?12l[?25h[?25l[?12l[?25h[3G[1P[2;61H[?25l[?12l[?25h[3G[1P[2;60H[?25l[?12l[?25h[3G[1P[2;59H[?25l[?12l[?25h[3G[1P[2;58H[?25l[?12l[?25h[3G[1P[2;57H[?25l[?12l[?25h[3G[1P[2;56H[?25l[?12l[?25h[3G[1P[2;55H[?25l[?12l[?25h[3G[1P[2;54H[?25l[?12l[?25h[3G[1P[2;53H[?25l[?12l[?25h[3G[1P[2;52H[?25l[?12l[?25h[3G[1P[2;51H[?25l[?12l[?25h[3G[1P[2;50H[?25l[?12l[?25h[3G[1P[2;49H[?25l[?12l[?25h[3G[1P[2;48H[?25l[?12l[?25h[3G[1P[2;47H[?25l[?12l[?25h[3G[1P[2;46H[?25l[?12l[?25h[3G[1P[2;45H[?25l[?12l[?25h[3G[1P[2;44H[?25l[?12l[?25h[3G[1P[2;43H[?25l[?12l[?25h[3G[1P[2;42H[?25l[?12l[?25h[3G[1P[2;41H[?25l[?12l[?25h[3G[1P[2;40H[?25l[?12l[?25h[3G[1P[2;39H[?25l[?12l[?25h[3G[1P[2;38H[?25l[?12l[?25h[3G[1P[2;37H[?25l[?12l[?25h[3G[1P[2;36H[?25l[?12l[?25h[3G[1P[2;35H[?25l[?12l[?25h[3G[1P[2;34H[?25l[?12l[?25h[3G[1P[2;33H[?25l[?12l[?25h[3G[1P[2;32H[?25l[?12l[?25h[3G[1P[2;31H[?25l[?12l[?25h[3G[1P[2;30H[?25l[?12l[?25h[3G[1P[2;29H[?25l[?12l[?25h[3G[1P[2;28H[?25l[?12l[?25h[3G[1P[2;27H[?25l[?12l[?25h[3G[1P[2;26H[?25l[?12l[?25h[3G[1P[2;25H[?25l[?12l[?25h[3G[1P[2;24H[?25l[?12l[?25h[3G[1P[2;23H[?25l[?12l[?25h[3G[1P[2;22H[?25l[?12l[?25h[3G[1P[2;21H[?25l[?12l[?25h[3G[1P[2;20H[?25l[?12l[?25h[3G[1P[2;19H[?25l[?12l[?25h[3G[1P[2;18H[?25l[?12l[?25h[3G[1P[2;17H[?25l[?12l[?25h[3G[1P[2;16H[?25l[?12l[?25h[3G[1P[2;15H[?25l[?12l[?25h[3G[1P[2;14H[?25l[?12l[?25h[3G[1P[2;13H[?25l[?12l[?25h[3G[1P[2;12H[?25l[?12l[?25h[3G[1P[2;11H[?25l[?12l[?25h[3G[1P[10G[?25l[?12l[?25h[3G[1P[9G[?25l[?12l[?25h[3G[1P[8G[?25l[?12l[?25h[3G[1P[7G[?25l[?12l[?25h[1P[6G[?25l[?12l[?25h[1P[5G[?25l[?12l[?25h[1P[C[?25l[1P[?12l[?25h[?25l[1P[?12l[?25h[?25l[1P[?12l[?25h[48;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;86r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J[?2004h[?1h=[?1h=(B[0;7m  GNU nano 9.3                                    .env                                     Modified  [1;100H(B[m[2d[36m# ═══ MODE & KREDENSIAL ═══[3d[39m(B[mMODE=demo[5dHOLD_MODE=hedge[6d[36m# 'hedge' | 'one_way' | kosong (auto-detect)[7d# Netral (buy+sell) WAJIB hedge mode di Bitget[8d# Long-only / short-only bisa one_way[10d[39m(B[mBITGET_DEMO_KEY=[11dBITGET_DEMO_SECRET=[12dBITGET_DEMO_PASS=[14dBITGET_API_KEY=[15dBITGET_SECRET_KEY=[16dBITGET_PASSPHRASE=[18d[36m# ═══ MODAL & LEVERAGE (default v5) ═══[19d# Modal yang dipakai bot untuk sizing = MODAL (bukan saldo exchange).[20d# Demo bisa 40U di akun, tetap set MODAL=20 agar ukuran order = live.[21d[39m(B[mMODAL=20[22dLEVERAGE=20[23d[36m# Sementara boleh 20–100. Bot bisa menurunkan leverage exchange[24d# jika jarak likuidasi tidak cukup untuk lebar range.[25d[39m(B[mMARGIN_MODE=isolated[26d[36m# ⚠ live: wajib isolated di Bitget UI[28d# ═══ FEE (untuk fee-safe spacing range grid) ═══[29d[39m(B[mMAKER_BPS=2[30dTAKER_BPS=6[31dSLIPPAGE_BPS=3[32d[36m# min spacing ≈ harga × (maker+taker+2×slip) / 10000 × FEE_SAFETY_MULT[34d# ═══ TIMEFRAME — classic grid stabil di 15m ═══[35d[39m(B[mGRANULARITY=15m[36dCANDLE_LIMIT=800[37dPOLL_INTERVAL=60[38d[36m# Rescan tiap 4 bar 15m ≈ 1 jam[39d[39m(B[mRESCAN_AFTER_BARS=4[41d[36m# ═══ SCREENER ═══[42d[39m(B[mMIN_VOL24_USDT=1000000[43dMAX_SPREAD_BPS=8[44dMIN_ATR_PCT=0.004[45dMAX_ATR_PCT=0.04[46d[36m# Modal kecil → max 2 simbol aktif[47d[39m(B[mSCREENER_MAX_SYMBOLS=2[48dHARD_MAX_SYMBOLS=2[49dSCREENER_BLACKLIST=[50dPENYARING_VOL_MIN_USDT=1000000[51dPENYARING_TOP_VOLUME=12[52dEXCLUDE_RWA=true[53dWATCHLIST=[54dSCANNER_ONLY_MODE=false[56d[36m# ═══ INDIKATOR ═══[57d[39m(B[mSTRUCT_PIVOT_W=3[58dEMA_FAST=20[59dEMA_SLOW=50[60dEMA_MACRO=200[61dATR_PERIOD=14[62dADX_PERIOD=14[63dADX_TREND_MIN=22[64dADX_SIDEWAYS_MAX=20[65dRSI_PERIOD=14[67d[36m# ═══ UKURAN ORDER PER LEVEL ═══[68d# Rumus: notional = MODAL × GRID_QTY_PCT × LEVERAGE[69d#         margin  ≈ notional / LEVERAGE = MODAL × GRID_QTY_PCT[70d#[71d# Contoh MODAL=20, LEVERAGE=20:[72d#   GRID_QTY_PCT=0.03 → notional $12 / margin $0.60 per level  (aman)[73d#   GRID_QTY_PCT=0.04 → notional $16 / margin $0.80 per level  (default)[74d#   GRID_QTY_PCT=0.05 → notional $20 / margin $1.00 per level  (agresif)[75d#[76d# ⚠ Margin per level TIDAK naik dengan leverage — yang naik notional[77d#   (risiko likuidasi & fee). Di leverage 50–100x, turunkan ke 0.03.[78d[39m(B[mGRID_QTY_PCT=0.04[79dGRID_MAX_INV=0.40[80d[36m# Cap inventory notional = MODAL × LEVERAGE × GRID_MAX_INV[81d#   20 × 20 × 0.40 = $160 notional ≈ $8 margin terisi[83d# ═══ LEGACY GRID (hanya jika USE_RANGE_GRID=false) ═══[85d[39m(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[85;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[86d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?25l[?12l[?25h[2d[?25l[?12l[?25h[86;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;48r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                                    .env                                     Modified  [2;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[3d[39m(B[mMODE=demo[5dHOLD_MODE=hedge[6d[36m# 'hedge' | 'one_way' | kosong (auto-detect)[7d# Netral (buy+sell) WAJIB hedge mode di Bitget[8d# Long-only / short-only bisa one_way[10d[39m(B[mBITGET_DEMO_KEY=[11dBITGET_DEMO_SECRET=[12dBITGET_DEMO_PASS=[14dBITGET_API_KEY=[15dBITGET_SECRET_KEY=[16dBITGET_PASSPHRASE=[18d[36m# ═══ MODAL & LEVERAGE (default v5) ═══[19d# Modal yang dipakai bot untuk sizing = MODAL (bukan saldo exchange).[20d# Demo bisa 40U di akun, tetap set MODAL=20 agar ukuran order = live.[21d[39m(B[mMODAL=20[22dLEVERAGE=20[23d[36m# Sementara boleh 20–100. Bot bisa menurunkan leverage exchange[24d# jika jarak likuidasi tidak cukup untuk lebar range.[25d[39m(B[mMARGIN_MODE=isolated[26d[36m# ⚠ live: wajib isolated di Bitget UI[28d# ═══ FEE (untuk fee-safe spacing range grid) ═══[29d[39m(B[mMAKER_BPS=2[30dTAKER_BPS=6[31dSLIPPAGE_BPS=3[32d[36m# min spacing ≈ harga × (maker+taker+2×slip) / 10000 × FEE_SAFETY_MULT[34d# ═══ TIMEFRAME — classic grid stabil di 15m ═══[35d[39m(B[mGRANULARITY=15m[36dCANDLE_LIMIT=800[37dPOLL_INTERVAL=60[38d[36m# Rescan tiap 4 bar 15m ≈ 1 jam[39d[39m(B[mRESCAN_AFTER_BARS=4[41d[36m# ═══ SCREENER ═══[42d[39m(B[mMIN_VOL24_USDT=1000000[43dMAX_SPREAD_BPS=8[44dMIN_ATR_PCT=0.004[45dMAX_ATR_PCT=0.04[46d[36m# Modal kecil → max 2 simbol aktif[47d[39m(B[mSCREENER_MAX_SYMBOLS=2[48dHARD_MAX_SYMBOLS=2[H[?2004h[?1h=[?1h=[46d[J[1;100H[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?25l[?12l[?25h[2d[?25l[?12l[?25h[?25l[?12l[?25h[3d[?25l[?12l[?25h[5d[?25l[?12l[?25h[6d[?25l[?12l[?25h[7d[?25l[?12l[?25h[8d[?25l[?12l[?25h[9d[?25l[?12l[?25h[10d[?25l[?12l[?25h[11d[?25l[?12l[?25h[A[?25l[?12l[?25h[10;17H[?25lbg_c927a7f5a658927b3559689ee17bfecd[?12l[?25h[?25l[?12l[?25h[11;20H[48;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;86r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                                    .env                                     Modified  [2;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[3d[39m(B[mMODE=demo[5dHOLD_MODE=hedge[6d[36m# 'hedge' | 'one_way' | kosong (auto-detect)[7d# Netral (buy+sell) WAJIB hedge mode di Bitget[8d# Long-only / short-only bisa one_way[10d[39m(B[mBITGET_DEMO_KEY=bg_c927a7f5a658927b3559689ee17bfecd[11dBITGET_DEMO_SECRET=[12dBITGET_DEMO_PASS=[14dBITGET_API_KEY=[15dBITGET_SECRET_KEY=[16dBITGET_PASSPHRASE=[18d[36m# ═══ MODAL & LEVERAGE (default v5) ═══[19d# Modal yang dipakai bot untuk sizing = MODAL (bukan saldo exchange).[20d# Demo bisa 40U di akun, tetap set MODAL=20 agar ukuran order = live.[21d[39m(B[mMODAL=20[22dLEVERAGE=20[23d[36m# Sementara boleh 20–100. Bot bisa menurunkan leverage exchange[24d# jika jarak likuidasi tidak cukup untuk lebar range.[25d[39m(B[mMARGIN_MODE=isolated[26d[36m# ⚠ live: wajib isolated di Bitget UI[28d# ═══ FEE (untuk fee-safe spacing range grid) ═══[29d[39m(B[mMAKER_BPS=2[30dTAKER_BPS=6[31dSLIPPAGE_BPS=3[32d[36m# min spacing ≈ harga × (maker+taker+2×slip) / 10000 × FEE_SAFETY_MULT[34d# ═══ TIMEFRAME — classic grid stabil di 15m ═══[35d[39m(B[mGRANULARITY=15m[36dCANDLE_LIMIT=800[37dPOLL_INTERVAL=60[38d[36m# Rescan tiap 4 bar 15m ≈ 1 jam[39d[39m(B[mRESCAN_AFTER_BARS=4[41d[36m# ═══ SCREENER ═══[42d[39m(B[mMIN_VOL24_USDT=1000000[43dMAX_SPREAD_BPS=8[44dMIN_ATR_PCT=0.004[45dMAX_ATR_PCT=0.04[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[H[?2004h[?1h=[?1h=[100G[46d[36m# Modal kecil → max 2 simbol aktif[47d[39m(B[mSCREENER_MAX_SYMBOLS=2[K[48dHARD_MAX_SYMBOLS=2[K[49dSCREENER_BLACKLIST=[50dPENYARING_VOL_MIN_USDT=1000000[51dPENYARING_TOP_VOLUME=12[52dEXCLUDE_RWA=true[53dWATCHLIST=[54dSCANNER_ONLY_MODE=false[56d[36m# ═══ INDIKATOR ═══[57d[39m(B[mSTRUCT_PIVOT_W=3[58dEMA_FAST=20[59dEMA_SLOW=50[60dEMA_MACRO=200[61dATR_PERIOD=14[62dADX_PERIOD=14[63dADX_TREND_MIN=22[64dADX_SIDEWAYS_MAX=20[65dRSI_PERIOD=14[67d[36m# ═══ UKURAN ORDER PER LEVEL ═══[68d# Rumus: notional = MODAL × GRID_QTY_PCT × LEVERAGE[69d#         margin  ≈ notional / LEVERAGE = MODAL × GRID_QTY_PCT[70d#[71d# Contoh MODAL=20, LEVERAGE=20:[72d#   GRID_QTY_PCT=0.03 → notional $12 / margin $0.60 per level  (aman)[73d#   GRID_QTY_PCT=0.04 → notional $16 / margin $0.80 per level  (default)[74d#   GRID_QTY_PCT=0.05 → notional $20 / margin $1.00 per level  (agresif)[75d#[76d# ⚠ Margin per level TIDAK naik dengan leverage — yang naik notional[77d#   (risiko likuidasi & fee). Di leverage 50–100x, turunkan ke 0.03.[78d[39m(B[mGRID_QTY_PCT=0.04[79dGRID_MAX_INV=0.40[80d[36m# Cap inventory notional = MODAL × LEVERAGE × GRID_MAX_INV[81d#   20 × 20 × 0.40 = $160 notional ≈ $8 margin terisi[83d# ═══ LEGACY GRID (hanya jika USE_RANGE_GRID=false) ═══[85d[39m(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[85;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[86d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?25l[?12l[?25h[11;20H[?25l[?12l[?25h[86;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;48r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                                    .env                                     Modified  [2;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[3d[39m(B[mMODE=demo[5dHOLD_MODE=hedge[6d[36m# 'hedge' | 'one_way' | kosong (auto-detect)[7d# Netral (buy+sell) WAJIB hedge mode di Bitget[8d# Long-only / short-only bisa one_way[10d[39m(B[mBITGET_DEMO_KEY=bg_c927a7f5a658927b3559689ee17bfecd[11dBITGET_DEMO_SECRET=[12dBITGET_DEMO_PASS=[14dBITGET_API_KEY=[15dBITGET_SECRET_KEY=[16dBITGET_PASSPHRASE=[18d[36m# ═══ MODAL & LEVERAGE (default v5) ═══[19d# Modal yang dipakai bot untuk sizing = MODAL (bukan saldo exchange).[20d# Demo bisa 40U di akun, tetap set MODAL=20 agar ukuran order = live.[21d[39m(B[mMODAL=20[22dLEVERAGE=20[23d[36m# Sementara boleh 20–100. Bot bisa menurunkan leverage exchange[24d# jika jarak likuidasi tidak cukup untuk lebar range.[25d[39m(B[mMARGIN_MODE=isolated[26d[36m# ⚠ live: wajib isolated di Bitget UI[28d# ═══ FEE (untuk fee-safe spacing range grid) ═══[29d[39m(B[mMAKER_BPS=2[30dTAKER_BPS=6[31dSLIPPAGE_BPS=3[32d[36m# min spacing ≈ harga × (maker+taker+2×slip) / 10000 × FEE_SAFETY_MULT[34d# ═══ TIMEFRAME — classic grid stabil di 15m ═══[35d[39m(B[mGRANULARITY=15m[36dCANDLE_LIMIT=800[37dPOLL_INTERVAL=60[38d[36m# Rescan tiap 4 bar 15m ≈ 1 jam[39d[39m(B[mRESCAN_AFTER_BARS=4[41d[36m# ═══ SCREENER ═══[42d[39m(B[mMIN_VOL24_USDT=1000000[43dMAX_SPREAD_BPS=8[44dMIN_ATR_PCT=0.004[45dMAX_ATR_PCT=0.04[46d[36m# Modal kecil → max 2 simbol aktif[47d[39m(B[mSCREENER_MAX_SYMBOLS=2[48dHARD_MAX_SYMBOLS=2[H[?2004h[?1h=[?1h=[46d[J[1;100H[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?25l[?12l[?25h[11;20H[?25l[?12l[?25h[?25l93b893541a1c8e666aafa20c52f84eb580f07ee6a482e9ff99e5ed740fc6d9be[?12l[?25h[?25l[?12l[?25h[12;18H[48;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;86r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                                    .env                                     Modified  [2;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[3d[39m(B[mMODE=demo[5dHOLD_MODE=hedge[6d[36m# 'hedge' | 'one_way' | kosong (auto-detect)[7d# Netral (buy+sell) WAJIB hedge mode di Bitget[8d# Long-only / short-only bisa one_way[10d[39m(B[mBITGET_DEMO_KEY=bg_c927a7f5a658927b3559689ee17bfecd[11dBITGET_DEMO_SECRET=93b893541a1c8e666aafa20c52f84eb580f07ee6a482e9ff99e5ed740fc6d9be[12dBITGET_DEMO_PASS=[14dBITGET_API_KEY=[15dBITGET_SECRET_KEY=[16dBITGET_PASSPHRASE=[18d[36m# ═══ MODAL & LEVERAGE (default v5) ═══[19d# Modal yang dipakai bot untuk sizing = MODAL (bukan saldo exchange).[20d# Demo bisa 40U di akun, tetap set MODAL=20 agar ukuran order = live.[21d[39m(B[mMODAL=20[22dLEVERAGE=20[23d[36m# Sementara boleh 20–100. Bot bisa menurunkan leverage exchange[24d# jika jarak likuidasi tidak cukup untuk lebar range.[25d[39m(B[mMARGIN_MODE=isolated[26d[36m# ⚠ live: wajib isolated di Bitget UI[28d# ═══ FEE (untuk fee-safe spacing range grid) ═══[29d[39m(B[mMAKER_BPS=2[30dTAKER_BPS=6[31dSLIPPAGE_BPS=3[32d[36m# min spacing ≈ harga × (maker+taker+2×slip) / 10000 × FEE_SAFETY_MULT[34d# ═══ TIMEFRAME — classic grid stabil di 15m ═══[35d[39m(B[mGRANULARITY=15m[36dCANDLE_LIMIT=800[37dPOLL_INTERVAL=60[38d[36m# Rescan tiap 4 bar 15m ≈ 1 jam[39d[39m(B[mRESCAN_AFTER_BARS=4[41d[36m# ═══ SCREENER ═══[42d[39m(B[mMIN_VOL24_USDT=1000000[43dMAX_SPREAD_BPS=8[44dMIN_ATR_PCT=0.004[45dMAX_ATR_PCT=0.04[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[H[?2004h[?1h=[?1h=[100G[46d[36m# Modal kecil → max 2 simbol aktif[47d[39m(B[mSCREENER_MAX_SYMBOLS=2[K[48dHARD_MAX_SYMBOLS=2[K[49dSCREENER_BLACKLIST=[50dPENYARING_VOL_MIN_USDT=1000000[51dPENYARING_TOP_VOLUME=12[52dEXCLUDE_RWA=true[53dWATCHLIST=[54dSCANNER_ONLY_MODE=false[56d[36m# ═══ INDIKATOR ═══[57d[39m(B[mSTRUCT_PIVOT_W=3[58dEMA_FAST=20[59dEMA_SLOW=50[60dEMA_MACRO=200[61dATR_PERIOD=14[62dADX_PERIOD=14[63dADX_TREND_MIN=22[64dADX_SIDEWAYS_MAX=20[65dRSI_PERIOD=14[67d[36m# ═══ UKURAN ORDER PER LEVEL ═══[68d# Rumus: notional = MODAL × GRID_QTY_PCT × LEVERAGE[69d#         margin  ≈ notional / LEVERAGE = MODAL × GRID_QTY_PCT[70d#[71d# Contoh MODAL=20, LEVERAGE=20:[72d#   GRID_QTY_PCT=0.03 → notional $12 / margin $0.60 per level  (aman)[73d#   GRID_QTY_PCT=0.04 → notional $16 / margin $0.80 per level  (default)[74d#   GRID_QTY_PCT=0.05 → notional $20 / margin $1.00 per level  (agresif)[75d#[76d# ⚠ Margin per level TIDAK naik dengan leverage — yang naik notional[77d#   (risiko likuidasi & fee). Di leverage 50–100x, turunkan ke 0.03.[78d[39m(B[mGRID_QTY_PCT=0.04[79dGRID_MAX_INV=0.40[80d[36m# Cap inventory notional = MODAL × LEVERAGE × GRID_MAX_INV[81d#   20 × 20 × 0.40 = $160 notional ≈ $8 margin terisi[83d# ═══ LEGACY GRID (hanya jika USE_RANGE_GRID=false) ═══[85d[39m(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[85;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[86d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?25l[?12l[?25h[12;18H[?25l[?12l[?25h[86;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;48r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                                    .env                                     Modified  [2;1H(B[0m[36m# ═══ MODE & KREDENSIAL ═══[3d[39m(B[mMODE=demo[5dHOLD_MODE=hedge[6d[36m# 'hedge' | 'one_way' | kosong (auto-detect)[7d# Netral (buy+sell) WAJIB hedge mode di Bitget[8d# Long-only / short-only bisa one_way[10d[39m(B[mBITGET_DEMO_KEY=bg_c927a7f5a658927b3559689ee17bfecd[11dBITGET_DEMO_SECRET=93b893541a1c8e666aafa20c52f84eb580f07ee6a482e9ff99e5ed740fc6d9be[12dBITGET_DEMO_PASS=[14dBITGET_API_KEY=[15dBITGET_SECRET_KEY=[16dBITGET_PASSPHRASE=[18d[36m# ═══ MODAL & LEVERAGE (default v5) ═══[19d# Modal yang dipakai bot untuk sizing = MODAL (bukan saldo exchange).[20d# Demo bisa 40U di akun, tetap set MODAL=20 agar ukuran order = live.[21d[39m(B[mMODAL=20[22dLEVERAGE=20[23d[36m# Sementara boleh 20–100. Bot bisa menurunkan leverage exchange[24d# jika jarak likuidasi tidak cukup untuk lebar range.[25d[39m(B[mMARGIN_MODE=isolated[26d[36m# ⚠ live: wajib isolated di Bitget UI[28d# ═══ FEE (untuk fee-safe spacing range grid) ═══[29d[39m(B[mMAKER_BPS=2[30dTAKER_BPS=6[31dSLIPPAGE_BPS=3[32d[36m# min spacing ≈ harga × (maker+taker+2×slip) / 10000 × FEE_SAFETY_MULT[34d# ═══ TIMEFRAME — classic grid stabil di 15m ═══[35d[39m(B[mGRANULARITY=15m[36dCANDLE_LIMIT=800[37dPOLL_INTERVAL=60[38d[36m# Rescan tiap 4 bar 15m ≈ 1 jam[39d[39m(B[mRESCAN_AFTER_BARS=4[41d[36m# ═══ SCREENER ═══[42d[39m(B[mMIN_VOL24_USDT=1000000[43dMAX_SPREAD_BPS=8[44dMIN_ATR_PCT=0.004[45dMAX_ATR_PCT=0.04[46d[36m# Modal kecil → max 2 simbol aktif[47d[39m(B[mSCREENER_MAX_SYMBOLS=2[48dHARD_MAX_SYMBOLS=2[H[?2004h[?1h=[?1h=[46d[J[1;100H[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?25l[?12l[?25h[12;18H[?25l[?12l[?25h[?25l[?12l[?25hG[?25l[?12l[?25ha[?25l[?12l[?25hn[?25l[?12l[?25hd[?25l[?12l[?25ha[?25l[?12l[?25hr[?25l[?12l[?25hi[?25l[?12l[?25ha[?25l[?12l[?25h1[?25l[?12l[?25h2[?25l[?12l[?25h3[?25l[?12l[?25h[13d[?25l[?12l[?25h[14;16H[?25l[?12l[?25h[15;19H[?25l[?12l[?25h[16d[?25l[?12l[?25h[17d[?25l[?12l[?25h[19;29H[?25l[?12l[?25h[20d[?25l[?12l[?25h[21;9H[?25l[?12l[?25h[22;12H[?25l[?12l[?25h[23;29H[?25l[?12l[?25h[24d[?25l[?12l[?25h[25;21H[?25l[?12l[?25h[26;29H[?25l[?12l[?25h[28d[?25l[?12l[?25h[29;12H[?25l[?12l[?25h[30d[?25l[?12l[?25h[31;15H[?25l[?12l[?25h[32;29H[?25l[?12l[?25h[34d[?25l[?12l[?25h[35;16H[?25l[?12l[?25h[36d0[?25l[?12l[?25h[37d[?25l[?12l[?25h[38;29H[?25l[?12l[?25h[39;20H[?25l[?12l[?25h[40d[?25l[?12l[?25h[41;19H[?25l[?12l[?25h[42;23H[?25l[?12l[?25h[43;17H[?25l[?12l[?25h[44d4[?25l[?12l[?25h[45d[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# Modal kecil → max 2 simbol aktif[29G[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSCREENER_MAX_SYMBOLS=2[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HHARD_MAX_SYMBOLS=2[45dSCREENER_BLACKLIST=[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HPENYARING_VOL_MIN_USDT=1000000[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HPENYARING_TOP_VOLUME=12[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEXCLUDE_RWA=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HWATCHLIST=[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSCANNER_ONLY_MODE=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ INDIKATOR ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTRUCT_PIVOT_W=3[?25l[?12l[?25h[44;20H[?25l[?12l[?25h[A[?25l[?12l[?25h[42;24H[?25l[?12l[?25h[41;11H[?25l[?12l[?25h[39;24H[?25l[?12l[?25h[38;29H[?25l[?12l[?25h[37;20H[?25l[?12l[?25h[A[?25l[?12l[?25h[ALS=2[?25l[?12l[?25h[33;17H[?25l[?12l[?25h[A4[?25l[?12l[?25h[A[?25l[?12l[?25h[30;23H[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[26;29H[?25l[?12l[?25h[27;20H[?25l[?12l[?25h [?25l[?12l[?25h2[?25l[?12l[?25h [?25l[?12l[?25h3[?25l[?12l[?25h [?25l[?12l[?25h4[?25l[?12l[?25h[28d[?25l[?12l[?25h[27;20H[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[26;20H[?25l[?12l[?25h[27d[?25l[?12l[?25h[28d[?25l[?12l[?25h[29;19H[?25l[?12l[?25h[30d0[?25l[?12l[?25h[31;17H[?25l[?12l[?25h[32d4[?25l[?12l[?25h[33d[?25l[?12l[?25h[35;20H[?25l[?12l[?25h[36d[?25l[?12l[?25h[37d=[?25l[?12l[?25h[38d[?25l[?12l[?25h[39d[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[AL[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A4[?25l[?12l[?25h[A[?25l[?12l[?25h[A000[?25l[?12l[?25h000[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h5[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h[31;17H[?25l[?12l[?25h[32d4[?25l[?12l[?25h[33d[?25l[?12l[?25h[34;22H[?25l[?12l[?25h[35d[?25l[?12l[?25h[36;19H[?25l[?12l[?25h[37d=[?25l[?12l[?25h[38dSD[?25l[?12l[?25h[39d[?25l[?12l[?25h[A[?25l[?12l[?25h[38;31H[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h5[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h0[?25l[?12l[?25h[39;24H[?25l[?12l[?25h[40;17H[?25l[?12l[?25h[41;11H[?25l[?12l[?25h[42;24H[?25l[?12l[?25h[43d[?25l[?12l[?25h[44;20H[?25l[?12l[?25h[45;17H[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HEMA_FAST=20[45dEMA_SLOW=50[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEMA_MACRO=200[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HATR_PERIOD=14[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HADX_PERIOD=14[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HADX_TREND_MIN=22[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HADX_SIDEWAYS_MAX=20[45dRSI_PERIOD=14[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ UKURAN ORDER PER LEVEL ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# Rumus: notional = MODAL × GRID_QTY_PCT × LEVERAGE[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m#         margin  ≈ notional / LEVERAGE = MODAL × GRID_QTY_PCT[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m#[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# Contoh MODAL=20, LEVERAGE=20:[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1H[36m#   GRID_QTY_PCT=0.03 → notional $12 / margin $0.60 per level  (aman)[45d#   GRID_QTY_PCT=0.04 → notional $16 / margin $0.80 per level  (default)[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m#   GRID_QTY_PCT=0.05 → notional $20 / margin $1.00 per level  (agresif)[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m#[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ⚠ Margin per level TIDAK naik dengan leverage — yang naik notional[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m#   (risiko likuidasi & fee). Di leverage 50–100x, turunkan ke 0.03.[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HGRID_QTY_PCT=0.04[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HGRID_MAX_INV=0.40[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# Cap inventory notional = MODAL × LEVERAGE × GRID_MAX_INV[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m#   20 × 20 × 0.40 = $160 notional ≈ $8 margin terisi[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ LEGACY GRID (hanya jika USE_RANGE_GRID=false) ═══[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HGRID_SPACING_ATR=1.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HGRID_MAX_LEVELS=5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HNEAR_ATR_MULT=2.5[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HRANGE_MIN_ATR=2.0[45d[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ v5 CLASSIC RANGE GRID ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HUSE_RANGE_GRID=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HRANGE_SOURCE=24h[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HRANGE_HOURS=24[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HRANGE_BUFFER_ATR=0.4[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMIN_RANGE_ATR_V4=3.0[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMAX_RANGE_ATR=24[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMAX_RANGE_PCT=0.15[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMIN_SPACING_ATR=0.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HFEE_SAFETY_MULT=2.0[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMIN_GRIDS=5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMAX_GRIDS=10[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# 0 = pasang SEMUA level di sisi aktif (grid klasik Bitget-style)[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# >0 = batasi jumlah entry terdekat harga[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMAX_OPEN_ENTRIES=0[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HRANGE_ENTRY_TOL_ATR=0.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HENTRY_POS_MAX_LONG=0.85[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HENTRY_POS_MIN_SHORT=0.15[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HNEUTRAL_POS_MIN=0.30[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HNEUTRAL_POS_MAX=0.70[45d[36m# Breakout: keluar range ± buffer → close HANYA simbol itu[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HBREAKOUT_BUFFER_ATR=0.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HBREAKOUT_HALT_BOT=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# Stale cancel jarak ATR: OFF untuk range grid (level fixed memang jauh)[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTALE_CANCEL_RANGE_GRID=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTALE_ATR_MULT=2.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HHOLD_GRID_ON_RESCAN=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HGRID_MAX_AGE_HOURS=24[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h[44;22H[?25l[?12l[?25h[42;19H[?25l[?12l[?25h[41;30H[?25l[?12l[?25h[A[?25l[?12l[?25h[39;24H[?25l[?12l[?25h[A[?25l[?12l[?25h[37;30H[?25l[?12l[?25h[36;21H[?25l[?12l[?25h[A[?25l[?12l[?25h[A0.15[?25l[?12l[?25h[35;21H[?25l[?12l[?25h[36d[?25l[?12l[?25h[37;30H[?25l[?12l[?25h[38;24H[?25l[?12l[?25h[39d[?25l[?12l[?25h[41;30H[?25l[?12l[?25h[42;19H[?25l[?12l[?25h[43;25H[?25l[?12l[?25h[44;22H[?25l[?12l[?25h[45d[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ REZIM PASAR (arah bot global) ═══[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# bull mayoritas → long only | bear → short only | sideway → netral[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HREGIME_ENABLED=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HREGIME_BREADTH_MIN=0.55[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HREGIME_BTC_SYMBOL=BTCUSDT[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HREGIME_HYSTERESIS_BARS=3[45d[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ FILTER TREN / VETO (soft filter) ═══[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HADX_STRONG_MIN=20[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HREQUIRE_EMA_STACK=false[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HVETO_EXT_ATR=3.0[45dVETO_RSI_HI=75[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HVETO_RSI_LO=25[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ SIDEWAYS / NETRAL ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSIDEWAYS_ENABLED=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSIDEWAYS_LOOKBACK=96[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSIDEWAYS_MIN_SWINGS=2[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSIDEWAYS_RANGE_MIN_ATR=2.0[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ GEJOLAK & TP/SL GABUNGAN PER GRID ═══[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSHOCK_ATR_SPIKE=2.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSHOCK_BAR_MULT=4.0[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSHOCK_COOLDOWN_BARS=8[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTOP_ON_TREND_REVERSAL=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HGRID_ALLOC_PCT=0.50[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HGRID_TP_PCT=0.03[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HGRID_SL_PCT=0.05[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HLIQ_SAFETY_MULT=1.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ EXTREME / SKOR ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEXTREME_BODY_ATR=3.0[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSCORE_MIN=40[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ STOP & TRAILING ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# Grid klasik: SL per-level OFF; TP level tetangga ON[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HATR_STOP_MULT=2.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTRAIL_ATR_MULT=3.0[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTRAIL_ENABLED=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HRISK_PER_TRADE=0.004[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEXCHANGE_SL=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEXCHANGE_TP=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTOP_COOLDOWN_BARS=3[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTP_MIN_PCT=0.002[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTP_SLIPPAGE_TOLERANCE_PCT=0.002[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSYNC_MISS_LIMIT=4[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1H[36m# ═══ EMERGENCY ═══[45d[39m(B[mEMERGENCY_SINGLE_BAR_PCT=0.12[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEMERGENCY_USE_ADAPTIVE=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEMERGENCY_ATR_MULT=8[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEMERGENCY_NEAR_LIQ_DIST=0.05[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEMERGENCY_HALT_AFTER=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEMERGENCY_TREND_FLIP=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ RISK LIMITS ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMAX_DD=0.15[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HDAILY_DD_LIMIT=0.06[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMAX_TOTAL_EXPOSURE_PCT=0.55[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMAX_PER_SYMBOL_EXPOSURE_PCT=0.35[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ CIRCUIT BREAKER & RATE LIMIT ═══[45;30H[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HCIRCUIT_THRESHOLD=5[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HCIRCUIT_COOLDOWN_SEC=120[45dRATE_LIMIT_PER_SEC=10[?25l[?12l[?25h[A120[?25l[?12l[?25h[43;20H[?25l[?12l[?25h[42;30H[?25l[?12l[?25h[A[?25l[?12l[?25h[40;30H[?25l[?12l[?25h[A[?25l[?12l[?25h[38;20H[?25l[?12l[?25h[37;12H[?25l[?12l[?25h[36;22H[?25l[?12l[?25h[A[?25l[?12l[?25h[34;27H[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25ht[?25l[?12l[?25hr[?25l[?12l[?25hu[?25l[?12l[?25he[?25l[?12l[?25h[35d[?25l[?12l[?25h[36;22H[?25l[?12l[?25h[37;12H[?25l[?12l[?25h[38;20H[?25l[?12l[?25h[39;26H[?25l[?12l[?25h[40d[?25l[?12l[?25h[41d[?25l[?12l[?25h[42;26H[?25l[?12l[?25h[43;20H[?25l[?12l[?25h[44;25H[?25l[?12l[?25h[45;22H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HRATE_LIMIT_PER_MIN=200[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ FEED & HTTP ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HFEED_STALE_SEC=90[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTALE_SKIP_ORDER=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HHTTP_MAX_RETRIES=4[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HHTTP_BACKOFF_BASE_SEC=0.5[45dHTTP_BACKOFF_MAX_SEC=16.0[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ HEARTBEAT & REPORT ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HHEARTBEAT_INTERVAL_SEC=3600[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HDAILY_REPORT_HOUR=23[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSEND_SCAN_TELEGRAM=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ STARTUP & SHUTDOWN ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTARTUP_RECONCILE=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HAUTO_FLATTEN_ON_RESTART=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HFLATTEN_ON_SHUTDOWN=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ STATE & JOURNAL ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HJOURNAL_MAX_SIZE_MB=10[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ TELEGRAM ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTELEGRAM_TOKEN=[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTELEGRAM_CHAT_ID=[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[44;18H[?25l[?12l[?25h[A[?25l[?12l[?25h[42;19H[?25l[?12l[?25h[43;16H[48;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;86r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                                    .env                                     Modified  [2;1H(B[0m[36m# ═══ EMERGENCY ═══[3d[39m(B[mEMERGENCY_SINGLE_BAR_PCT=0.12[4dEMERGENCY_USE_ADAPTIVE=true[5dEMERGENCY_ATR_MULT=8[6dEMERGENCY_NEAR_LIQ_DIST=0.05[7dEMERGENCY_HALT_AFTER=false[8dEMERGENCY_TREND_FLIP=true[10d[36m# ═══ RISK LIMITS ═══[11d[39m(B[mMAX_DD=0.15[12dDAILY_DD_LIMIT=0.06[13dMAX_TOTAL_EXPOSURE_PCT=0.55[14dMAX_PER_SYMBOL_EXPOSURE_PCT=0.35[16d[36m# ═══ CIRCUIT BREAKER & RATE LIMIT ═══[17d[39m(B[mCIRCUIT_THRESHOLD=5[18dCIRCUIT_COOLDOWN_SEC=120[19dRATE_LIMIT_PER_SEC=10[20dRATE_LIMIT_PER_MIN=200[22d[36m# ═══ FEED & HTTP ═══[23d[39m(B[mFEED_STALE_SEC=90[24dSTALE_SKIP_ORDER=true[25dHTTP_MAX_RETRIES=4[26dHTTP_BACKOFF_BASE_SEC=0.5[27dHTTP_BACKOFF_MAX_SEC=16.0[29d[36m# ═══ HEARTBEAT & REPORT ═══[30d[39m(B[mHEARTBEAT_INTERVAL_SEC=3600[31dDAILY_REPORT_HOUR=23[32dSEND_SCAN_TELEGRAM=true[34d[36m# ═══ STARTUP & SHUTDOWN ═══[35d[39m(B[mSTARTUP_RECONCILE=true[36dAUTO_FLATTEN_ON_RESTART=false[37dFLATTEN_ON_SHUTDOWN=false[39d[36m# ═══ STATE & JOURNAL ═══[40d[39m(B[mJOURNAL_MAX_SIZE_MB=10[42d[36m# ═══ TELEGRAM ═══[43d[39m(B[mTELEGRAM_TOKEN=[44dTELEGRAM_CHAT_ID=[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[H[?2004h[?1h=[?1h=[100G[47d[K[48d[K[85d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[85;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[86d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?25l[?12l[?25h[43;16H[?25l[?12l[?25h[86;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;48r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                                    .env                                     Modified  [2;1H(B[0m[36m# ═══ EMERGENCY ═══[3d[39m(B[mEMERGENCY_SINGLE_BAR_PCT=0.12[4dEMERGENCY_USE_ADAPTIVE=true[5dEMERGENCY_ATR_MULT=8[6dEMERGENCY_NEAR_LIQ_DIST=0.05[7dEMERGENCY_HALT_AFTER=false[8dEMERGENCY_TREND_FLIP=true[10d[36m# ═══ RISK LIMITS ═══[11d[39m(B[mMAX_DD=0.15[12dDAILY_DD_LIMIT=0.06[13dMAX_TOTAL_EXPOSURE_PCT=0.55[14dMAX_PER_SYMBOL_EXPOSURE_PCT=0.35[16d[36m# ═══ CIRCUIT BREAKER & RATE LIMIT ═══[17d[39m(B[mCIRCUIT_THRESHOLD=5[18dCIRCUIT_COOLDOWN_SEC=120[19dRATE_LIMIT_PER_SEC=10[20dRATE_LIMIT_PER_MIN=200[22d[36m# ═══ FEED & HTTP ═══[23d[39m(B[mFEED_STALE_SEC=90[24dSTALE_SKIP_ORDER=true[25dHTTP_MAX_RETRIES=4[26dHTTP_BACKOFF_BASE_SEC=0.5[27dHTTP_BACKOFF_MAX_SEC=16.0[29d[36m# ═══ HEARTBEAT & REPORT ═══[30d[39m(B[mHEARTBEAT_INTERVAL_SEC=3600[31dDAILY_REPORT_HOUR=23[32dSEND_SCAN_TELEGRAM=true[34d[36m# ═══ STARTUP & SHUTDOWN ═══[35d[39m(B[mSTARTUP_RECONCILE=true[36dAUTO_FLATTEN_ON_RESTART=false[37dFLATTEN_ON_SHUTDOWN=false[39d[36m# ═══ STATE & JOURNAL ═══[40d[39m(B[mJOURNAL_MAX_SIZE_MB=10[42d[36m# ═══ TELEGRAM ═══[43d[39m(B[mTELEGRAM_TOKEN=[44dTELEGRAM_CHAT_ID=[H[?2004h[?1h=[?1h=[100G[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?25l[?12l[?25h[43;16H[?25l[?12l[?25h[?25l8687375945:AAEL-9S-B85wI_7wMy_vO05gRZaBBRsfduE[?12l[?25h[48;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;86r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                                    .env                                     Modified  [2;1H(B[0m[36m# ═══ EMERGENCY ═══[3d[39m(B[mEMERGENCY_SINGLE_BAR_PCT=0.12[4dEMERGENCY_USE_ADAPTIVE=true[5dEMERGENCY_ATR_MULT=8[6dEMERGENCY_NEAR_LIQ_DIST=0.05[7dEMERGENCY_HALT_AFTER=false[8dEMERGENCY_TREND_FLIP=true[10d[36m# ═══ RISK LIMITS ═══[11d[39m(B[mMAX_DD=0.15[12dDAILY_DD_LIMIT=0.06[13dMAX_TOTAL_EXPOSURE_PCT=0.55[14dMAX_PER_SYMBOL_EXPOSURE_PCT=0.35[16d[36m# ═══ CIRCUIT BREAKER & RATE LIMIT ═══[17d[39m(B[mCIRCUIT_THRESHOLD=5[18dCIRCUIT_COOLDOWN_SEC=120[19dRATE_LIMIT_PER_SEC=10[20dRATE_LIMIT_PER_MIN=200[22d[36m# ═══ FEED & HTTP ═══[23d[39m(B[mFEED_STALE_SEC=90[24dSTALE_SKIP_ORDER=true[25dHTTP_MAX_RETRIES=4[26dHTTP_BACKOFF_BASE_SEC=0.5[27dHTTP_BACKOFF_MAX_SEC=16.0[29d[36m# ═══ HEARTBEAT & REPORT ═══[30d[39m(B[mHEARTBEAT_INTERVAL_SEC=3600[31dDAILY_REPORT_HOUR=23[32dSEND_SCAN_TELEGRAM=true[34d[36m# ═══ STARTUP & SHUTDOWN ═══[35d[39m(B[mSTARTUP_RECONCILE=true[36dAUTO_FLATTEN_ON_RESTART=false[37dFLATTEN_ON_SHUTDOWN=false[39d[36m# ═══ STATE & JOURNAL ═══[40d[39m(B[mJOURNAL_MAX_SIZE_MB=10[42d[36m# ═══ TELEGRAM ═══[43d[39m(B[mTELEGRAM_TOKEN=8687375945:AAEL-9S-B85wI_7wMy_vO05gRZaBBRsfduE[44dTELEGRAM_CHAT_ID=[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[H[?2004h[?1h=[?1h=[100G[47d[K[48d[K[85d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[85;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[86d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?25l[?12l[?25h[43;62H[?25l[?12l[?25h[86;1H[?1049l[23;0;0t[?1l>[?1049h[22;0;0t[1;48r[?12l[?25h[39;49m]104(B[m[4l[?7h[H[2J(B[0;7m  GNU nano 9.3                                    .env                                     Modified  [2;1H(B[0m[36m# ═══ EMERGENCY ═══[3d[39m(B[mEMERGENCY_SINGLE_BAR_PCT=0.12[4dEMERGENCY_USE_ADAPTIVE=true[5dEMERGENCY_ATR_MULT=8[6dEMERGENCY_NEAR_LIQ_DIST=0.05[7dEMERGENCY_HALT_AFTER=false[8dEMERGENCY_TREND_FLIP=true[10d[36m# ═══ RISK LIMITS ═══[11d[39m(B[mMAX_DD=0.15[12dDAILY_DD_LIMIT=0.06[13dMAX_TOTAL_EXPOSURE_PCT=0.55[14dMAX_PER_SYMBOL_EXPOSURE_PCT=0.35[16d[36m# ═══ CIRCUIT BREAKER & RATE LIMIT ═══[17d[39m(B[mCIRCUIT_THRESHOLD=5[18dCIRCUIT_COOLDOWN_SEC=120[19dRATE_LIMIT_PER_SEC=10[20dRATE_LIMIT_PER_MIN=200[22d[36m# ═══ FEED & HTTP ═══[23d[39m(B[mFEED_STALE_SEC=90[24dSTALE_SKIP_ORDER=true[25dHTTP_MAX_RETRIES=4[26dHTTP_BACKOFF_BASE_SEC=0.5[27dHTTP_BACKOFF_MAX_SEC=16.0[29d[36m# ═══ HEARTBEAT & REPORT ═══[30d[39m(B[mHEARTBEAT_INTERVAL_SEC=3600[31dDAILY_REPORT_HOUR=23[32dSEND_SCAN_TELEGRAM=true[34d[36m# ═══ STARTUP & SHUTDOWN ═══[35d[39m(B[mSTARTUP_RECONCILE=true[36dAUTO_FLATTEN_ON_RESTART=false[37dFLATTEN_ON_SHUTDOWN=false[39d[36m# ═══ STATE & JOURNAL ═══[40d[39m(B[mJOURNAL_MAX_SIZE_MB=10[42d[36m# ═══ TELEGRAM ═══[43d[39m(B[mTELEGRAM_TOKEN=8687375945:AAEL-9S-B85wI_7wMy_vO05gRZaBBRsfduE[44dTELEGRAM_CHAT_ID=[H[?2004h[?1h=[?1h=[100G[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?25l[?12l[?25h[43;62H[?25l[?12l[?25h[?25l[?12l[?25h[44;18H[?25l1465139073[?12l[?25h[?25l[46;44H(B[0;7m[ Writing... ](B[m[1;92H(B[0;7m        (B[m[46;42H(B[0;7m[ Wrote 206 lines ](B[m[?12l[?25h[44;28H[?25l[46d[J[48d[?12l[?25h[48;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m nano .env[10@cp env.example[C[C[C[C[Cls -la[Kgit pulltermux-wake-lock[8Pgit pushcommit -m "uji 13 - perubahan strategi setengah mateng, ga ada order yg masuk"[A(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [C[C[C[Cadd .[K
+[K[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cpython Bot-Tree.py --loop --demo[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cexit[Kpython Bot-Tree.py --close-all --demo[5Ploop[C[C[C[C[C[C[C[3@_v3[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cexit[Kpython Bot-Tree_v3.py --close-all --demo[5Ploop[C[C[C[C[C[C[C[2@4.[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cexit[Knano .envpython Bot-Tree_v3.4.py --diagnose[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cnano .env[Kpython Bot-Tree_v3.4.py --diagnose[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Ccat bot.log[K_journal.jsonl[4Pstate_dem[1@nano[C[C[C[C[C[C[C[C[C[C[C[C[C[C[12Pls -lanano .envsource venv/bin/activate[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cexit[Kpython Bot-Tree_v3.py --demo --close-all[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[Kscript -fa log[Kg-sesi.txt
+[?2004lScript started, output log file is 'log-sesi.txt'.
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m exitpython Bot-Tree.py --close-all --demo[5Ploop[C[C[C[C[C[C[C
+[?2004lMODE: DEMO (paptrading:1)
+
+🔁 Loop 60s (Ctrl+C stop)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 18:50:17] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  ⚠ get_positions gagal (Network: HTTPSConnectionPool(host='api.bitget.com', port=443): Max retries exceeded with url: /api/v3/position/current-position?category=USDT-FUTURES (Caused by NewConnectionError("HTTPSConnection(host='api.bitget.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused"))) — skip
+^C
+⏹  Signal 2 — graceful shutdown
+
+  🔄 Shutdown handler...
+  ✅ State tersimpan
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree.py --loop --demo
+[?2004lMODE: DEMO (paptrading:1)
+
+🔁 Loop 60s (Ctrl+C stop)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 18:51:07] STEP  (mode=DEMO)
+  Symbols: [] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  🔍 RESCAN...
+
+[SCAN] granularity=15m, bars=800, max_symbols=2
+  Universe: 45 | stablecoin: 1 | blacklist: 0 | RWA: 13 | vol rendah: 17 | spread: 6 | data kosong: 0 | min-notional: 0
+  Threshold: vol≥$0.50M | spread≤8.0bps | ATR 0.40–4.00% | skor≥40 | ADX≥22
+  Kandidat setelah filter awal: 8 (dari 45)
+    ↪ RWA: BGTEST002USDT, RWATEST01USDT, TSLAUSDT, SAMSUNGUSDT, KORUUSDT
+    ↪ Vol rendah: AVAXUSDT(0.31M), BNBUSDT(0.40M), DOTUSDT(0.06M), TRXUSDT(0.26M), UNIUSDT(0.35M)
+    ↪ Spread: DOGEUSDT(10.3bps), ADAUSDT(46.2bps), LTCUSDT(8.2bps)
+  [HARD] kandidat volume/spread OK → soft filter teknikal + range grid
+  [REZIM] mayoritas pasar: bull=0 bear=1 side=7 (dari 8 kandidat)
+    🌐 REGIME arah=NETRAL sideway=False streak=0/3 btc_ok=False {'adx': 32.2, 'breakout': False, 'shock': None} breadth=88% | bull=0% bear=12% side=88% (n=8)
+  [ARAH BOT] → NETRAL (grid hanya arah ini)
+  [SOFT] Eligible grid: 2 (gagal: candle=0 analyze=0 layak=5 atr_lo=1 atr_hi=0 arah=0)
+    ↪ Contoh gagal: BTCUSDT(struktur campur), GOOGLUSDT(ATR 0.19% < 0.40%), AAPLUSDT(EMA berlawanan, ADX 18.4 < 22), PEPEUSDT(EMA berlawanan, ADX 17.0 < 22), SOLUSDT(ok), BCHUSDT(ADX 18.3 < 22)
+    ✅ ETHUSDT         skor= 126.6 mode=netral label=sideways atr= 0.42% adx= 18.2 grids=10
+    ✅ LINKUSDT        skor= 113.0 mode=netral label=sideways atr= 0.40% adx= 18.6 grids=10
+  PICKED (NETRAL): ['ETHUSDT', 'LINKUSDT']
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=18.2 skor=87
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1438.62 → 1544.72  (17.0 ATR / 7.20%)
+       grids=10 spacing=10.6103  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=18.2 skor=87 | range=1438.6185714285714..1544.7214285714285 (17.03 ATR) | grids=10 spacing=10.610285714285714 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.124344 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=18.6 skor=85
+    ⚙ leverage exchange 20x → 14x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 7.2192 → 7.6628  (15.0 ATR / 6.02%)
+       grids=10 spacing=0.04436  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION LINKUSDT | arah=netral | label=sideways adx=18.6 skor=85 | range=7.2192..7.6628 (15.04 ATR) | grids=10 spacing=0.04436 | buys=4 sells=5 | fee_bps=14.0 min_sp=0.020636 | reason=ok
+    → LIMIT BUY LINKUSDT qty=1 @7.352 TP=7.397 long
+    → LIMIT BUY LINKUSDT qty=1 @7.308 TP=7.352 long
+    → LIMIT BUY LINKUSDT qty=1 @7.264 TP=7.308 long
+    → LIMIT BUY LINKUSDT qty=1 @7.219 TP=7.264 long
+    → LIMIT SELL LINKUSDT qty=1 @7.485 TP=7.441 short
+    → LIMIT SELL LINKUSDT qty=1 @7.53 TP=7.485 short
+    → LIMIT SELL LINKUSDT qty=1 @7.574 TP=7.53 short
+    → LIMIT SELL LINKUSDT qty=1 @7.618 TP=7.574 short
+    → LIMIT SELL LINKUSDT qty=1 @7.663 TP=7.618 short
+    📊 CLASSIC GRID AKTIF NETRAL: 4 BUY limit + 5 SELL limit terpasang (TP level tetangga)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 18:52:20] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits (9 open):
+    LINKUSDT     short limit  | qty 1 @ $7.663 | now $7.376 (limit +3.89%)
+    LINKUSDT     short limit  | qty 1 @ $7.618 | now $7.376 (limit +3.28%)
+    LINKUSDT     short limit  | qty 1 @ $7.574 | now $7.376 (limit +2.68%)
+    LINKUSDT     short limit  | qty 1 @ $7.53 | now $7.376 (limit +2.09%)
+    LINKUSDT     short limit  | qty 1 @ $7.485 | now $7.376 (limit +1.48%)
+    LINKUSDT     long  limit  | qty 1 @ $7.219 | now $7.376 (limit -2.13%)
+    LINKUSDT     long  limit  | qty 1 @ $7.264 | now $7.376 (limit -1.52%)
+    LINKUSDT     long  limit  | qty 1 @ $7.308 | now $7.376 (limit -0.92%)
+    LINKUSDT     long  limit  | qty 1 @ $7.352 | now $7.376 (limit -0.33%)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+    🌐 REGIME arah=NETRAL sideway=False streak=0/3 btc_ok=False {'adx': 32.2, 'breakout': False, 'shock': None} breadth=88% | bull=0% bear=12% side=88% (n=8)
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=18.2 skor=87
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1438.62 → 1544.72  (17.0 ATR / 7.20%)
+       grids=10 spacing=10.6103  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=18.2 skor=87 | range=1438.6185714285714..1544.7214285714285 (17.03 ATR) | grids=10 spacing=10.610285714285714 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.1247359999999995 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=18.5 skor=83
+    grid=netral open=4B/5S filled=0B/0S tp=0 inv=$0.00 cyc=0 pnl=$+0.0000 range=7.2192..7.6628
+    🛑 STOP GRID LINKUSDT: pasar tidak lagi sideway
+  🔴 CLOSE ALL LINKUSDT
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 18:53:25] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=18.2 skor=87
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1438.62 → 1544.72  (17.0 ATR / 7.20%)
+       grids=10 spacing=10.6103  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=18.2 skor=87 | range=1438.6185714285714..1544.7214285714285 (17.03 ATR) | grids=10 spacing=10.610285714285714 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.1247359999999995 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ skip ETHUSDT: qty 0.0051376147 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=18.5 skor=83
+    ⏳ Cooldown (7136s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+^C
+⏹  Signal 2 — graceful shutdown
+
+  🔄 Shutdown handler...
+  ✅ State tersimpan
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m exit
+[?2004lexit
+Script done.
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m script -fa log-sesi.txt[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[14Pnano .env
+[?2004l[?2004h[?1049h[22;0;0t[1;48r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[46;44H(B[0;7m[ Reading... ](B[m[46;42H(B[0;7m[ Read 206 lines ](B[m[H(B[0;7m  GNU nano 9.3                                    .env                                               [1;100H(B[m[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[2d[36m# ═══ MODE & KREDENSIAL ═══[3d[39m(B[mMODE=demo[5dHOLD_MODE=hedge[6d[36m# 'hedge' | 'one_way' | kosong (auto-detect)[7d# Netral (buy+sell) WAJIB hedge mode di Bitget[8d# Long-only / short-only bisa one_way[10d[39m(B[mBITGET_DEMO_KEY=bg_c927a7f5a658927b3559689ee17bfecd[11dBITGET_DEMO_SECRET=93b893541a1c8e666aafa20c52f84eb580f07ee6a482e9ff99e5ed740fc6d9be[12dBITGET_DEMO_PASS=Gandaria123[14dBITGET_API_KEY=[15dBITGET_SECRET_KEY=[16dBITGET_PASSPHRASE=[18d[36m# ═══ MODAL & LEVERAGE (default v5) ═══[19d# Modal yang dipakai bot untuk sizing = MODAL (bukan saldo exchange).[20d# Demo bisa 40U di akun, tetap set MODAL=20 agar ukuran order = live.[21d[39m(B[mMODAL=20[22dLEVERAGE=20[23d[36m# Sementara boleh 20–100. Bot bisa menurunkan leverage exchange[24d# jika jarak likuidasi tidak cukup untuk lebar range.[25d[39m(B[mMARGIN_MODE=isolated[26d[36m# ⚠ live: wajib isolated di Bitget UI[28d# ═══ FEE (untuk fee-safe spacing range grid) ═══[29d[39m(B[mMAKER_BPS=2[30dTAKER_BPS=6[31dSLIPPAGE_BPS=3[32d[36m# min spacing ≈ harga × (maker+taker+2×slip) / 10000 × FEE_SAFETY_MULT[34d# ═══ TIMEFRAME — classic grid stabil di 15m ═══[35d[39m(B[mGRANULARITY=15m[36dCANDLE_LIMIT=800[37dPOLL_INTERVAL=60[38d[36m# Rescan tiap 4 bar 15m ≈ 1 jam[39d[39m(B[mRESCAN_AFTER_BARS=4[41d[36m# ═══ SCREENER ═══[42d[39m(B[mMIN_VOL24_USDT=500000[43dMAX_SPREAD_BPS=8[44dMIN_ATR_PCT=0.004[45dMAX_ATR_PCT=0.04[2d[?12l[?25h[?25l[?12l[?25h[3d[?25l[?12l[?25h[5d[?25l[?12l[?25h[7d[?25l[?12l[?25h[11d[?25l[?12l[?25h[14d[?25l[?12l[?25h[17d[?25l[?12l[?25h[19d[?25l[46d[K[?12l[?25h[27d[?25l[?12l[?25h[28d[?25l[?12l[?25h[30d[?25l[?12l[?25h[33d[?25l[?12l[?25h[36d[?25l[?12l[?25h[39d[?25l[?12l[?25h[42d[?25l[?12l[?25h[2;46r[46;1H[4S[1;48r[42;1H[36m# Modal kecil → max 2 simbol aktif[43d[39m(B[mSCREENER_MAX_SYMBOLS=2[44dHARD_MAX_SYMBOLS=2[45dSCREENER_BLACKLIST=[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HPENYARING_VOL_MIN_USDT=500000[45dPENYARING_TOP_VOLUME=12[?25l[?12l[?25h7[2;46r8[46d[4S[1;48r[42;1HEXCLUDE_RWA=true[43dWATCHLIST=[44dSCANNER_ONLY_MODE=false[45d[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1H[36m# ═══ INDIKATOR ═══[44d[39m(B[mSTRUCT_PIVOT_W=3[45dEMA_FAST=20[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1HEMA_SLOW=50[44dEMA_MACRO=200[45dATR_PERIOD=14[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1HADX_PERIOD=14[44dADX_TREND_MIN=22[45dADX_SIDEWAYS_MAX=20[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HRSI_PERIOD=14[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[45;1H[36m# ═══ UKURAN ORDER PER LEVEL ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1H[36m# Rumus: notional = MODAL × GRID_QTY_PCT × LEVERAGE[45d#         margin  ≈ notional / LEVERAGE = MODAL × GRID_QTY_PCT[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1H[36m#[44d# Contoh MODAL=20, LEVERAGE=20:[45d#   GRID_QTY_PCT=0.03 → notional $12 / margin $0.60 per level  (aman)[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m#   GRID_QTY_PCT=0.04 → notional $16 / margin $0.80 per level  (default)[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1H[36m#   GRID_QTY_PCT=0.05 → notional $20 / margin $1.00 per level  (agresif)[45d#[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1H[36m# ⚠ Margin per level TIDAK naik dengan leverage — yang naik notional[45d#   (risiko likuidasi & fee). Di leverage 50–100x, turunkan ke 0.03.[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HGRID_QTY_PCT=0.04[45dGRID_MAX_INV=0.40[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1H[36m# Cap inventory notional = MODAL × LEVERAGE × GRID_MAX_INV[45d#   20 × 20 × 0.40 = $160 notional ≈ $8 margin terisi[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[45;1H[36m# ═══ LEGACY GRID (hanya jika USE_RANGE_GRID=false) ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HGRID_SPACING_ATR=1.5[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HGRID_MAX_LEVELS=5[45dNEAR_ATR_MULT=2.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HRANGE_MIN_ATR=2.0[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[45;1H[36m# ═══ v5 CLASSIC RANGE GRID ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1HUSE_RANGE_GRID=true[44dRANGE_SOURCE=24h[45dRANGE_HOURS=24[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HRANGE_BUFFER_ATR=0.4[45dMIN_RANGE_ATR_V4=3.0[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HMAX_RANGE_ATR=24[45dMAX_RANGE_PCT=0.15[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1HMIN_SPACING_ATR=0.5[44dFEE_SAFETY_MULT=2.0[45dMIN_GRIDS=5[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HMAX_GRIDS=10[45d[36m# 0 = pasang SEMUA level di sisi aktif (grid klasik Bitget-style)[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1H[36m# >0 = batasi jumlah entry terdekat harga[45d[39m(B[mMAX_OPEN_ENTRIES=0[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HRANGE_ENTRY_TOL_ATR=0.5[45dENTRY_POS_MAX_LONG=0.85[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HENTRY_POS_MIN_SHORT=0.15[45dNEUTRAL_POS_MIN=0.30[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HNEUTRAL_POS_MAX=0.70[45d[36m# Breakout: keluar range ± buffer → close HANYA simbol itu[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[5S[1;48r[41;1HBREAKOUT_BUFFER_ATR=0.5[42dBREAKOUT_HALT_BOT=false[43d[36m# Stale cancel jarak ATR: OFF untuk range grid (level fixed memang jauh)[44d[39m(B[mSTALE_CANCEL_RANGE_GRID=false[45dSTALE_ATR_MULT=2.5[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HHOLD_GRID_ON_RESCAN=true[45dGRID_MAX_AGE_HOURS=24[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[45;1H[36m# ═══ REZIM PASAR (arah bot global) ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1H[36m# bull mayoritas → long only | bear → short only | sideway → netral[44d[39m(B[mREGIME_ENABLED=true[45dREGIME_BREADTH_MIN=0.55[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1HREGIME_BTC_SYMBOL=BTCUSDT[44dREGIME_HYSTERESIS_BARS=3[45d[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ FILTER TREN / VETO (soft filter) ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HADX_STRONG_MIN=20[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HREQUIRE_EMA_STACK=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HVETO_EXT_ATR=3.0[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HVETO_RSI_HI=75[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HVETO_RSI_LO=25[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ SIDEWAYS / NETRAL ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1HSIDEWAYS_ENABLED=true[44dSIDEWAYS_LOOKBACK=96[45dSIDEWAYS_MIN_SWINGS=2[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HSIDEWAYS_RANGE_MIN_ATR=2.0[45d[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1H[36m# ═══ GEJOLAK & TP/SL GABUNGAN PER GRID ═══[45d[39m(B[mSHOCK_ATR_SPIKE=2.5[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HSHOCK_BAR_MULT=4.0[45dSHOCK_COOLDOWN_BARS=8[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTOP_ON_TREND_REVERSAL=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HGRID_ALLOC_PCT=0.50[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HGRID_TP_PCT=0.03[45dGRID_SL_PCT=0.05[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HLIQ_SAFETY_MULT=1.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ EXTREME / SKOR ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEXTREME_BODY_ATR=3.0[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HSCORE_MIN=40[45d[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ STOP & TRAILING ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1H[36m# Grid klasik: SL per-level OFF; TP level tetangga ON[45d[39m(B[mATR_STOP_MULT=2.5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTRAIL_ATR_MULT=3.0[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HTRAIL_ENABLED=false[45dRISK_PER_TRADE=0.004[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEXCHANGE_SL=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEXCHANGE_TP=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTOP_COOLDOWN_BARS=3[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTP_MIN_PCT=0.002[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTP_SLIPPAGE_TOLERANCE_PCT=0.002[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSYNC_MISS_LIMIT=4[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ EMERGENCY ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HEMERGENCY_SINGLE_BAR_PCT=0.12[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HEMERGENCY_USE_ADAPTIVE=true[45dEMERGENCY_ATR_MULT=8[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HEMERGENCY_NEAR_LIQ_DIST=0.05[45dEMERGENCY_HALT_AFTER=false[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HEMERGENCY_TREND_FLIP=true[45d[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1H[36m# ═══ RISK LIMITS ═══[45d[39m(B[mMAX_DD=0.15[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HDAILY_DD_LIMIT=0.06[45dMAX_TOTAL_EXPOSURE_PCT=0.55[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HMAX_PER_SYMBOL_EXPOSURE_PCT=0.35[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[45;1H[36m# ═══ CIRCUIT BREAKER & RATE LIMIT ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HCIRCUIT_THRESHOLD=5[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HCIRCUIT_COOLDOWN_SEC=120[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HRATE_LIMIT_PER_SEC=10[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HRATE_LIMIT_PER_MIN=200[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[41d[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[33;26H[?25l[1;92H(B[0;7mModified(B[m[?12l[?25h[33;25H [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25hf[?25l[?12l[?25ha[?25l[?12l[?25hl[?25l[?12l[?25hs[?25l[?12l[?25he[?25l[?12l[?25h[A[?25l[?12l[?25h[A[?25l[?12l[?25h[30;21H[?25l[?12l[?25h[29;27H[?25l[?12l[?25he[?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25h [?25l[?12l[?25hf[?25l[?12l[?25ha[?25l[?12l[?25hl[?25l[?12l[?25hs[?25l[?12l[?25he[?25l[?12l[?25h[30;21H[?25l[?12l[?25h[31;29H[?25l[?12l[?25h[32d[?25l[?12l[?25h[33d[?25l[?12l[?25h[34d[?25l[?12l[?25h[35;22H[?25l[?12l[?25h[36;12H[?25l[?12l[?25h[37;20H[?25l[?12l[?25h[38;28H[?25l[?12l[?25h[39d=[?25l[?12l[?25h[40d[?25l[?12l[?25h[41;29H[?25l[?12l[?25h[43;25H[?25l[?12l[?25h[44;22H[?25l[?12l[?25h[45d0[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[45;1H[36m# ═══ FEED & HTTP ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HFEED_STALE_SEC=90[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTALE_SKIP_ORDER=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HHTTP_MAX_RETRIES=4[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HHTTP_BACKOFF_BASE_SEC=0.5[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1HHTTP_BACKOFF_MAX_SEC=16.0[45d[36m# ═══ HEARTBEAT & REPORT ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[2S[1;48r[44;1HHEARTBEAT_INTERVAL_SEC=3600[45dDAILY_REPORT_HOUR=23[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSEND_SCAN_TELEGRAM=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ STARTUP & SHUTDOWN ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HSTARTUP_RECONCILE=true[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HAUTO_FLATTEN_ON_RESTART=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HFLATTEN_ON_SHUTDOWN=false[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[36m# ═══ STATE & JOURNAL ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d[3S[1;48r[43;1HJOURNAL_MAX_SIZE_MB=10[45d[36m# ═══ TELEGRAM ═══[39m(B[m[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTELEGRAM_TOKEN=8687375945:AAEL-9S-B85wI_7wMy_vO05gRZaBBRsfduE[45;29H[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1HTELEGRAM_CHAT_ID=1465139073[?25l[?12l[?25h7[2;46r8[46d
+[1;48r[45;1H[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[46;44H(B[0;7m[ Writing... ](B[m[1;92H(B[0;7m        (B[m[46;42H(B[0;7m[ Wrote 206 lines ](B[m[?12l[?25h[A[?25l[1;92H(B[0;7mModified(B[m[2;45r[45;1H
+[1;48r[45;1H[?12l[?25h[?25l[A[?12l[?25h[?25l[46d(B[0;7mSave modified buffer?                                                                                [47;1H Y(B[m Yes[K[48d(B[0;7m N(B[m No  [15G  (B[0;7m^C(B[m Cancel[K[46;23H[?12l[?25h[?25l[47d(B[0;7m^G(B[m Help[47;26H(B[0;7mM-D(B[m DOS Format[47;51H(B[0;7mM-A(B[m Append[47;76H(B[0;7m^Q(B[m Discard buffer[48d(B[0;7m^C(B[m Cancel[17G         (B[0;7mM-B(B[m Backup File[48;51H(B[0;7mM-P(B[m Prepend[48;76H(B[0;7m^T(B[m Browse[46d(B[0;7mWrite to File: .env  (B[m[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[?12l[?25h[?25l[46;44H[1K (B[0;7m[ Cancelled ](B[m[K[47;15H(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut        (B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48;2H(B[0;7mX(B[m Exit       (B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste      (B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?12l[?25h[44d[?25l[46d(B[0;7mSave modified buffer?                                                                                [47;1H Y(B[m Yes[K[48d(B[0;7m N(B[m No  [15G  (B[0;7m^C(B[m Cancel[K[46;23H[?12l[?25h[?25l[46;44H[1K (B[0;7m[ Cancelled ](B[m[K[47d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[47;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[48d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?12l[?25h[44d[?25l[46;44H(B[0;7m[ Writing... ](B[m[1;92H(B[0;7m        (B[m[46;42H(B[0;7m[ Wrote 206 lines ](B[m[?12l[?25h[44d[?25l[46d[J[48d[?12l[?25h[48;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m nano .envscript -fa log-sesi.txt
+[?2004lScript started, output log file is 'log-sesi.txt'.
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m exitpython Bot-Tree.py --loop --demo
+[?2004lMODE: DEMO (paptrading:1)
+
+🔁 Loop 60s (Ctrl+C stop)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 18:55:00] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=18.2 skor=86
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1438.6 → 1544.74  (16.9 ATR / 7.20%)
+       grids=10 spacing=10.6139  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=18.2 skor=86 | range=1438.6005714285714..1544.7394285714286 (16.92 ATR) | grids=10 spacing=10.61388571428572 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.126388 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0051007628 → 0
+    ⚠ skip ETHUSDT: qty 0.0051007628 → 0
+    ⚠ skip ETHUSDT: qty 0.0051007628 → 0
+    ⚠ skip ETHUSDT: qty 0.0051007628 → 0
+    ⚠ skip ETHUSDT: qty 0.0051007628 → 0
+    ⚠ skip ETHUSDT: qty 0.0051007628 → 0
+    ⚠ skip ETHUSDT: qty 0.0051007628 → 0
+    ⚠ skip ETHUSDT: qty 0.0051007628 → 0
+    ⚠ skip ETHUSDT: qty 0.0051007628 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=18.5 skor=83
+    ⏳ Cooldown (7040s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+^[[C    
+═════════════════════════════════════════════════════════════════
+[2026-12-10 18:56:03] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=18.3 skor=85
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1438.57 → 1544.77  (16.7 ATR / 7.20%)
+       grids=10 spacing=10.6203  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=18.3 skor=85 | range=1438.5685714285714..1544.7714285714285 (16.72 ATR) | grids=10 spacing=10.620285714285705 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.127872 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=18.5 skor=83
+    ⏳ Cooldown (6977s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 18:57:06] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=18.3 skor=85
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1438.57 → 1544.77  (16.7 ATR / 7.20%)
+       grids=10 spacing=10.6203  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=18.3 skor=85 | range=1438.5685714285714..1544.7714285714285 (16.72 ATR) | grids=10 spacing=10.620285714285705 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.128851999999999 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ skip ETHUSDT: qty 0.0050365374 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=18.5 skor=83
+    ⏳ Cooldown (6914s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 18:58:09] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=18.4 skor=85
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1438.56 → 1544.78  (16.7 ATR / 7.20%)
+       grids=10 spacing=10.6218  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=18.4 skor=85 | range=1438.5611428571428..1544.778857142857 (16.67 ATR) | grids=10 spacing=10.621771428571424 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.128964 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=18.5 skor=83
+    ⏳ Cooldown (6851s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 18:59:12] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=18.4 skor=85
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1438.56 → 1544.78  (16.7 ATR / 7.20%)
+       grids=10 spacing=10.6218  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=18.4 skor=85 | range=1438.5611428571428..1544.778857142857 (16.67 ATR) | grids=10 spacing=10.621771428571424 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.128964 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ skip ETHUSDT: qty 0.0050218585 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=18.5 skor=83
+    ⏳ Cooldown (6789s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:00:14] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=89
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1442.2 → 1544.49  (18.1 ATR / 6.94%)
+       grids=10 spacing=10.2282  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=17.5 skor=89 | range=1442.204..1544.486 (18.14 ATR) | grids=10 spacing=10.228200000000015 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.126136 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0056737589 → 0
+    ⚠ skip ETHUSDT: qty 0.0056737589 → 0
+    ⚠ skip ETHUSDT: qty 0.0056737589 → 0
+    ⚠ skip ETHUSDT: qty 0.0056737589 → 0
+    ⚠ skip ETHUSDT: qty 0.0056737589 → 0
+    ⚠ skip ETHUSDT: qty 0.0056737589 → 0
+    ⚠ skip ETHUSDT: qty 0.0056737589 → 0
+    ⚠ skip ETHUSDT: qty 0.0056737589 → 0
+    ⚠ skip ETHUSDT: qty 0.0056737589 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.3 skor=82
+    ⏳ Cooldown (6725s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:01:18] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 17.5 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.3 skor=86
+    ⏳ Cooldown (6663s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:02:20] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 17.5 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.3 skor=85
+    ⏳ Cooldown (6600s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:03:23] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=89
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1442.16 → 1544.53  (17.8 ATR / 6.95%)
+       grids=10 spacing=10.2373  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=17.5 skor=89 | range=1442.1582857142857..1544.5317142857143 (17.79 ATR) | grids=10 spacing=10.237342857142858 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.125072 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0055610725 → 0
+    ⚠ skip ETHUSDT: qty 0.0055610725 → 0
+    ⚠ skip ETHUSDT: qty 0.0055610725 → 0
+    ⚠ skip ETHUSDT: qty 0.0055610725 → 0
+    ⚠ skip ETHUSDT: qty 0.0055610725 → 0
+    ⚠ skip ETHUSDT: qty 0.0055610725 → 0
+    ⚠ skip ETHUSDT: qty 0.0055610725 → 0
+    ⚠ skip ETHUSDT: qty 0.0055610725 → 0
+    ⚠ skip ETHUSDT: qty 0.0055610725 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.3 skor=85
+    ⏳ Cooldown (6537s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:04:26] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 17.5 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.3 skor=82
+    ⏳ Cooldown (6475s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:05:28] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 17.5 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.3 skor=83
+    ⏳ Cooldown (6412s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:06:31] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 17.5 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.3 skor=83
+    ⏳ Cooldown (6350s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:07:33] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 17.5 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.4 skor=81
+    ⏳ Cooldown (6288s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:08:35] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=88
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1442.16 → 1544.53  (17.8 ATR / 6.95%)
+       grids=10 spacing=10.2375  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=17.5 skor=88 | range=1442.1574285714287..1544.5325714285714 (17.78 ATR) | grids=10 spacing=10.23751428571427 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.127368 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.4 skor=81
+    ⏳ Cooldown (6225s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:09:38] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 17.5 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.4 skor=85
+    ⏳ Cooldown (6163s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:10:40] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 17.5 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.4 skor=82
+    ⏳ Cooldown (6099s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:11:44] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=89
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1442.16 → 1544.53  (17.8 ATR / 6.95%)
+       grids=10 spacing=10.2375  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=17.5 skor=89 | range=1442.1574285714287..1544.5325714285714 (17.78 ATR) | grids=10 spacing=10.23751428571427 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.12622 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.4 skor=84
+    ⏳ Cooldown (6036s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:12:47] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 17.5 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.4 skor=83
+    ⏳ Cooldown (5973s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:13:50] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=90
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1442.16 → 1544.53  (17.8 ATR / 6.95%)
+       grids=10 spacing=10.2375  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=17.5 skor=90 | range=1442.1574285714287..1544.5325714285714 (17.78 ATR) | grids=10 spacing=10.23751428571427 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.124035999999999 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ skip ETHUSDT: qty 0.0055590024 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.4 skor=83
+    ⏳ Cooldown (5910s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:14:53] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=17.5 skor=88
+    ⚙ leverage exchange 20x → 12x (jarak likuidasi vs range)
+    📐 CLASSIC GRID NETRAL
+       range 24h: 1442.15 → 1544.54  (17.7 ATR / 6.95%)
+       grids=10 spacing=10.2388  entries: 4 BUY + 5 SELL  (modal $20.0 lev 20x)
+    📋 GRID-DECISION ETHUSDT | arah=netral | label=sideways adx=17.5 skor=88 | range=1442.151142857143..1544.538857142857 (17.74 ATR) | grids=10 spacing=10.238771428571408 | buys=4 sells=5 | fee_bps=14.0 min_sp=4.127872 | reason=ok
+    ⚠ skip ETHUSDT: qty 0.0055438683 → 0
+    ⚠ skip ETHUSDT: qty 0.0055438683 → 0
+    ⚠ skip ETHUSDT: qty 0.0055438683 → 0
+    ⚠ skip ETHUSDT: qty 0.0055438683 → 0
+    ⚠ skip ETHUSDT: qty 0.0055438683 → 0
+    ⚠ skip ETHUSDT: qty 0.0055438683 → 0
+    ⚠ skip ETHUSDT: qty 0.0055438683 → 0
+    ⚠ skip ETHUSDT: qty 0.0055438683 → 0
+    ⚠ skip ETHUSDT: qty 0.0055438683 → 0
+    ⚠ CLASSIC GRID NETRAL: 0 limit terpasang — cek min notional / reject
+    ⚠ 0 order — retry next cycle
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=17.5 skor=81
+    ⏳ Cooldown (5847s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:15:56] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=16.7 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 16.7 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=16.5 skor=80
+    ⏳ Cooldown (5785s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:16:58] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=16.7 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 16.7 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=16.5 skor=80
+    ⏳ Cooldown (5723s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:18:01] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=16.7 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 16.7 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=16.5 skor=81
+    ⏳ Cooldown (5660s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:19:03] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=16.7 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 16.7 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=16.5 skor=81
+    ⏳ Cooldown (5598s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:20:05] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=16.7 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 16.7 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=16.7 skor=78
+    ⏳ Cooldown (5536s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+
+═════════════════════════════════════════════════════════════════
+[2026-12-10 19:21:07] STEP  (mode=DEMO)
+  Symbols: ['ETHUSDT', 'LINKUSDT'] | Halted: False | Paused: False
+
+  [EMERGENCY CHECK]
+  Positions: (none)
+  Limits: (none)
+
+  Equity: 48.34 | Peak: 48.34 | DD: 0.00%
+
+  Trading 2: ['ETHUSDT', 'LINKUSDT']
+
+  ── ETHUSDT ──
+    mode=netral label=sideways adx=16.6 skor=70
+    ℹ range_reject=price_not_mid
+    ⏭  Tidak layak (ADX 16.6 < 22)
+
+  ── LINKUSDT ──
+    mode=netral label=sideways adx=16.7 skor=79
+    ⏳ Cooldown (5473s)
+
+  Summary: 0 cycles | PnL $+0.0000 (session)
+^C
+⏹  Signal 2 — graceful shutdown
+
+  🔄 Shutdown handler...
+  ✅ State tersimpan
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m g[Ka[Kexpython Bot-Tree.py --loop --demo[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cexit[K
+[?2004lexit
+Script done.
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git add .
+[?2004l[C[C[C[C[C[C[C[C[Cexit[K
+[?2004lexit
+
+Script done on 2026-12-10 19:21:42+07:00 [COMMAND_EXIT_CODE="0"]

@@ -1,6 +1,12 @@
 {
-  "symbols": [],
-  "picked": [],
+  "symbols": [
+    "ETHUSDT",
+    "LINKUSDT"
+  ],
+  "picked": [
+    "ETHUSDT",
+    "LINKUSDT"
+  ],
   "reconciled": true,
   "run_kind": "demo",
   "last_equity": 48.33524645,
@@ -14,9 +20,108 @@
       "report_sent": false
     }
   },
-  "last_heartbeat": 1796897973.6430278,
-  "analyses": {},
-  "last_scan_ts": 1796897975.3720298,
+  "last_heartbeat": 1796903469.2132323,
+  "analyses": {
+    "ETHUSDT": {
+      "mode": "netral",
+      "arah_trade": 0,
+      "label": "sideways",
+      "harga": 1472.98,
+      "atr": 6.228571428571448,
+      "HL": 1438.6185714285714,
+      "HH": 1544.7214285714285,
+      "mid": 1491.67,
+      "grid": [
+        [
+          "L1",
+          1470.4494285714286
+        ],
+        [
+          "L2",
+          1459.8391428571429
+        ],
+        [
+          "L3",
+          1449.2288571428571
+        ],
+        [
+          "L4",
+          1438.6185714285714
+        ],
+        [
+          "L5",
+          1502.2802857142856
+        ],
+        [
+          "L6",
+          1512.8905714285713
+        ],
+        [
+          "L7",
+          1523.500857142857
+        ],
+        [
+          "L8",
+          1534.1111428571428
+        ],
+        [
+          "L9",
+          1544.7214285714285
+        ]
+      ],
+      "skor": 87
+    },
+    "LINKUSDT": {
+      "mode": "netral",
+      "arah_trade": 0,
+      "label": "sideways",
+      "harga": 7.37,
+      "atr": 0.02949999999999983,
+      "HL": 7.2192,
+      "HH": 7.6628,
+      "mid": 7.441,
+      "grid": [
+        [
+          "L1",
+          7.3522799999999995
+        ],
+        [
+          "L2",
+          7.30792
+        ],
+        [
+          "L3",
+          7.26356
+        ],
+        [
+          "L4",
+          7.2192
+        ],
+        [
+          "L5",
+          7.48536
+        ],
+        [
+          "L6",
+          7.52972
+        ],
+        [
+          "L7",
+          7.5740799999999995
+        ],
+        [
+          "L8",
+          7.61844
+        ],
+        [
+          "L9",
+          7.6628
+        ]
+      ],
+      "skor": 85
+    }
+  },
+  "last_scan_ts": 1796903470.8839488,
   "sym_state": {
     "BCHUSDT": {
       "trend": {},
@@ -41,12 +146,30 @@
         "short": 0.0
       },
       "cooldown_until": 1796879617.0948336
+    },
+    "ETHUSDT": {
+      "trend": {},
+      "has_position": false,
+      "grid": null,
+      "grid_mode": null
+    },
+    "LINKUSDT": {
+      "trend": {},
+      "has_position": false,
+      "grid": null,
+      "grid_mode": null,
+      "analysis_arah": 0,
+      "pos_qty_prev": {
+        "long": 0.0,
+        "short": 0.0
+      },
+      "cooldown_until": 1796910743.9869206
     }
   },
   "session_cycles": 0,
   "session_pnl": 0.0,
   "total_cycles": 0,
   "total_pnl": 0.0,
-  "bar_count": 192,
-  "last_run": "2026-12-10T18:07:28.237122"
+  "bar_count": 221,
+  "last_run": "2026-12-10T19:21:10.489867"
 }

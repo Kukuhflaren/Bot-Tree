@@ -711,3 +711,5 @@
 {"ts": "2026-12-10T11:27:19.639830", "event": "grid_replenish", "symbol": "BCHUSDT", "orders": 5}
 {"ts": "2026-12-10T11:28:36.660936", "event": "emergency_close", "symbol": "BCHUSDT", "dry_run": false}
 {"ts": "2026-12-10T11:28:37.095748", "event": "emergency_close", "symbol": "SOLUSDT", "dry_run": false}
+{"ts": "2026-12-10T16:19:29.866851", "event": "rescan", "picked": []}
+{"ts": "2026-12-10T17:19:37.910742", "event": "rescan", "picked": []}

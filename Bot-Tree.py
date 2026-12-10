@@ -1,48 +1,17 @@
 """
 ============================================================
-BOT-TREE v4.0 — Classic Range Grid + Demo-like-Live Safety
+BOT-TREE v5.0 — Classic Futures Grid Auto
 ============================================================
-Perubahan v4.0 (classic futures grid):
-  1. build_range_grid(): rentang range_low–range_high FIXED dari swing,
-     level equidistant (bukan near-price scalping), spacing fee-safe.
-  2. place_grid_orders / analyze_token memakai range grid; TP = level
-     tetangga di ladder (bukan hanya entry ± grid_spacing_atr).
-  3. Param baru: RANGE_BUFFER_ATR, MIN_RANGE_ATR_V4, MIN_SPACING_ATR,
-     FEE_SAFETY_MULT, MIN_GRIDS, MAX_GRIDS, MAX_OPEN_ENTRIES,
-     RANGE_ENTRY_TOL_ATR, BREAKOUT_BUFFER_ATR, STALE_ATR_MULT,
-     HOLD_GRID_ON_RESCAN, USE_RANGE_GRID.
-  4. Stale limit cancel: order pending jauh dari harga (> STALE_ATR_MULT)
-     dibatalkan agar tidak “zombie”.
-  5. Hold grid on rescan: grid aktif + inventory/order tidak dicabut
-     hanya karena ranking scan bergeser (kecuali breakout/emergency).
-  6. Breakout exit per simbol: harga keluar range ± buffer → close +
-     cancel grid simbol itu (bukan sweep massal).
-  7. Log parameter grid transparan (range, n_grids, spacing, reason)
-     via log_grid_decision → journal event grid_decision.
-  8. Breakout exit per-simbol (bukan sweep massal); BREAKOUT_HALT_BOT=false.
-  9. Default TF 15m + parameter range grid disetel untuk 15m.
+Alur utama:
+  1. SCAN — hard filter (volume/spread/RWA) → soft filter (range 24h fee-safe)
+  2. REZIM PASAR — mayoritas token bullish/bearish/sideway menentukan arah
+     bot: long-only | short-only | netral (hedge).
+  3. BUILD GRID klasik — range = HL/HH 24 jam, level equidistant, spacing > fee×safety,
+     SEMUA level di sisi yang relevan dipasang (bukan hanya 3 terdekat).
+  4. ORDER — limit entry + TP level tetangga (seperti grid futures Bitget).
+  5. PENGAMAN — breakout range, gejolak ATR/candle, trailing, DD kill-switch.
 
-Perbaikan v4.1 (hasil uji 12: 0 fill karena churn STALE->Replenish):
-  1. STALE cancel DIMATIKAN untuk range grid (level fixed memang jauh dari harga).
-     Pengganti: umur grid (GRID_MAX_AGE_HOURS) hanya jika flat, + breakout/stop.
-  2. Range dari HH/HL 24 jam (RANGE_SOURCE=24h) + batas atas lebar range
-     (MAX_RANGE_ATR, MAX_RANGE_PCT) + cek posisi harga di dalam range.
-  3. Filter tren kuat: tumpukan EMA 20>50>200, ADX kuat, veto ekstensi dari EMA
-     dan RSI ekstrem. Veto membatalkan masuk.
-  4. Rezim pasar: netral (hedge) hanya jika BTC sideway + lebar pasar >= 70% +
-     histeresis; selain itu hanya mode tren satu arah.
-  5. Stop otomatis: lonjakan ATR / candle ekstrem, tren berbalik, pasar tak lagi
-     sideway (netral), TP/SL gabungan (realized + mengambang) per grid.
-  6. Leverage exchange diturunkan bila jarak likuidasi tidak cukup untuk range.
-
-Warisan v3.4 tetap:
-  1. close_position hedge/one-way + fallback 25238
-  2. PnL dari Bitget fills + qty-diff
-  3. Rekonsiliasi flat_miss / history / miss_limit
-  4. set_leverage gagal → skip simbol
-  5. Time sync server offset
-  6. Emergency & orphan hanya simbol milik bot
-  7. --diagnose / --replay / scan telegram
+Default modal: 20 USDT | leverage: 20x (override via .env MODAL / LEVERAGE)
 
 Usage:
   python Bot-Tree.py --test
@@ -157,8 +126,8 @@ CFG = {
     'passphrase': _P,
     'hold_mode_override': _env('HOLD_MODE', default='').lower(),
 
-    'capital_usdt': _envf('MODAL', 40),
-    'leverage': _envi('LEVERAGE', 10),
+    'capital_usdt': _envf('MODAL', 20),
+    'leverage': _envi('LEVERAGE', 20),
     'margin_mode': _env('MARGIN_MODE', default='isolated'),
 
     'maker_bps': _envf('MAKER_BPS', 2),
@@ -176,8 +145,8 @@ CFG = {
     'min_atr_pct': _envf('MIN_ATR_PCT', 0.004),
     'max_atr_pct': _envf('MAX_ATR_PCT', 0.04),
     'scanner_only_mode': _envb('SCANNER_ONLY_MODE', False),
-    'screener_max_symbols': _envi('SCREENER_MAX_SYMBOLS', 3),
-    'hard_max_symbols': _envi('HARD_MAX_SYMBOLS', 3),
+    'screener_max_symbols': _envi('SCREENER_MAX_SYMBOLS', 2),
+    'hard_max_symbols': _envi('HARD_MAX_SYMBOLS', 2),
     'screener_blacklist': _env('SCREENER_BLACKLIST', default='').split(','),
     'penyaring_vol_min_usdt': _envf('PENYARING_VOL_MIN_USDT', 1000000),
     'penyaring_top_volume': _envi('PENYARING_TOP_VOLUME', 12),
@@ -199,18 +168,19 @@ CFG = {
     'grid_max_levels': _envi('GRID_MAX_LEVELS', 5),
     'near_atr_mult': _envf('NEAR_ATR_MULT', 2.5),
     'range_min_atr': _envf('RANGE_MIN_ATR', 2.0),
-    'qty_per_grid_pct': _envf('GRID_QTY_PCT', 0.03),
-    'max_inventory_pct': _envf('GRID_MAX_INV', 0.25),
+    'qty_per_grid_pct': _envf('GRID_QTY_PCT', 0.05),
+    'max_inventory_pct': _envf('GRID_MAX_INV', 0.40),
 
     # ── v4 classic range grid (15m) ──
     'use_range_grid': _envb('USE_RANGE_GRID', True),
     'range_buffer_atr': _envf('RANGE_BUFFER_ATR', 0.4),
-    'min_range_atr_v4': _envf('MIN_RANGE_ATR_V4', 3.5),
-    'min_spacing_atr': _envf('MIN_SPACING_ATR', 0.7),
+    'min_range_atr_v4': _envf('MIN_RANGE_ATR_V4', 3.0),
+    'min_spacing_atr': _envf('MIN_SPACING_ATR', 0.5),
     'fee_safety_mult': _envf('FEE_SAFETY_MULT', 2.0),
-    'min_grids': _envi('MIN_GRIDS', 4),
-    'max_grids': _envi('MAX_GRIDS', 8),
-    'max_open_entries': _envi('MAX_OPEN_ENTRIES', 3),
+    'min_grids': _envi('MIN_GRIDS', 5),
+    'max_grids': _envi('MAX_GRIDS', 10),
+    # 0 / besar = pasang SEMUA level sisi yang relevan (grid klasik)
+    'max_open_entries': _envi('MAX_OPEN_ENTRIES', 0),
     'range_entry_tol_atr': _envf('RANGE_ENTRY_TOL_ATR', 0.5),
     'breakout_buffer_atr': _envf('BREAKOUT_BUFFER_ATR', 0.5),
     'stale_atr_mult': _envf('STALE_ATR_MULT', 2.5),
@@ -224,20 +194,20 @@ CFG = {
     'range_source': _env('RANGE_SOURCE', default='24h').lower(),   # 24h | swing
     'range_hours': _envf('RANGE_HOURS', 24),
     'max_range_atr': _envf('MAX_RANGE_ATR', 24),
-    'max_range_pct': _envf('MAX_RANGE_PCT', 0.10),
-    'entry_pos_max_long': _envf('ENTRY_POS_MAX_LONG', 0.70),
-    'entry_pos_min_short': _envf('ENTRY_POS_MIN_SHORT', 0.30),
+    'max_range_pct': _envf('MAX_RANGE_PCT', 0.15),
+    'entry_pos_max_long': _envf('ENTRY_POS_MAX_LONG', 0.85),
+    'entry_pos_min_short': _envf('ENTRY_POS_MIN_SHORT', 0.15),
     'neutral_pos_min': _envf('NEUTRAL_POS_MIN', 0.30),
     'neutral_pos_max': _envf('NEUTRAL_POS_MAX', 0.70),
     # filter tren kuat (veto)
-    'adx_strong_min': _envf('ADX_STRONG_MIN', 25),
-    'require_ema_stack': _envb('REQUIRE_EMA_STACK', True),
+    'adx_strong_min': _envf('ADX_STRONG_MIN', 20),
+    'require_ema_stack': _envb('REQUIRE_EMA_STACK', False),
     'veto_ext_atr': _envf('VETO_EXT_ATR', 3.0),
     'veto_rsi_hi': _envf('VETO_RSI_HI', 75),
     'veto_rsi_lo': _envf('VETO_RSI_LO', 25),
     # rezim pasar (netral hanya jika semua pasar sideway)
     'regime_enabled': _envb('REGIME_ENABLED', True),
-    'regime_breadth_min': _envf('REGIME_BREADTH_MIN', 0.70),
+    'regime_breadth_min': _envf('REGIME_BREADTH_MIN', 0.55),
     'regime_btc_symbol': _env('REGIME_BTC_SYMBOL', default='BTCUSDT'),
     'regime_hysteresis_bars': _envi('REGIME_HYSTERESIS_BARS', 3),
     # gejolak / TP-SL gabungan
@@ -245,7 +215,7 @@ CFG = {
     'shock_bar_mult': _envf('SHOCK_BAR_MULT', 4.0),
     'shock_cooldown_bars': _envi('SHOCK_COOLDOWN_BARS', 8),
     'stop_on_trend_reversal': _envb('STOP_ON_TREND_REVERSAL', True),
-    'grid_alloc_pct': _envf('GRID_ALLOC_PCT', 0.30),
+    'grid_alloc_pct': _envf('GRID_ALLOC_PCT', 0.50),
     'grid_tp_pct': _envf('GRID_TP_PCT', 0.03),
     'grid_sl_pct': _envf('GRID_SL_PCT', 0.05),
     'liq_safety_mult': _envf('LIQ_SAFETY_MULT', 1.5),
@@ -260,9 +230,10 @@ CFG = {
 
     'atr_stop_mult': _envf('ATR_STOP_MULT', 2.5),
     'trail_atr_mult': _envf('TRAIL_ATR_MULT', 3.0),
-    'trail_enabled': _envb('TRAIL_ENABLED', True),
+    'trail_enabled': _envb('TRAIL_ENABLED', False),
     'risk_per_trade': _envf('RISK_PER_TRADE', 0.004),
-    'exchange_sl': _envb('EXCHANGE_SL', True),
+    # Grid klasik: SL per-level OFF (breakout/stop grid yang menghentikan)
+    'exchange_sl': _envb('EXCHANGE_SL', False),
     'exchange_tp': _envb('EXCHANGE_TP', True),
     'stop_cooldown_bars': _envi('STOP_COOLDOWN_BARS', 3),
     'tp_min_pct': _envf('TP_MIN_PCT', 0.002),
@@ -408,7 +379,7 @@ def telegram_test():
             return False
         print(f"✅ Bot: @{data['result'].get('username', '?')}")
 
-        msg = (f"🤖 Bot-Tree v3.3 test\n"
+        msg = (f"🤖 Bot-Tree v5.0 Classic Grid test\n"
                f"Waktu: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
                f"Mode: {CFG['mode']}")
         r2 = requests.post(f"https://api.telegram.org/bot{CFG['telegram_token']}/sendMessage",
@@ -1333,30 +1304,39 @@ def build_range_grid(arah, harga, hl, hh, atr_v, fee_bps=None, cfg=None):
         }
 
     mid = (range_low + range_high) / 2.0
-    max_open = max(1, int(cfg.get('max_open_entries', 3)))
+    # max_open_entries <= 0 → pasang SEMUA level (grid klasik Bitget-style)
+    _moe = int(cfg.get('max_open_entries', 0) or 0)
+    max_open = None if _moe <= 0 else max(1, _moe)
     buy_levels, sell_levels = [], []
 
-    # --- 5) pilih sisi entry ---
+    # --- 5) pilih sisi entry (classic: semua level di sisi aktif) ---
     if arah > 0:
-        # Long: buy di level ≤ harga, masih di dalam kotak
+        # Long: buy di SEMUA level ≤ harga di dalam kotak
         buy_levels = sorted(
             [px for px in levels if range_low <= px <= harga],
             reverse=True,
-        )[:max_open]
+        )
+        if max_open is not None:
+            buy_levels = buy_levels[:max_open]
     elif arah < 0:
-        # Short: sell di level ≥ harga
+        # Short: sell di SEMUA level ≥ harga
         sell_levels = sorted(
             [px for px in levels if harga <= px <= range_high],
-        )[:max_open]
+        )
+        if max_open is not None:
+            sell_levels = sell_levels[:max_open]
     else:
-        # Netral: buy di bawah mid, sell di atas mid (pasif: juga relatif ke harga)
+        # Netral: buy di bawah mid, sell di atas mid
         buy_levels = sorted(
             [px for px in levels if range_low <= px < mid and px <= harga],
             reverse=True,
-        )[:max_open]
+        )
         sell_levels = sorted(
             [px for px in levels if mid < px <= range_high and px >= harga],
-        )[:max_open]
+        )
+        if max_open is not None:
+            buy_levels = buy_levels[:max_open]
+            sell_levels = sell_levels[:max_open]
 
     if not buy_levels and not sell_levels:
         return {
@@ -1459,7 +1439,7 @@ def log_grid_decision(symbol, analysis, plan, extra=None):
     plan = plan or {}
     meta = plan.get('meta') or {}
     msg = (
-        f"    📋 DECISION {symbol} | arah={plan.get('mode_label') or analysis.get('mode')} "
+        f"    📋 GRID-DECISION {symbol} | arah={plan.get('mode_label') or analysis.get('mode')} "
         f"| label={analysis.get('label')} adx={analysis.get('adx', 0):.1f} "
         f"skor={analysis.get('skor')} | "
         f"range={plan.get('range_low')}..{plan.get('range_high')} "
@@ -1501,15 +1481,29 @@ def log_grid_decision(symbol, analysis, plan, extra=None):
 # ═══════════════════════════════════════════════════════════════
 # v4.1 — FILTER TREN, REZIM PASAR, GEJOLAK, TP/SL GABUNGAN
 # ═══════════════════════════════════════════════════════════════
-MARKET_REGIME = {'sideways': False, 'streak': 0, 'last_bar_ts': None,
-                 'breadth': None, 'btc': {}, 'active_gate': False}
+MARKET_REGIME = {
+    'sideways': False, 'streak': 0, 'last_bar_ts': None,
+    'breadth': None, 'btc': {}, 'active_gate': False,
+    # v5: arah mayoritas pasar → force arah grid global
+    # 'long' | 'short' | 'netral' | None
+    'direction': None,
+    'bull_pct': 0.0, 'bear_pct': 0.0, 'side_pct': 0.0,
+    'n_scored': 0,
+}
 
 
 def netral_allowed():
-    """Netral (hedge) hanya boleh jika pasar sideway semua (setelah histeresis)."""
+    """Netral (hedge) hanya boleh jika pasar sideway (setelah histeresis)."""
     if not CFG.get('regime_enabled', True) or not MARKET_REGIME.get('active_gate'):
         return True
-    return bool(MARKET_REGIME.get('sideways'))
+    return bool(MARKET_REGIME.get('sideways')) or MARKET_REGIME.get('direction') == 'netral'
+
+
+def market_direction():
+    """Arah global bot dari mayoritas pasar: 'long' | 'short' | 'netral' | None."""
+    if not CFG.get('regime_enabled', True):
+        return None
+    return MARKET_REGIME.get('direction')
 
 
 def _tr_list(candles):
@@ -1593,9 +1587,16 @@ def btc_sideways_check(client):
     return ok, info, candles[-1]['t']
 
 
-def update_market_regime(client, breadth=None):
-    """Update rezim. Histeresis dihitung per BAR BARU (bukan per poll);
-    keluar dari kondisi sideway langsung mematikan flag."""
+def update_market_regime(client, breadth=None, counts=None):
+    """Update rezim pasar + arah mayoritas (v5).
+
+    counts: optional dict {'bull': n, 'bear': n, 'side': n} dari soft-filter kandidat.
+    Arah:
+      - sideway (BTC + breadth) → netral
+      - mayoritas bull → long
+      - mayoritas bear → short
+      - seimbang → netral
+    """
     R = MARKET_REGIME
     R['active_gate'] = True
     try:
@@ -1618,9 +1619,35 @@ def update_market_regime(client, breadth=None):
         R['streak'] = 0
         R['sideways'] = False
     R['btc'] = info
-    print(f"    🌐 REGIME sideway={R['sideways']} streak={R['streak']}/"
-          f"{CFG['regime_hysteresis_bars']} btc_ok={ok_btc} {info} "
-          f"breadth={'-' if br is None else f'{br:.0%}'}")
+
+    # --- arah mayoritas dari counts kandidat ---
+    if counts:
+        n_b = int(counts.get('bull', 0) or 0)
+        n_r = int(counts.get('bear', 0) or 0)
+        n_s = int(counts.get('side', 0) or 0)
+        n_tot = n_b + n_r + n_s
+        R['n_scored'] = n_tot
+        R['bull_pct'] = (n_b / n_tot) if n_tot else 0.0
+        R['bear_pct'] = (n_r / n_tot) if n_tot else 0.0
+        R['side_pct'] = (n_s / n_tot) if n_tot else 0.0
+        if R['sideways'] or (n_tot > 0 and R['side_pct'] >= 0.50):
+            R['direction'] = 'netral'
+        elif n_b > n_r and R['bull_pct'] >= 0.40:
+            R['direction'] = 'long'
+        elif n_r > n_b and R['bear_pct'] >= 0.40:
+            R['direction'] = 'short'
+        else:
+            R['direction'] = 'netral'
+    elif R.get('direction') is None:
+        R['direction'] = 'netral' if R['sideways'] else None
+
+    dir_lbl = R.get('direction') or '?'
+    print(f"    🌐 REGIME arah={dir_lbl.upper()} sideway={R['sideways']} "
+          f"streak={R['streak']}/{CFG['regime_hysteresis_bars']} "
+          f"btc_ok={ok_btc} {info} "
+          f"breadth={'-' if br is None else f'{br:.0%}'} "
+          f"| bull={R.get('bull_pct', 0):.0%} bear={R.get('bear_pct', 0):.0%} "
+          f"side={R.get('side_pct', 0):.0%} (n={R.get('n_scored', 0)})")
     return R['sideways']
 
 
@@ -2036,8 +2063,9 @@ def screen_universe(client):
     candidates.sort(key=lambda x: x['vol24'], reverse=True)
     candidates = candidates[:CFG['penyaring_top_volume']]
 
-    # v4.1: prefetch candle sekali (dipakai untuk lebar pasar & analisis)
-    cmap, n_side, n_tot = {}, 0, 0
+    # v5: prefetch candle + hitung tren mayoritas pasar (hard→soft filter)
+    print("  [HARD] kandidat volume/spread OK → soft filter teknikal + range grid")
+    cmap, n_bull, n_bear, n_side, n_tot = {}, 0, 0, 0, 0
     for c in candidates:
         try:
             raw = client.get_candles(c['symbol'], limit=CFG['candle_limit'])
@@ -2048,16 +2076,28 @@ def screen_universe(client):
         cmap[c['symbol']] = raw
         try:
             n_tot += 1
-            if classify_trend(parse_candles(raw))['label'] == 'sideways':
+            lab = classify_trend(parse_candles(raw))['label']
+            if lab == 'bullish':
+                n_bull += 1
+            elif lab == 'bearish':
+                n_bear += 1
+            else:
                 n_side += 1
         except Exception:
             n_tot -= 1
     breadth = (n_side / n_tot) if n_tot else None
+    counts = {'bull': n_bull, 'bear': n_bear, 'side': n_side}
+    print(f"  [REZIM] mayoritas pasar: bull={n_bull} bear={n_bear} side={n_side} "
+          f"(dari {n_tot} kandidat)")
     if CFG.get('regime_enabled', True):
-        update_market_regime(client, breadth)
+        update_market_regime(client, breadth, counts=counts)
+    mdir = market_direction()  # 'long' | 'short' | 'netral' | None
+    print(f"  [ARAH BOT] → {(mdir or 'bebas').upper()} "
+          f"(grid hanya arah ini)")
 
     deep_ok = []
-    deep_reject = {'candle': 0, 'analyze': 0, 'layak': 0, 'atr_low': 0, 'atr_high': 0}
+    deep_reject = {'candle': 0, 'analyze': 0, 'layak': 0, 'atr_low': 0, 'atr_high': 0,
+                   'arah': 0}
     deep_reject_samples = []
 
     for c in candidates:
@@ -2075,6 +2115,7 @@ def screen_universe(client):
                 deep_reject_samples.append(f"{c['symbol']}(err {str(e)[:20]})")
             continue
 
+        # Soft filter: harus layak untuk classic range grid
         if not analysis['layak']:
             deep_reject['layak'] += 1
             if len(deep_reject_samples) < 8:
@@ -2094,38 +2135,55 @@ def screen_universe(client):
                 deep_reject_samples.append(f"{c['symbol']}(ATR {atr_pct*100:.2f}% > {CFG['max_atr_pct']*100:.2f}%)")
             continue
 
+        # Filter arah global: long → hanya tren long; short → hanya short; netral → netral
+        if mdir == 'long' and not (analysis['mode'] == 'tren' and analysis.get('arah_trade', 0) > 0):
+            deep_reject['arah'] += 1
+            if len(deep_reject_samples) < 8:
+                deep_reject_samples.append(f"{c['symbol']}(bukan long)")
+            continue
+        if mdir == 'short' and not (analysis['mode'] == 'tren' and analysis.get('arah_trade', 0) < 0):
+            deep_reject['arah'] += 1
+            if len(deep_reject_samples) < 8:
+                deep_reject_samples.append(f"{c['symbol']}(bukan short)")
+            continue
+        if mdir == 'netral' and analysis['mode'] != 'netral':
+            deep_reject['arah'] += 1
+            if len(deep_reject_samples) < 8:
+                deep_reject_samples.append(f"{c['symbol']}(bukan netral)")
+            continue
+
         liq_bonus = min(math.log10(max(c['vol24'], 1e6) / 1e6) * 5, 15)
         analysis['final_score'] = analysis['skor'] + liq_bonus
         rp = analysis.get('range_plan') or {}
-        if analysis['mode'] == 'netral' and rp:
-            # netral: peringkat juga menurut lebar range relatif biaya
-            analysis['final_score'] += min(15.0, rp.get('range_cost_ratio', 0) * 1.5)
+        # Soft score: range lebar fee-safe lebih baik untuk grid klasik
+        if rp:
+            analysis['final_score'] += min(20.0, rp.get('range_cost_ratio', 0) * 2.0)
+            analysis['final_score'] += min(10.0, rp.get('width_atr', 0) * 0.5)
         analysis['symbol'] = c['symbol']
         analysis['vol24'] = c['vol24']
         analysis['spread_bps'] = c['spread_bps']
         analysis['atr_pct'] = atr_pct
+        analysis['market_dir'] = mdir
         deep_ok.append(analysis)
 
     deep_ok.sort(key=lambda x: x['final_score'], reverse=True)
-    if CFG.get('regime_enabled', True) and MARKET_REGIME.get('active_gate'):
-        want = 'netral' if MARKET_REGIME.get('sideways') else 'tren'
-        deep_ok = [a for a in deep_ok if a['mode'] == want]
-        print(f"  Rezim → mode {want.upper()} saja")
 
-    print(f"  Eligible: {len(deep_ok)} "
-          f"(gagal: candle={deep_reject['candle']} | analyze={deep_reject['analyze']} "
-          f"| tidak layak={deep_reject['layak']} | atr_low={deep_reject['atr_low']} "
-          f"| atr_high={deep_reject['atr_high']})")
+    print(f"  [SOFT] Eligible grid: {len(deep_ok)} "
+          f"(gagal: candle={deep_reject['candle']} analyze={deep_reject['analyze']} "
+          f"layak={deep_reject['layak']} atr_lo={deep_reject['atr_low']} "
+          f"atr_hi={deep_reject['atr_high']} arah={deep_reject['arah']})")
     if deep_reject_samples:
         print(f"    ↪ Contoh gagal: {', '.join(deep_reject_samples[:6])}")
 
     for a in deep_ok[:10]:
+        rp = a.get('range_plan') or {}
+        n_g = rp.get('n_grids', '?')
         print(f"    ✅ {a['symbol']:15s} skor={a['final_score']:6.1f} "
               f"mode={a['mode']:6s} label={a['label']:8s} "
-              f"atr={a['atr_pct']*100:5.2f}% adx={a['adx']:5.1f}")
+              f"atr={a['atr_pct']*100:5.2f}% adx={a['adx']:5.1f} grids={n_g}")
 
     picked = [a['symbol'] for a in deep_ok[:CFG['screener_max_symbols']]]
-    print(f"  PICKED: {picked}")
+    print(f"  PICKED ({(mdir or 'bebas').upper()}): {picked}")
     return picked, {a['symbol']: a for a in deep_ok}, deep_reject, deep_reject_samples
 
 
@@ -2783,18 +2841,32 @@ def send_scan_summary_telegram(picked, analyses, deep_reject, deep_reject_sample
         return
     if not CFG.get('send_scan_telegram', True):
         return
-    lines = [f"📊 Scan @ {datetime.now().strftime('%H:%M:%S')}"]
+    mdir = market_direction() or MARKET_REGIME.get('direction') or '?'
+    lines = [
+        f"📊 Classic Grid Scan @ {datetime.now().strftime('%H:%M:%S')}",
+        f"Arah pasar: {str(mdir).upper()} "
+        f"(bull {MARKET_REGIME.get('bull_pct', 0):.0%} / "
+        f"bear {MARKET_REGIME.get('bear_pct', 0):.0%} / "
+        f"side {MARKET_REGIME.get('side_pct', 0):.0%})",
+        f"Modal ${CFG.get('capital_usdt')} | Lev {CFG.get('leverage')}x",
+    ]
     if picked:
-        lines.append(f"✅ {len(picked)} eligible:")
+        lines.append(f"✅ {len(picked)} grid kandidat:")
         for sym in picked[:5]:
             a = analyses.get(sym, {})
-            lines.append(f"  {sym} {a.get('mode','?')} skor={a.get('skor','?')}")
+            rp = a.get('range_plan') or {}
+            lines.append(
+                f"  {sym} {a.get('mode','?')} skor={a.get('final_score', a.get('skor','?'))} "
+                f"grids={rp.get('n_grids', '?')}"
+            )
     else:
-        lines.append("⚠️ 0 eligible")
+        lines.append("⚠️ 0 eligible untuk grid")
     if deep_reject:
-        lines.append(f"Gagal: candle={deep_reject.get('candle',0)} "
-                     f"layak={deep_reject.get('layak',0)} "
-                     f"atr_lo={deep_reject.get('atr_low',0)}")
+        lines.append(
+            f"Filter: layak={deep_reject.get('layak',0)} "
+            f"arah={deep_reject.get('arah',0)} "
+            f"atr={deep_reject.get('atr_low',0)}/{deep_reject.get('atr_high',0)}"
+        )
     if deep_reject_samples:
         lines.append(f"Contoh: {', '.join(deep_reject_samples[:3])}")
     telegram_alert("\n".join(lines), 'INFO')
@@ -3369,9 +3441,14 @@ def place_grid_orders(client, symbol, analysis, cfg, inst, dry_run=True):
             specs.append(('long', snap_price(px, inst), snap_price(tp, inst)))
         for px, tp in plan.get('sell_plan') or []:
             specs.append(('short', snap_price(px, inst), snap_price(tp, inst)))
-        print(f"    📐 RANGE {plan.get('mode_label', mode)} "
-              f"low={hl:.6g} high={hh:.6g} grids={n_grids} "
-              f"spacing={spacing:.6g} ({plan.get('width_atr', 0):.1f} ATR)")
+        n_buy_plan = len(plan.get('buy_plan') or [])
+        n_sell_plan = len(plan.get('sell_plan') or [])
+        print(f"    📐 CLASSIC GRID {plan.get('mode_label', mode).upper()}")
+        print(f"       range 24h: {hl:.6g} → {hh:.6g}  "
+              f"({plan.get('width_atr', 0):.1f} ATR / {plan.get('width_pct', 0)*100:.2f}%)")
+        print(f"       grids={n_grids} spacing={spacing:.6g}  "
+              f"entries: {n_buy_plan} BUY + {n_sell_plan} SELL  "
+              f"(modal ${cfg.get('capital_usdt')} lev {cfg.get('leverage')}x)")
         log_grid_decision(symbol, analysis, plan)
     else:
         if mode == 'tren':
@@ -3413,9 +3490,10 @@ def place_grid_orders(client, symbol, analysis, cfg, inst, dry_run=True):
     n_buy = sum(1 for l in buy_levels if l['order_id'])
     n_sell = sum(1 for l in sell_levels if l['order_id'])
     if n_placed == 0:
-        print(f"    ⚠ GRID {mode.upper()}: 0 order terpasang — cek reject di atas")
+        print(f"    ⚠ CLASSIC GRID {mode.upper()}: 0 limit terpasang — cek min notional / reject")
     else:
-        print(f"    📊 GRID {mode.upper()}: {n_buy} buy + {n_sell} sell terpasang")
+        print(f"    📊 CLASSIC GRID AKTIF {mode.upper()}: "
+              f"{n_buy} BUY limit + {n_sell} SELL limit terpasang (TP level tetangga)")
 
     grid_state = new_grid_state(mode, buy_levels, sell_levels, hl, hh, mid, atr_v)
     if ladder_levels:
@@ -4742,6 +4820,9 @@ def test_connection(client, cfg):
     print(f"  Mode: {cfg['mode']} | Demo: {client.demo}")
     print(f"  Granularity: {cfg['granularity']} | Bars: {cfg['candle_limit']}")
     print(f"  Leverage: {cfg['leverage']}x | Modal: {cfg['capital_usdt']} USDT")
+    print(f"  Grid klasik: range 24h | min_grids={cfg.get('min_grids')} "
+          f"max_grids={cfg.get('max_grids')} | "
+          f"max_open_entries={cfg.get('max_open_entries')} (0=semua level)")
     print(f"  Margin mode: {cfg['margin_mode']} (manual, bot tidak set)")
 
     if cfg['margin_mode'] == 'crossed':

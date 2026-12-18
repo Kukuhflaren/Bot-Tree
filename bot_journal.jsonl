@@ -1,0 +1,6 @@
+{"ts": "2026-12-18T10:05:09.407174", "event": "basket_open", "symbol": "SOLUSDT", "n": 3, "sl": 55.968, "max_loss": 1.184536680000007, "levels": [[55.422, 0.6], [55.578, 0.9], [55.734, 1.4]]}
+{"ts": "2026-12-18T10:35:27.964579", "event": "basket_open", "symbol": "BTCUSDT", "n": 3, "sl": 45162.7, "max_loss": 1.2410829109999917, "levels": [[44680.6, 0.0007], [44818.4, 0.0011], [44956.1, 0.0017]]}
+{"ts": "2026-12-18T11:01:52.637014", "event": "basket_closed", "symbol": "SOLUSDT", "reason": "tp", "net": 0.055458, "gross": 0.075, "fees": 0.019542, "source": "fills", "levels_filled": 1, "bars": 2.9}
+{"ts": "2026-12-18T11:02:04.453828", "event": "basket_open", "symbol": "ETHUSDT", "n": 3, "sl": 1444.21, "max_loss": 1.023990040000002, "levels": [[1430.44, 0.02], [1434.38, 0.03], [1438.31, 0.05]]}
+{"ts": "2026-12-18T11:46:29.292124", "event": "basket_closed", "symbol": "ETHUSDT", "reason": "tp", "net": 0.051569, "gross": 0.063, "fees": 0.011431, "source": "fills", "levels_filled": 1, "bars": 8.0}
+{"ts": "2026-12-18T11:50:40.275014", "event": "basket_closed", "symbol": "BTCUSDT", "reason": "tp", "net": 0.177928, "gross": 0.21514, "fees": 0.037212, "source": "fills", "levels_filled": 1, "bars": 12.9}

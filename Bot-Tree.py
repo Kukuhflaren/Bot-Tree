@@ -684,10 +684,18 @@ class BitgetClient:
             params['symbol'] = symbol
         return _as_list(self._request('GET', '/api/v3/trade/history-orders', params))
 
-    def get_fills(self, symbol=None, limit=100):
+    def get_fills(self, symbol=None, limit=100, start_ms=None):
+        """Riwayat fill. Parameter symbol TIDAK dijamin dihormati endpoint ini, jadi pemanggil
+        wajib menyaring per simbol sendiri (lihat basket_fill_totals)."""
         params = {'category': 'USDT-FUTURES', 'limit': str(max(1, min(int(limit), 100)))}
         if symbol:
             params['symbol'] = symbol
+        if start_ms:
+            try:
+                return _as_list(self._request('GET', '/api/v3/trade/fills',
+                                              {**params, 'startTime': str(int(start_ms))}))
+            except RuntimeError as e:
+                print(f"    ⚠ fills startTime ditolak ({e}) — ulang tanpa startTime")
         return _as_list(self._request('GET', '/api/v3/trade/fills', params))
 
     def get_unfilled_strategy_orders(self):
@@ -1453,6 +1461,28 @@ def ensure_tp(client, cfg, symbol, b, pos, open_ids, open_coids, inst, now):
         b.update(tp_order_id=None, tp_coid=None, tp_qty=0.0)
 
 
+def basket_fill_totals(fills, symbol, since_ms):
+    """Jumlahkan gross PnL & fee HANYA dari fill simbol ini sejak basket dibuat.
+    Return (gross, fees, n_fills). Fill simbol lain (basket paralel) diabaikan."""
+    gross, fees, n = 0.0, 0.0, 0
+    seen = set()
+    for f in fills or []:
+        sym = f.get('symbol')
+        if sym and sym != symbol:
+            continue
+        if int(_f(f.get('createdTime'))) < since_ms:
+            continue
+        key = f.get('execId') or f.get('tradeId')
+        if key:
+            if key in seen:
+                continue
+            seen.add(key)
+        gross += _f(f.get('execPnl'))
+        fees += sum(_f(d.get('fee')) for d in (f.get('feeDetail') or []) if isinstance(d, dict))
+        n += 1
+    return gross, fees, n
+
+
 def finalize_basket(client, state, cfg, symbol, ss, b):
     """Posisi sudah flat: batalkan sisa order, hitung hasil, catat, pasang cooldown."""
     try:
@@ -1475,14 +1505,18 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
         pass
     gross, fees, n_fills = 0.0, 0.0, 0
     try:
-        for f in client.get_fills(symbol, limit=100):
-            if int(_f(f.get('createdTime'))) < b['created_ms']:
-                continue
-            gross += _f(f.get('execPnl'))
-            fees += sum(_f(d.get('fee')) for d in (f.get('feeDetail') or []) if isinstance(d, dict))
-            n_fills += 1
+        gross, fees, n_fills = basket_fill_totals(
+            client.get_fills(symbol, limit=100, start_ms=b['created_ms']), symbol, b['created_ms'])
     except Exception as e:
         print(f"    ⚠ fills gagal dibaca: {e}")
+    if not n_fills and not b.get('avg'):
+        # tidak ada fill & tidak pernah ada posisi → bukan trade, jangan dihitung
+        print(f"    ⚪ {symbol}: basket tanpa fill/posisi — dibersihkan tanpa statistik")
+        log_journal({'event': 'basket_dropped', 'symbol': symbol})
+        ss['basket'] = None
+        ss['sig'] = None
+        return
+    ss['last_close_ms'] = client.now_ms()
     if n_fills:
         net, src = gross - fees, 'fills'
     else:
@@ -1522,6 +1556,16 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
                  'levels_filled': filled, 'bars': round(hold_bars, 1)})
     telegram_alert(f"Basket {symbol} {reason.upper()}: ${net:+.4f} ({filled}/{b['n']} level, "
                    f"{hold_bars:.0f} bar)", 'OK' if net > 0 else 'WARN')
+
+
+def _still_has_position(client, symbol, hedge):
+    """Baca ulang posisi simbol ini. True bila masih ada short, atau bila bacaan gagal
+    (lebih aman menunda finalisasi daripada membatalkan TP/SL karena data kosong)."""
+    try:
+        return find_short(client.get_positions(symbol), symbol, hedge) is not None
+    except Exception as e:
+        print(f"    ⚠ konfirmasi posisi {symbol} gagal ({e}) — finalisasi ditunda")
+        return True
 
 
 def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
@@ -1578,11 +1622,19 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
         return
 
     if b['phase'] == 'open':
+        if _still_has_position(client, symbol, hedge):
+            return
         finalize_basket(client, state, cfg, symbol, ss, b)
         return
 
     # masih menunggu entry pertama
     if not any(lv['state'] == 'pending' for lv in b['levels']):
+        if any(lv['state'] == 'gone' for lv in b['levels']):
+            # level terisi lalu posisi sudah tertutup di antara dua siklus → catat hasilnya
+            if _still_has_position(client, symbol, hedge):
+                return
+            finalize_basket(client, state, cfg, symbol, ss, b)
+            return
         print(f"    ⚪ {symbol}: semua order hilang tanpa posisi — basket dibersihkan")
         ss['basket'] = None
         return
@@ -1602,7 +1654,7 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
         ss['cooldown_until'] = now + cfg['tp_cooldown_bars'] * bar_seconds(cfg)
 
 
-def adopt_position(client, cfg, symbol, pos, inst):
+def adopt_position(client, cfg, symbol, pos, inst, since_ms=None):
     """Posisi short ada di simbol milik bot tapi basket hilang (state rusak) → buat basket pengelola."""
     try:
         sig = fetch_signal(client, cfg, symbol, None, force=True)
@@ -1613,7 +1665,7 @@ def adopt_position(client, cfg, symbol, pos, inst):
                        + cfg['sl_buffer_atr']) * atr
     print(f"    🔗 {symbol}: posisi tanpa basket diadopsi (avg {pos['avg']:.6g}, SL {sl:.6g})")
     telegram_alert(f"Posisi {symbol} diadopsi tanpa basket (SL {sl:.6g})", 'WARN')
-    return {'symbol': symbol, 'created_ts': time.time(), 'created_ms': client.now_ms() - 3_600_000,
+    return {'symbol': symbol, 'created_ts': time.time(), 'created_ms': max(client.now_ms() - 3_600_000, int(since_ms or 0)),
             'atr': atr, 'sl': snap_price(sl, inst), 'n': 1, 'max_loss': 0.0, 'levels': [],
             'phase': 'open', 'opened_ts': time.time(), 'avg': pos['avg'], 'pos_qty': pos['qty'],
             'tp_order_id': None, 'tp_coid': None, 'tp_price': None, 'tp_qty': 0.0, 'be': False,
@@ -1718,7 +1770,8 @@ def run_step(client, state, cfg, dry_run):
 
     if state.get('run_kind') and state['run_kind'] != kind:
         print(f"  ⚠ state dari mode '{state['run_kind']}' dibuang")
-        for k in ('sym_state', 'picked', 'last_scan_ts', 'peak_equity', 'daily', 'stats'):
+        for k in ('sym_state', 'picked', 'last_scan_ts', 'peak_equity', 'daily', 'stats',
+                   'consec_sl', 'daily_blocked', 'entries_blocked_until'):
             state.pop(k, None)
     state['run_kind'] = kind
 
@@ -1792,7 +1845,8 @@ def run_step(client, state, cfg, dry_run):
             pos = find_short(positions_all, symbol, client.is_hedge())
             if pos:
                 ss = sym_state_of(state, symbol)
-                ss['basket'] = adopt_position(client, cfg, symbol, pos, client.get_instrument(symbol))
+                ss['basket'] = adopt_position(client, cfg, symbol, pos, client.get_instrument(symbol),
+                                          ss.get('last_close_ms'))
         live_symbols = set(basket_symbols(state))
         for o in orders_all:
             sym = o.get('symbol')

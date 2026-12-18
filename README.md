@@ -1,4 +1,4 @@
-# Bot-Tree v4 — Short Martingale Grid (Bitget USDT-M Futures, UTA v3)
+# Bot-Tree v4.1 — Short Martingale Grid (Bitget USDT-M Futures, UTA v3)
 
 Bot trading otomatis dengan satu strategi: **grid martingale all-sell (short), 2–4 order per basket**.
 Ada dua file: `Bot-Tree.py` (bot) dan `backtest_tree.py` (backtest multi-aset, memakai logika strategi yang sama persis).
@@ -31,6 +31,22 @@ Scan (tiap ~30 menit) → pilih simbol layak SHORT → pasang basket 2–4 SELL 
 - **SL basket** dipasang di exchange (`place-strategy-order`, tipe `tpsl`, mode `full`, trigger mark price). Ada **SL software cadangan** bila SL exchange gagal.
 - **Break-even**: bila basket tertahan lebih dari `BE_AFTER_BARS` (default 36 bar = 3 jam), TP digeser ke titik impas + biaya, supaya tidak tersangkut lama.
 - **Guard likuidasi**: bila SL lebih jauh dari 60% jarak ke likuidasi, jumlah order dikurangi atau simbol dilewati.
+
+### Mode entry level-1 (`ENTRY_MODE`, default `hybrid`)
+
+Hanya level-1 yang berubah; level 2..N selalu limit (maker).
+
+| Mode | Perilaku | Fee level-1 |
+|---|---|---|
+| `limit_far` | limit jauh di atas harga (`GRID_FIRST_OFFSET_ATR`, perilaku lama) | maker |
+| `limit_near` | limit post-only tipis di atas ask (`ENTRY_NEAR_OFFSET_ATR`) | maker |
+| `market` | market langsung bila bid ≥ level-1 − `ENTRY_MAX_SLIP_BPS` | taker + slippage |
+| `hybrid` | limit post-only tipis; bila belum terisi `ENTRY_CHASE_SEC` detik → batalkan & market (syarat slippage sama) | maker, sebagian taker |
+
+- Fallback market **tidak** dikirim bila: spread > `MAX_SPREAD_BPS`, harga sudah lari turun melewati batas slippage (limit tetap menunggu pantulan), atau limit ternyata terisi saat dibatalkan (dicek lewat posisi — tidak ada double-fill). Bila market gagal, basket dibatalkan.
+- Entry dilewati bila harga live menyimpang > `ENTRY_STALE_ATR` × ATR dari harga sinyal, atau spread melebar.
+- Rugi maksimum basket sudah menghitung skenario terburuk (fee taker + slippage di level-1), dan TP minimum otomatis naik sesuai porsi posisi yang masuk via market.
+- Backtest: `python backtest_tree.py --compare-entry` membandingkan semua mode pada sinyal yang sama. Porsi limit tipis yang terisi maker di mode hybrid adalah **asumsi** (`BT_MAKER_FILL_PROB`); ukur dari log demo (hitung entry maker vs baris `⚡ ... MARKET`) lalu isi nilainya.
 
 ## 2. Pengaman (versi baru)
 
@@ -102,6 +118,10 @@ python backtest_tree.py --set grid_orders=4 --set tp_atr_mult=1.0  # coba parame
 | `MAX_SYMBOLS` | 2 | basket aktif bersamaan |
 | `RISK_PCT` | 0.05 | rugi maks per basket (% equity) |
 | `GRID_ORDERS` / `GRID_MULT` | 3 / 1.5 | jumlah order (2–4) / pengali ukuran |
+| `ENTRY_MODE` | hybrid | limit_far / limit_near / market / hybrid |
+| `ENTRY_NEAR_OFFSET_ATR` / `ENTRY_POST_ONLY` | 0.03 / true | jarak limit tipis / post-only |
+| `ENTRY_CHASE_SEC` / `ENTRY_MAX_SLIP_BPS` | 60 / 8 | tunggu sebelum market / batas slippage |
+| `ENTRY_STALE_ATR` | 0.6 | batas penyimpangan harga live vs sinyal |
 | `GRID_SPACING_ATR` | 1.0 | jarak antar level |
 | `TP_ATR_MULT` / `TP_MIN_NET_PCT` | 0.8 / 0.001 | jarak TP / laba bersih minimum |
 | `SL_BUFFER_ATR` | 1.5 | SL di luar level terakhir |
@@ -126,10 +146,11 @@ Catatan: `LEVERAGE` tinggi membuat guard likuidasi mengurangi jumlah order atau 
 1. Parameter `marginMode` pada place-order dan pembacaan field instrumen (`quantityMultiplier` dll.) — ditulis sesuai dokumentasi UTA v3, belum dicoba di akun Anda.
 2. Pemasangan SL lewat `place-strategy-order` (`tpslMode=full`) pada posisi nyata.
 3. Pengunduh data backtest (`history-candles`); jika gagal, pakai CSV sendiri.
-4. Perhitungan PnL dari `fills` (bot mencetak sumber `[fills]` atau `[estimasi]`); angka resmi tetap riwayat equity Bitget.
+4. Parameter `timeInForce=post_only` pada place-order dan `GET /market/tickers?symbol=` untuk bid/ask. `--test-order` kini ikut menguji post-only; bila ditolak, set `ENTRY_POST_ONLY=false`.
+5. Perhitungan PnL dari `fills` (bot mencetak sumber `[fills]` atau `[estimasi]`); angka resmi tetap riwayat equity Bitget.
 
 ## 9. Peringatan
 
 Trading futures berisiko tinggi, termasuk kehilangan seluruh modal. Martingale short rentan terhadap pump berkelanjutan; batas risiko per basket, SL, dan kill-switch mengurangi — bukan meniadakan — risiko itu. Jangan menambah modal setelah rugi, jangan mengubah parameter saat ada posisi, dan jangan menonaktifkan pengaman. Bukan nasihat keuangan.
 
-**Versi:** 4.0 · **Update:** 2026-12
+**Versi:** 4.1 · **Update:** 2026-12

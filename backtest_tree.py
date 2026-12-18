@@ -7,7 +7,17 @@ tp_price_for, aturan pengaman) sehingga hasil sebanding dengan live.
 
 Asumsi simulasi (konservatif):
   • Sinyal dari candle tutup bar i → order aktif mulai bar i+1.
-  • Entry & TP = limit maker; SL = taker + slippage.
+  • TP = limit maker; SL = taker + slippage.
+  • Entry level-1 mengikuti ENTRY_MODE (--set entry_mode=...):
+      limit_far  : limit jauh (lama) — maker, fill bila harga naik ke level
+      limit_near : limit tipis di atas ask — maker, fill bila harga menyentuh level
+      market     : market di open bar berikutnya (taker + slippage); batal bila
+                   open sudah < level-1 × (1 − ENTRY_MAX_SLIP_BPS)
+      hybrid     : limit tipis dulu. Bila harga menyentuh level, hanya BT_MAKER_FILL_PROB
+                   yang dianggap terisi maker dalam jendela chase (sisanya, dan semua yang
+                   tidak tersentuh, jatuh ke market di open bar dengan syarat slippage yang sama).
+                   BT_MAKER_FILL_PROB adalah ASUMSI — ukur dari log demo lalu isi nilainya.
+      Level 2..N selalu limit maker. Fee taker level-1 ikut menggeser TP minimum.
   • Bila dalam satu bar level terisi, TP baru aktif bar berikutnya.
   • Bila SL dan TP tersentuh di bar yang sama → dianggap SL dulu.
   • TP hanya terisi bila harga MENEMBUS level (low < tp), bukan sekadar menyentuh.
@@ -20,6 +30,7 @@ Contoh:
   python backtest_tree.py --optimize 60
   python backtest_tree.py --synthetic 6        # uji alat saja, BUKAN bukti profit
   python backtest_tree.py --set grid_orders=4 --set tp_atr_mult=1.0
+  python backtest_tree.py --compare-entry      # bandingkan mode entry pada data & sinyal yang sama
 """
 import argparse
 import copy
@@ -214,7 +225,8 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
         net = pnl - fee - b['fees']
         trades.append({'symbol': s, 'open_t': b['open_t'], 'close_t': t, 'levels': b['filled'],
                        'avg': b['cost'] / b['qty'], 'exit': px, 'reason': kind, 'net': net,
-                       'bars': i - b['open_i']})
+                       'bars': i - b['open_i'], 'taker_entry': b['taker_qty'] > 0,
+                       'fees': fee + b['fees']})
         if kind == 'tp':
             consec = 0
             cool[s] = i + cfg['tp_cooldown_bars']
@@ -241,6 +253,31 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
             if i <= b['created_i']:
                 continue
             newfill = False
+            if not b['l0_done']:
+                b['l0_done'] = True
+                l0, mode = b['levels'][0], cfg['entry_mode']
+                if mode in ('market', 'hybrid') and l0['state'] == 'pending':
+                    maker_ok = False
+                    if mode == 'hybrid' and h >= l0['price']:
+                        rnd = random.Random(f"{s}|{b['created_i']}")
+                        maker_ok = rnd.random() < cfg['bt_maker_fill_prob']
+                    if not maker_ok:
+                        px_ref = F['o'][i]
+                        if px_ref >= l0['price'] * (1 - cfg['entry_max_slip_bps'] / 1e4):
+                            fill_px = px_ref * (1 - slip)
+                            l0['state'] = 'filled'
+                            b['qty'] += l0['qty']
+                            b['cost'] += l0['qty'] * fill_px
+                            fee = l0['qty'] * fill_px * taker
+                            cash -= fee
+                            b['fees'] += fee
+                            b['filled'] += 1
+                            b['taker_qty'] += l0['qty']
+                            newfill = True
+                        elif mode == 'market':
+                            del baskets[s]
+                            cool[s] = i + cfg['tp_cooldown_bars']
+                            continue
             for lv in b['levels']:
                 if lv['state'] == 'pending' and h >= lv['price']:
                     lv['state'] = 'filled'
@@ -255,8 +292,9 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                 if b['open_i'] is None:
                     b['open_i'], b['open_t'] = i, t
                 avg = b['cost'] / b['qty']
+                tfrac = min(1.0, b['taker_qty'] / b['qty'])
                 if newfill:
-                    b['tp'] = bt.tp_price_for(avg, b['atr'], cfg, b['be'])
+                    b['tp'] = bt.tp_price_for(avg, b['atr'], cfg, b['be'], taker_frac=tfrac)
                     b['tp_from'] = i + 1
                 if h >= b['sl']:
                     close_basket(s, b, i, t, b['sl'] * (1 + slip), 'sl', True)
@@ -269,7 +307,7 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                     continue
                 if not b['be'] and i - b['open_i'] >= cfg['be_after_bars']:
                     b['be'] = True
-                    b['tp'] = bt.tp_price_for(avg, b['atr'], cfg, True)
+                    b['tp'] = bt.tp_price_for(avg, b['atr'], cfg, True, taker_frac=tfrac)
                     b['tp_from'] = i + 1
 
         # ── 2. portofolio: equity, kill-switch, batas harian ──
@@ -282,7 +320,11 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
             for s in list(baskets):
                 i = mkt.idx[s].get(t)
                 if i is not None:
-                    close_basket(s, baskets[s], i, t, mkt.F[s]['c'][i] * (1 + slip), 'kill', True)
+                    if baskets[s]['qty'] > 0:
+                        close_basket(s, baskets[s], i, t, mkt.F[s]['c'][i] * (1 + slip), 'kill', True)
+                    else:
+                        del baskets[s]
+                        # basket belum terisi: cukup dibatalkan
             halted = True
             continue
         dk = t // 86_400_000
@@ -294,7 +336,10 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                 for s in list(baskets):
                     i = mkt.idx[s].get(t)
                     if i is not None:
-                        close_basket(s, baskets[s], i, t, mkt.F[s]['c'][i] * (1 + slip), 'daily', True)
+                        if baskets[s]['qty'] > 0:
+                            close_basket(s, baskets[s], i, t, mkt.F[s]['c'][i] * (1 + slip), 'daily', True)
+                        else:
+                            del baskets[s]
 
         # ── 3. keputusan di penutupan bar: batal level / entry baru ──
         cands = []
@@ -334,7 +379,8 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                                   'sl': plan['sl'], 'atr': plan['atr'], 'created_i': i,
                                   'first_price': plan['levels'][0]['price'], 'qty': 0.0, 'cost': 0.0,
                                   'fees': 0.0, 'filled': 0, 'open_i': None, 'open_t': None,
-                                  'tp': None, 'tp_from': 0, 'be': False}
+                                  'tp': None, 'tp_from': 0, 'be': False,
+                                  'l0_done': False, 'taker_qty': 0.0}
 
     # sisa posisi di akhir data: tutup di harga terakhir
     if mkt.times and baskets:
@@ -346,7 +392,8 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                 close_basket(s, b, i, t, mkt.F[s]['c'][i], 'akhir_data', False)
     final = cash
     return {'equity0': equity0, 'final': final, 'trades': trades, 'curve': curve,
-            'max_dd': max_dd_seen, 'halted': halted, 'bar_s': bar_s}
+            'max_dd': max_dd_seen, 'halted': halted, 'bar_s': bar_s,
+            'entry_mode': cfg['entry_mode']}
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -377,6 +424,10 @@ def print_report(res, title='HASIL'):
     print(f"  Profit factor     : {m['pf']:.2f} | rata-rata menang ${m['avg_win']:.3f} | "
           f"rata-rata rugi ${m['avg_loss']:.3f}")
     print(f"  Lama basket       : {m['bars']:.0f} bar rata-rata")
+    nt = sum(1 for x in res['trades'] if x.get('taker_entry'))
+    fees = sum(x.get('fees', 0.0) for x in res['trades'])
+    print(f"  Entry level-1     : mode {res.get('entry_mode', '?')} | maker {m['n'] - nt} | "
+          f"market {nt} | total fee ${fees:.3f}")
     if m['n'] and m['avg_loss'] < 0 and m['avg_win'] > 0:
         need = -m['avg_loss'] / (m['avg_win'] - m['avg_loss'])
         print(f"  Win-rate impas    : {need:.0%} (sekarang {m['win']:.0%})")
@@ -396,6 +447,32 @@ def print_report(res, title='HASIL'):
         lv[x['levels']][1] += x['net']
     print("\n  Level terisi → jumlah basket / net $: " +
           " | ".join(f"{k}: {v[0]}× {v[1]:+.2f}" for k, v in sorted(lv.items())))
+
+
+def compare_entry(mkt, base_cfg, equity0):
+    """Jalankan semua mode entry pada data & sinyal yang sama (sinyal tidak bergantung mode)."""
+    rows = [('limit_far', None), ('limit_near', None), ('market', None),
+            ('hybrid', 0.3), ('hybrid', 0.6), ('hybrid', 0.9)]
+    print(f"\n{'═' * 78}\n  PERBANDINGAN MODE ENTRY (data, sinyal, parameter lain identik)\n{'═' * 78}")
+    print(f"  {'mode':<18s} {'equity':>8s} {'maxDD':>7s} {'basket':>7s} {'menang':>7s} "
+          f"{'PF':>5s} {'market%':>8s} {'fee $':>8s}")
+    for mode, prob in rows:
+        cfg = copy.deepcopy(base_cfg)
+        cfg['entry_mode'] = mode
+        if prob is not None:
+            cfg['bt_maker_fill_prob'] = prob
+        bt.normalize_cfg(cfg)
+        res = run_backtest(mkt, cfg, equity0)
+        m = metrics(res)
+        nt = sum(1 for x in res['trades'] if x.get('taker_entry'))
+        fees = sum(x.get('fees', 0.0) for x in res['trades'])
+        label = mode if prob is None else f"hybrid p={prob:.1f}"
+        pf = f"{m['pf']:.2f}" if m['pf'] != float('inf') else 'inf'
+        print(f"  {label:<18s} {res['final'] / equity0 - 1:>+8.1%} {res['max_dd']:>7.1%} {m['n']:>7d} "
+              f"{m['win']:>7.0%} {pf:>5s} {(nt / m['n'] if m['n'] else 0):>8.0%} {fees:>8.3f}")
+    print("\n  Catatan: p = ASUMSI porsi limit tipis yang terisi maker dalam jendela chase "
+          "(BT_MAKER_FILL_PROB).\n  Ukur nilai sebenarnya dari log demo (jumlah entry maker vs '⚡ ... MARKET'), "
+          "lalu isi di .env.\n  Selisih antar-mode yang kecil dibanding selisih antar-periode = bukan keunggulan nyata.")
 
 
 def monte_carlo(res, runs=500):
@@ -493,6 +570,8 @@ def main():
     ap.add_argument('--equity', type=float, default=None, help='modal awal (default = MODAL di .env)')
     ap.add_argument('--folds', type=int, default=4)
     ap.add_argument('--optimize', type=int, default=0, metavar='N')
+    ap.add_argument('--compare-entry', action='store_true',
+                    help='bandingkan mode entry (limit_far/limit_near/market/hybrid)')
     ap.add_argument('--set', action='append', default=[], metavar='KEY=VAL', help='override config, mis. grid_orders=4')
     a = ap.parse_args()
 
@@ -536,9 +615,12 @@ def main():
     if not data:
         sys.exit('Data tidak cukup. Cek koneksi/unduhan atau gunakan CSV (kolom: t,o,h,l,c,v,q).')
     print(f"Aset: {len(data)} | TF {gran} | modal ${equity0:.2f} | lev {cfg['leverage']}x | "
-          f"grid {cfg['grid_orders']}×{cfg['grid_mult']} | slot {cfg['max_symbols']}")
+          f"grid {cfg['grid_orders']}×{cfg['grid_mult']} | slot {cfg['max_symbols']} | entry {cfg['entry_mode']}")
 
     mkt = Market(data, cfg)
+    if a.compare_entry:
+        compare_entry(mkt, cfg, equity0)
+        return
     if a.optimize:
         optimize(mkt, cfg, a.optimize, equity0)
         return

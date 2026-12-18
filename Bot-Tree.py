@@ -1,6 +1,6 @@
 """
 ============================================================
-BOT-TREE v4 — Short Martingale Grid (Bitget USDT-M, UTA v3)
+BOT-TREE v4.1 — Short Martingale Grid (Bitget USDT-M, UTA v3)
 ============================================================
 Strategi : grid martingale ALL-SELL (short), 2–4 order per basket.
            1 basket = 1 TP gabungan (dari harga rata-rata) + 1 SL basket
@@ -11,6 +11,10 @@ Pengaman : tidak pernah menutup posisi karena perubahan tren kecil.
            menahan entry baru. Penutupan paksa hanya untuk: SL basket,
            dekat likuidasi, dan kill-switch drawdown.
 Indikator: hanya memakai candle yang SUDAH TUTUP (tidak repaint).
+Entry    : ENTRY_MODE = limit_far | limit_near | market | hybrid (default).
+           hybrid = level-1 limit post-only tipis (fee maker); bila belum terisi
+           setelah ENTRY_CHASE_SEC detik → batalkan, kirim market dengan batas
+           slippage. Level 2..N selalu limit (maker).
 
 Perintah:
   python Bot-Tree.py --test                # cek koneksi & konfigurasi
@@ -46,7 +50,7 @@ from pathlib import Path
 
 import requests
 
-VERSION = '4.0'
+VERSION = '4.1'
 
 # ═══════════════════════════════════════════════════════════════
 # LOAD .env
@@ -200,6 +204,22 @@ CFG = {
            # setelah ini TP digeser ke break-even
     'be_extra_pct': _envf('BE_EXTRA_PCT', 0.0003),
 
+    # ── mode entry level-1 ──
+    'entry_mode': _env('ENTRY_MODE', default='hybrid').lower(),
+           # limit_far (lama: limit jauh) | limit_near | market | hybrid
+    'entry_near_offset_atr': _envf('ENTRY_NEAR_OFFSET_ATR', 0.03),
+           # jarak limit tipis di atas ask (satuan ATR) — mode limit_near/hybrid
+    'entry_post_only': _envb('ENTRY_POST_ONLY', True),
+           # limit level-1 post-only: dijamin maker, tidak pernah jadi taker
+    'entry_chase_sec': _envi('ENTRY_CHASE_SEC', 60),
+           # hybrid: tunggu segini lama sebelum beralih ke market
+    'entry_max_slip_bps': _envf('ENTRY_MAX_SLIP_BPS', 8),
+           # market hanya dikirim bila bid >= harga level-1 × (1 − nilai ini)
+    'entry_stale_atr': _envf('ENTRY_STALE_ATR', 0.6),
+           # harga live menyimpang dari harga sinyal > nilai ini × ATR → lewati
+    'bt_maker_fill_prob': _envf('BT_MAKER_FILL_PROB', 0.6),
+           # KHUSUS backtest: porsi limit tipis yang terisi maker dalam jendela chase
+
     # ── pengaman ──
     'bull_confirm_bars': _envi('BULL_CONFIRM_BARS', 6),
     'shock_atr': _envf('SHOCK_ATR', 5.0),
@@ -252,6 +272,13 @@ def normalize_cfg(cfg):
         cfg['margin_mode'] = 'isolated'
     if cfg['daily_action'] not in ('pause', 'close'):
         cfg['daily_action'] = 'pause'
+    if cfg['entry_mode'] not in ('limit_far', 'limit_near', 'market', 'hybrid'):
+        cfg['entry_mode'] = 'hybrid'
+    cfg['entry_near_offset_atr'] = max(0.0, min(0.25, float(cfg['entry_near_offset_atr'])))
+    cfg['entry_chase_sec'] = max(5, int(cfg['entry_chase_sec']))
+    cfg['entry_max_slip_bps'] = max(0.0, float(cfg['entry_max_slip_bps']))
+    cfg['entry_stale_atr'] = max(0.1, float(cfg['entry_stale_atr']))
+    cfg['bt_maker_fill_prob'] = max(0.0, min(1.0, float(cfg['bt_maker_fill_prob'])))
     return cfg
 
 
@@ -434,14 +461,37 @@ def new_client_oid(tag=''):
     return f"{OID_PREFIX}{tag}{int(time.time() * 1000)}{random.randint(10, 99)}"[:32]
 
 
-def fee_roundtrip_pct(cfg):
-    """Biaya pulang-pergi bila entry + TP sama-sama maker (+ buffer slippage)."""
-    return (2 * cfg['maker_bps'] + cfg['slippage_bps']) / 10_000.0
+def fee_roundtrip_pct(cfg, taker_frac=0.0):
+    """Biaya pulang-pergi bila entry + TP sama-sama maker (+ buffer slippage).
+    taker_frac = porsi posisi (0..1) yang masuk lewat market (fee taker, bukan maker)."""
+    f = max(0.0, min(1.0, taker_frac))
+    return (2 * cfg['maker_bps'] + cfg['slippage_bps']
+            + f * (cfg['taker_bps'] - cfg['maker_bps'])) / 10_000.0
 
 
 def sl_cost_pct(cfg):
     """Biaya tambahan ketika keluar lewat SL (taker + slippage)."""
     return (cfg['taker_bps'] + cfg['slippage_bps']) / 10_000.0
+
+
+def first_offset_atr(cfg):
+    """Jarak level-1 dari harga acuan (satuan ATR) sesuai mode entry."""
+    m = cfg['entry_mode']
+    if m == 'market':
+        return 0.0
+    if m in ('limit_near', 'hybrid'):
+        return cfg['entry_near_offset_atr']
+    return cfg['grid_first_offset_atr']
+
+
+def entry_may_be_taker(cfg):
+    """True bila level-1 bisa terisi sebagai taker (dipakai untuk menghitung rugi maksimum)."""
+    return cfg['entry_mode'] in ('market', 'hybrid')
+
+
+def _taker_frac(b, qty=None):
+    q = qty if qty else (b.get('pos_qty') or 0.0)
+    return min(1.0, (b.get('taker_qty') or 0.0) / q) if q > 0 else 0.0
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -615,6 +665,24 @@ class BitgetClient:
         return _as_list(self._request('GET', '/api/v3/market/tickers',
                                       {'category': 'USDT-FUTURES'}))
 
+    def get_ticker(self, symbol):
+        """Bid/ask/last satu simbol. None bila tidak tersedia."""
+        rows = []
+        try:
+            rows = _as_list(self._request('GET', '/api/v3/market/tickers',
+                                          {'category': 'USDT-FUTURES', 'symbol': symbol}))
+        except Exception:
+            rows = []
+        t = next((r for r in rows if r.get('symbol') == symbol), None)
+        if t is None:
+            t = next((r for r in self.get_tickers_all() if r.get('symbol') == symbol), None)
+        if not t:
+            return None
+        bid, ask, last = _f(t.get('bid1Price')), _f(t.get('ask1Price')), _f(t.get('lastPrice'))
+        if min(bid, ask, last) <= 0 or ask < bid:
+            return None
+        return {'bid': bid, 'ask': ask, 'last': last}
+
     def get_candles(self, symbol, granularity=None, limit=None):
         """Candle terurut naik. Candle terakhir mungkin BELUM tutup — pakai closed_only()."""
         lim = min(int(limit or self.cfg['candle_limit']), 1000)
@@ -708,13 +776,13 @@ class BitgetClient:
 
     # ── order ──
     def place_order(self, symbol, side, pos_side, order_type, qty, price=None,
-                    reduce_only=False, client_oid=None):
+                    reduce_only=False, client_oid=None, tif=None):
         """Hedge : side + posSide (tanpa reduceOnly). One-way: side (+ reduceOnly=yes untuk close)."""
         body = {'category': 'USDT-FUTURES', 'symbol': symbol, 'qty': fmt_num(qty),
                 'side': side, 'orderType': order_type,
                 'marginMode': self.cfg['margin_mode']}
         if order_type == 'limit':
-            body['timeInForce'] = 'gtc'
+            body['timeInForce'] = tif or 'gtc'
             body['price'] = fmt_num(price)
         if self.is_hedge():
             body['posSide'] = pos_side
@@ -1025,7 +1093,7 @@ def plan_basket(price, atr, cfg, equity, margin_budget, inst=None):
 def _plan_n(price, atr, cfg, equity, margin_budget, inst, n):
     lev = cfg['leverage']
     spacing = max(cfg['grid_spacing_atr'] * atr, price * max(0.0010, 2 * fee_roundtrip_pct(cfg)))
-    p0 = price + cfg['grid_first_offset_atr'] * atr
+    p0 = price + first_offset_atr(cfg) * atr
     prices = [p0 + i * spacing for i in range(n)]
     wts = [cfg['grid_mult'] ** i for i in range(n)]
     sl = prices[-1] + cfg['sl_buffer_atr'] * atr
@@ -1039,8 +1107,11 @@ def _plan_n(price, atr, cfg, equity, margin_budget, inst, n):
         return None, 'SL terlalu dekat likuidasi (turunkan leverage / grid_orders)'
 
     maker, taker = cfg['maker_bps'] / 1e4, (cfg['taker_bps'] + cfg['slippage_bps']) / 1e4
+    e0 = (((taker - maker) + cfg['entry_max_slip_bps'] / 1e4)
+          if entry_may_be_taker(cfg) else 0.0)
+           # level-1 bisa taker + slippage entry → rugi maksimum dihitung terburuk
     loss_unit = (sum(w * (sl - p) for w, p in zip(wts, prices))
-                 + maker * sum_wp + taker * sl * sum_w)
+                 + maker * sum_wp + taker * sl * sum_w + e0 * wts[0] * prices[0])
     q_risk = cfg['risk_pct'] * equity / loss_unit if loss_unit > 0 else 0.0
     q_margin = margin_budget * lev / sum_wp if sum_wp > 0 else 0.0
     q0 = min(q_risk, q_margin)
@@ -1060,16 +1131,17 @@ def _plan_n(price, atr, cfg, equity, margin_budget, inst, n):
     sl_r = snap_price(sl, inst) if inst else sl
     notional = sum(q * p for q, p in zip(qtys, pr))
     max_loss = (sum(q * (sl_r - p) for q, p in zip(qtys, pr))
-                + maker * notional + taker * sl_r * sum(qtys))
+                + maker * notional + taker * sl_r * sum(qtys) + e0 * qtys[0] * pr[0])
     return {'n': n, 'spacing': spacing, 'atr': atr, 'sl': sl_r,
             'levels': [{'idx': k, 'price': p, 'qty': q} for k, (p, q) in enumerate(zip(pr, qtys))],
             'margin_full': notional / lev, 'notional_full': notional,
             'max_loss': max_loss, 'avg_full': sum(q * p for q, p in zip(qtys, pr)) / sum(qtys)}, 'ok'
 
 
-def tp_price_for(avg, atr, cfg, breakeven=False):
-    """TP gabungan untuk short: di bawah harga rata-rata. Selalu ≥ biaya + laba bersih minimum."""
-    fee = fee_roundtrip_pct(cfg)
+def tp_price_for(avg, atr, cfg, breakeven=False, taker_frac=0.0):
+    """TP gabungan untuk short: di bawah harga rata-rata. Selalu ≥ biaya + laba bersih minimum.
+    taker_frac: porsi posisi yang masuk via market (fee lebih mahal) → TP ikut digeser."""
+    fee = fee_roundtrip_pct(cfg, taker_frac)
     if breakeven:
         dist = fee + cfg['be_extra_pct']
     else:
@@ -1256,7 +1328,7 @@ def _resolve_order_id(client, symbol, client_oid):
     return None
 
 
-def exec_order(client, symbol, side, pos_side, qty, price, inst, reduce_only=False, tag=''):
+def exec_order(client, symbol, side, pos_side, qty, price, inst, reduce_only=False, tag='', tif=None):
     """Pasang limit order. Return {'order_id','client_oid','qty','price'} atau None."""
     qty_r = snap_qty(qty, inst)
     price_r = snap_price(price, inst)
@@ -1270,10 +1342,10 @@ def exec_order(client, symbol, side, pos_side, qty, price, inst, reduce_only=Fal
             return None
     coid = new_client_oid(tag)
     print(f"    → LIMIT {side.upper()} {symbol} {fmt_num(qty_r)} @ {fmt_num(price_r)}"
-          f"{' (close)' if reduce_only else ''}")
+          f"{' (close)' if reduce_only else ''}{' [post-only]' if tif == 'post_only' else ''}")
     try:
         res = client.place_order(symbol, side, pos_side, 'limit', qty_r, price=price_r,
-                                 reduce_only=reduce_only, client_oid=coid)
+                                 reduce_only=reduce_only, client_oid=coid, tif=tif)
     except Exception as e:
         print(f"    ❌ ORDER DITOLAK: {e}")
         log_journal({'event': 'order_reject', 'symbol': symbol, 'side': side,
@@ -1284,6 +1356,37 @@ def exec_order(client, symbol, side, pos_side, qty, price, inst, reduce_only=Fal
     if not oid:
         oid = _resolve_order_id(client, symbol, coid)
     return {'order_id': oid, 'client_oid': coid, 'qty': qty_r, 'price': price_r}
+
+
+def exec_market(client, symbol, side, pos_side, qty, inst, tag=''):
+    """Kirim market order pembuka posisi. Return {'order_id','client_oid','qty'} atau None."""
+    qty_r = snap_qty(qty, inst)
+    if qty_r <= 0:
+        print(f"    ⚠ skip {symbol}: qty {qty:.8g} → 0")
+        return None
+    coid = new_client_oid(tag)
+    print(f"    → MARKET {side.upper()} {symbol} {fmt_num(qty_r)}")
+    try:
+        res = client.place_order(symbol, side, pos_side, 'market', qty_r, client_oid=coid)
+    except Exception as e:
+        print(f"    ❌ MARKET DITOLAK: {e}")
+        log_journal({'event': 'order_reject', 'symbol': symbol, 'side': side,
+                     'qty': qty_r, 'type': 'market', 'error': str(e)})
+        telegram_alert(f"Market ditolak {symbol} {side}: {e}", 'WARN')
+        return None
+    oid = (res or {}).get('orderId') if isinstance(res, dict) else None
+    if not oid:
+        oid = _resolve_order_id(client, symbol, coid)
+    return {'order_id': oid, 'client_oid': coid, 'qty': qty_r}
+
+
+def price_tick(inst):
+    _, pp = get_precision(inst)
+    try:
+        st = float(_inst_num(inst, ('priceMultiplier', 'priceStep'), 0) or 0)
+    except (TypeError, ValueError):
+        st = 0.0
+    return st if st > 0 else 10.0 ** (-pp)
 
 
 def find_short(positions, symbol, hedge):
@@ -1323,12 +1426,37 @@ def hard_close(client, symbol, b=None, reason='close'):
 # BASKET: buka
 # ═══════════════════════════════════════════════════════════════
 def open_basket(client, state, cfg, symbol, sig, inst, equity, avail, dry_run):
+    mode = cfg['entry_mode']
+    base_px, tk = sig['price'], None
+    if mode != 'limit_far':
+        try:
+            tk = client.get_ticker(symbol)
+        except Exception as e:
+            print(f"    ⚠ ticker {symbol} gagal: {e}")
+        if not tk:
+            print(f"    ⏭  {symbol}: ticker tidak tersedia — mode {mode} butuh bid/ask")
+            return None
+        spread = (tk['ask'] - tk['bid']) / tk['last'] * 10_000
+        if spread > cfg['max_spread_bps']:
+            print(f"    ⏭  {symbol}: spread {spread:.1f} bps > {cfg['max_spread_bps']:.1f} — entry ditunda")
+            return None
+        base_px = tk['bid'] if mode == 'market' else tk['ask']
+        if abs(base_px - sig['price']) > cfg['entry_stale_atr'] * sig['atr']:
+            print(f"    ⏭  {symbol}: harga live {base_px:.6g} menyimpang dari harga sinyal "
+                  f"{sig['price']:.6g} > {cfg['entry_stale_atr']} ATR — sinyal dianggap basi")
+            return None
     budget = equity * cfg['usable_pct'] / cfg['max_symbols']
-    plan, why = plan_basket(sig['price'], sig['atr'], cfg, equity, budget, inst)
+    plan, why = plan_basket(base_px, sig['atr'], cfg, equity, budget, inst)
     if not plan:
         print(f"    ⏭  {symbol}: tidak ada rencana basket — {why}")
         return None
-    print(f"    📐 {symbol} SHORT {plan['n']} order | spacing {plan['spacing']:.6g} | "
+    if tk and mode in ('limit_near', 'hybrid') and plan['levels'][0]['price'] <= tk['ask']:
+        # limit tipis harus berada DI ATAS ask supaya benar-benar resting (maker): geser 1 tick
+        d = tk['ask'] + price_tick(inst) - plan['levels'][0]['price']
+        for lv in plan['levels']:
+            lv['price'] = snap_price(lv['price'] + d, inst)
+        plan['sl'] = snap_price(plan['sl'] + d, inst)
+    print(f"    📐 {symbol} SHORT {plan['n']} order | entry {mode} | spacing {plan['spacing']:.6g} | "
           f"SL {plan['sl']:.6g} | rugi maks ${plan['max_loss']:.2f} "
           f"({plan['max_loss'] / equity:.1%} equity) | margin penuh ${plan['margin_full']:.2f}")
     if avail is not None and plan['margin_full'] > avail * 0.98:
@@ -1336,7 +1464,13 @@ def open_basket(client, state, cfg, symbol, sig, inst, equity, avail, dry_run):
         return None
     if dry_run:
         for lv in plan['levels']:
-            print(f"    [DRY] SELL {symbol} L{lv['idx'] + 1} qty={lv['qty']} @ {lv['price']}")
+            kind = ('MARKET' if (lv['idx'] == 0 and mode == 'market') else
+                    'LIMIT post-only' if (lv['idx'] == 0 and mode in ('limit_near', 'hybrid')
+                                          and cfg['entry_post_only']) else 'LIMIT')
+            print(f"    [DRY] SELL {symbol} L{lv['idx'] + 1} qty={lv['qty']} @ {lv['price']} ({kind})")
+        if mode == 'hybrid':
+            print(f"    [DRY] hybrid: bila L1 belum terisi {cfg['entry_chase_sec']} dtk → market "
+                  f"(syarat bid ≥ L1 − {cfg['entry_max_slip_bps']:.0f} bps)")
         return None
     try:
         client.set_leverage(symbol, cfg['leverage'])
@@ -1345,15 +1479,40 @@ def open_basket(client, state, cfg, symbol, sig, inst, equity, avail, dry_run):
         log_journal({'event': 'leverage_fail', 'symbol': symbol, 'error': str(e)})
         return None
 
-    levels = []
+    levels, taker_qty = [], 0.0
     for lv in plan['levels']:
-        r = exec_order(client, symbol, 'sell', 'short', lv['qty'], lv['price'], inst, tag=f"e{lv['idx']}")
+        market_fill = False
+        if lv['idx'] == 0 and mode == 'market':
+            r = exec_market(client, symbol, 'sell', 'short', lv['qty'], inst, tag='e0')
+            market_fill = bool(r)
+        elif lv['idx'] == 0 and mode in ('limit_near', 'hybrid') and cfg['entry_post_only']:
+            r = exec_order(client, symbol, 'sell', 'short', lv['qty'], lv['price'], inst,
+                           tag='e0', tif='post_only')
+            if not r:
+                # post-only ditolak (harga sudah menembus) → coba sekali di ask terbaru
+                try:
+                    tk2 = client.get_ticker(symbol)
+                except Exception:
+                    tk2 = None
+                if tk2:
+                    px2 = snap_price(max(lv['price'], tk2['ask'] + price_tick(inst)), inst)
+                    nxt = plan['levels'][1]['price'] if len(plan['levels']) > 1 else float('inf')
+                    if px2 < nxt:
+                        r = exec_order(client, symbol, 'sell', 'short', lv['qty'], px2, inst,
+                                       tag='e0', tif='post_only')
+                        if r:
+                            lv['price'] = px2
+        else:
+            r = exec_order(client, symbol, 'sell', 'short', lv['qty'], lv['price'], inst, tag=f"e{lv['idx']}")
         ok = bool(r and r['order_id'])
+        if market_fill:
+            taker_qty = r['qty']
         levels.append({'idx': lv['idx'], 'price': lv['price'], 'qty': lv['qty'],
                        'order_id': r['order_id'] if r else None,
                        'client_oid': r['client_oid'] if r else None,
-                       'state': 'pending' if ok else 'cancelled'})
-        if lv['idx'] == 0 and not ok:
+                       'state': ('gone' if market_fill else 'pending') if (ok or market_fill) else 'cancelled',
+                       **({'market': True} if market_fill else {})})
+        if lv['idx'] == 0 and not (ok or market_fill):
                    # level-1 wajib; kalau gagal batalkan semua
             ids = [x['client_oid'] for x in levels if x['client_oid']]
             if ids:
@@ -1365,10 +1524,14 @@ def open_basket(client, state, cfg, symbol, sig, inst, equity, avail, dry_run):
          'levels': levels, 'phase': 'pending', 'opened_ts': None, 'avg': 0.0, 'pos_qty': 0.0,
          'tp_order_id': None, 'tp_coid': None, 'tp_price': None, 'tp_qty': 0.0, 'be': False,
          'sl_order_id': None, 'sl_coid': None, 'sl_fail': 0, 'sl_soft': False,
-         'sl_replaced': 0, 'sl_checked_ts': 0, 'first_price': plan['levels'][0]['price']}
+         'sl_replaced': 0, 'sl_checked_ts': 0, 'first_price': plan['levels'][0]['price'],
+         'entry_mode': mode, 'entry_taker': taker_qty > 0, 'taker_qty': taker_qty,
+         'chase_after_ts': time.time() + cfg['entry_chase_sec'],
+         'chase_done': mode != 'hybrid'}
     log_journal({'event': 'basket_open', 'symbol': symbol, 'n': plan['n'], 'sl': plan['sl'],
-                 'max_loss': plan['max_loss'], 'levels': [(x['price'], x['qty']) for x in levels]})
-    telegram_alert(f"Basket {symbol} SHORT {plan['n']} order, SL {plan['sl']:.6g}, "
+                 'entry_mode': mode, 'max_loss': plan['max_loss'],
+                 'levels': [(x['price'], x['qty']) for x in levels]})
+    telegram_alert(f"Basket {symbol} SHORT {plan['n']} order ({mode}), SL {plan['sl']:.6g}, "
                    f"rugi maks ${plan['max_loss']:.2f}", 'INFO')
     return b
 
@@ -1442,7 +1605,8 @@ def ensure_sl(client, cfg, symbol, b, now):
 def ensure_tp(client, cfg, symbol, b, pos, open_ids, open_coids, inst, now):
     bars_open = (now - (b['opened_ts'] or now)) / bar_seconds(cfg)
     be = bars_open >= cfg['be_after_bars']
-    tp_px = snap_price(tp_price_for(b['avg'], b['atr'], cfg, breakeven=be), inst)
+    tp_px = snap_price(tp_price_for(b['avg'], b['atr'], cfg, breakeven=be,
+                                    taker_frac=_taker_frac(b, pos['qty'])), inst)
     tp_open = (b['tp_order_id'] in open_ids) or (b['tp_coid'] in open_coids)
     qty_diff = abs(b['tp_qty'] - pos['qty']) > max(pos['qty'] * 0.003, 1e-12)
     if tp_open and not qty_diff and not (be and not b['be']):
@@ -1521,7 +1685,7 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
         net, src = gross - fees, 'fills'
     else:
         px = b['tp_price'] if tp_filled and b.get('tp_price') else b['sl']
-        net = (b['avg'] - px) * b['pos_qty'] - px * b['pos_qty'] * fee_roundtrip_pct(cfg)
+        net = (b['avg'] - px) * b['pos_qty'] - px * b['pos_qty'] * fee_roundtrip_pct(cfg, _taker_frac(b))
         src = 'estimasi'
     reason = 'tp' if tp_filled else (b.get('closing_reason') or 'sl')
     if not tp_filled and not b.get('closing_reason') and net > 0:
@@ -1553,7 +1717,8 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
           f"level terisi {filled}/{b['n']} | {hold_bars:.0f} bar")
     log_journal({'event': 'basket_closed', 'symbol': symbol, 'reason': reason, 'net': round(net, 6),
                  'gross': round(gross, 6), 'fees': round(fees, 6), 'source': src,
-                 'levels_filled': filled, 'bars': round(hold_bars, 1)})
+                 'levels_filled': filled, 'bars': round(hold_bars, 1),
+                 'entry_taker': bool(b.get('entry_taker'))})
     telegram_alert(f"Basket {symbol} {reason.upper()}: ${net:+.4f} ({filled}/{b['n']} level, "
                    f"{hold_bars:.0f} bar)", 'OK' if net > 0 else 'WARN')
 
@@ -1566,6 +1731,52 @@ def _still_has_position(client, symbol, hedge):
     except Exception as e:
         print(f"    ⚠ konfirmasi posisi {symbol} gagal ({e}) — finalisasi ditunda")
         return True
+
+
+def chase_first_level(client, cfg, symbol, b, inst):
+    """Hybrid: limit level-1 belum terisi setelah ENTRY_CHASE_SEC → batalkan lalu market.
+    Return 'wait' (tetap limit, dicoba lagi siklus berikut), 'filled' (selesai), 'abort'."""
+    lv = b['levels'][0]
+    try:
+        tk = client.get_ticker(symbol)
+    except Exception as e:
+        print(f"    ⚠ ticker {symbol} gagal ({e}) — limit dipertahankan")
+        return 'wait'
+    if not tk:
+        return 'wait'
+    spread = (tk['ask'] - tk['bid']) / tk['last'] * 10_000
+    if spread > cfg['max_spread_bps']:
+        print(f"    ⏳ {symbol}: spread {spread:.1f} bps terlalu lebar — belum dikejar")
+        return 'wait'
+    floor_px = lv['price'] * (1 - cfg['entry_max_slip_bps'] / 1e4)
+    if tk['bid'] < floor_px:
+        print(f"    ⏳ {symbol}: bid {tk['bid']:.6g} < batas {floor_px:.6g} — harga lari turun, "
+              f"tidak dikejar (limit tetap menunggu pantulan)")
+        return 'wait'
+    try:
+        client.cancel_ours(symbol, only_ids={x for x in (lv.get('order_id'), lv.get('client_oid')) if x})
+    except Exception as e:
+        print(f"    ⚠ batal limit level-1 gagal ({e}) — ditunda")
+        return 'wait'
+    time.sleep(0.5)
+    try:
+        if find_short(client.get_positions(symbol), symbol, client.is_hedge()):
+            print(f"    🟢 {symbol}: limit level-1 ternyata terisi saat dibatalkan — tanpa market")
+            return 'filled'
+    except Exception as e:
+        print(f"    ⚠ cek posisi gagal ({e}) — market tidak dikirim, basket dibatalkan demi aman")
+        return 'abort'
+    r = exec_market(client, symbol, 'sell', 'short', lv['qty'], inst, tag='e0')
+    if not r:
+        print(f"    ❌ {symbol}: fallback market gagal — basket dibatalkan")
+        return 'abort'
+    lv.update(state='gone', order_id=r['order_id'], client_oid=r['client_oid'], market=True)
+    b['entry_taker'], b['taker_qty'] = True, r['qty']
+    print(f"    ⚡ {symbol}: limit tipis belum terisi {cfg['entry_chase_sec']} dtk → MARKET "
+          f"(bid {tk['bid']:.6g})")
+    log_journal({'event': 'entry_market_fallback', 'symbol': symbol, 'bid': tk['bid'],
+                 'limit_price': lv['price'], 'qty': r['qty']})
+    return 'filled'
 
 
 def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
@@ -1652,6 +1863,16 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
         cancel_pending_levels(client, symbol, b, why)
         ss['basket'] = None
         ss['cooldown_until'] = now + cfg['tp_cooldown_bars'] * bar_seconds(cfg)
+        return
+    if (b.get('entry_mode') == 'hybrid' and not b.get('chase_done')
+            and now >= b.get('chase_after_ts', 0) and b['levels'][0]['state'] == 'pending'):
+        res = chase_first_level(client, cfg, symbol, b, inst)
+        if res in ('filled', 'abort'):
+            b['chase_done'] = True
+        if res == 'abort':
+            cancel_pending_levels(client, symbol, b, 'fallback market gagal')
+            ss['basket'] = None
+            ss['cooldown_until'] = now + cfg['tp_cooldown_bars'] * bar_seconds(cfg)
 
 
 def adopt_position(client, cfg, symbol, pos, inst, since_ms=None):
@@ -1987,6 +2208,10 @@ def test_connection(client, cfg):
     rt = fee_roundtrip_pct(cfg)
     print(f"  Biaya pulang-pergi (maker+maker+slip): {rt:.3%} | TP minimum "
           f"{cfg['tp_min_net_pct'] + rt:.3%} dari harga rata-rata")
+    rt_t = fee_roundtrip_pct(cfg, 1.0)
+    print(f"  Mode entry level-1: {cfg['entry_mode']}"
+          f"{' (post-only)' if cfg['entry_post_only'] and cfg['entry_mode'] in ('limit_near', 'hybrid') else ''}"
+          f" | bila market: biaya {rt_t:.3%}, TP minimum {cfg['tp_min_net_pct'] + rt_t:.3%}")
     if cfg['mode'] == 'live' and not cfg['confirm_live']:
         print("  ℹ Untuk LIVE set CONFIRM_LIVE=yes di .env")
     print(f"  Telegram: {'OK' if (cfg['telegram_token'] and cfg['telegram_chat_id']) else 'belum diatur'}")
@@ -2024,8 +2249,20 @@ def test_order(client, cfg, symbol):
     time.sleep(0.5)
     gone = not any(o.get('orderId') == r['order_id'] for o in client.get_open_orders(symbol))
     print(f"  {'✅' if (n and gone) else '❌'} order dibatalkan")
+    ok_po = True
+    if cfg['entry_post_only'] and cfg['entry_mode'] in ('limit_near', 'hybrid'):
+        r2 = exec_order(client, symbol, 'sell', 'short', qty, price, inst, tag='z', tif='post_only')
+        if not r2 or not r2['order_id']:
+            print("  ❌ order post-only ditolak — periksa nilai timeInForce atau set ENTRY_POST_ONLY=false")
+            ok_po = False
+        else:
+            time.sleep(1.0)
+            seen2 = any(o.get('orderId') == r2['order_id'] for o in client.get_open_orders(symbol))
+            client.cancel_ours(symbol, only_ids={r2['order_id'], r2['client_oid']})
+            print(f"  {'✅' if seen2 else '❌'} order post-only diterima & terlihat")
+            ok_po = seen2
     print("  ℹ SL strategy (tpsl) baru bisa diuji saat posisi pertama terisi — perhatikan log '🛡 SL basket'.")
-    return seen and gone
+    return seen and gone and ok_po
 
 
 def print_stats():

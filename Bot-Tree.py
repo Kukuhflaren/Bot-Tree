@@ -130,8 +130,10 @@ CFG = {
     'capital_usdt': _envf('MODAL', 40),
     'leverage': _envi('LEVERAGE', 10),
     'margin_mode': _env('MARGIN_MODE', default='isolated').lower(),
-    'usable_pct': _envf('USABLE_PCT', 0.70),        # maks dana (margin) yang dipakai semua basket
-    'max_symbols': _envi('MAX_SYMBOLS', 2),         # basket aktif bersamaan
+    'usable_pct': _envf('USABLE_PCT', 0.70),
+           # maks dana (margin) yang dipakai semua basket
+    'max_symbols': _envi('MAX_SYMBOLS', 2),
+           # basket aktif bersamaan
 
     # ── biaya ──
     'maker_bps': _envf('MAKER_BPS', 2),
@@ -165,7 +167,8 @@ CFG = {
 
     # ── filter masuk (short) ──
     'adx_trend_min': _envf('ADX_TREND_MIN', 22),
-    'rsi_min_short': _envf('RSI_MIN_SHORT', 38),     # jangan short saat sudah oversold
+    'rsi_min_short': _envf('RSI_MIN_SHORT', 38),
+           # jangan short saat sudah oversold
     'ext_below_ema_atr': _envf('EXT_BELOW_EMA_ATR', 1.0),
     'pump_lookback': _envi('PUMP_LOOKBACK', 12),
     'pump_atr': _envf('PUMP_ATR', 4.0),
@@ -173,18 +176,28 @@ CFG = {
     'min_score': _envf('SCORE_MIN', 40),
 
     # ── grid martingale ──
-    'grid_orders': _envi('GRID_ORDERS', 3),          # 2..4
-    'grid_mult': _envf('GRID_MULT', 1.5),            # pengali ukuran order berikutnya
+    'grid_orders': _envi('GRID_ORDERS', 3),
+           # 2..4
+    'grid_mult': _envf('GRID_MULT', 1.5),
+           # pengali ukuran order berikutnya
     'grid_spacing_atr': _envf('GRID_SPACING_ATR', 1.0),
     'grid_first_offset_atr': _envf('GRID_FIRST_OFFSET_ATR', 0.25),
-    'tp_atr_mult': _envf('TP_ATR_MULT', 0.8),        # jarak TP dari harga rata-rata
-    'tp_min_net_pct': _envf('TP_MIN_NET_PCT', 0.0010),  # laba bersih minimum di atas biaya
-    'sl_buffer_atr': _envf('SL_BUFFER_ATR', 1.5),    # SL = level terakhir + buffer
-    'risk_pct': _envf('RISK_PCT', 0.05),             # rugi maks 1 basket (% equity) bila SL kena
-    'sl_liq_ratio': _envf('SL_LIQ_RATIO', 0.60),     # SL harus < 60% jarak ke likuidasi
-    'entry_ttl_bars': _envi('ENTRY_TTL_BARS', 24),   # basket belum terisi → batal
-    'entry_drift_atr': _envf('ENTRY_DRIFT_ATR', 2.5),  # harga turun jauh dari level-1 → batal
-    'be_after_bars': _envi('BE_AFTER_BARS', 36),     # setelah ini TP digeser ke break-even
+    'tp_atr_mult': _envf('TP_ATR_MULT', 0.8),
+           # jarak TP dari harga rata-rata
+    'tp_min_net_pct': _envf('TP_MIN_NET_PCT', 0.0010),
+           # laba bersih minimum di atas biaya
+    'sl_buffer_atr': _envf('SL_BUFFER_ATR', 1.5),
+           # SL = level terakhir + buffer
+    'risk_pct': _envf('RISK_PCT', 0.05),
+           # rugi maks 1 basket (% equity) bila SL kena
+    'sl_liq_ratio': _envf('SL_LIQ_RATIO', 0.60),
+           # SL harus < 60% jarak ke likuidasi
+    'entry_ttl_bars': _envi('ENTRY_TTL_BARS', 24),
+           # basket belum terisi → batal
+    'entry_drift_atr': _envf('ENTRY_DRIFT_ATR', 2.5),
+           # harga turun jauh dari level-1 → batal
+    'be_after_bars': _envi('BE_AFTER_BARS', 36),
+           # setelah ini TP digeser ke break-even
     'be_extra_pct': _envf('BE_EXTRA_PCT', 0.0003),
 
     # ── pengaman ──
@@ -193,9 +206,11 @@ CFG = {
     'shock_min_pct': _envf('SHOCK_MIN_PCT', 0.015),
     'shock_cooldown_bars': _envi('SHOCK_COOLDOWN_BARS', 12),
     'near_liq_dist': _envf('NEAR_LIQ_DIST', 0.04),
-    'max_dd': _envf('MAX_DD', 0.20),                 # kill-switch: tutup semua + halt
+    'max_dd': _envf('MAX_DD', 0.20),
+           # kill-switch: tutup semua + halt
     'daily_loss_limit': _envf('DAILY_LOSS_LIMIT', 0.08),
-    'daily_action': _env('DAILY_ACTION', default='pause').lower(),  # pause | close
+    'daily_action': _env('DAILY_ACTION', default='pause').lower(),
+           # pause | close
     'sl_cooldown_bars': _envi('SL_COOLDOWN_BARS', 24),
     'tp_cooldown_bars': _envi('TP_COOLDOWN_BARS', 2),
     'max_consec_sl': _envi('MAX_CONSEC_SL', 3),
@@ -223,7 +238,8 @@ CFG = {
 def normalize_cfg(cfg):
     """Rapikan nilai config (clamp + koreksi satuan). Dipakai bot dan backtest."""
     for k in ('min_atr_pct', 'max_atr_pct'):
-        if cfg[k] > 1:                       # "0.5" maksudnya 0.5% bukan 50%
+        if cfg[k] > 1:
+                   # "0.5" maksudnya 0.5% bukan 50%
             cfg[k] = cfg[k] / 100.0
     cfg['grid_orders'] = max(2, min(4, int(cfg['grid_orders'])))
     cfg['grid_mult'] = max(1.0, min(3.0, float(cfg['grid_mult'])))
@@ -244,7 +260,8 @@ normalize_cfg(CFG)
 STATE_KINDS = ('dry', 'demo', 'live')
 STATE_FILE = Path('bot_state_dry.json')
 JOURNAL_FILE = Path('bot_journal.jsonl')
-OID_PREFIX = 'bt'                      # semua clientOid milik bot diawali ini
+OID_PREFIX = 'bt'
+# semua clientOid milik bot diawali ini
 
 
 def use_state_file(kind):
@@ -512,7 +529,8 @@ class BitgetClient:
             raise RuntimeError(f"Circuit open ({self.circuit_remaining():.0f}s)")
         now = time.time()
         if self._last_request_time > 0 and (now - self._last_request_time) > 120:
-            self._get_server_offset_ms(force=True)     # setelah idle / HP sleep
+            self._get_server_offset_ms(force=True)
+                   # setelah idle / HP sleep
         self._last_request_time = now
 
         self.rate_limiter.acquire()
@@ -817,7 +835,8 @@ def compute_features(candles, cfg):
     rsi = [100.0 if al[i] == 0 else 100.0 - 100.0 / (1.0 + ag[i] / al[i]) for i in range(n)]
 
     w = cfg['pivot_w']
-    ph, pl = [], []                       # (index, harga, known_at)
+    ph, pl = [], []
+           # (index, harga, known_at)
     for i in range(w, n - w):
         if all(h[i] > h[i - j] and h[i] > h[i + j] for j in range(1, w + 1)):
             ph.append((i, h[i], i + w))
@@ -1006,7 +1025,8 @@ def _plan_n(price, atr, cfg, equity, margin_budget, inst, n):
     sum_wp = sum(w * p for w, p in zip(wts, prices))
     avg_full = sum_wp / sum_w
 
-    liq_pct = max(1.0 / lev - 0.005, 0.002)           # ≈ jarak likuidasi isolated (MMR ~0.5%)
+    liq_pct = max(1.0 / lev - 0.005, 0.002)
+           # ≈ jarak likuidasi isolated (MMR ~0.5%)
     if (sl - avg_full) > cfg['sl_liq_ratio'] * liq_pct * avg_full:
         return None, 'SL terlalu dekat likuidasi (turunkan leverage / grid_orders)'
 
@@ -1325,7 +1345,8 @@ def open_basket(client, state, cfg, symbol, sig, inst, equity, avail, dry_run):
                        'order_id': r['order_id'] if r else None,
                        'client_oid': r['client_oid'] if r else None,
                        'state': 'pending' if ok else 'cancelled'})
-        if lv['idx'] == 0 and not ok:           # level-1 wajib; kalau gagal batalkan semua
+        if lv['idx'] == 0 and not ok:
+                   # level-1 wajib; kalau gagal batalkan semua
             ids = [x['client_oid'] for x in levels if x['client_oid']]
             if ids:
                 client.cancel_ours(symbol, only_ids=set(ids))
@@ -1470,7 +1491,8 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
         src = 'estimasi'
     reason = 'tp' if tp_filled else (b.get('closing_reason') or 'sl')
     if not tp_filled and not b.get('closing_reason') and net > 0:
-        reason = 'tp'                       # riwayat order tidak terbaca tapi hasilnya untung
+        reason = 'tp'
+               # riwayat order tidak terbaca tapi hasilnya untung
     filled = sum(1 for lv in b['levels'] if lv['state'] == 'gone')
     hold_bars = (time.time() - (b['opened_ts'] or time.time())) / bar_seconds(cfg)
 
@@ -1524,7 +1546,8 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
     for lv in b['levels']:
         if lv['state'] == 'pending' and lv['order_id'] not in open_ids \
                 and lv['client_oid'] not in open_coids:
-            lv['state'] = 'gone'                    # terisi (atau dibatalkan dari luar)
+            lv['state'] = 'gone'
+                           # terisi (atau dibatalkan dari luar)
 
     pos = find_short(positions, symbol, hedge)
     if pos:
@@ -1534,7 +1557,8 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
         b['pos_qty'], b['avg'] = pos['qty'], pos['avg'] or b['avg']
 
         mark = pos['mark']
-        soft_px = b['sl'] if b['sl_soft'] else b['sl'] + 0.3 * b['atr']      # cadangan SL exchange
+        soft_px = b['sl'] if b['sl_soft'] else b['sl'] + 0.3 * b['atr']
+               # cadangan SL exchange
         if mark > 0 and mark >= soft_px:
             print(f"    🔴 SL software {symbol}: mark {mark:.6g} ≥ {soft_px:.6g}")
             hard_close(client, symbol, b, 'sl')
@@ -1843,7 +1867,8 @@ def graceful_shutdown(client, state, dry_run):
     if not dry_run:
         if CFG['flatten_on_shutdown']:
             close_all_bot(client, state, 'shutdown', False)
-        else:                                 # posisi tetap dijaga TP+SL di exchange; entry belum terisi ditarik
+        else:
+                   # posisi tetap dijaga TP+SL di exchange; entry belum terisi ditarik
             for sym in basket_symbols(state):
                 b = state['sym_state'][sym]['basket']
                 try:
@@ -2018,7 +2043,8 @@ def main():
     elif args.dry_run:
         dry_run = True
     else:
-        dry_run = not (args.close_all or args.once or args.loop)   # tanpa flag: ikut MODE di .env
+        dry_run = not (args.close_all or args.once or args.loop)
+               # tanpa flag: ikut MODE di .env
     print(f"MODE: {'DRY-RUN' if dry_run else CFG['mode'].upper()}"
           f"{' (data dari ' + CFG['mode'] + ')' if dry_run else ''}")
 

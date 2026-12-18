@@ -8930,3 +8930,64 @@ m[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m termux-wake-lock
 [?2004lexit
 
 Script done on 2026-12-18 17:29:27+07:00 [COMMAND_EXIT_CODE="0"]
+Script started on 2026-12-19 00:54:05+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="101" LINES="48"]
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m git pushcommit -m "uji 1 Bot-Tree v4" -m "order ok, tqpi hasil pnL tidak sama dengan bitget"[A(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [C[C[C[Cadd .[K
+[K[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cscript -f log-sesi.txt[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[14Pgit pullnano .env[1Pgit pullcd Bot-Tree[7Pexit[K[K[K[Kpythoo[Kn Bot-Tree [K.py --test[K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree.py --test[K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree.py --test
+[?2004lMODE: DRY-RUN (data dari demo)
+
+[TEST]
+  Mode demo | TF 5m | modal 20.0 USDT | lev 10x | margin isolated
+  Grid: 3 order, pengali ×1.5, jarak 1.0 ATR, SL 1.5 ATR di luar level terakhir, risiko 5.0%/basket
+  Equity: {'USDT': 48.51317411, 'USDT_available': 48.51317411}
+  Selisih jam server: -678 ms
+  Hold mode: hedge_mode → HEDGE
+  Instruments: 45 pair
+  Posisi terbuka di akun: 0
+  ✅ endpoint order/riwayat/strategy terbaca
+  BTCUSDT 499 candle tutup | ATR 0.38% | rezim bullish_kuat | tren naik kuat
+  Contoh basket BTC: 3 order, margin penuh $16.09, rugi maks bila SL $1.54 (3.2% equity)
+  Biaya pulang-pergi (maker+maker+slip): 0.070% | TP minimum 0.170% dari harga rata-rata
+  Telegram: OK
+
+  ✅ KONEKSI OK
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m python Bot-Tree.py --test[K[K[K[Kloop --demo
+[?2004lMODE: DEMO
+
+🔁 Loop tiap 20s (Ctrl+C untuk berhenti)
+
+══════════════════════════════════════════════════════════════════
+[2026-12-19 00:55:17] STEP (mode=DEMO)
+  Equity 48.51 | peak 48.51 | DD 0.00% | basket aktif 0/2
+
+[SCAN] TF=5m | kandidat likuid=5 | ditolak awal: {'stablecoin': 1, 'blacklist': 0, 'rwa': 13, 'vol': 25, 'spread': 0, 'data': 1}
+  Symbol          Vol(M)  Spr   ATR%   ADX  RSI Rezim          Skor Hasil
+  BTCUSDT          692.2  0.8  0.37%  39.4   62 bullish_kuat      0 ✖ tren naik kuat
+  ETHUSDT           59.8  2.4  0.44%  42.7   59 bullish_kuat      0 ✖ tren naik kuat
+  GOOGLUSDT         10.7  3.6  0.20%  33.5   59 bullish_kuat      0 ✖ ATR 0.20% terlalu kecil
+  AAPLUSDT           9.0  1.8  0.19%  42.2   59 bullish_kuat      0 ✖ ATR 0.19% terlalu kecil
+  SOLUSDT            7.3  4.7  0.32%  48.3   68 bullish_kuat      0 ✖ tren naik kuat
+  LAYAK short: []
+
+  Basket aktif:
+    (tidak ada)
+
+══════════════════════════════════════════════════════════════════
+[2026-12-19 00:55:40] STEP (mode=DEMO)
+  Equity 48.51 | peak 48.51 | DD 0.00% | basket aktif 0/2
+
+[SCAN] TF=5m | kandidat likuid=4 | ditolak awal: {'stablecoin': 1, 'blacklist': 0, 'rwa': 13, 'vol': 25, 'spread': 1, 'data': 1}
+  Symbol          Vol(M)  Spr   ATR%   ADX  RSI Rezim          Skor Hasil
+  BTCUSDT          692.2  0.8  0.37%  39.4   62 bullish_kuat      0 ✖ tren naik kuat
+  ETHUSDT           59.8  1.9  0.44%  42.7   59 bullish_kuat      0 ✖ tren naik kuat
+  GOOGLUSDT         10.7  2.1  0.20%  33.5   59 bullish_kuat      0 ✖ ATR 0.20% terlalu kecil
+  AAPLUSDT           9.0  2.4  0.19%  42.2   59 bullish_kuat      0 ✖ ATR 0.19% terlalu kecil
+  LAYAK short: []
+
+  Basket aktif:
+    (tidak ada)
+^C
+⏹  Signal 2 — berhenti setelah siklus ini
+
+  🔄 Shutdown...
+  ✅ State tersimpan
+[?2004h(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m [K(venv) [0;32m~/Bot-Tree[0m [0;97m$[0m 

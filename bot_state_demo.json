@@ -1,15 +1,32 @@
 {
   "run_kind": "demo",
-  "last_equity": 48.51317411,
-  "peak_equity": 48.51317411,
+  "last_equity": 49.02244969,
+  "peak_equity": 49.02244969,
   "daily": {
-    "date": "2026-12-19",
-    "start_equity": 48.51317411,
+    "date": "2026-12-20",
+    "start_equity": 49.02244969,
     "report_sent": false
   },
   "daily_blocked": false,
-  "last_heartbeat": 1797616518.1084383,
+  "last_heartbeat": 1797723139.6449378,
   "picked": [],
-  "last_scan_ts": 1797616540.9890819,
-  "last_run": "2026-12-19T00:55:42.792217"
+  "last_scan_ts": 1797724355.515377,
+  "last_run": "2026-12-20T06:52:47.901963",
+  "sym_state": {
+    "ETHUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1797662703000,
+      "basket": null,
+      "last_close_ms": 1797662699576,
+      "cooldown_until": 1797663300.227087
+    }
+  },
+  "stats": {
+    "trades": 3,
+    "wins": 3,
+    "losses": 0,
+    "pnl": 0.464804,
+    "sl": 0
+  },
+  "consec_sl": 0
 }

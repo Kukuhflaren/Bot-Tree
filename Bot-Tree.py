@@ -155,7 +155,7 @@ CFG = {
     'rescan_after_bars': _envi('RESCAN_AFTER_BARS', 2),
 
     # ── screener ──
-    'min_vol24_usdt': _envf('MIN_VOL24_USDT', 5_000_000),
+    'min_vol24_usdt': _envf('MIN_VOL24_USDT', 1_000_000),
     'max_spread_bps': _envf('MAX_SPREAD_BPS', 5),
     'min_atr_pct': _envf('MIN_ATR_PCT', 0.0016),
     'max_atr_pct': _envf('MAX_ATR_PCT', 0.02),

@@ -3,15 +3,15 @@
   "last_equity": 49.02244969,
   "peak_equity": 49.02244969,
   "daily": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "start_equity": 49.02244969,
     "report_sent": false
   },
   "daily_blocked": false,
-  "last_heartbeat": 1797723139.6449378,
+  "last_heartbeat": 1797828197.9338236,
   "picked": [],
-  "last_scan_ts": 1797724355.515377,
-  "last_run": "2026-12-20T06:52:47.901963",
+  "last_scan_ts": 1797831517.6499832,
+  "last_run": "2026-12-21T12:38:39.607535",
   "sym_state": {
     "ETHUSDT": {
       "sig": null,

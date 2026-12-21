@@ -152,7 +152,7 @@ CFG = {
     'granularity': _env('GRANULARITY', default='15m'),
     'candle_limit': _envi('CANDLE_LIMIT', 500),
     'poll_interval_sec': _envi('POLL_INTERVAL', 20),
-    'rescan_after_bars': _envi('RESCAN_AFTER_BARS', 6),
+    'rescan_after_bars': _envi('RESCAN_AFTER_BARS', 2),
 
     # ── screener ──
     'min_vol24_usdt': _envf('MIN_VOL24_USDT', 5_000_000),
@@ -193,7 +193,7 @@ CFG = {
            # short: tolak bila harga sudah sejauh ini di bawah EMA cepat
     'ext_above_ema_atr': _envf('EXT_ABOVE_EMA_ATR', 1.0),
            # long: tolak bila harga sudah sejauh ini di atas EMA cepat
-    'pump_lookback': _envi('PUMP_LOOKBACK', 12),
+    'pump_lookback': _envi('PUMP_LOOKBACK', 4),
     'pump_atr': _envf('PUMP_ATR', 4.0),
     'atr_spike_mult': _envf('ATR_SPIKE_MULT', 2.5),
     'min_score': _envf('SCORE_MIN', 40),
@@ -215,11 +215,11 @@ CFG = {
            # rugi maks 1 basket (% equity) bila SL kena
     'sl_liq_ratio': _envf('SL_LIQ_RATIO', 0.60),
            # SL harus < 60% jarak ke likuidasi
-    'entry_ttl_bars': _envi('ENTRY_TTL_BARS', 24),
+    'entry_ttl_bars': _envi('ENTRY_TTL_BARS', 8),
            # basket belum terisi → batal
     'entry_drift_atr': _envf('ENTRY_DRIFT_ATR', 2.5),
            # harga turun jauh dari level-1 → batal
-    'be_after_bars': _envi('BE_AFTER_BARS', 36),
+    'be_after_bars': _envi('BE_AFTER_BARS', 12),
            # setelah ini TP digeser ke break-even
     'be_extra_pct': _envf('BE_EXTRA_PCT', 0.0003),
 
@@ -240,20 +240,20 @@ CFG = {
            # KHUSUS backtest: porsi limit tipis yang terisi maker dalam jendela chase
 
     # ── pengaman ──
-    'bull_confirm_bars': _envi('BULL_CONFIRM_BARS', 6),
+    'bull_confirm_bars': _envi('BULL_CONFIRM_BARS', 3),
     'shock_atr': _envf('SHOCK_ATR', 5.0),
     'shock_min_pct': _envf('SHOCK_MIN_PCT', 0.015),
-    'shock_cooldown_bars': _envi('SHOCK_COOLDOWN_BARS', 12),
+    'shock_cooldown_bars': _envi('SHOCK_COOLDOWN_BARS', 4),
     'near_liq_dist': _envf('NEAR_LIQ_DIST', 0.04),
     'max_dd': _envf('MAX_DD', 0.20),
            # kill-switch: tutup semua + halt
     'daily_loss_limit': _envf('DAILY_LOSS_LIMIT', 0.08),
     'daily_action': _env('DAILY_ACTION', default='pause').lower(),
            # pause | close
-    'sl_cooldown_bars': _envi('SL_COOLDOWN_BARS', 24),
-    'tp_cooldown_bars': _envi('TP_COOLDOWN_BARS', 2),
+    'sl_cooldown_bars': _envi('SL_COOLDOWN_BARS', 8),
+    'tp_cooldown_bars': _envi('TP_COOLDOWN_BARS', 1),
     'max_consec_sl': _envi('MAX_CONSEC_SL', 3),
-    'consec_sl_pause_bars': _envi('CONSEC_SL_PAUSE_BARS', 48),
+    'consec_sl_pause_bars': _envi('CONSEC_SL_PAUSE_BARS', 16),
 
     # ── jaringan ──
     'circuit_threshold': _envi('CIRCUIT_THRESHOLD', 5),

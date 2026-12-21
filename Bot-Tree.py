@@ -149,7 +149,7 @@ CFG = {
     'slippage_bps': _envf('SLIPPAGE_BPS', 3),
 
     # ── timeframe & loop ──
-    'granularity': _env('GRANULARITY', default='5m'),
+    'granularity': _env('GRANULARITY', default='15m'),
     'candle_limit': _envi('CANDLE_LIMIT', 500),
     'poll_interval_sec': _envi('POLL_INTERVAL', 20),
     'rescan_after_bars': _envi('RESCAN_AFTER_BARS', 6),
@@ -157,7 +157,7 @@ CFG = {
     # ── screener ──
     'min_vol24_usdt': _envf('MIN_VOL24_USDT', 5_000_000),
     'max_spread_bps': _envf('MAX_SPREAD_BPS', 5),
-    'min_atr_pct': _envf('MIN_ATR_PCT', 0.0025),
+    'min_atr_pct': _envf('MIN_ATR_PCT', 0.0016),
     'max_atr_pct': _envf('MAX_ATR_PCT', 0.02),
     'top_volume': _envi('TOP_VOLUME', 25),
     'blacklist': _envlist('SCREENER_BLACKLIST'),

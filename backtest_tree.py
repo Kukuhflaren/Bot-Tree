@@ -1,9 +1,15 @@
 """
 ============================================================
-BACKTEST-TREE v4 — backtest MULTI-ASET untuk Bot-Tree.py
+BACKTEST-TREE v5 — backtest MULTI-ASET LONG/SHORT untuk Bot-Tree.py v5
 ============================================================
 Memakai fungsi strategi yang SAMA dengan bot (signal_at, plan_basket,
-tp_price_for, aturan pengaman) sehingga hasil sebanding dengan live.
+tp_price_for, regime_lookup, aturan pengaman) sehingga hasil sebanding dengan live.
+
+Arah per aset ditentukan REZIM timeframe tinggi (REGIME_TF, EMA50/EMA200 + ADX):
+bullish kuat → LONG, bearish kuat → SHORT, selain itu tidak trade. Candle HTF dibuat dengan
+meresample candle TF-entry (tidak perlu unduhan terpisah), dan hanya bar HTF yang SUDAH TUTUP
+yang dipakai pada setiap bar entry (tanpa look-ahead). Karena itu data harus cukup panjang untuk
+pemanasan EMA200 HTF: 15m ≈ 2,5 hari, 30m ≈ 5 hari, 1h ≈ 10 hari, 4h ≈ 40 hari (+ buffer).
 
 Asumsi simulasi (konservatif):
   • Sinyal dari candle tutup bar i → order aktif mulai bar i+1.
@@ -18,6 +24,8 @@ Asumsi simulasi (konservatif):
                    tidak tersentuh, jatuh ke market di open bar dengan syarat slippage yang sama).
                    BT_MAKER_FILL_PROB adalah ASUMSI — ukur dari log demo lalu isi nilainya.
       Level 2..N selalu limit maker. Fee taker level-1 ikut menggeser TP minimum.
+  • Simetri long/short: short terisi bila high ≥ level, long terisi bila low ≤ level; SL/likuidasi/TP
+    dicerminkan (long: SL di bawah, TP di atas rata-rata). Entry market long membeli di open×(1+slip).
   • Bila dalam satu bar level terisi, TP baru aktif bar berikutnya.
   • Bila SL dan TP tersentuh di bar yang sama → dianggap SL dulu.
   • TP hanya terisi bila harga MENEMBUS level (low < tp), bukan sekadar menyentuh.
@@ -31,6 +39,9 @@ Contoh:
   python backtest_tree.py --synthetic 6        # uji alat saja, BUKAN bukti profit
   python backtest_tree.py --set grid_orders=4 --set tp_atr_mult=1.0
   python backtest_tree.py --compare-entry      # bandingkan mode entry pada data & sinyal yang sama
+  python backtest_tree.py --set regime_tf=30m  # satu rezim HTF tertentu
+  python backtest_tree.py --compare-regime     # bandingkan rezim 15m,30m,1h (data, periode & parameter identik)
+  python backtest_tree.py --compare-regime 15m,30m,1h,4h --set min_atr_pct=0.0016
 """
 import argparse
 import copy
@@ -163,14 +174,45 @@ def synthetic_data(n_symbols, bars, gran, seed=7):
 # ═══════════════════════════════════════════════════════════════
 # MESIN SIMULASI
 # ═══════════════════════════════════════════════════════════════
+def effective_regime_tf(cfg):
+    """Sama dengan bot: bila REGIME_TF tidak lebih besar dari TF-entry, pakai 1h."""
+    gran = cfg['regime_tf']
+    if bt.granularity_to_seconds(gran) <= bt.granularity_to_seconds(cfg['granularity']):
+        return '1h'
+    return gran
+
+
+def resample(candles, src_sec, dst_sec):
+    """Gabungkan candle TF-entry menjadi candle HTF (bucket sejajar epoch UTC, seperti exchange).
+    Bucket yang tidak lengkap dibuang supaya tidak ada candle HTF palsu."""
+    ratio = dst_sec // src_sec
+    ms = dst_sec * 1000
+    buckets = {}
+    for c in candles:
+        buckets.setdefault(c['t'] // ms, []).append(c)
+    out = []
+    for k in sorted(buckets):
+        g = buckets[k]
+        if len(g) != ratio:
+            continue
+        out.append({'t': k * ms, 'o': g[0]['o'], 'h': max(x['h'] for x in g), 'l': min(x['l'] for x in g),
+                    'c': g[-1]['c'], 'v': sum(x['v'] for x in g), 'q': sum(x['q'] for x in g)})
+    return out
+
+
 class Market:
-    """Fitur & sinyal per aset, dihitung sekali (kausal) lalu di-cache."""
+    """Fitur, rezim HTF & sinyal per aset, dihitung sekali (kausal) lalu di-cache."""
 
     def __init__(self, data, cfg):
         self.cfg = cfg
         self.syms = sorted(data)
-        self.F, self.idx, self.vol24, self.sig_cache = {}, {}, {}, {}
-        bars_day = max(1, int(86400 / bt.granularity_to_seconds(cfg['granularity'])))
+        self.F, self.idx, self.vol24, self.sig_cache, self.reg = {}, {}, {}, {}, {}
+        bar_s = bt.granularity_to_seconds(cfg['granularity'])
+        bars_day = max(1, int(86400 / bar_s))
+        self.htf = effective_regime_tf(cfg)
+        hs = bt.granularity_to_seconds(self.htf)
+        if hs % bar_s:
+            sys.exit(f"regime_tf={self.htf} tidak kelipatan granularity={cfg['granularity']} — tidak bisa diresample")
         for s in self.syms:
             cs = data[s]
             self.F[s] = bt.compute_features(cs, cfg)
@@ -183,13 +225,29 @@ class Market:
                     run -= q[i - bars_day]
                 acc.append(run)
             self.vol24[s] = acc
+            # rezim HTF per bar TF-entry (hanya bar HTF yang sudah tutup pada penutupan bar itu)
+            hc = resample(cs, bar_s, hs)
+            if len(hc) > bt.regime_warmup(cfg) + 10:
+                Fh = bt.compute_features(hc, bt.regime_cfg(cfg))
+                look = bt.regime_lookup(Fh, cfg, hs)
+                self.reg[s] = [look(c['t'] + bar_s * 1000) for c in cs]
+            else:
+                self.reg[s] = [None] * len(cs)
         self.times = sorted({t for s in self.syms for t in self.idx[s]})
+        # simulasi baru dimulai setelah pemanasan EMA TF-entry & rezim HTF (sebelum itu pasti tidak ada trade)
+        warm_s = max(bt.regime_warmup(cfg) * hs, bt.warmup_bars(cfg) * bar_s)
+        self.t_start = min(self.times) + int(warm_s * 1000) if self.times else None
 
-    def sig(self, s, i, cfg):
-        key = (s, i)
+    def sig(self, s, i, cfg, side=None):
+        """side=None: arah dari rezim HTF (kandidat entry). side=arah basket: untuk basket berjalan
+        (sama dengan fetch_signal di bot; rezim tetap dilaporkan di sig['regime_dir'])."""
+        reg = self.reg[s][i]
+        use = side or reg
+        key = (s, i, use)
         v = self.sig_cache.get(key)
         if v is None:
-            v = bt.signal_at(self.F[s], i, cfg)
+            v = bt.signal_at(self.F[s], i, cfg, use)
+            v['regime_dir'] = reg
             self.sig_cache[key] = v
         return v
 
@@ -200,6 +258,9 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
     slip = cfg['slippage_bps'] / 1e4
     lev = cfg['leverage']
     liq_pct = max(1.0 / lev - 0.005, 0.002)
+    if t_from is None:
+        t_from = mkt.t_start
+               # lewati masa pemanasan indikator & rezim (kurva equity/walk-forward tidak diisi bar kosong)
 
     cash = equity0
     peak = equity0
@@ -214,18 +275,18 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
         for s, b in baskets.items():
             i = mkt.idx[s].get(t)
             if b['qty'] > 0 and i is not None:
-                eq += (b['cost'] / b['qty'] - mkt.F[s]['c'][i]) * b['qty']
+                eq += bt.sgn_of(b['side']) * (b['cost'] / b['qty'] - mkt.F[s]['c'][i]) * b['qty']
         return eq
 
     def close_basket(s, b, i, t, px, kind, taker_exit):
         nonlocal cash, consec, blocked_until
-        pnl = (b['cost'] / b['qty'] - px) * b['qty']
+        pnl = bt.sgn_of(b['side']) * (b['cost'] / b['qty'] - px) * b['qty']
         fee = px * b['qty'] * (taker if taker_exit else maker)
         cash += pnl - fee
         net = pnl - fee - b['fees']
-        trades.append({'symbol': s, 'open_t': b['open_t'], 'close_t': t, 'levels': b['filled'],
-                       'avg': b['cost'] / b['qty'], 'exit': px, 'reason': kind, 'net': net,
-                       'bars': i - b['open_i'], 'taker_entry': b['taker_qty'] > 0,
+        trades.append({'symbol': s, 'side': b['side'], 'open_t': b['open_t'], 'close_t': t,
+                       'levels': b['filled'], 'avg': b['cost'] / b['qty'], 'exit': px, 'reason': kind,
+                       'net': net, 'bars': i - b['open_i'], 'taker_entry': b['taker_qty'] > 0,
                        'fees': fee + b['fees']})
         if kind == 'tp':
             consec = 0
@@ -249,7 +310,12 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
             if i is None:
                 continue
             b, F = baskets[s], mkt.F[s]
+            side = b['side']
+            sgn = bt.sgn_of(side)
+                   # +1 short, -1 long
             h, lo = F['h'][i], F['l'][i]
+            adv, fav = (h, lo) if sgn > 0 else (lo, h)
+                   # adv = ekstrem bar yang MELAWAN posisi (short: high, long: low); fav = yang menguntungkan
             if i <= b['created_i']:
                 continue
             newfill = False
@@ -258,13 +324,15 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                 l0, mode = b['levels'][0], cfg['entry_mode']
                 if mode in ('market', 'hybrid') and l0['state'] == 'pending':
                     maker_ok = False
-                    if mode == 'hybrid' and h >= l0['price']:
+                    if mode == 'hybrid' and sgn * (adv - l0['price']) >= 0:
                         rnd = random.Random(f"{s}|{b['created_i']}")
                         maker_ok = rnd.random() < cfg['bt_maker_fill_prob']
                     if not maker_ok:
                         px_ref = F['o'][i]
-                        if px_ref >= l0['price'] * (1 - cfg['entry_max_slip_bps'] / 1e4):
-                            fill_px = px_ref * (1 - slip)
+                        sb = cfg['entry_max_slip_bps'] / 1e4
+                        if sgn * (px_ref - l0['price'] * (1 - sgn * sb)) >= 0:
+                                   # short: open tidak lebih rendah dari L1−slip | long: open tidak lebih tinggi dari L1+slip
+                            fill_px = px_ref * (1 - sgn * slip)
                             l0['state'] = 'filled'
                             b['qty'] += l0['qty']
                             b['cost'] += l0['qty'] * fill_px
@@ -279,7 +347,7 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                             cool[s] = i + cfg['tp_cooldown_bars']
                             continue
             for lv in b['levels']:
-                if lv['state'] == 'pending' and h >= lv['price']:
+                if lv['state'] == 'pending' and sgn * (adv - lv['price']) >= 0:
                     lv['state'] = 'filled'
                     b['qty'] += lv['qty']
                     b['cost'] += lv['qty'] * lv['price']
@@ -294,20 +362,21 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                 avg = b['cost'] / b['qty']
                 tfrac = min(1.0, b['taker_qty'] / b['qty'])
                 if newfill:
-                    b['tp'] = bt.tp_price_for(avg, b['atr'], cfg, b['be'], taker_frac=tfrac)
+                    b['tp'] = bt.tp_price_for(avg, b['atr'], cfg, b['be'], taker_frac=tfrac, side=side)
                     b['tp_from'] = i + 1
-                if h >= b['sl']:
-                    close_basket(s, b, i, t, b['sl'] * (1 + slip), 'sl', True)
+                if sgn * (adv - b['sl']) >= 0:
+                    close_basket(s, b, i, t, b['sl'] * (1 + sgn * slip), 'sl', True)
                     continue
-                if h >= avg * (1 + liq_pct):
-                    close_basket(s, b, i, t, avg * (1 + liq_pct), 'liq', True)
+                liq_px = avg * (1 + sgn * liq_pct)
+                if sgn * (adv - liq_px) >= 0:
+                    close_basket(s, b, i, t, liq_px, 'liq', True)
                     continue
-                if not newfill and i >= b['tp_from'] and lo < b['tp']:
+                if not newfill and i >= b['tp_from'] and sgn * (b['tp'] - fav) > 0:
                     close_basket(s, b, i, t, b['tp'], 'tp', False)
                     continue
                 if not b['be'] and i - b['open_i'] >= cfg['be_after_bars']:
                     b['be'] = True
-                    b['tp'] = bt.tp_price_for(avg, b['atr'], cfg, True, taker_frac=tfrac)
+                    b['tp'] = bt.tp_price_for(avg, b['atr'], cfg, True, taker_frac=tfrac, side=side)
                     b['tp_from'] = i + 1
 
         # ── 2. portofolio: equity, kill-switch, batas harian ──
@@ -321,7 +390,8 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                 i = mkt.idx[s].get(t)
                 if i is not None:
                     if baskets[s]['qty'] > 0:
-                        close_basket(s, baskets[s], i, t, mkt.F[s]['c'][i] * (1 + slip), 'kill', True)
+                        px = mkt.F[s]['c'][i] * (1 + bt.sgn_of(baskets[s]['side']) * slip)
+                        close_basket(s, baskets[s], i, t, px, 'kill', True)
                     else:
                         del baskets[s]
                         # basket belum terisi: cukup dibatalkan
@@ -337,7 +407,8 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                     i = mkt.idx[s].get(t)
                     if i is not None:
                         if baskets[s]['qty'] > 0:
-                            close_basket(s, baskets[s], i, t, mkt.F[s]['c'][i] * (1 + slip), 'daily', True)
+                            px = mkt.F[s]['c'][i] * (1 + bt.sgn_of(baskets[s]['side']) * slip)
+                            close_basket(s, baskets[s], i, t, px, 'daily', True)
                         else:
                             del baskets[s]
 
@@ -347,18 +418,22 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
             i = mkt.idx[s].get(t)
             if i is None:
                 continue
-            sg = mkt.sig(s, i, cfg)
             b = baskets.get(s)
+            sg = mkt.sig(s, i, cfg, b['side'] if b else None)
             if b:
+                bsgn = bt.sgn_of(b['side'])
+                adverse = (sg['shock'] or sg['hard_adverse']
+                           or sg['regime_dir'] == bt.opp_side(b['side']))
+                       # sama dengan adverse_reason() di sync_basket: gejolak / tren kuat melawan / rezim HTF berbalik
                 pend = [lv for lv in b['levels'] if lv['state'] == 'pending']
                 if b['qty'] > 0:
-                    if pend and (sg['shock'] or sg['hard_bull']):
+                    if pend and adverse:
                         for lv in pend:
                             lv['state'] = 'cancelled'
                 elif pend:
                     age = i - b['created_i']
-                    if (age >= cfg['entry_ttl_bars'] or sg['shock'] or sg['hard_bull']
-                            or sg['price'] < b['first_price'] - cfg['entry_drift_atr'] * b['atr']):
+                    if (age >= cfg['entry_ttl_bars'] or adverse
+                            or bsgn * (sg['price'] - b['first_price']) < -cfg['entry_drift_atr'] * b['atr']):
                         del baskets[s]
                         cool[s] = i + cfg['tp_cooldown_bars']
                 continue
@@ -371,10 +446,11 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
                 cands.sort(key=lambda x: -x[0])
                 for _, s, i, sg in cands[:free]:
                     budget = eq * cfg['usable_pct'] / cfg['max_symbols']
-                    plan, _why = bt.plan_basket(sg['price'], sg['atr'], cfg, eq, budget, None)
+                    plan, _why = bt.plan_basket(sg['price'], sg['atr'], cfg, eq, budget, None, side=sg['side'])
                     if not plan or plan['levels'][0]['qty'] * plan['levels'][0]['price'] < 5:
                         continue
-                    baskets[s] = {'levels': [{'price': x['price'], 'qty': x['qty'], 'state': 'pending'}
+                    baskets[s] = {'side': plan['side'],
+                                  'levels': [{'price': x['price'], 'qty': x['qty'], 'state': 'pending'}
                                              for x in plan['levels']],
                                   'sl': plan['sl'], 'atr': plan['atr'], 'created_i': i,
                                   'first_price': plan['levels'][0]['price'], 'qty': 0.0, 'cost': 0.0,
@@ -393,7 +469,7 @@ def run_backtest(mkt, cfg, equity0=100.0, t_from=None, t_to=None):
     final = cash
     return {'equity0': equity0, 'final': final, 'trades': trades, 'curve': curve,
             'max_dd': max_dd_seen, 'halted': halted, 'bar_s': bar_s,
-            'entry_mode': cfg['entry_mode']}
+            'entry_mode': cfg['entry_mode'], 'regime_tf': mkt.htf}
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -447,6 +523,75 @@ def print_report(res, title='HASIL'):
         lv[x['levels']][1] += x['net']
     print("\n  Level terisi → jumlah basket / net $: " +
           " | ".join(f"{k}: {v[0]}× {v[1]:+.2f}" for k, v in sorted(lv.items())))
+
+
+def regime_share(mkt, t_from=None):
+    """Persentase bar (semua aset, setelah t_from) per rezim: long / short / netral."""
+    cnt = {'long': 0, 'short': 0, None: 0}
+    for s in mkt.syms:
+        ts = sorted(mkt.idx[s])
+        for t in ts:
+            if t_from and t < t_from:
+                continue
+            cnt[mkt.reg[s][mkt.idx[s][t]]] += 1
+    tot = sum(cnt.values()) or 1
+    return {k: v / tot for k, v in cnt.items()}
+
+
+def print_side_report(res, mkt=None, t_from=None):
+    by = {}
+    for x in res['trades']:
+        d = by.setdefault(x.get('side', 'short'), [0, 0, 0.0, 0])
+        d[0] += 1
+        d[1] += 1 if x['net'] > 0 else 0
+        d[2] += x['net']
+        d[3] += 1 if x['reason'] != 'tp' else 0
+    print(f"\n  Per arah (rezim HTF {res.get('regime_tf', '?')}):")
+    print(f"    {'arah':6s} {'basket':>6s} {'menang':>7s} {'keluar bukan-TP':>16s} {'net $':>9s}")
+    for side in ('long', 'short'):
+        n, w, p, sl = by.get(side, [0, 0, 0.0, 0])
+        print(f"    {side:6s} {n:>6d} {(w / n if n else 0):>7.0%} {sl:>16d} {p:>+9.3f}")
+    if mkt is not None:
+        sh = regime_share(mkt, t_from)
+        print(f"    Waktu rezim: long {sh['long']:.0%} | short {sh['short']:.0%} | netral/tidak trade {sh[None]:.0%}")
+
+
+def compare_regime(data, base_cfg, equity0, tfs):
+    """Bandingkan beberapa REGIME_TF pada data, parameter, dan PERIODE yang identik.
+    Periode dimulai setelah pemanasan EMA200 HTF terpanjang supaya adil."""
+    bar_s = bt.granularity_to_seconds(base_cfg['granularity'])
+    warm_s = 0
+    for tf in tfs:
+        c = copy.deepcopy(base_cfg)
+        c['regime_tf'] = tf
+        warm_s = max(warm_s, bt.regime_warmup(c) * bt.granularity_to_seconds(effective_regime_tf(c)))
+    t0 = min(c[0]['t'] for c in data.values())
+    t_end = max(c[-1]['t'] for c in data.values())
+    t_start = t0 + (warm_s + bt.warmup_bars(base_cfg) * bar_s) * 1000
+    if t_start >= t_end - 5 * 86_400_000:
+        sys.exit(f"Data terlalu pendek untuk membandingkan {tfs}: pemanasan butuh ≈{warm_s / 86400:.1f} hari "
+                 f"+ sisa periode uji. Tambah --days atau buang TF terpanjang.")
+    print(f"\n{'═' * 96}\n  PERBANDINGAN REZIM HTF (data, parameter, periode identik; "
+          f"mulai setelah pemanasan {warm_s / 86400:.1f} hari → {(t_end - t_start) / 86_400_000:.0f} hari diuji)\n{'═' * 96}")
+    print(f"  {'rezim TF':<9s} {'long%':>6s} {'short%':>7s} {'netral%':>8s} | {'equity':>8s} {'maxDD':>7s} "
+          f"{'basket':>7s} {'menang':>7s} {'PF':>5s} | {'net long':>9s} {'net short':>10s} {'SL':>4s}")
+    for tf in tfs:
+        cfg = copy.deepcopy(base_cfg)
+        cfg['regime_tf'] = tf
+        bt.normalize_cfg(cfg)
+        mkt = Market(data, cfg)
+        sh = regime_share(mkt, t_start)
+        res = run_backtest(mkt, cfg, equity0, t_from=t_start)
+        m = metrics(res)
+        nl = sum(x['net'] for x in res['trades'] if x.get('side') == 'long')
+        ns = sum(x['net'] for x in res['trades'] if x.get('side') == 'short')
+        pf = f"{m['pf']:.2f}" if m['pf'] != float('inf') else 'inf'
+        print(f"  {tf:<9s} {sh['long']:>6.0%} {sh['short']:>7.0%} {sh[None]:>8.0%} | "
+              f"{res['final'] / equity0 - 1:>+8.1%} {res['max_dd']:>7.1%} {m['n']:>7d} {m['win']:>7.0%} "
+              f"{pf:>5s} | {nl:>+9.3f} {ns:>+10.3f} {m['sl']:>4d}")
+    print("\n  Catatan: bandingkan KUALITAS (PF, maxDD, jumlah SL), bukan hanya return. Rezim yang lebih responsif\n"
+          "  (TF kecil) menambah jumlah basket tetapi sering flip; selisih kecil antar-TF pada satu periode\n"
+          "  bukan keunggulan nyata — cek juga walk-forward dan pastikan SETIAP arah punya cukup sampel.")
 
 
 def compare_entry(mkt, base_cfg, equity0):
@@ -515,9 +660,9 @@ def walk_folds(res, k):
 def write_outputs(res):
     with open('backtest_trades.csv', 'w', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['symbol', 'open_t', 'close_t', 'levels', 'avg', 'exit', 'reason', 'net', 'bars'])
+        w.writerow(['symbol', 'side', 'open_t', 'close_t', 'levels', 'avg', 'exit', 'reason', 'net', 'bars'])
         for x in res['trades']:
-            w.writerow([x['symbol'], x['open_t'], x['close_t'], x['levels'], f"{x['avg']:.8g}",
+            w.writerow([x['symbol'], x.get('side', 'short'), x['open_t'], x['close_t'], x['levels'], f"{x['avg']:.8g}",
                         f"{x['exit']:.8g}", x['reason'], f"{x['net']:.6f}", x['bars']])
     with open('backtest_equity.csv', 'w', newline='') as f:
         w = csv.writer(f)
@@ -531,7 +676,7 @@ def write_outputs(res):
 # ═══════════════════════════════════════════════════════════════
 def optimize(mkt, base_cfg, n_iter, equity0):
     rnd = random.Random(42)
-    times = mkt.times
+    times = [t for t in mkt.times if t >= mkt.t_start]
     cut = times[int(len(times) * 0.6)]
     rows = []
     for k in range(n_iter):
@@ -561,7 +706,7 @@ def optimize(mkt, base_cfg, n_iter, equity0):
 # CLI
 # ═══════════════════════════════════════════════════════════════
 def main():
-    ap = argparse.ArgumentParser(description='Backtest multi-aset Bot-Tree v4')
+    ap = argparse.ArgumentParser(description='Backtest multi-aset Bot-Tree v5 (long/short, rezim HTF)')
     ap.add_argument('--symbols', default='', help='BTCUSDT,ETHUSDT,... atau auto:N (top volume)')
     ap.add_argument('--days', type=int, default=60)
     ap.add_argument('--data-dir', default='data')
@@ -572,6 +717,8 @@ def main():
     ap.add_argument('--optimize', type=int, default=0, metavar='N')
     ap.add_argument('--compare-entry', action='store_true',
                     help='bandingkan mode entry (limit_far/limit_near/market/hybrid)')
+    ap.add_argument('--compare-regime', nargs='?', const='15m,30m,1h', default=None, metavar='TF,TF,...',
+                    help='bandingkan REGIME_TF pada data & periode identik (default 15m,30m,1h)')
     ap.add_argument('--set', action='append', default=[], metavar='KEY=VAL', help='override config, mis. grid_orders=4')
     a = ap.parse_args()
 
@@ -617,7 +764,16 @@ def main():
     print(f"Aset: {len(data)} | TF {gran} | modal ${equity0:.2f} | lev {cfg['leverage']}x | "
           f"grid {cfg['grid_orders']}×{cfg['grid_mult']} | slot {cfg['max_symbols']} | entry {cfg['entry_mode']}")
 
+    if a.compare_regime:
+        compare_regime(data, cfg, equity0, [x.strip() for x in a.compare_regime.split(',') if x.strip()])
+        return
     mkt = Market(data, cfg)
+    warm_days = bt.regime_warmup(cfg) * bt.granularity_to_seconds(mkt.htf) / 86400
+    span_days = (max(c[-1]['t'] for c in data.values()) - min(c[0]['t'] for c in data.values())) / 86_400_000
+    print(f"Rezim HTF {mkt.htf} (EMA{cfg['regime_ema_fast']}/{cfg['regime_ema_slow']}, ADX≥{cfg['regime_adx_min']:g}, "
+          f"konfirmasi {cfg['regime_confirm_bars']} bar) | pemanasan ≈{warm_days:.1f} hari dari ±{span_days:.0f} hari data")
+    if span_days < warm_days + 14:
+        print(f"  ⚠ data hanya ±{span_days:.0f} hari: terlalu sedikit waktu setelah pemanasan rezim — tambah --days")
     if a.compare_entry:
         compare_entry(mkt, cfg, equity0)
         return
@@ -626,6 +782,7 @@ def main():
         return
     res = run_backtest(mkt, cfg, equity0)
     print_report(res)
+    print_side_report(res, mkt)
     walk_folds(res, a.folds)
     monte_carlo(res)
     write_outputs(res)

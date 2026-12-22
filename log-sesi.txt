@@ -109668,4 +109668,181 @@ Script started on 2026-12-22 11:04:20+07:00 [TERM="xterm-256color" TTY="/dev/pts
   🔄 Shutdown...
   ✅ State tersimpan
 [?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m git add .
+[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m git commit "uji bot tree v5.2"
+[?2004lerror: pathspec 'uji bot tree v5.2' did not match any file(s) known to git
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m git push
+[?2004lfatal: The upstream branch of your current branch does not match
+the name of your current branch.  To push to the upstream branch
+on the remote, use
+
+    git push origin HEAD:Grid-loop
+
+To push to the branch of the same name on the remote, use
+
+    git push origin HEAD
+
+To choose either option permanently, see push.default in 'git help config'.
+
+To avoid automatically configuring an upstream branch when its name
+won't match the local branch, see option 'simple' of branch.autoSetupMerge
+in 'git help config'.
+
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [7mgit push origin HEAD:Grid-loop[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cgit push origin HEAD:Grid-loop
+[?2004lUsername for 'https://github.com': kukuhflaren
+Password for 'https://kukuhflaren@github.com': 
+Everything up-to-date
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m git commit -m "uji bot tree v5.2"
+[?2004l[main 70e2882] uji bot tree v5.2
+ 4 files changed, 25081 insertions(+), 28 deletions(-)
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m git push
+[?2004lfatal: The upstream branch of your current branch does not match
+the name of your current branch.  To push to the upstream branch
+on the remote, use
+
+    git push origin HEAD:Grid-loop
+
+To push to the branch of the same name on the remote, use
+
+    git push origin HEAD
+
+To choose either option permanently, see push.default in 'git help config'.
+
+To avoid automatically configuring an upstream branch when its name
+won't match the local branch, see option 'simple' of branch.autoSetupMerge
+in 'git help config'.
+
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m git pushcommit -m "uji bot tree v5.2"[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[3Ppush origin HEAD:Grid-loop
+[?2004lUsername for 'https://github.com': kukuhflaren
+Password for 'https://kukuhflaren@github.com': 
+Enumerating objects: 11, done.
+Counting objects:   9% (1/11)Counting objects:  18% (2/11)Counting objects:  27% (3/11)Counting objects:  36% (4/11)Counting objects:  45% (5/11)Counting objects:  54% (6/11)Counting objects:  63% (7/11)Counting objects:  72% (8/11)Counting objects:  81% (9/11)Counting objects:  90% (10/11)Counting objects: 100% (11/11)Counting objects: 100% (11/11), done.
+Delta compression using up to 8 threads
+Compressing objects:  16% (1/6)Compressing objects:  33% (2/6)Compressing objects:  50% (3/6)Compressing objects:  66% (4/6)Compressing objects:  83% (5/6)Compressing objects: 100% (6/6)Compressing objects: 100% (6/6), done.
+Writing objects:  16% (1/6)Writing objects:  33% (2/6)Writing objects:  50% (3/6)Writing objects:  66% (4/6)Writing objects:  83% (5/6)Writing objects: 100% (6/6)Writing objects: 100% (6/6), 36.18 KiB | 156.00 KiB/s, done.
+Total 6 (delta 5), reused 0 (delta 0), pack-reused 0 (from 0)
+[Kremote: Resolving deltas:   0% (0/5)[Kremote: Resolving deltas:  20% (1/5)[Kremote: Resolving deltas:  40% (2/5)[Kremote: Resolving deltas:  60% (3/5)[Kremote: Resolving deltas:  80% (4/5)[Kremote: Resolving deltas: 100% (5/5)[Kremote: Resolving deltas: 100% (5/5), completed with 5 local objects.
+To https://github.com/Kukuhflaren/Bot-Tree.git
+   607c66e..70e2882  HEAD -> Grid-loop
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python backtest_tree.py --donw
+[?2004l
+[1;34musage: [0m[1;35mbacktest_tree.py[0m [[32m-h[0m] [[36m--symbols [33mSYMBOLS[0m] [[36m--days [33mDAYS[0m] [[36m--data-dir [33mDATA_DIR[0m] [[36m--download[0m] [[36m--synthetic [33mN[0m] [[36m--equity [33mEQUITY[0m] [[36m--folds [33mFOLDS[0m] [[36m--optimize [33mN[0m] [[36m--compare-entry[0m]
+                        [[36m--compare-regime [33m[TF,TF,...][0m] [[36m--set [33mKEY=VAL[0m]
+backtest_tree.py: error: unrecognized arguments: --donw
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m 
+[?2004l[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python backtest_tree.py --donw[K[Kwnload --sim[K[Kymbols auto:15 -- days 3
+[?2004l[1;34musage: [0m[1;35mbacktest_tree.py[0m [[32m-h[0m] [[36m--symbols [33mSYMBOLS[0m] [[36m--days [33mDAYS[0m] [[36m--data-dir [33mDATA_DIR[0m] [[36m--download[0m] [[36m--synthetic [33mN[0m] [[36m--equity [33mEQUITY[0m] [[36m--folds [33mFOLDS[0m] [[36m--optimize [33mN[0m] [[36m--compare-entry[0m]
+                        [[36m--compare-regime [33m[TF,TF,...][0m] [[36m--set [33mKEY=VAL[0m]
+backtest_tree.py: error: unrecognized arguments: -- days 3
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python backtest_tree.py --download --symbols auto:15 -- days 3[K[K[K[K[K[K[Kdays 3
+[?2004lTop volume: ['BTCUSDT', 'ETHUSDT', 'SOXLUSDT', 'ANTUSDT', 'XAUUSDT', 'SOXSUSDT', 'SOLUSDT', 'NVDAUSDT', 'KORUUSDT', 'HOMEUSDT', 'SNDKUSDT', 'ZECUSDT', 'XAGUSDT', 'XRPUSDT', 'INITUSDT']
+  unduh BTCUSDT (3 hari)... 287 candle
+  unduh ETHUSDT (3 hari)... 287 candle
+  unduh SOXLUSDT (3 hari)... 287 candle
+  unduh ANTUSDT (3 hari)... 287 candle
+  unduh XAUUSDT (3 hari)... 287 candle
+  unduh SOXSUSDT (3 hari)... 287 candle
+  unduh SOLUSDT (3 hari)... 287 candle
+  unduh NVDAUSDT (3 hari)... 287 candle
+  unduh KORUUSDT (3 hari)... 287 candle
+  unduh HOMEUSDT (3 hari)... 287 candle
+  unduh SNDKUSDT (3 hari)... 287 candle
+  unduh ZECUSDT (3 hari)... 287 candle
+  unduh XAGUSDT (3 hari)... 287 candle
+  unduh XRPUSDT (3 hari)... 287 candle
+  unduh INITUSDT (3 hari)... 287 candle
+Data tidak cukup. Cek koneksi/unduhan atau gunakan CSV (kolom: t,o,h,l,c,v,q).
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m ls l[K-la
+[?2004ltotal 6606
+drwx------.  6 u0_a247 u0_a247    8192 Dec 22 21:31 [0m[01;34m.[0m
+drwx------. 12 u0_a247 u0_a247    3452 Dec 22 10:56 [01;34m..[0m
+-rw-------.  1 u0_a247 u0_a247     841 Dec  3 03:40 .env
+drwx------.  7 u0_a247 u0_a247    3452 Dec 22 21:16 [01;34m.git[0m
+-rw-------.  1 u0_a247 u0_a247     129 Dec  3 03:37 .gitignore
+-rw-------.  1 u0_a247 u0_a247      95 Nov 21 20:37 .gitkeep
+-rw-------.  1 u0_a247 u0_a247  130801 Dec 22 11:04 Bot-Tree.py
+-rw-------.  1 u0_a247 u0_a247    1068 Nov 21 20:37 LICENSE
+-rw-------.  1 u0_a247 u0_a247   19183 Dec 21 13:01 README.md
+drwx------.  2 u0_a247 u0_a247    3452 Dec 22 21:30 [01;34m__pycache__[0m
+-rw-------.  1 u0_a247 u0_a247   39322 Dec 21 13:01 backtest_tree.py
+-rw-------.  1 u0_a247 u0_a247   14434 Dec 22 15:37 bot_journal.jsonl
+-rw-------.  1 u0_a247 u0_a247    1502 Dec 22 21:14 bot_state_demo.json
+-rw-------.  1 u0_a247 u0_a247    1502 Dec 22 21:13 bot_state_demo.json.bak
+drwx------.  2 u0_a247 u0_a247    3452 Dec 22 21:32 [01;34mdata[0m
+-rw-------.  1 u0_a247 u0_a247    1244 Dec 22 10:24 env.example
+-rw-------.  1 u0_a247 u0_a247 6493248 Dec 22 21:32 log-sesi.txt
+-rw-------.  1 u0_a247 u0_a247       9 Dec 21 13:01 requirements.txt
+drwx------.  5 u0_a247 u0_a247    3452 Dec  1 19:39 [01;34mvenv[0m
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python backtest_tree.py --download --symbols auto:15 --days 90
+[?2004lTop volume: []
+Tidak ada aset. Pakai --symbols ... --download, atau taruh CSV di data/.
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python backtest_tree.py --download --symbols auto:15 --days 30
+[?2004lTop volume: []
+Tidak ada aset. Pakai --symbols ... --download, atau taruh CSV di data/.
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python backtest_tree.py --download --symbols auto:15 --days 30
+[?2004lTop volume: ['BTCUSDT', 'ETHUSDT', 'SOXLUSDT', 'ANTUSDT', 'XAUUSDT', 'SOXSUSDT', 'SOLUSDT', 'KORUUSDT', 'NVDAUSDT', 'HOMEUSDT', 'SNDKUSDT', 'ZECUSDT', 'XAGUSDT', 'XRPUSDT', 'INITUSDT']
+  unduh BTCUSDT (30 hari)... 2879 candle
+  unduh ETHUSDT (30 hari)... 2879 candle
+  unduh SOXLUSDT (30 hari)... 2879 candle
+  unduh ANTUSDT (30 hari)... 2879 candle
+  unduh XAUUSDT (30 hari)... 2879 candle
+  unduh SOXSUSDT (30 hari)... 2879 candle
+  unduh SOLUSDT (30 hari)... 2879 candle
+  unduh KORUUSDT (30 hari)... 2879 candle
+  unduh NVDAUSDT (30 hari)... 2879 candle
+  unduh HOMEUSDT (30 hari)... 2879 candle
+  unduh SNDKUSDT (30 hari)... 2879 candle
+  unduh ZECUSDT (30 hari)... 2879 candle
+  unduh XAGUSDT (30 hari)... 2879 candle
+  unduh XRPUSDT (30 hari)... 2879 candle
+  unduh INITUSDT (30 hari)... 2879 candle
+Aset: 15 | TF 15m | modal $40.00 | lev 10x | grid 3×1.5 | slot 2 | entry hybrid
+Rezim HTF 1h (EMA50/200, ADX≥22, konfirmasi 2 bar) | pemanasan ≈10.1 hari dari ±30 hari data
+
+══════════════════════════════════════════════════════════════════════
+  HASIL
+══════════════════════════════════════════════════════════════════════
+  Periode           : 6.8 hari | 656 bar
+  Equity            : $40.00 → $34.24  (-14.40%)
+  Max drawdown      : -21.07%  ⛔ kill-switch aktif
+  Basket selesai    : 109 | menang 87% | keluar bukan-TP 14
+  Profit factor     : 0.77 | rata-rata menang $0.204 | rata-rata rugi $-1.796
+  Lama basket       : 5 bar rata-rata
+  Entry level-1     : mode hybrid | maker 56 | market 53 | total fee $2.860
+  Win-rate impas    : 90% (sekarang 87%)
+
+  Aset         Basket  Menang     Net $
+  ANTUSDT          17    100%    +2.844
+  SNDKUSDT          9    100%    +1.563
+  ZECUSDT           4    100%    +1.309
+  BTCUSDT           5    100%    +1.279
+  XRPUSDT           6    100%    +1.227
+  XAGUSDT          10     90%    +0.711
+  HOMEUSDT          1    100%    +0.131
+  XAUUSDT           7     86%    -0.376
+  SOXLUSDT         13     85%    -1.409
+  SOLUSDT           2     50%    -1.471
+  INITUSDT          4     75%    -1.508
+  KORUUSDT          7     71%    -1.825
+  NVDAUSDT         13     85%    -1.876
+  SOXSUSDT          6     67%    -2.758
+  ETHUSDT           5     60%    -3.599
+
+  Level terisi → jumlah basket / net $: 1: 56× +6.48 | 2: 26× +7.03 | 3: 27× -19.27
+
+  Per arah (rezim HTF 1h):
+    arah   basket  menang  keluar bukan-TP     net $
+    long       60     92%                5    +3.572
+    short      49     82%                9    -9.330
+    Waktu rezim: long 10% | short 14% | netral/tidak trade 77%
+
+  Walk-forward 4 lipatan (parameter tetap):
+    #1: basket  38 | menang 87% | net $-2.14 | perubahan equity -5.3%
+    #2: basket  23 | menang 96% | net $+3.49 | perubahan equity +4.4%
+    #3: basket  25 | menang 88% | net $-1.04 | perubahan equity +1.9%
+    #4: basket  21 | menang 86% | net $-2.59 | perubahan equity -15.0%
+
+  Monte Carlo (500× acak urutan trade): DD median -23.6% | DD terburuk 5% -31.4% | equity akhir 5%: $34.24
+
+  File: backtest_trades.csv, backtest_equity.csv
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m gi[K[Kgit add .
 [?2004l

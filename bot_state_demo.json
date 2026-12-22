@@ -1,6 +1,6 @@
 {
   "run_kind": "demo",
-  "last_equity": 47.77014859,
+  "last_equity": 46.45303776,
   "peak_equity": 50.42660629,
   "daily": {
     "date": "2026-12-22",
@@ -8,10 +8,10 @@
     "report_sent": false
   },
   "daily_blocked": false,
-  "last_heartbeat": 1797905463.1586735,
+  "last_heartbeat": 1797946113.0769494,
   "picked": [],
-  "last_scan_ts": 1797907970.5155957,
-  "last_run": "2026-12-22T09:52:52.928141",
+  "last_scan_ts": 1797948829.6984787,
+  "last_run": "2026-12-22T21:13:59.768274",
   "sym_state": {
     "ETHUSDT": {
       "sig": null,
@@ -22,17 +22,19 @@
     },
     "BTCUSDT": {
       "sig": null,
-      "next_fetch_ms": 1797907503000,
+      "next_fetch_ms": 1797929103000,
       "basket": null,
-      "last_close_ms": 1797906812589,
-      "cooldown_until": 1797914013.2065728
+      "last_close_ms": 1797928638061,
+      "cooldown_until": 1797950238.829192,
+      "liq_tight_until": 1798011997.6047614
     },
     "GOOGLUSDT": {
       "sig": null,
-      "next_fetch_ms": 1797866103000,
+      "next_fetch_ms": 1797916503000,
       "basket": null,
-      "last_close_ms": 1797865333966,
-      "cooldown_until": 1797872532.1616738
+      "last_close_ms": 1797915779115,
+      "cooldown_until": 1797917579.0638394,
+      "liq_tight_until": 1797998756.8186173
     },
     "BCHUSDT": {
       "sig": null,
@@ -50,11 +52,11 @@
     }
   },
   "stats": {
-    "trades": 18,
-    "wins": 13,
-    "losses": 5,
-    "pnl": -0.815019,
-    "sl": 5
+    "trades": 20,
+    "wins": 14,
+    "losses": 6,
+    "pnl": -2.134962,
+    "sl": 6
   },
   "consec_sl": 1
 }

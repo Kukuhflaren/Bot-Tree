@@ -141,7 +141,7 @@ CFG = {
     'margin_mode': _env('MARGIN_MODE', default='isolated').lower(),
     'usable_pct': _envf('USABLE_PCT', 0.70),
            # maks dana (margin) yang dipakai semua basket
-    'max_symbols': _envi('MAX_SYMBOLS', 1),
+    'max_symbols': _envi('MAX_SYMBOLS', 2),
            # basket aktif bersamaan
 
     # ── biaya ──
@@ -150,15 +150,15 @@ CFG = {
     'slippage_bps': _envf('SLIPPAGE_BPS', 3),
 
     # ── timeframe & loop ──
-    'granularity': _env('GRANULARITY', default='5m'),
+    'granularity': _env('GRANULARITY', default='15m'),
     'candle_limit': _envi('CANDLE_LIMIT', 500),
     'poll_interval_sec': _envi('POLL_INTERVAL', 20),
-    'rescan_after_bars': _envi('RESCAN_AFTER_BARS', 6),
+    'rescan_after_bars': _envi('RESCAN_AFTER_BARS', 2),
 
     # ── screener ──
-    'min_vol24_usdt': _envf('MIN_VOL24_USDT', 5_000_000),
+    'min_vol24_usdt': _envf('MIN_VOL24_USDT', 1_000_000),
     'max_spread_bps': _envf('MAX_SPREAD_BPS', 5),
-    'min_atr_pct': _envf('MIN_ATR_PCT', 0.0025),
+    'min_atr_pct': _envf('MIN_ATR_PCT', 0.0016),
     'max_atr_pct': _envf('MAX_ATR_PCT', 0.02),
     'top_volume': _envi('TOP_VOLUME', 25),
     'blacklist': _envlist('SCREENER_BLACKLIST'),
@@ -194,7 +194,7 @@ CFG = {
            # short: tolak bila harga sudah sejauh ini di bawah EMA cepat
     'ext_above_ema_atr': _envf('EXT_ABOVE_EMA_ATR', 1.0),
            # long: tolak bila harga sudah sejauh ini di atas EMA cepat
-    'pump_lookback': _envi('PUMP_LOOKBACK', 12),
+    'pump_lookback': _envi('PUMP_LOOKBACK', 4),
     'pump_atr': _envf('PUMP_ATR', 4.0),
     'atr_spike_mult': _envf('ATR_SPIKE_MULT', 2.5),
     'min_score': _envf('SCORE_MIN', 40),
@@ -212,15 +212,15 @@ CFG = {
            # laba bersih minimum di atas biaya
     'sl_buffer_atr': _envf('SL_BUFFER_ATR', 1.5),
            # SL = level terakhir + buffer
-    'risk_pct': _envf('RISK_PCT', 0.02),
+    'risk_pct': _envf('RISK_PCT', 0.05),
            # rugi maks 1 basket (% equity) bila SL kena
     'sl_liq_ratio': _envf('SL_LIQ_RATIO', 0.60),
            # SL harus < 60% jarak ke likuidasi
-    'entry_ttl_bars': _envi('ENTRY_TTL_BARS', 24),
+    'entry_ttl_bars': _envi('ENTRY_TTL_BARS', 8),
            # basket belum terisi → batal
     'entry_drift_atr': _envf('ENTRY_DRIFT_ATR', 2.5),
            # harga turun jauh dari level-1 → batal
-    'be_after_bars': _envi('BE_AFTER_BARS', 36),
+    'be_after_bars': _envi('BE_AFTER_BARS', 12),
            # setelah ini TP digeser ke break-even
     'be_extra_pct': _envf('BE_EXTRA_PCT', 0.0003),
 
@@ -241,12 +241,14 @@ CFG = {
            # KHUSUS backtest: porsi limit tipis yang terisi maker dalam jendela chase
 
     # ── pengaman ──
-    'bull_confirm_bars': _envi('BULL_CONFIRM_BARS', 6),
+    'bull_confirm_bars': _envi('BULL_CONFIRM_BARS', 3),
     'shock_atr': _envf('SHOCK_ATR', 5.0),
     'shock_min_pct': _envf('SHOCK_MIN_PCT', 0.015),
-    'shock_cooldown_bars': _envi('SHOCK_COOLDOWN_BARS', 12),
-    'near_liq_dist': _envf('NEAR_LIQ_DIST', 0.012),      # lantai absolut: sisa jarak ke likuidasi < 1,2%
-    'near_liq_ratio': _envf('NEAR_LIQ_RATIO', 0.35),     # atau harga sudah menempuh ~65% jarak ke likuidasi
+    'shock_cooldown_bars': _envi('SHOCK_COOLDOWN_BARS', 4),
+    'near_liq_dist': _envf('NEAR_LIQ_DIST', 0.012),
+            # lantai absolut: sisa jarak ke likuidasi < 1,2%
+    'near_liq_ratio': _envf('NEAR_LIQ_RATIO', 0.35),
+           # atau harga sudah menempuh ~65% jarak ke likuidasi
     'allow_high_risk': _env('ALLOW_HIGH_RISK', default='').lower() == 'yes',
     'max_dd': _envf('MAX_DD', 0.20),
            # kill-switch: tutup semua + halt

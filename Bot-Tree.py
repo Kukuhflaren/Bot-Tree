@@ -1,6 +1,6 @@
 """
 ============================================================
-BOT-TREE v5.0 — Long/Short Martingale Grid berbasis Rezim HTF (Bitget USDT-M, UTA v3)
+BOT-TREE v5.2 — Long/Short Martingale Grid berbasis Rezim HTF (Bitget USDT-M, UTA v3)
 ============================================================
 Arah     : ditentukan REZIM timeframe tinggi (default 1h: EMA50/EMA200 + ADX).
            bullish kuat → hanya LONG (grid BUY di bawah harga),
@@ -33,6 +33,7 @@ Perintah:
 Backtest multi-aset: python backtest_tree.py --help
 """
 import argparse
+import atexit
 import base64
 import hashlib
 import hmac
@@ -54,7 +55,7 @@ from pathlib import Path
 
 import requests
 
-VERSION = '5.0'
+VERSION = '5.2'
 
 # ═══════════════════════════════════════════════════════════════
 # LOAD .env
@@ -140,7 +141,7 @@ CFG = {
     'margin_mode': _env('MARGIN_MODE', default='isolated').lower(),
     'usable_pct': _envf('USABLE_PCT', 0.70),
            # maks dana (margin) yang dipakai semua basket
-    'max_symbols': _envi('MAX_SYMBOLS', 2),
+    'max_symbols': _envi('MAX_SYMBOLS', 1),
            # basket aktif bersamaan
 
     # ── biaya ──
@@ -149,15 +150,15 @@ CFG = {
     'slippage_bps': _envf('SLIPPAGE_BPS', 3),
 
     # ── timeframe & loop ──
-    'granularity': _env('GRANULARITY', default='15m'),
+    'granularity': _env('GRANULARITY', default='5m'),
     'candle_limit': _envi('CANDLE_LIMIT', 500),
     'poll_interval_sec': _envi('POLL_INTERVAL', 20),
-    'rescan_after_bars': _envi('RESCAN_AFTER_BARS', 2),
+    'rescan_after_bars': _envi('RESCAN_AFTER_BARS', 6),
 
     # ── screener ──
-    'min_vol24_usdt': _envf('MIN_VOL24_USDT', 1_000_000),
+    'min_vol24_usdt': _envf('MIN_VOL24_USDT', 5_000_000),
     'max_spread_bps': _envf('MAX_SPREAD_BPS', 5),
-    'min_atr_pct': _envf('MIN_ATR_PCT', 0.0016),
+    'min_atr_pct': _envf('MIN_ATR_PCT', 0.0025),
     'max_atr_pct': _envf('MAX_ATR_PCT', 0.02),
     'top_volume': _envi('TOP_VOLUME', 25),
     'blacklist': _envlist('SCREENER_BLACKLIST'),
@@ -193,7 +194,7 @@ CFG = {
            # short: tolak bila harga sudah sejauh ini di bawah EMA cepat
     'ext_above_ema_atr': _envf('EXT_ABOVE_EMA_ATR', 1.0),
            # long: tolak bila harga sudah sejauh ini di atas EMA cepat
-    'pump_lookback': _envi('PUMP_LOOKBACK', 4),
+    'pump_lookback': _envi('PUMP_LOOKBACK', 12),
     'pump_atr': _envf('PUMP_ATR', 4.0),
     'atr_spike_mult': _envf('ATR_SPIKE_MULT', 2.5),
     'min_score': _envf('SCORE_MIN', 40),
@@ -211,15 +212,15 @@ CFG = {
            # laba bersih minimum di atas biaya
     'sl_buffer_atr': _envf('SL_BUFFER_ATR', 1.5),
            # SL = level terakhir + buffer
-    'risk_pct': _envf('RISK_PCT', 0.05),
+    'risk_pct': _envf('RISK_PCT', 0.02),
            # rugi maks 1 basket (% equity) bila SL kena
     'sl_liq_ratio': _envf('SL_LIQ_RATIO', 0.60),
            # SL harus < 60% jarak ke likuidasi
-    'entry_ttl_bars': _envi('ENTRY_TTL_BARS', 8),
+    'entry_ttl_bars': _envi('ENTRY_TTL_BARS', 24),
            # basket belum terisi → batal
     'entry_drift_atr': _envf('ENTRY_DRIFT_ATR', 2.5),
            # harga turun jauh dari level-1 → batal
-    'be_after_bars': _envi('BE_AFTER_BARS', 12),
+    'be_after_bars': _envi('BE_AFTER_BARS', 36),
            # setelah ini TP digeser ke break-even
     'be_extra_pct': _envf('BE_EXTRA_PCT', 0.0003),
 
@@ -240,20 +241,22 @@ CFG = {
            # KHUSUS backtest: porsi limit tipis yang terisi maker dalam jendela chase
 
     # ── pengaman ──
-    'bull_confirm_bars': _envi('BULL_CONFIRM_BARS', 3),
+    'bull_confirm_bars': _envi('BULL_CONFIRM_BARS', 6),
     'shock_atr': _envf('SHOCK_ATR', 5.0),
     'shock_min_pct': _envf('SHOCK_MIN_PCT', 0.015),
-    'shock_cooldown_bars': _envi('SHOCK_COOLDOWN_BARS', 4),
-    'near_liq_dist': _envf('NEAR_LIQ_DIST', 0.04),
+    'shock_cooldown_bars': _envi('SHOCK_COOLDOWN_BARS', 12),
+    'near_liq_dist': _envf('NEAR_LIQ_DIST', 0.012),      # lantai absolut: sisa jarak ke likuidasi < 1,2%
+    'near_liq_ratio': _envf('NEAR_LIQ_RATIO', 0.35),     # atau harga sudah menempuh ~65% jarak ke likuidasi
+    'allow_high_risk': _env('ALLOW_HIGH_RISK', default='').lower() == 'yes',
     'max_dd': _envf('MAX_DD', 0.20),
            # kill-switch: tutup semua + halt
     'daily_loss_limit': _envf('DAILY_LOSS_LIMIT', 0.08),
     'daily_action': _env('DAILY_ACTION', default='pause').lower(),
            # pause | close
-    'sl_cooldown_bars': _envi('SL_COOLDOWN_BARS', 8),
-    'tp_cooldown_bars': _envi('TP_COOLDOWN_BARS', 1),
+    'sl_cooldown_bars': _envi('SL_COOLDOWN_BARS', 24),
+    'tp_cooldown_bars': _envi('TP_COOLDOWN_BARS', 2),
     'max_consec_sl': _envi('MAX_CONSEC_SL', 3),
-    'consec_sl_pause_bars': _envi('CONSEC_SL_PAUSE_BARS', 16),
+    'consec_sl_pause_bars': _envi('CONSEC_SL_PAUSE_BARS', 48),
 
     # ── jaringan ──
     'circuit_threshold': _envi('CIRCUIT_THRESHOLD', 5),
@@ -289,6 +292,7 @@ def normalize_cfg(cfg):
     cfg['leverage'] = max(1, int(cfg['leverage']))
     cfg['usable_pct'] = max(0.05, min(1.0, float(cfg['usable_pct'])))
     cfg['max_symbols'] = max(1, int(cfg['max_symbols']))
+    cfg['near_liq_ratio'] = max(0.05, min(0.9, float(cfg['near_liq_ratio'])))
     if cfg['margin_mode'].startswith('cross'):
         cfg['margin_mode'] = 'crossed'
     elif cfg['margin_mode'] != 'isolated':
@@ -620,6 +624,16 @@ class BitgetClient:
             self._open_circuit(reason)
 
     def _request(self, method, path, params=None, body=None, retryable=True):
+        try:
+            return self._request_once(method, path, params, body, retryable)
+        except RuntimeError as e:
+            if 'API 40008' not in str(e):
+                raise
+            # timestamp kedaluwarsa: ditolak SEBELUM diproses, jadi aman diulang (termasuk order)
+            self._get_server_offset_ms(force=True)
+            return self._request_once(method, path, params, body, retryable)
+
+    def _request_once(self, method, path, params=None, body=None, retryable=True):
         if self.circuit_is_open():
             raise RuntimeError(f"Circuit open ({self.circuit_remaining():.0f}s)")
         now = time.time()
@@ -1600,9 +1614,101 @@ def find_short(positions, symbol, hedge):
     return find_pos(positions, symbol, hedge, 'short')
 
 
+def near_liquidation(pos, mark, cfg):
+    """Dekat likuidasi? Rasio-berbasis: guard lama (4% absolut) menutup posisi sehat di simbol
+    yang likuidasinya memang dekat (saham perp/BCH). Sekarang: sisa jarak < lantai absolut,
+    ATAU harga sudah menempuh sebagian besar jarak entry→likuidasi."""
+    if pos['liq'] <= 0 or mark <= 0:
+        return False
+    remain = abs(pos['liq'] - mark)
+    total = abs(pos['liq'] - (pos['avg'] or mark))
+    return remain / mark < cfg['near_liq_dist'] or (total > 0 and remain / total < cfg['near_liq_ratio'])
+
+
+def liq_report(pos, b, cfg):
+    """Bandingkan jarak likuidasi NYATA (dari exchange) dengan asumsi rencana (≈ 1/lev − 0,5%)."""
+    if pos['liq'] <= 0 or pos['avg'] <= 0:
+        return None
+    real = abs(pos['liq'] - pos['avg']) / pos['avg']
+    planned = max(1.0 / cfg['leverage'] - 0.005, 0.002)
+    sl_dist = abs(b['sl'] - pos['avg']) / pos['avg']
+    return {'real': real, 'planned': planned, 'sl_dist': sl_dist,
+            'tight': real < 0.6 * planned, 'sl_unsafe': sl_dist > cfg['sl_liq_ratio'] * real}
+
+
+def live_risk_problem(cfg):
+    """Daftar alasan menolak LIVE karena pengaturan terlalu berisiko (override: ALLOW_HIGH_RISK=yes)."""
+    if cfg.get('allow_high_risk'):
+        return []
+    out = []
+    if cfg['margin_mode'] != 'isolated':
+        out.append("MARGIN_MODE harus isolated (cross mempertaruhkan seluruh akun)")
+    if cfg['risk_pct'] > 0.05:
+        out.append(f"RISK_PCT {cfg['risk_pct']:.1%} > 5% per basket")
+    if cfg['risk_pct'] * cfg['max_symbols'] > 0.10:
+        out.append(f"RISK_PCT × MAX_SYMBOLS = {cfg['risk_pct'] * cfg['max_symbols']:.1%} > 10% equity")
+    if cfg['leverage'] > 20:
+        out.append(f"LEVERAGE {cfg['leverage']}x > 20x")
+    if cfg['max_dd'] > 0.30:
+        out.append(f"MAX_DD {cfg['max_dd']:.0%} > 30%")
+    return out
+
+
+def print_live_banner(client, cfg):
+    try:
+        eq = client.get_balance().get('USDT') or 0.0
+    except Exception as e:
+        print(f"  ⚠ equity tidak terbaca untuk banner: {e}")
+        return
+    print("\n" + "═" * 66)
+    print(f"  LIVE | equity ${eq:.2f} | lev {cfg['leverage']}x {cfg['margin_mode']} | slot {cfg['max_symbols']}")
+    print(f"  Rugi maks per basket (SL kena) : ≈ ${eq * cfg['risk_pct']:.2f} ({cfg['risk_pct']:.1%})")
+    print(f"  Rugi maks semua slot bersamaan : ≈ ${eq * cfg['risk_pct'] * cfg['max_symbols']:.2f}")
+    print(f"  Entry baru berhenti bila rugi harian {cfg['daily_loss_limit']:.0%} "
+          f"(${eq * cfg['daily_loss_limit']:.2f}); kill-switch DD {cfg['max_dd']:.0%} "
+          f"(equity ≤ ${eq * (1 - cfg['max_dd']):.2f})")
+    print("═" * 66)
+
+
+def acquire_lock(kind):
+    """Cegah dua proses bot berjalan bersamaan (order ganda). Lock = file PID."""
+    path = Path(f'bot_{kind}.lock')
+    me = os.getpid()
+    if path.exists():
+        try:
+            pid = int(path.read_text().strip() or 0)
+        except (ValueError, OSError):
+            pid = 0
+        alive = False
+        if pid and pid != me and os.name != 'nt':
+            try:
+                os.kill(pid, 0)
+                alive = True
+            except PermissionError:
+                alive = True
+            except OSError:
+                alive = False
+        if alive:
+            print(f"⛔ Bot ({kind}) sudah berjalan (PID {pid}). Hentikan dulu, atau hapus {path} bila yakin tidak ada.")
+            sys.exit(1)
+    path.write_text(str(me))
+
+    def _release():
+        try:
+            if path.exists() and path.read_text().strip() == str(me):
+                path.unlink()
+        except OSError:
+            pass
+    atexit.register(_release)
+    return path
+
+
 def hard_close(client, symbol, b=None, reason='close'):
     """Batalkan order milik bot + SL strategy, lalu tutup posisi dengan market.
     Arah dari basket; tanpa basket (mis. --close-all) kedua arah dicoba."""
+    for lv in (b or {}).get('levels', []):
+        if lv.get('state') == 'pending':
+            lv['state'] = 'cancelled'            # agar tidak terhitung "terisi" di laporan
     try:
         client.cancel_ours(symbol)
     except Exception as e:
@@ -1844,6 +1950,24 @@ def ensure_tp(client, cfg, symbol, b, pos, open_ids, open_coids, inst, now):
         b.update(tp_order_id=None, tp_coid=None, tp_qty=0.0)
 
 
+MANUAL_REASONS = ('close_all', 'shutdown', 'kill_switch_dd', 'batas_harian')
+
+
+def settle_closed_basket(client, state, cfg, sym, ss):
+    """Setelah penutupan paksa/manual: catat hasil basket (journal + statistik) sebelum dibuang.
+    Tanpa ini PnL basket yang ditutup lewat --close-all / kill-switch hilang dari catatan."""
+    b = ss.get('basket')
+    if not b:
+        return
+    if b.get('phase') == 'open' or any(lv.get('state') == 'gone' for lv in b.get('levels', [])):
+        time.sleep(1.0)
+        try:
+            finalize_basket(client, state, cfg, sym, ss, b)
+        except Exception as e:
+            print(f"    ⚠ pencatatan hasil {sym} gagal: {e}")
+    ss['basket'] = None
+
+
 def basket_fill_totals(fills, symbol, since_ms):
     """Jumlahkan gross PnL & fee HANYA dari fill simbol ini sejak basket dibuat.
     Return (gross, fees, n_fills). Fill simbol lain (basket paralel) diabaikan."""
@@ -1921,6 +2045,8 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
     bar_s = bar_seconds(cfg)
     if reason == 'tp':
         state['consec_sl'] = 0
+        ss['cooldown_until'] = time.time() + cfg['tp_cooldown_bars'] * bar_s
+    elif reason in MANUAL_REASONS:
         ss['cooldown_until'] = time.time() + cfg['tp_cooldown_bars'] * bar_s
     else:
         st['sl'] += 1
@@ -2052,6 +2178,18 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
         if b['phase'] == 'pending':
             b['phase'], b['opened_ts'] = 'open', now
             print(f"    🟢 {side.upper()} {symbol} terisi @ {pos['avg']:.6g} qty={pos['qty']:.6g}")
+            rep_liq = liq_report(pos, b, cfg)
+            if rep_liq:
+                print(f"    ℹ jarak likuidasi nyata {rep_liq['real']:.2%} (asumsi rencana {rep_liq['planned']:.2%}, "
+                      f"lev {cfg['leverage']}x) | jarak SL {rep_liq['sl_dist']:.2%}")
+                if rep_liq['tight'] or rep_liq['sl_unsafe']:
+                    ss['liq_tight_until'] = now + 24 * 3600
+                    log_journal({'event': 'liq_tight', 'symbol': symbol, **{k: round(v, 5) if isinstance(v, float) else v
+                                                                          for k, v in rep_liq.items()}})
+                    telegram_alert(f"{symbol}: likuidasi nyata {rep_liq['real']:.2%} lebih dekat dari rencana "
+                                   f"{rep_liq['planned']:.2%} — simbol dilewati 24 jam", 'WARN')
+                    if rep_liq['sl_unsafe']:
+                        cancel_pending_levels(client, symbol, b, 'SL terlalu dekat likuidasi nyata')
         b['pos_qty'], b['avg'] = pos['qty'], pos['avg'] or b['avg']
 
         mark = pos['mark']
@@ -2061,7 +2199,7 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
             print(f"    🔴 SL software {side.upper()} {symbol}: mark {mark:.6g} menembus {soft_px:.6g}")
             hard_close(client, symbol, b, 'sl')
             return
-        if pos['liq'] > 0 and mark > 0 and abs(pos['liq'] - mark) / mark < cfg['near_liq_dist']:
+        if near_liquidation(pos, mark, cfg):
             print(f"    🚨 {symbol} dekat likuidasi ({pos['liq']:.6g})")
             telegram_alert(f"{side.upper()} {symbol} dekat likuidasi — posisi ditutup", 'CRIT')
             hard_close(client, symbol, b, 'dekat_likuidasi')
@@ -2173,6 +2311,7 @@ def close_all_bot(client, state, reason, dry_run):
         print(f"  🔴 tutup {sym} ({reason})")
         if not dry_run:
             hard_close(client, sym, ss['basket'], reason)
+            settle_closed_basket(client, state, CFG, sym, ss)
         ss['basket'] = None
         ss['cooldown_until'] = time.time() + cfg_cool(reason)
 
@@ -2314,7 +2453,8 @@ def run_step(client, state, cfg, dry_run):
         live_symbols = set(basket_symbols(state))
         for o in orders_all:
             sym = o.get('symbol')
-            if (str(o.get('clientOid') or '').startswith(OID_PREFIX) and sym not in live_symbols):
+            if (str(o.get('clientOid') or '').startswith(OID_PREFIX)
+                    and sym not in live_symbols and sym not in managed):
                 print(f"  👻 order hantu {sym} {o.get('orderId')} dibatalkan")
                 try:
                     client.cancel_order(sym, o.get('orderId'))
@@ -2344,6 +2484,9 @@ def run_step(client, state, cfg, dry_run):
                     break
                 ss = sym_state_of(state, sym)
                 if ss.get('basket') or now < ss.get('cooldown_until', 0):
+                    continue
+                if now < ss.get('liq_tight_until', 0):
+                    print(f"\n  ── {sym}: dilewati (likuidasi nyata lebih dekat dari rencana) ──")
                     continue
                 print(f"\n  ── {sym} (kandidat) ──")
                 try:
@@ -2599,6 +2742,14 @@ def main():
             and not CFG['confirm_live']:
         print("⛔ LIVE ditolak: set CONFIRM_LIVE=yes di .env setelah demo stabil.")
         sys.exit(1)
+    if not dry_run and CFG['mode'] == 'live' and (args.once or args.loop):
+        problems = live_risk_problem(CFG)
+        if problems:
+            print("⛔ LIVE ditolak — pengaturan terlalu berisiko:")
+            for p_ in problems:
+                print(f"   • {p_}")
+            print("   Turunkan nilainya, atau set ALLOW_HIGH_RISK=yes bila Anda sadar risikonya.")
+            sys.exit(1)
 
     if args.test_telegram:
         sys.exit(0 if telegram_test() else 1)
@@ -2685,12 +2836,17 @@ def main():
                             print(f"    ⚠ {sym}: {e}")
             else:
                 hard_close(client, sym, b, 'close_all')
+            if b is not None:
+                b.setdefault('closing_reason', 'close_all')
+            settle_closed_basket(client, st, CFG, sym, st.setdefault('sym_state', {}).setdefault(sym, {}))
             (st.setdefault('sym_state', {}).setdefault(sym, {}))['basket'] = None
         save_state(st)
         print("✅ selesai")
         sys.exit(0)
 
     use_state_file(run_kind)
+    if (args.once or args.loop) and not dry_run:
+        acquire_lock(run_kind)
     state = load_state()
 
     if args.once:
@@ -2700,6 +2856,8 @@ def main():
         print(f"\n🔁 Loop tiap {CFG['poll_interval_sec']}s (Ctrl+C untuk berhenti)")
         signal.signal(signal.SIGINT, _handle_signal)
         signal.signal(signal.SIGTERM, _handle_signal)
+        if CFG['mode'] == 'live' and not dry_run:
+            print_live_banner(client, CFG)
         telegram_alert(f"Bot v{VERSION} mulai | {'DRY' if dry_run else CFG['mode'].upper()} | "
                        f"equity ${state.get('last_equity', 0):.2f}", 'INFO')
         try:

@@ -13,7 +13,8 @@ Strategi : grid martingale satu arah (all-buy ATAU all-sell), 2–4 order per ba
 Pengaman : tidak pernah menutup posisi karena perubahan tren kecil.
            Tren/gejolak hanya membatalkan order yang BELUM terisi dan
            menahan entry baru. Penutupan paksa hanya untuk: SL basket,
-           dekat likuidasi, dan kill-switch drawdown.
+           dekat likuidasi, kill-switch drawdown, dan (opsional, default mati)
+           SOFT_EXIT saat rezim HTF berbalik.
 Indikator: hanya memakai candle yang SUDAH TUTUP (tidak repaint).
 Entry    : ENTRY_MODE = limit_far | limit_near | market | hybrid (default).
            hybrid = level-1 limit post-only tipis (fee maker); bila belum terisi
@@ -240,6 +241,44 @@ CFG = {
     'bt_maker_fill_prob': _envf('BT_MAKER_FILL_PROB', 0.6),
            # KHUSUS backtest: porsi limit tipis yang terisi maker dalam jendela chase
 
+    # ── filter entry ketat (opsional; berlaku di bot DAN backtest) ──
+    'entry_filter': _env('ENTRY_FILTER', default='normal').lower(),       # normal | strict
+    'strict_adx_min': _envf('STRICT_ADX_MIN', 28),
+    'strict_rsi_long_min': _envf('STRICT_RSI_LONG_MIN', 40),
+    'strict_rsi_long_max': _envf('STRICT_RSI_LONG_MAX', 55),
+    'strict_rsi_short_min': _envf('STRICT_RSI_SHORT_MIN', 45),
+    'strict_rsi_short_max': _envf('STRICT_RSI_SHORT_MAX', 60),
+    'strict_ema_gap_atr': _envf('STRICT_EMA_GAP_ATR', 0.25),             # jarak min EMA cepat-lambat
+    'strict_structure': _envb('STRICT_STRUCTURE', True),                 # long: higher low, short: lower high
+
+    # ── soft exit saat rezim HTF berbalik (TIDAK disimulasikan backtest) ──
+    'soft_exit': _env('SOFT_EXIT', default='off').lower(),               # off | be | close | be_then_close
+    'soft_exit_bars': _envi('SOFT_EXIT_BARS', 4),                        # be_then_close: tunggu segini bar
+    'soft_exit_on_neutral': _envb('SOFT_EXIT_ON_NEUTRAL', False),        # true: rezim netral juga memicu
+
+    # ── rekonsiliasi state vs exchange ──
+    'reconcile_sec': _envi('RECONCILE_SEC', 300),                        # 0 = mati
+
+    # ── funding rate (0 = mati) ──
+    'funding_max': _envf('FUNDING_MAX', 0),          # mis. 0.0005 = 0,05% per 8 jam yang HARUS DIBAYAR arah entry
+
+    # ── performa per simbol ──
+    'symbol_perf': _envb('SYMBOL_PERF', False),
+    'perf_window': _envi('PERF_WINDOW', 10),         # basket terakhir yang dinilai
+    'perf_min_trades': _envi('PERF_MIN_TRADES', 5),
+    'perf_low_pf': _envf('PERF_LOW_PF', 0.9),        # PF di bawah ini → prioritas terakhir
+    'perf_ban_pf': _envf('PERF_BAN_PF', 0.5),        # PF di bawah ini → diblokir sementara
+    'perf_ban_hours': _envf('PERF_BAN_HOURS', 24),
+
+    # ── ukuran menurut kekuatan rezim (ADX timeframe tinggi) ──
+    'regime_sizing': _envb('REGIME_SIZING', False),
+    'size_min_mult': _envf('SIZE_MIN_MULT', 0.7),    # saat ADX = REGIME_ADX_MIN
+    'size_max_mult': _envf('SIZE_MAX_MULT', 1.25),   # saat ADX >= SIZE_ADX_STRONG
+    'size_adx_strong': _envf('SIZE_ADX_STRONG', 35),
+
+    # ── geser SL ke break-even saat floating profit (0 = mati; TIDAK disimulasikan backtest) ──
+    'be_profit_atr': _envf('BE_PROFIT_ATR', 0),      # harus < TP_ATR_MULT, mis. 0.5
+
     # ── pengaman ──
     'bull_confirm_bars': _envi('BULL_CONFIRM_BARS', 3),
     'shock_atr': _envf('SHOCK_ATR', 5.0),
@@ -299,6 +338,22 @@ def normalize_cfg(cfg):
         cfg['margin_mode'] = 'crossed'
     elif cfg['margin_mode'] != 'isolated':
         cfg['margin_mode'] = 'isolated'
+    if cfg['entry_filter'] not in ('normal', 'strict'):
+        print(f"⚠ ENTRY_FILTER '{cfg['entry_filter']}' tidak dikenal — dipakai 'normal'")
+        cfg['entry_filter'] = 'normal'
+    if cfg['soft_exit'] not in ('off', 'be', 'close', 'be_then_close'):
+        print(f"⚠ SOFT_EXIT '{cfg['soft_exit']}' tidak dikenal — dipakai 'off'")
+        cfg['soft_exit'] = 'off'
+    cfg['funding_max'] = max(0.0, float(cfg['funding_max']))
+    cfg['perf_min_trades'] = max(3, int(cfg['perf_min_trades']))
+    cfg['perf_window'] = max(cfg['perf_min_trades'], int(cfg['perf_window']))
+    cfg['size_min_mult'] = max(0.3, min(1.0, float(cfg['size_min_mult'])))
+    cfg['size_max_mult'] = max(1.0, min(1.5, float(cfg['size_max_mult'])))
+    cfg['be_profit_atr'] = max(0.0, float(cfg['be_profit_atr']))
+    if cfg['be_profit_atr'] >= cfg['tp_atr_mult']:
+        print("⚠ BE_PROFIT_ATR >= TP_ATR_MULT — SL break-even tidak akan pernah aktif sebelum TP")
+    cfg['soft_exit_bars'] = max(1, int(cfg['soft_exit_bars']))
+    cfg['reconcile_sec'] = max(0, int(cfg['reconcile_sec']))
     if cfg['daily_action'] not in ('pause', 'close'):
         cfg['daily_action'] = 'pause'
     if cfg['entry_mode'] not in ('limit_far', 'limit_near', 'market', 'hybrid'):
@@ -744,6 +799,20 @@ class BitgetClient:
             return None
         return {'bid': bid, 'ask': ask, 'last': last}
 
+    def get_funding(self, symbol):
+        """Funding rate berjalan, disetarakan per 8 jam. None bila tidak terbaca. Cache 5 menit."""
+        cache = self.__dict__.setdefault('_funding_cache', {})
+        hit = cache.get(symbol)
+        if hit and time.time() - hit[0] < 300:
+            return hit[1]
+        rows = _as_list(self._request('GET', '/api/v3/market/current-fund-rate', {'symbol': symbol}))
+        r = next((x for x in rows if x.get('symbol') == symbol), None)
+        if not r or r.get('fundingRate') in (None, ''):
+            return None
+        rate = _f(r.get('fundingRate')) * 8.0 / (_f(r.get('fundingRateInterval')) or 8.0)
+        cache[symbol] = (time.time(), rate)
+        return rate
+
     def get_candles(self, symbol, granularity=None, limit=None):
         """Candle terurut naik. Candle terakhir mungkin BELUM tutup — pakai closed_only()."""
         lim = min(int(limit or self.cfg['candle_limit']), 1000)
@@ -1051,6 +1120,26 @@ def warmup_bars(cfg):
     return max(3 * cfg['adx_period'], 2 * cfg['ema_slow'], 100)
 
 
+def strict_filter_reason(F, i, cfg, side):
+    """None bila lolos filter ketat, selain itu alasan penolakan. Kausal (tanpa look-ahead)."""
+    adx, rsi, atr = F['adx'][i], F['rsi'][i], F['atr'][i]
+    if adx < cfg['strict_adx_min']:
+        return f"ketat: ADX {adx:.0f} < {cfg['strict_adx_min']:.0f}"
+    lo, hi = cfg[f'strict_rsi_{side}_min'], cfg[f'strict_rsi_{side}_max']
+    if not lo <= rsi <= hi:
+        return f"ketat: RSI {rsi:.0f} di luar {lo:.0f}-{hi:.0f}"
+    sg = 1 if side == 'long' else -1
+    if sg * (F['pdi'][i] - F['mdi'][i]) <= 0:
+        return 'ketat: +DI/-DI belum searah'
+    if sg * (F['ema_f'][i] - F['ema_s'][i]) < cfg['strict_ema_gap_atr'] * atr:
+        return 'ketat: EMA cepat/lambat terlalu rapat'
+    if cfg['strict_structure']:
+        piv = last_pivots(F, i, 'l' if side == 'long' else 'h', 2)
+        if len(piv) < 2 or sg * (piv[-1][1] - piv[-2][1]) <= 0:
+            return f"ketat: struktur belum {'higher low' if side == 'long' else 'lower high'}"
+    return None
+
+
 def signal_at(F, i, cfg, side=None):
     """Keputusan: layak entry arah `side` ('long'/'short') pada penutupan bar i?
     `side` datang dari REZIM HTF (lihat regime_dir_at). side=None = rezim netral → tidak trade.
@@ -1128,7 +1217,10 @@ def signal_at(F, i, cfg, side=None):
             if price <= ef:
                 score += 15          # beli saat koreksi turun
         sig['score'] = score
-        if score >= cfg['min_score']:
+        strict = strict_filter_reason(F, i, cfg, side) if cfg.get('entry_filter') == 'strict' else None
+        if strict:
+            sig['reason'] = strict
+        elif score >= cfg['min_score']:
             sig['ok'], sig['reason'] = True, 'ok'
         else:
             sig['reason'] = f'skor {score:.0f} < {cfg["min_score"]:.0f}'
@@ -1404,6 +1496,7 @@ def fetch_signal(client, cfg, symbol, ss=None, force=False, side=None):
     reg_dir = reg['dir'] if reg else None
     sig = signal_at(F, F['n'] - 1, cfg, side or reg_dir)
     sig['regime_dir'] = reg_dir
+    sig['regime_adx'] = reg['adx'] if reg else 0.0
     sig['regime'] = reg['label'] if reg else 'rezim_n/a'
     if side is None and reg is None:
         sig['ok'], sig['reason'] = False, 'rezim HTF tidak tersedia'
@@ -1734,10 +1827,79 @@ def hard_close(client, symbol, b=None, reason='close'):
 # ═══════════════════════════════════════════════════════════════
 # BASKET: buka
 # ═══════════════════════════════════════════════════════════════
+def funding_block(client, cfg, symbol, side):
+    """Alasan menolak entry karena funding mahal untuk arah ini, atau None.
+    Funding positif dibayar LONG, negatif dibayar SHORT."""
+    if not cfg['funding_max']:
+        return None
+    try:
+        rate = client.get_funding(symbol)
+    except Exception as e:
+        print(f"    ⚠ funding {symbol} tidak terbaca ({e}) — filter dilewati")
+        return None
+    if rate is None:
+        return None
+    cost = rate if side == 'long' else -rate
+    return f"funding {rate:+.4%}/8j mahal untuk {side}" if cost > cfg['funding_max'] else None
+
+
+def size_multiplier(cfg, regime_adx):
+    if not cfg['regime_sizing'] or not regime_adx:
+        return 1.0
+    lo, hi = cfg['regime_adx_min'], max(cfg['size_adx_strong'], cfg['regime_adx_min'] + 1)
+    x = max(0.0, min(1.0, (regime_adx - lo) / (hi - lo)))
+    return cfg['size_min_mult'] + x * (cfg['size_max_mult'] - cfg['size_min_mult'])
+
+
+def sized_plan(price, atr, cfg, equity, inst, side, mult):
+    """plan_basket dengan risiko DAN margin diskalakan. Risiko maks tetap 5% (atau RISK_PCT bila
+    sudah lebih tinggi); total margin semua slot tidak melebihi 90% equity (atau USABLE_PCT)."""
+    risk = min(cfg['risk_pct'] * mult, max(cfg['risk_pct'], 0.05))
+    usable = min(cfg['usable_pct'] * mult, max(cfg['usable_pct'], 0.90))
+    budget = equity * usable / cfg['max_symbols']
+    return plan_basket(price, atr, {**cfg, 'risk_pct': risk}, equity, budget, inst, side=side)
+
+
+def record_perf(state, cfg, symbol, net, now=None):
+    now = now or time.time()
+    p = state.setdefault('perf', {}).setdefault(symbol, {'nets': [], 'ban_until': 0})
+    p['nets'] = (p['nets'] + [round(net, 6)])[-cfg['perf_window']:]
+    if not cfg['symbol_perf'] or len(p['nets']) < cfg['perf_min_trades']:
+        return
+    if profit_factor(p['nets']) < cfg['perf_ban_pf']:
+        p['ban_until'] = now + cfg['perf_ban_hours'] * 3600
+        print(f"    ⛔ {symbol}: PF {profit_factor(p['nets']):.2f} dari {len(p['nets'])} basket — "
+              f"diblokir {cfg['perf_ban_hours']:.0f} jam")
+        log_journal({'event': 'symbol_banned', 'symbol': symbol, 'pf': round(profit_factor(p['nets']), 3)})
+        p['nets'] = []            # setelah masa blokir, dinilai dari awal
+
+
+def profit_factor(nets):
+    gain = sum(x for x in nets if x > 0)
+    loss = -sum(x for x in nets if x <= 0)
+    return gain / loss if loss > 0 else float('inf')
+
+
+def rank_by_perf(state, cfg, symbols, now=None):
+    """Buang simbol yang diblokir; yang PF-nya rendah dipindah ke urutan belakang."""
+    if not cfg['symbol_perf']:
+        return symbols
+    now, perf = now or time.time(), state.get('perf', {})
+
+    def weak(s):
+        nets = perf.get(s, {}).get('nets', [])
+        return len(nets) >= cfg['perf_min_trades'] and profit_factor(nets) < cfg['perf_low_pf']
+    return sorted((s for s in symbols if now >= perf.get(s, {}).get('ban_until', 0)), key=weak)
+
+
 def open_basket(client, state, cfg, symbol, sig, inst, equity, avail, dry_run):
     side = sig.get('side')
     if side not in ('long', 'short'):
         print(f"    ⏭  {symbol}: tidak ada arah dari rezim HTF — tidak trade")
+        return None
+    blocked = funding_block(client, cfg, symbol, side)
+    if blocked:
+        print(f"    ⏭  {symbol}: {blocked}")
         return None
     sg, osd = sgn_of(side), open_side_of(side)
     mode = cfg['entry_mode']
@@ -1763,8 +1925,10 @@ def open_basket(client, state, cfg, symbol, sig, inst, equity, avail, dry_run):
             print(f"    ⏭  {symbol}: harga live {base_px:.6g} menyimpang dari harga sinyal "
                   f"{sig['price']:.6g} > {cfg['entry_stale_atr']} ATR — sinyal dianggap basi")
             return None
-    budget = equity * cfg['usable_pct'] / cfg['max_symbols']
-    plan, why = plan_basket(base_px, sig['atr'], cfg, equity, budget, inst, side=side)
+    mult = size_multiplier(cfg, sig.get('regime_adx'))
+    plan, why = sized_plan(base_px, sig['atr'], cfg, equity, inst, side, mult)
+    if plan and mult != 1.0:
+        print(f"    ⚖ ADX rezim {sig['regime_adx']:.0f} → ukuran ×{mult:.2f}")
     if not plan:
         print(f"    ⏭  {symbol}: tidak ada rencana basket — {why}")
         return None
@@ -1855,6 +2019,7 @@ def open_basket(client, state, cfg, symbol, sig, inst, equity, avail, dry_run):
          'chase_done': mode != 'hybrid'}
     log_journal({'event': 'basket_open', 'symbol': symbol, 'side': side, 'n': plan['n'], 'sl': plan['sl'],
                  'entry_mode': mode, 'max_loss': plan['max_loss'], 'regime': sig.get('regime'),
+                 'size_mult': round(mult, 3), 'regime_adx': round(sig.get('regime_adx') or 0, 1),
                  'levels': [(x['price'], x['qty']) for x in levels]})
     telegram_alert(f"Basket {symbol} {side.upper()} {plan['n']} order ({mode}), SL {plan['sl']:.6g}, "
                    f"rugi maks ${plan['max_loss']:.2f}", 'INFO')
@@ -1872,8 +2037,21 @@ def _basket_known_ids(b):
     return ids
 
 
+def filled_qty(client, symbol, lv):
+    """Qty order level yang benar-benar terisi menurut exchange; None bila tidak diketahui."""
+    try:
+        for o in client.get_history_orders(symbol, limit=100):
+            if ((lv.get('order_id') and o.get('orderId') == lv['order_id'])
+                    or (lv.get('client_oid') and o.get('clientOid') == lv['client_oid'])):
+                return _f(o.get('cumExecQty'))
+    except Exception as e:
+        print(f"    ⚠ riwayat order {symbol} gagal ({e})")
+    return None
+
+
 def cancel_pending_levels(client, symbol, b, why):
-    ids = [lv['order_id'] for lv in b['levels'] if lv['state'] == 'pending' and lv.get('order_id')]
+    pending = [lv for lv in b['levels'] if lv['state'] == 'pending']
+    ids = [lv['order_id'] for lv in pending if lv.get('order_id')]
     n = 0
     for oid in ids:
         try:
@@ -1881,13 +2059,25 @@ def cancel_pending_levels(client, symbol, b, why):
             n += 1
         except RuntimeError:
             pass
-    for lv in b['levels']:
-        if lv['state'] == 'pending':
-            lv['state'] = 'cancelled'
+    for lv in pending:
+        done = filled_qty(client, symbol, lv) or 0.0
+        lv['filled_qty'] = done
+        lv['state'] = 'gone' if done >= lv['qty'] * 0.999 else 'partial' if done > 0 else 'cancelled'
+        if lv['state'] == 'partial':
+            print(f"    ◐ {symbol}: level {lv['idx'] + 1} terisi sebagian {done:.6g}/{lv['qty']:.6g}")
+            log_journal({'event': 'partial_fill', 'symbol': symbol, 'level': lv['idx'] + 1,
+                         'filled': done, 'qty': lv['qty']})
     if ids:
         print(f"    ⚪ {symbol}: {n}/{len(ids)} order belum terisi dibatalkan ({why})")
         log_journal({'event': 'levels_cancelled', 'symbol': symbol, 'why': why, 'n': n})
     return n
+
+
+def has_fill(client, symbol, b):
+    """Setelah level dibatalkan: adakah yang sempat terisi? Ya → basket TIDAK boleh dibuang."""
+    if any(lv['state'] in ('gone', 'partial') for lv in b['levels']):
+        return True
+    return _still_has_position(client, symbol, client.is_hedge(), bside(b))
 
 
 def ensure_sl(client, cfg, symbol, b, now):
@@ -1929,13 +2119,13 @@ def ensure_sl(client, cfg, symbol, b, now):
 
 def ensure_tp(client, cfg, symbol, b, pos, open_ids, open_coids, inst, now):
     bars_open = (now - (b['opened_ts'] or now)) / bar_seconds(cfg)
-    be = bars_open >= cfg['be_after_bars']
+    be = bars_open >= cfg['be_after_bars'] or bool(b.get('soft_since'))
     side = bside(b)
     tp_px = snap_price(tp_price_for(b['avg'], b['atr'], cfg, breakeven=be,
                                     taker_frac=_taker_frac(b, pos['qty']), side=side), inst)
     tp_open = (b['tp_order_id'] in open_ids) or (b['tp_coid'] in open_coids)
     qty_diff = abs(b['tp_qty'] - pos['qty']) > max(pos['qty'] * 0.003, 1e-12)
-    if tp_open and not qty_diff and not (be and not b['be']):
+    if tp_open and not qty_diff and be == b['be']:
         return
     if tp_open:
         try:
@@ -1961,7 +2151,7 @@ def settle_closed_basket(client, state, cfg, sym, ss):
     b = ss.get('basket')
     if not b:
         return
-    if b.get('phase') == 'open' or any(lv.get('state') == 'gone' for lv in b.get('levels', [])):
+    if b.get('phase') == 'open' or any(lv.get('state') in ('gone', 'partial') for lv in b.get('levels', [])):
         time.sleep(1.0)
         try:
             finalize_basket(client, state, cfg, sym, ss, b)
@@ -2026,6 +2216,8 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
         ss['sig'] = None
         return
     ss['last_close_ms'] = client.now_ms()
+    if n_fills and b.get('levels'):      # terisi & tertutup di antara dua siklus
+        record_l1(b, 'market' if b.get('entry_taker') else 'maker')
     if n_fills:
         net, src = gross - fees, 'fills'
     else:
@@ -2034,10 +2226,12 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
                - px * b['pos_qty'] * fee_roundtrip_pct(cfg, _taker_frac(b)))
         src = 'estimasi'
     reason = 'tp' if tp_filled else (b.get('closing_reason') or 'sl')
-    if not tp_filled and not b.get('closing_reason') and net > 0:
+    if not tp_filled and not b.get('closing_reason') and b.get('sl_be'):
+        reason = 'be_stop'
+    elif not tp_filled and not b.get('closing_reason') and net > 0:
         reason = 'tp'
                # riwayat order tidak terbaca tapi hasilnya untung
-    filled = sum(1 for lv in b['levels'] if lv['state'] == 'gone')
+    filled = sum(1 for lv in b['levels'] if lv['state'] in ('gone', 'partial'))
     hold_bars = (time.time() - (b['opened_ts'] or time.time())) / bar_seconds(cfg)
 
     st = state.setdefault('stats', {'trades': 0, 'wins': 0, 'losses': 0, 'pnl': 0.0, 'sl': 0})
@@ -2046,6 +2240,21 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
     st['wins' if net > 0 else 'losses'] += 1
     bar_s = bar_seconds(cfg)
     if reason == 'tp':
+        state['consec_sl'] = 0
+        ss['cooldown_until'] = time.time() + cfg['tp_cooldown_bars'] * bar_s
+    elif reason == 'soft_exit':
+        st['soft'] = st.get('soft', 0) + 1
+        if net > 0:
+            state['consec_sl'] = 0
+            ss['cooldown_until'] = time.time() + cfg['tp_cooldown_bars'] * bar_s
+        else:
+            state['consec_sl'] = state.get('consec_sl', 0) + 1
+            ss['cooldown_until'] = time.time() + cfg['sl_cooldown_bars'] * bar_s
+            if state['consec_sl'] >= cfg['max_consec_sl']:
+                state['entries_blocked_until'] = time.time() + cfg['consec_sl_pause_bars'] * bar_s
+                state['consec_sl'] = 0
+    elif reason == 'be_stop':
+        st['be'] = st.get('be', 0) + 1
         state['consec_sl'] = 0
         ss['cooldown_until'] = time.time() + cfg['tp_cooldown_bars'] * bar_s
     elif reason in MANUAL_REASONS:
@@ -2059,6 +2268,8 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
             state['consec_sl'] = 0
             telegram_alert(f"{cfg['max_consec_sl']} basket berturut-turut keluar bukan di TP — "
                            f"entry baru dijeda {cfg['consec_sl_pause_bars']} bar", 'WARN')
+    if reason not in MANUAL_REASONS:
+        record_perf(state, cfg, symbol, net)
     ss['basket'] = None
     ss['sig'] = None
     print(f"    🏁 BASKET {bside(b).upper()} {symbol} selesai ({reason.upper()}): net ${net:+.4f} [{src}] | "
@@ -2066,7 +2277,7 @@ def finalize_basket(client, state, cfg, symbol, ss, b):
     log_journal({'event': 'basket_closed', 'symbol': symbol, 'side': bside(b), 'reason': reason, 'net': round(net, 6),
                  'gross': round(gross, 6), 'fees': round(fees, 6), 'source': src,
                  'levels_filled': filled, 'bars': round(hold_bars, 1),
-                 'entry_taker': bool(b.get('entry_taker'))})
+                 'entry_taker': bool(b.get('entry_taker')), 'soft': bool(b.get('soft_since'))})
     telegram_alert(f"Basket {symbol} {reason.upper()}: ${net:+.4f} ({filled}/{b['n']} level, "
                    f"{hold_bars:.0f} bar)", 'OK' if net > 0 else 'WARN')
 
@@ -2115,14 +2326,24 @@ def chase_first_level(client, cfg, symbol, b, inst):
         print(f"    ⚠ batal limit level-1 gagal ({e}) — ditunda")
         return 'wait'
     time.sleep(0.5)
+    qty = lv['qty']
     try:
+        done = filled_qty(client, symbol, lv)
         if find_pos(client.get_positions(symbol), symbol, client.is_hedge(), side):
-            print(f"    🟢 {symbol}: limit level-1 ternyata terisi saat dibatalkan — tanpa market")
-            return 'filled'
+            rest = snap_qty(qty - (done or 0.0), inst)
+            min_q = _f((inst or {}).get('minOrderQty'))
+            if (not done or rest <= 0 or (min_q and rest < min_q)
+                    or rest * px_now < min_order_amount(inst)):
+                print(f"    🟢 {symbol}: limit level-1 terisi saat dibatalkan — tanpa market")
+                return 'filled'
+            print(f"    ◐ {symbol}: level-1 terisi sebagian {done:.6g} — market hanya sisanya")
+            qty = rest
+        elif done:
+            return 'wait'               # ada fill tapi posisi belum terbaca → jangan gandakan
     except Exception as e:
         print(f"    ⚠ cek posisi gagal ({e}) — market tidak dikirim, basket dibatalkan demi aman")
         return 'abort'
-    r = exec_market(client, symbol, osd, side, lv['qty'], inst, tag='e0')
+    r = exec_market(client, symbol, osd, side, qty, inst, tag='e0')
     if not r:
         print(f"    ❌ {symbol}: fallback market gagal — basket dibatalkan")
         return 'abort'
@@ -2133,6 +2354,73 @@ def chase_first_level(client, cfg, symbol, b, inst):
     log_journal({'event': 'entry_market_fallback', 'symbol': symbol, 'side': side, 'px': px_now,
                  'limit_price': lv['price'], 'qty': r['qty']})
     return 'filled'
+
+
+def soft_exit_step(client, cfg, symbol, b, sig, now):
+    """Posisi sudah terisi tetapi rezim HTF berbalik. Return True bila posisi ditutup market."""
+    mode = cfg['soft_exit']
+    if mode == 'off':
+        b.pop('soft_since', None)
+        return False
+    side = bside(b)
+    if sig and sig.get('regime') not in (None, 'rezim_n/a'):      # data rezim gagal → status dipertahankan
+        rdir = sig.get('regime_dir')
+        against = rdir == opp_side(side) or (rdir is None and cfg['soft_exit_on_neutral'])
+        if against and not b.get('soft_since'):
+            b['soft_since'] = now
+            print(f"    🟠 {symbol}: rezim HTF tidak lagi {side} — soft exit ({mode})")
+            log_journal({'event': 'soft_exit_armed', 'symbol': symbol, 'side': side,
+                         'mode': mode, 'regime': sig.get('regime')})
+            telegram_alert(f"{symbol} {side.upper()}: rezim berbalik, soft exit ({mode})", 'WARN')
+            cancel_pending_levels(client, symbol, b, 'soft exit')
+        elif rdir == side and b.get('soft_since'):
+            b.pop('soft_since')
+            print(f"    🟢 {symbol}: rezim kembali {side} — soft exit dibatalkan")
+    since = b.get('soft_since')
+    if not since:
+        return False
+    if mode == 'close' or (mode == 'be_then_close'
+                           and now - since >= cfg['soft_exit_bars'] * bar_seconds(cfg)):
+        hard_close(client, symbol, b, 'soft_exit')
+        # bila penutupan gagal, SL/TP dipasang ulang pada siklus berikutnya
+        b.update(sl_order_id=None, sl_coid=None, tp_order_id=None, tp_coid=None, tp_qty=0.0)
+        return True
+    return False
+
+
+def be_stop_step(client, cfg, symbol, b, pos, inst):
+    """Floating profit >= BE_PROFIT_ATR × ATR → SL dipindah ke harga rata-rata + biaya (sekali saja)."""
+    if not cfg['be_profit_atr'] or b.get('sl_be'):
+        return
+    side, mark, avg = bside(b), pos['mark'], pos['avg']
+    sg = sgn_of(side)
+    if mark <= 0 or avg <= 0 or sg * (avg - mark) < cfg['be_profit_atr'] * b['atr']:
+        return
+    entry_fee = (cfg['maker_bps'] + _taker_frac(b, pos['qty']) * (cfg['taker_bps'] - cfg['maker_bps'])) / 1e4
+    new_sl = snap_price(avg * (1 - sg * (entry_fee + sl_cost_pct(cfg) + cfg['be_extra_pct'])), inst)
+    if sg * (new_sl - mark) <= 0.1 * b['atr']:       # terlalu dekat harga sekarang → langsung kena
+        return
+    if b.get('sl_order_id'):
+        try:
+            client.cancel_strategy_order(b['sl_order_id'])
+        except Exception as e:
+            print(f"    ⚠ SL lama {symbol} gagal dibatalkan ({e}) — break-even ditunda")
+            return
+    cancel_pending_levels(client, symbol, b, 'SL pindah ke break-even')
+    b.update(sl=new_sl, sl_be=True, sl_order_id=None, sl_coid=None, sl_fail=0, sl_replaced=0)
+    print(f"    🔒 {symbol}: SL dipindah ke break-even @ {new_sl:.6g}")
+    log_journal({'event': 'sl_breakeven', 'symbol': symbol, 'side': side, 'sl': new_sl, 'mark': mark})
+
+
+def record_l1(b, outcome):
+    """Catat SEKALI nasib order level-1: 'maker' | 'market' | 'miss'."""
+    if b.get('l1_logged') or b.get('entry_mode') not in ('hybrid', 'limit_near', 'limit_far'):
+        return
+    b['l1_logged'] = True
+    log_journal({'event': 'l1_outcome', 'symbol': b.get('symbol'), 'side': bside(b),
+                 'entry_mode': b['entry_mode'], 'outcome': outcome,
+                 'wait_sec': round(time.time() - b['created_ts'], 1),
+                 'chase_sec': CFG['entry_chase_sec'], 'poll_sec': CFG['poll_interval_sec']})
 
 
 def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
@@ -2179,6 +2467,7 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
     if pos:
         if b['phase'] == 'pending':
             b['phase'], b['opened_ts'] = 'open', now
+            record_l1(b, 'market' if b.get('entry_taker') else 'maker')
             print(f"    🟢 {side.upper()} {symbol} terisi @ {pos['avg']:.6g} qty={pos['qty']:.6g}")
             rep_liq = liq_report(pos, b, cfg)
             if rep_liq:
@@ -2195,7 +2484,7 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
         b['pos_qty'], b['avg'] = pos['qty'], pos['avg'] or b['avg']
 
         mark = pos['mark']
-        soft_px = b['sl'] if b['sl_soft'] else b['sl'] + sg * 0.3 * b['atr']
+        soft_px = b['sl'] if b['sl_soft'] or b.get('sl_be') else b['sl'] + sg * 0.3 * b['atr']
                # cadangan SL exchange (short: di atas SL, long: di bawah SL)
         if mark > 0 and sg * (mark - soft_px) >= 0:
             print(f"    🔴 SL software {side.upper()} {symbol}: mark {mark:.6g} menembus {soft_px:.6g}")
@@ -2206,6 +2495,9 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
             telegram_alert(f"{side.upper()} {symbol} dekat likuidasi — posisi ditutup", 'CRIT')
             hard_close(client, symbol, b, 'dekat_likuidasi')
             return
+        if soft_exit_step(client, cfg, symbol, b, sig, now):
+            return
+        be_stop_step(client, cfg, symbol, b, pos, inst)
         ensure_sl(client, cfg, symbol, b, now)
         ensure_tp(client, cfg, symbol, b, pos, open_ids, open_coids, inst, now)
         if any(lv['state'] == 'pending' for lv in b['levels']):
@@ -2222,7 +2514,7 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
 
     # masih menunggu entry pertama
     if not any(lv['state'] == 'pending' for lv in b['levels']):
-        if any(lv['state'] == 'gone' for lv in b['levels']):
+        if any(lv['state'] in ('gone', 'partial') for lv in b['levels']):
             # level terisi lalu posisi sudah tertutup di antara dua siklus → catat hasilnya
             if _still_has_position(client, symbol, hedge, side):
                 return
@@ -2241,6 +2533,9 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
         why = f"harga sudah {'turun' if side == 'short' else 'naik'} jauh dari level-1"
     if why:
         cancel_pending_levels(client, symbol, b, why)
+        if has_fill(client, symbol, b):
+            return                      # dikelola / dicatat pada siklus berikutnya
+        record_l1(b, 'miss')
         ss['basket'] = None
         ss['cooldown_until'] = now + cfg['tp_cooldown_bars'] * bar_seconds(cfg)
         return
@@ -2251,6 +2546,9 @@ def sync_basket(client, state, cfg, symbol, ss, inst, orders, positions, sig):
             b['chase_done'] = True
         if res == 'abort':
             cancel_pending_levels(client, symbol, b, 'fallback market gagal')
+            if has_fill(client, symbol, b):
+                return
+            record_l1(b, 'miss')
             ss['basket'] = None
             ss['cooldown_until'] = now + cfg['tp_cooldown_bars'] * bar_seconds(cfg)
 
@@ -2364,6 +2662,85 @@ def display_status(client, state):
 
 
 # ═══════════════════════════════════════════════════════════════
+# REKONSILIASI state vs exchange (berkala)
+# ═══════════════════════════════════════════════════════════════
+def reconcile(client, state, cfg):
+    """Periksa menyeluruh state internal vs posisi + order + SL nyata. Return daftar temuan,
+    atau None bila data tidak lengkap (tidak ada tindakan). Posisi/order manual tidak disentuh."""
+    try:
+        orders = client.get_open_orders()
+        strategies = client.get_unfilled_strategy_orders()
+        positions = client.get_positions()
+    except Exception as e:
+        print(f"  ⚠ rekonsiliasi ditunda ({e})")
+        return None
+    hedge, now, found = client.is_hedge(), time.time(), []
+
+    def note(symbol, kind, detail):
+        found.append((symbol, kind, detail))
+        print(f"  🔍 REKON {symbol}: {detail}")
+        log_journal({'event': 'reconcile', 'symbol': symbol, 'kind': kind, 'detail': detail})
+
+    def cancel(fn, *args):
+        try:
+            fn(*args)
+        except Exception as e:
+            print(f"    ⚠ batal gagal: {e}")
+
+    for sym in basket_symbols(state):
+        b = state['sym_state'][sym]['basket']
+        side = bside(b)
+        # 1) level dianggap batal tetapi order-nya masih hidup (cancel pernah gagal)
+        dead = {x for lv in b['levels'] if lv['state'] in ('cancelled', 'partial')
+                for x in (lv.get('order_id'), lv.get('client_oid')) if x}
+        for o in orders:
+            if o.get('symbol') == sym and (o.get('orderId') in dead or o.get('clientOid') in dead):
+                note(sym, 'zombie_order', f"order {o.get('orderId')} seharusnya batal — dibatalkan")
+                cancel(client.cancel_order, sym, o.get('orderId'))
+        if b['phase'] != 'open':
+            continue
+        pos = find_pos(positions, sym, hedge, side)
+        if not pos:
+            note(sym, 'no_position', 'state mencatat posisi, exchange flat — dicatat pada siklus berikutnya')
+            continue
+        # 2) qty posisi melebihi rencana (tambahan manual / order ganda)
+        planned = sum(lv['qty'] for lv in b['levels'])
+        if planned and pos['qty'] > planned * 1.01 and b.get('rec_qty') != pos['qty']:
+            b['rec_qty'] = pos['qty']
+            note(sym, 'qty_excess', f"posisi {pos['qty']:.6g} > rencana {planned:.6g} — periksa manual")
+            telegram_alert(f"{sym}: posisi {pos['qty']:.6g} melebihi rencana {planned:.6g}", 'CRIT')
+        # 3) SL exchange hilang (jeda 30 dtk agar SL yang baru dipasang sempat muncul)
+        if not b['sl_soft'] and b.get('sl_order_id') and now - b.get('sl_checked_ts', 0) > 30:
+            live = {x for o in strategies for x in (o.get('orderId'), o.get('clientOid')) if x}
+            if b['sl_order_id'] not in live and b.get('sl_coid') not in live:
+                if b['sl_replaced'] < 3:
+                    b['sl_order_id'] = None
+                    b['sl_replaced'] += 1
+                    note(sym, 'sl_missing', 'SL exchange hilang — dipasang ulang')
+                    ensure_sl(client, cfg, sym, b, now)
+                else:
+                    b['sl_soft'] = True
+                    note(sym, 'sl_soft', 'SL exchange hilang berulang — beralih ke SL software')
+                    telegram_alert(f"{sym}: SL exchange hilang berulang, pakai SL software — awasi!", 'CRIT')
+
+    # 4) simbol tanpa basket: posisi asing hanya dilaporkan, SL sisa milik bot dibatalkan
+    active = set(basket_symbols(state))
+    held = {p.get('symbol') for p in positions if pos_qty_of(p) > 0}
+    seen = set(state.get('rec_foreign', []))
+    for sym in sorted(held - active - set(state.get('sym_state', {}))):
+        if sym not in seen:
+            note(sym, 'foreign_position', 'posisi di luar catatan bot — tidak disentuh')
+            telegram_alert(f"{sym}: ada posisi di luar catatan bot, periksa manual", 'WARN')
+    state['rec_foreign'] = sorted(held - active - set(state.get('sym_state', {})))
+    for o in strategies:
+        sym, coid = o.get('symbol'), str(o.get('clientOid') or '')
+        if sym and sym not in active and sym not in held and coid.startswith(OID_PREFIX):
+            note(sym, 'orphan_sl', f"SL sisa {o.get('orderId')} tanpa posisi — dibatalkan")
+            cancel(client.cancel_strategy_order, o.get('orderId'))
+    return found
+
+
+# ═══════════════════════════════════════════════════════════════
 # SATU SIKLUS
 # ═══════════════════════════════════════════════════════════════
 def run_step(client, state, cfg, dry_run):
@@ -2375,7 +2752,7 @@ def run_step(client, state, cfg, dry_run):
     if state.get('run_kind') and state['run_kind'] != kind:
         print(f"  ⚠ state dari mode '{state['run_kind']}' dibuang")
         for k in ('sym_state', 'picked', 'last_scan_ts', 'peak_equity', 'daily', 'stats',
-                   'consec_sl', 'daily_blocked', 'entries_blocked_until'):
+                   'consec_sl', 'daily_blocked', 'entries_blocked_until', 'perf'):
             state.pop(k, None)
     state['run_kind'] = kind
 
@@ -2463,6 +2840,17 @@ def run_step(client, state, cfg, dry_run):
                 except RuntimeError:
                     pass
 
+    if not dry_run and cfg['reconcile_sec'] and now - state.get('last_reconcile', 0) >= cfg['reconcile_sec']:
+        try:
+            res = reconcile(client, state, cfg)
+            if res is not None:
+                state['last_reconcile'] = now
+                if not res:
+                    print("\n  🔍 Rekonsiliasi: state cocok dengan exchange")
+        except Exception as e:
+            print(f"  ⚠ rekonsiliasi error: {e}")
+            log_journal({'event': 'reconcile_error', 'error': str(e)})
+
     # scan + entry
     ok, why = entries_allowed(state, cfg)
     free = cfg['max_symbols'] - len(basket_symbols(state))
@@ -2476,12 +2864,12 @@ def run_step(client, state, cfg, dry_run):
         if now - state.get('last_scan_ts', 0) >= cfg['rescan_after_bars'] * bar_seconds(cfg) \
                 or dry_run or not state.get('picked'):
             picked, _ = screen_universe(client, cfg, equity)
-            state['picked'], state['last_scan_ts'] = picked[:8], now
+            state['picked'], state['last_scan_ts'] = rank_by_perf(state, cfg, picked)[:8], now
         if cfg['scanner_only']:
             print("  🔍 SCANNER ONLY — tanpa order")
         else:
             shown = 0
-            for sym in state.get('picked', []):
+            for sym in rank_by_perf(state, cfg, state.get('picked', [])):
                 if free <= 0 or (dry_run and shown >= cfg['max_symbols']):
                     break
                 ss = sym_state_of(state, sym)
@@ -2666,18 +3054,36 @@ def test_order(client, cfg, symbol):
     return all_ok
 
 
+def print_fill_report(events):
+    ev = [e for e in events if e.get('event') == 'l1_outcome' and e.get('entry_mode') == 'hybrid']
+    if not ev:
+        print("Fill level-1   : belum ada data (hybrid)")
+        return
+    n = len(ev)
+    fast = sum(1 for e in ev if e['outcome'] == 'maker'
+               and e['wait_sec'] <= e['chase_sec'] + e['poll_sec'])
+    maker = sum(1 for e in ev if e['outcome'] == 'maker')
+    mkt = sum(1 for e in ev if e['outcome'] == 'market')
+    print(f"Fill level-1   : {n} percobaan | maker {maker} ({maker / n:.0%}, {fast} dalam jendela chase) | "
+          f"market {mkt} ({mkt / n:.0%}) | tidak terisi {n - maker - mkt} ({(n - maker - mkt) / n:.0%})")
+    print(f"  Saran BT_MAKER_FILL_PROB = {fast / n:.2f}"
+          + ("  (sampel < 30, belum bisa diandalkan)" if n < 30 else ""))
+
+
 def print_stats():
     if not JOURNAL_FILE.exists():
         print("Belum ada journal.")
         return
-    rows = []
+    rows, events = [], []
     for line in JOURNAL_FILE.read_text(encoding='utf-8').splitlines():
         try:
             e = json.loads(line)
         except ValueError:
             continue
+        events.append(e)
         if e.get('event') == 'basket_closed':
             rows.append(e)
+    print_fill_report(events)
     if not rows:
         print("Belum ada basket selesai.")
         return
@@ -2694,7 +3100,9 @@ def print_stats():
         d[0] += 1
         d[1] += r['net']
     for s, (n, p) in sorted(by.items(), key=lambda x: x[1][1]):
-        print(f"  {s:12s} {n:>3} basket  ${p:+.4f}")
+        nets = [r['net'] for r in rows if r['symbol'] == s]
+        print(f"  {s:12s} {n:>3} basket  ${p:+.4f}  menang {sum(x > 0 for x in nets) / n:4.0%}  "
+              f"PF {profit_factor(nets):.2f}")
     dist = {}
     for r in rows:
         dist[r['levels_filled']] = dist.get(r['levels_filled'], 0) + 1

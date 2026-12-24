@@ -1,62 +1,227 @@
 {
   "run_kind": "demo",
-  "last_equity": 46.45303776,
-  "peak_equity": 50.42660629,
+  "last_equity": 47.4594611,
+  "peak_equity": 47.4777144,
   "daily": {
-    "date": "2026-12-22",
-    "start_equity": 49.97398553,
+    "date": "2026-12-24",
+    "start_equity": 47.18698106,
     "report_sent": false
   },
   "daily_blocked": false,
-  "last_heartbeat": 1797946113.0769494,
-  "picked": [],
-  "last_scan_ts": 1797948829.6984787,
-  "last_run": "2026-12-22T21:13:59.768274",
+  "last_heartbeat": 1798089772.5751903,
+  "rec_foreign": [],
+  "last_reconcile": 1798090223.9343836,
+  "picked": [
+    "NVDAUSDT"
+  ],
+  "last_scan_ts": 1798089473.491937,
   "sym_state": {
     "ETHUSDT": {
       "sig": null,
-      "next_fetch_ms": 1797662703000,
+      "next_fetch_ms": 1797994803000,
       "basket": null,
-      "last_close_ms": 1797662699576,
-      "cooldown_until": 1797663300.227087
+      "liq_tight_until": 1798075100.3653169,
+      "last_close_ms": 1797994749081,
+      "cooldown_until": 1797996548.689451
     },
-    "BTCUSDT": {
+    "SOLUSDT": {
       "sig": null,
-      "next_fetch_ms": 1797929103000,
+      "next_fetch_ms": 1798013703000,
       "basket": null,
-      "last_close_ms": 1797928638061,
-      "cooldown_until": 1797950238.829192,
-      "liq_tight_until": 1798011997.6047614
+      "liq_tight_until": 1798075099.158631,
+      "last_close_ms": 1798012841284,
+      "cooldown_until": 1798014641.0642636
+    },
+    "BNBUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1798002003000,
+      "basket": null,
+      "liq_tight_until": 1798075098.8676484,
+      "last_close_ms": 1798001283679,
+      "cooldown_until": 1798003084.0920649
     },
     "GOOGLUSDT": {
       "sig": null,
-      "next_fetch_ms": 1797916503000,
+      "next_fetch_ms": 1798002003000,
       "basket": null,
-      "last_close_ms": 1797915779115,
-      "cooldown_until": 1797917579.0638394,
-      "liq_tight_until": 1797998756.8186173
+      "liq_tight_until": 1798081242.6287272,
+      "last_close_ms": 1798001192769,
+      "cooldown_until": 1798002993.1812592
     },
-    "BCHUSDT": {
+    "COINUSDT": {
       "sig": null,
-      "next_fetch_ms": 1797892203000,
+      "next_fetch_ms": 1798012803000,
       "basket": null,
-      "last_close_ms": 1797891939067,
-      "cooldown_until": 1797899139.274581
+      "liq_tight_until": 1798087684.0931413,
+      "last_close_ms": 1798012631768,
+      "cooldown_until": 1798014431.9279575
     },
-    "AAPLUSDT": {
+    "MSTRUSDT": {
       "sig": null,
-      "next_fetch_ms": 1797894903000,
+      "next_fetch_ms": 1798012803000,
       "basket": null,
-      "last_close_ms": 1797894174052,
-      "cooldown_until": 1797901374.8466015
+      "liq_tight_until": 1798087727.3877044,
+      "last_close_ms": 1798012159071,
+      "cooldown_until": 1798013958.7626464
+    },
+    "CRCLUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1798029903000,
+      "basket": null,
+      "liq_tight_until": 1798098925.710515,
+      "last_close_ms": 1798029035761,
+      "cooldown_until": 1798030836.0341165
+    },
+    "BTCUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1798029003000,
+      "basket": null,
+      "liq_tight_until": 1798100406.450316,
+      "last_close_ms": 1798028128032,
+      "cooldown_until": 1798029927.933
+    },
+    "HOODUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1798016403000,
+      "basket": null,
+      "liq_tight_until": 1798100406.1533744,
+      "last_close_ms": 1798015834023,
+      "cooldown_until": 1798017633.848758
+    },
+    "METAUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1798026303000,
+      "basket": null,
+      "liq_tight_until": 1798107743.2394333,
+      "last_close_ms": 1798026063803,
+      "cooldown_until": 1798027863.779122
+    },
+    "LTCUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1798033503000,
+      "basket": null,
+      "liq_tight_until": 1798116212.278986,
+      "last_close_ms": 1798032712516,
+      "cooldown_until": 1798034512.12578
+    },
+    "ADAUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1798056903000,
+      "basket": null,
+      "liq_tight_until": 1798127676.375062,
+      "last_close_ms": 1798056312296,
+      "cooldown_until": 1798058112.5545838
+    },
+    "TRXUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1798063203000,
+      "basket": null,
+      "liq_tight_until": 1798142485.2320943,
+      "last_close_ms": 1798063089846,
+      "cooldown_until": 1798064889.185135
+    },
+    "NVDAUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1798077603000,
+      "basket": null,
+      "liq_tight_until": 1798157814.5158117,
+      "last_close_ms": 1798076713981,
+      "cooldown_until": 1798078513.682388
     }
   },
+  "last_run": "2026-12-24T12:33:50.042501",
   "stats": {
-    "trades": 20,
+    "trades": 14,
     "wins": 14,
-    "losses": 6,
-    "pnl": -2.134962,
-    "sl": 6
+    "losses": 0,
+    "pnl": 1.005521,
+    "sl": 0
   },
-  "consec_sl": 1
+  "consec_sl": 0,
+  "perf": {
+    "ETHUSDT": {
+      "nets": [
+        0.168707
+      ],
+      "ban_until": 0
+    },
+    "GOOGLUSDT": {
+      "nets": [
+        0.026462
+      ],
+      "ban_until": 0
+    },
+    "BNBUSDT": {
+      "nets": [
+        0.052112
+      ],
+      "ban_until": 0
+    },
+    "MSTRUSDT": {
+      "nets": [
+        0.007342
+      ],
+      "ban_until": 0
+    },
+    "COINUSDT": {
+      "nets": [
+        0.012236
+      ],
+      "ban_until": 0
+    },
+    "SOLUSDT": {
+      "nets": [
+        0.007079
+      ],
+      "ban_until": 0
+    },
+    "HOODUSDT": {
+      "nets": [
+        0.065787
+      ],
+      "ban_until": 0
+    },
+    "METAUSDT": {
+      "nets": [
+        0.028615
+      ],
+      "ban_until": 0
+    },
+    "BTCUSDT": {
+      "nets": [
+        0.01135
+      ],
+      "ban_until": 0
+    },
+    "CRCLUSDT": {
+      "nets": [
+        0.014232
+      ],
+      "ban_until": 0
+    },
+    "LTCUSDT": {
+      "nets": [
+        0.269789
+      ],
+      "ban_until": 0
+    },
+    "ADAUSDT": {
+      "nets": [
+        0.027714
+      ],
+      "ban_until": 0
+    },
+    "TRXUSDT": {
+      "nets": [
+        0.030182
+      ],
+      "ban_until": 0
+    },
+    "NVDAUSDT": {
+      "nets": [
+        0.283914
+      ],
+      "ban_until": 0
+    }
+  }
 }

@@ -56,7 +56,7 @@ from pathlib import Path
 
 import requests
 
-VERSION = '5.2'
+VERSION = '5.3'
 
 # ═══════════════════════════════════════════════════════════════
 # LOAD .env
@@ -200,7 +200,10 @@ CFG = {
     'atr_spike_mult': _envf('ATR_SPIKE_MULT', 2.5),
     'min_score': _envf('SCORE_MIN', 40),
 
-    # ── grid martingale ──
+    # ── strategi entry ──
+    'strategy': _env('STRATEGY', default='martingale').strip().lower(),   # martingale | fixed | single | custom
+    'grid_weights': _envlist('GRID_WEIGHTS'),     # custom: rasio ukuran per level, mis. 1,1,2
+    'grid_steps': _envlist('GRID_STEPS'),         # custom (opsional): jarak antar level dalam ATR, mis. 1,1.5
     'grid_orders': _envi('GRID_ORDERS', 3),
            # 2..4
     'grid_mult': _envf('GRID_MULT', 1.5),
@@ -318,6 +321,49 @@ CFG = {
 }
 
 
+STRATEGIES = ('martingale', 'fixed', 'single', 'custom')
+
+
+def apply_strategy(cfg):
+    """Terjemahkan STRATEGY menjadi bobot ukuran + jarak level. Salah ketik = bot menolak jalan."""
+    name = cfg.get('strategy', 'martingale')
+    if name not in STRATEGIES:
+        raise SystemExit(f"STRATEGY '{name}' tidak dikenal. Pilihan: {', '.join(STRATEGIES)}")
+    try:
+        weights = [float(x) for x in cfg.get('grid_weights') or []]
+        steps = [float(x) for x in cfg.get('grid_steps') or []]
+    except ValueError:
+        raise SystemExit('GRID_WEIGHTS / GRID_STEPS harus angka dipisah koma (desimal pakai titik)')
+    if name == 'custom':
+        if not 1 <= len(weights) <= 4 or not all(0 < w <= 10 for w in weights):
+            raise SystemExit('STRATEGY=custom butuh GRID_WEIGHTS berisi 1-4 angka (>0, maks 10)')
+        if steps and (len(steps) != len(weights) - 1 or not all(0 < x <= 10 for x in steps)):
+            raise SystemExit('GRID_STEPS harus berisi (jumlah level - 1) angka (>0, maks 10)')
+        cfg['grid_orders'] = len(weights)
+    else:
+        steps = []
+        if name == 'single':
+            cfg['grid_orders'], cfg['grid_mult'] = 1, 1.0
+        else:
+            cfg['grid_orders'] = max(2, min(4, int(cfg['grid_orders'])))
+            cfg['grid_mult'] = 1.0 if name == 'fixed' else max(1.0, min(3.0, float(cfg['grid_mult'])))
+        weights = [cfg['grid_mult'] ** i for i in range(cfg['grid_orders'])]
+    cfg['grid_weights'], cfg['grid_steps'] = weights, steps
+    if cfg['grid_orders'] == 1 and cfg['tp_atr_mult'] < cfg['sl_buffer_atr']:
+        print(f"⚠ Single entry: TP {cfg['tp_atr_mult']} ATR < SL {cfg['sl_buffer_atr']} ATR — "
+              "butuh win rate tinggi; atur TP_ATR_MULT / SL_BUFFER_ATR")
+
+
+def level_offsets(cfg, n, atr, price):
+    """Jarak tiap level dari level-1 (satuan harga)."""
+    floor = price * max(0.0010, 2 * fee_roundtrip_pct(cfg))
+    steps = cfg.get('grid_steps') or [cfg['grid_spacing_atr']] * (n - 1)
+    out = [0.0]
+    for x in steps[:n - 1]:
+        out.append(out[-1] + max(x * atr, floor))
+    return out
+
+
 def normalize_cfg(cfg):
     """Rapikan nilai config (clamp + koreksi satuan). Dipakai bot dan backtest."""
     for k in ('min_atr_pct', 'max_atr_pct'):
@@ -328,8 +374,7 @@ def normalize_cfg(cfg):
     cfg['regime_ema_fast'] = max(2, int(cfg['regime_ema_fast']))
     cfg['regime_ema_slow'] = max(cfg['regime_ema_fast'] + 1, int(cfg['regime_ema_slow']))
     cfg['regime_candle_limit'] = max(cfg['regime_ema_slow'] + 100, min(1000, int(cfg['regime_candle_limit'])))
-    cfg['grid_orders'] = max(2, min(4, int(cfg['grid_orders'])))
-    cfg['grid_mult'] = max(1.0, min(3.0, float(cfg['grid_mult'])))
+    apply_strategy(cfg)
     cfg['leverage'] = max(1, int(cfg['leverage']))
     cfg['usable_pct'] = max(0.05, min(1.0, float(cfg['usable_pct'])))
     cfg['max_symbols'] = max(1, int(cfg['max_symbols']))
@@ -1355,7 +1400,9 @@ def plan_basket(price, atr, cfg, equity, margin_budget, inst=None, *, side):
     risiko (SL), bukan sebaliknya. Return (plan, 'ok') atau (None, alasan).
     short: level naik di atas harga, SL di atas. long: level turun di bawah harga, SL di bawah."""
     reason = 'tidak_ada_rencana'
-    for n in range(cfg['grid_orders'], 1, -1):
+    n_max = cfg['grid_orders']
+    n_min = 1 if n_max == 1 else 2
+    for n in range(n_max, n_min - 1, -1):
         plan, reason = _plan_n(price, atr, cfg, equity, margin_budget, inst, n, side)
         if plan:
             return plan, 'ok'
@@ -1366,10 +1413,11 @@ def _plan_n(price, atr, cfg, equity, margin_budget, inst, n, side):
     lev = cfg['leverage']
     sg = sgn_of(side)
            # +1 short (adverse = harga naik), -1 long (adverse = harga turun)
-    spacing = max(cfg['grid_spacing_atr'] * atr, price * max(0.0010, 2 * fee_roundtrip_pct(cfg)))
+    offs = level_offsets(cfg, n, atr, price)
+    spacing = offs[1] if n > 1 else 0.0
     p0 = price + sg * first_offset_atr(cfg) * atr
-    prices = [p0 + sg * i * spacing for i in range(n)]
-    wts = [cfg['grid_mult'] ** i for i in range(n)]
+    prices = [p0 + sg * d for d in offs]
+    wts = cfg['grid_weights'][:n]
     sl = prices[-1] + sg * cfg['sl_buffer_atr'] * atr
     sum_w = sum(wts)
     sum_wp = sum(w * p for w, p in zip(wts, prices))
@@ -2561,7 +2609,7 @@ def adopt_position(client, cfg, symbol, pos, inst, since_ms=None, side='short'):
         atr = sig['atr'] if sig else pos['avg'] * 0.005
     except Exception:
         atr = pos['avg'] * 0.005
-    sl = pos['avg'] + sg * (cfg['grid_first_offset_atr'] + (cfg['grid_orders'] - 1) * cfg['grid_spacing_atr']
+    sl = pos['avg'] + sg * (cfg['grid_first_offset_atr'] + sum(cfg['grid_steps'] or [cfg['grid_spacing_atr']] * (cfg['grid_orders'] - 1))
                             + cfg['sl_buffer_atr']) * atr
     print(f"    🔗 {side.upper()} {symbol}: posisi tanpa basket diadopsi (avg {pos['avg']:.6g}, SL {sl:.6g})")
     telegram_alert(f"Posisi {side.upper()} {symbol} diadopsi tanpa basket (SL {sl:.6g})", 'WARN')
@@ -2937,7 +2985,7 @@ def test_connection(client, cfg):
     print("\n[TEST]")
     print(f"  Mode {cfg['mode']} | TF {cfg['granularity']} | modal {cfg['capital_usdt']} USDT | "
           f"lev {cfg['leverage']}x | margin {cfg['margin_mode']}")
-    print(f"  Grid: {cfg['grid_orders']} order, pengali ×{cfg['grid_mult']}, jarak {cfg['grid_spacing_atr']} ATR, "
+    print(f"  Strategi: {cfg['strategy']} | {cfg['grid_orders']} order, bobot {cfg['grid_weights']}, jarak {cfg['grid_spacing_atr']} ATR, "
           f"SL {cfg['sl_buffer_atr']} ATR di luar level terakhir, risiko {cfg['risk_pct']:.1%}/basket")
     ok = True
     try:

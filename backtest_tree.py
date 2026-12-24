@@ -43,6 +43,7 @@ Contoh:
   python backtest_tree.py --optimize 60
   python backtest_tree.py --synthetic 6        # uji alat saja, BUKAN bukti profit
   python backtest_tree.py --set grid_orders=4 --set tp_atr_mult=1.0
+  python backtest_tree.py --compare-strategy   # martingale vs fixed vs single (vs custom)
   python backtest_tree.py --compare-features   # tiap fitur baru diuji sendiri vs dasar
   python backtest_tree.py --set entry_filter=strict --set soft_exit=be_then_close
   python backtest_tree.py --compare-entry      # bandingkan mode entry pada data & sinyal yang sama
@@ -786,6 +787,31 @@ def compare_entry(mkt, base_cfg, equity0):
           "lalu isi di .env.\n  Selisih antar-mode yang kecil dibanding selisih antar-periode = bukan keunggulan nyata.")
 
 
+def raw_grid():
+    """Nilai grid asli dari .env, sebelum diterjemahkan oleh STRATEGY."""
+    return {'grid_orders': bt._envi('GRID_ORDERS', 3), 'grid_mult': bt._envf('GRID_MULT', 1.5),
+            'grid_weights': bt._envlist('GRID_WEIGHTS'), 'grid_steps': bt._envlist('GRID_STEPS')}
+
+
+def compare_strategy(mkt, base_cfg, equity0, raw):
+    """Semua strategi pada data, sinyal, dan parameter TP/SL yang sama."""
+    names = ['martingale', 'fixed', 'single']
+    if raw['grid_weights']:
+        names.append('custom')
+    print(f"\n  {'strategi':<12s} {'equity':>8s} {'maxDD':>7s} {'basket':>7s} {'menang':>7s} {'PF':>5s}")
+    for name in names:
+        cfg = copy.deepcopy(base_cfg)
+        cfg.update(raw)
+        cfg['strategy'] = name
+        bt.normalize_cfg(cfg)
+        cfg['max_dd'] = 1.0          # periode uji sama untuk semua
+        res = run_backtest(mkt, cfg, equity0)
+        m = metrics(res)
+        print(f"  {name:<12s} {res['final'] / equity0 - 1:>+8.1%} {res['max_dd']:>7.1%} {m['n']:>7d} "
+              f"{m['win']:>7.0%} {m['pf']:>5.2f}")
+    print("\n  Kill-switch drawdown dimatikan di tabel ini. Lihat maxDD, bukan hanya return.")
+
+
 def compare_features(mkt, base_cfg, equity0):
     """Tiap fitur diuji SENDIRIAN terhadap dasar (semua mati), lalu kombinasi dari .env/--set."""
     rows = [('dasar (semua mati)', {}),
@@ -879,8 +905,11 @@ def optimize(mkt, base_cfg, n_iter, equity0):
     rows = []
     for k in range(n_iter):
         cfg = copy.deepcopy(base_cfg)
-        cfg.update(grid_orders=rnd.choice([2, 3, 4]), grid_mult=round(rnd.uniform(1.0, 2.0), 2),
-                   grid_spacing_atr=round(rnd.uniform(0.7, 2.0), 2), tp_atr_mult=round(rnd.uniform(0.5, 1.5), 2),
+        if cfg['strategy'] in ('martingale', 'fixed'):
+            cfg['grid_orders'] = rnd.choice([2, 3, 4])
+        if cfg['strategy'] == 'martingale':
+            cfg['grid_mult'] = round(rnd.uniform(1.0, 2.0), 2)
+        cfg.update(grid_spacing_atr=round(rnd.uniform(0.7, 2.0), 2), tp_atr_mult=round(rnd.uniform(0.5, 1.5), 2),
                    sl_buffer_atr=round(rnd.uniform(1.0, 3.0), 2))
         bt.normalize_cfg(cfg)
         tr = run_backtest(mkt, cfg, equity0, t_to=cut)
@@ -918,21 +947,26 @@ def main():
     ap.add_argument('--compare-regime', nargs='?', const='15m,30m,1h', default=None, metavar='TF,TF,...',
                     help='bandingkan REGIME_TF pada data & periode identik (default 15m,30m,1h)')
     ap.add_argument('--compare-features', action='store_true', help='uji tiap fitur baru satu per satu')
+    ap.add_argument('--compare-strategy', action='store_true', help='bandingkan martingale/fixed/single/custom')
     ap.add_argument('--set', action='append', default=[], metavar='KEY=VAL', help='override config, mis. grid_orders=4')
     a = ap.parse_args()
 
     cfg = copy.deepcopy(bt.CFG)
+    cfg.update(raw_grid())
     for kv in a.set:
         k, v = kv.split('=', 1)
         if k not in cfg:
             sys.exit(f'config "{k}" tidak dikenal')
-        if isinstance(cfg[k], bool):
+        if isinstance(cfg[k], list):
+            cfg[k] = [x.strip().upper() for x in v.split(',') if x.strip()]
+        elif isinstance(cfg[k], bool):
             cfg[k] = v.strip().lower() in ('1', 'true', 'yes', 'on')
         elif isinstance(cfg[k], (int, float)):
             f = float(v)                       # jangan potong desimal pada nilai default bulat
             cfg[k] = int(f) if isinstance(cfg[k], int) and f.is_integer() else f
         else:
-            cfg[k] = v.lower() if k in ('entry_filter', 'soft_exit', 'entry_mode', 'daily_action') else v
+            cfg[k] = v.lower() if k in ('entry_filter', 'soft_exit', 'entry_mode', 'daily_action', 'strategy') else v
+    raw = {k: cfg[k] for k in raw_grid()}       # simpan sebelum diterjemahkan STRATEGY
     bt.normalize_cfg(cfg)
     gran = cfg['granularity']
     equity0 = a.equity or cfg['capital_usdt']
@@ -972,7 +1006,7 @@ def main():
     if not data:
         sys.exit('Data tidak cukup. Cek koneksi/unduhan atau gunakan CSV (kolom: t,o,h,l,c,v,q).')
     print(f"Aset: {len(data)} | TF {gran} | modal ${equity0:.2f} | lev {cfg['leverage']}x | "
-          f"grid {cfg['grid_orders']}×{cfg['grid_mult']} | slot {cfg['max_symbols']} | entry {cfg['entry_mode']}")
+          f"{cfg['strategy']} {cfg['grid_orders']} order {cfg['grid_weights']} | slot {cfg['max_symbols']} | entry {cfg['entry_mode']}")
 
     global EXTRA
     EXTRA = (inst, funding)
@@ -986,6 +1020,9 @@ def main():
           f"konfirmasi {cfg['regime_confirm_bars']} bar) | pemanasan ≈{warm_days:.1f} hari dari ±{span_days:.0f} hari data")
     if span_days < warm_days + 14:
         print(f"  ⚠ data hanya ±{span_days:.0f} hari: terlalu sedikit waktu setelah pemanasan rezim — tambah --days")
+    if a.compare_strategy:
+        compare_strategy(mkt, cfg, equity0, raw)
+        return
     if a.compare_features:
         compare_features(mkt, cfg, equity0)
         return

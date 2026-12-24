@@ -79506,3 +79506,88 @@ Script started on 2026-12-23 08:16:51+07:00 [TERM="xterm-256color" TTY="/dev/pts
 [?2004lexit
 
 Script done on 2026-12-24 12:34:04+07:00 [COMMAND_EXIT_CODE="0"]
+Script started on 2026-12-24 14:05:43+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="191" LINES="51"]
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython backtest_tree.py --data-dir data[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython backtest_tree.py --data-dir data
+[?2004lAset: 24 | TF 15m | modal $40.00 | lev 10x | grid 3×1.5 | slot 3 | entry hybrid
+Rezim HTF 1h (EMA50/200, ADX≥18, konfirmasi 2 bar) | pemanasan ≈10.1 hari dari ±90 hari data
+
+══════════════════════════════════════════════════════════════════════
+  HASIL
+══════════════════════════════════════════════════════════════════════
+  Periode           : 5.4 hari | 518 bar
+  Equity            : $40.00 → $32.49  (-18.77%)
+  Max drawdown      : -20.38%  ⛔ kill-switch aktif
+  Basket selesai    : 142 | menang 85% | keluar bukan-TP 21
+  Profit factor     : 0.59 | rata-rata menang $0.090 | rata-rata rugi $-0.877
+  Lama basket       : 6 bar rata-rata
+  Entry level-1     : mode hybrid | maker 79 | market 63 | total fee $2.776
+  Win-rate impas    : 91% (sekarang 85%)
+  Cara keluar       : kill: 2× -0.43 | sl: 19× -17.98 | tp: 121× +10.91
+  Funding dibayar   : $-0.062 (negatif = diterima)
+
+  Aset         Basket  Menang     Net $
+  SKYAIUSDT        12     92%    +0.948
+  DOGEUSDT          7    100%    +0.603
+  XRPUSDT           9    100%    +0.517
+  BTCUSDT          15     93%    -0.105
+  SOLUSDT           8     88%    -0.116
+  BTWUSDT          13     85%    -0.182
+  ETHUSDT           6     83%    -0.185
+  ENAUSDT           7     86%    -0.417
+  HYPEUSDT         15     87%    -0.469
+  ZECUSDT           6     83%    -0.539
+  HOMEUSDT          4     75%    -0.837
+  NEARUSDT         13     77%    -1.136
+  POWERUSDT         9     78%    -1.413
+  PEPEUSDT          8     75%    -1.843
+  ONDOUSDT         10     70%    -2.332
+
+  Level terisi → jumlah basket / net $: 1: 79× +4.40 | 2: 29× +1.76 | 3: 34× -13.66
+
+  Per arah (rezim HTF 1h):
+    arah   basket  menang  keluar bukan-TP     net $
+    long       40     82%                7    -2.333
+    short     102     86%               14    -5.173
+    Waktu rezim: long 11% | short 27% | netral/tidak trade 63%
+
+  Walk-forward 4 lipatan (parameter tetap):
+    #1: basket  39 | menang 85% | net $-2.22 | perubahan equity -5.5%
+    #2: basket  34 | menang 91% | net $+0.59 | perubahan equity +1.7%
+    #3: basket  52 | menang 87% | net $-4.18 | perubahan equity -12.9%
+    #4: basket  15 | menang 80% | net $-1.27 | perubahan equity -2.2%
+
+  Monte Carlo (500× acak urutan trade): DD median -21.6% | DD terburuk 5% -25.5% | equity akhir 5%: $32.49
+
+  File: backtest_trades.csv, backtest_equity.csv
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m python backtest_tree.py --compare-regime 15m,30m,1h
+[?2004lAset: 24 | TF 15m | modal $40.00 | lev 10x | grid 3×1.5 | slot 3 | entry hybrid
+
+════════════════════════════════════════════════════════════════════════════════════════════════
+  PERBANDINGAN REZIM HTF (data, parameter, periode identik; mulai setelah pemanasan 10.1 hari → 79 hari diuji)
+════════════════════════════════════════════════════════════════════════════════════════════════
+  rezim TF   long%  short%  netral% |   equity   maxDD  basket  menang    PF |  net long  net short   SL
+  15m          12%     30%      59% |   -18.1%  -20.1%     122     84%  0.53 |    -1.598     -5.635   19
+  30m          15%     25%      60% |   -18.9%  -22.0%     149     86%  0.58 |    -3.558     -3.983   21
+  1h           12%     30%      59% |   -18.1%  -20.1%     122     84%  0.53 |    -1.598     -5.635   19
+
+  Catatan: bandingkan KUALITAS (PF, maxDD, jumlah SL), bukan hanya return. Rezim yang lebih responsif
+  (TF kecil) menambah jumlah basket tetapi sering flip; selisih kecil antar-TF pada satu periode
+  bukan keunggulan nyata — cek juga walk-forward dan pastikan SETIAP arah punya cukup sampel.
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m [7mpython backtest_tree.py --optimize 60[27m[C[C[C[C[C[C[C[C[C[C[C[C[Cpython backtest_tree.py --optimize 60
+[?2004lAset: 24 | TF 15m | modal $40.00 | lev 10x | grid 3×1.5 | slot 3 | entry hybrid
+Rezim HTF 1h (EMA50/200, ADX≥18, konfirmasi 2 bar) | pemanasan ≈10.1 hari dari ±90 hari data
+  optimasi 1/60  optimasi 2/60  optimasi 3/60  optimasi 4/60  optimasi 5/60  optimasi 6/60  optimasi 7/60  optimasi 8/60  optimasi 9/60  optimasi 10/60  optimasi 11/60  optimasi 12/60  optimasi 13/60  optimasi 14/60  optimasi 15/60  optimasi 16/60  optimasi 17/60  optimasi 18/60  optimasi 19/60  optimasi 20/60  optimasi 21/60  optimasi 22/60  optimasi 23/60  optimasi 24/60  optimasi 25/60  optimasi 26/60  optimasi 27/60  optimasi 28/60  optimasi 29/60  optimasi 30/60  optimasi 31/60  optimasi 32/60  optimasi 33/60  optimasi 34/60  optimasi 35/60  optimasi 36/60  optimasi 37/60  optimasi 38/60  optimasi 39/60  optimasi 40/60  optimasi 41/60  optimasi 42/60  optimasi 43/60  optimasi 44/60  optimasi 45/60  optimasi 46/60  optimasi 47/60  optimasi 48/60  optimasi 49/60  optimasi 50/60  optimasi 51/60  optimasi 52/60  optimasi 53/60  optimasi 54/60  optimasi 55/60  optimasi 56/60  optimasi 57/60  optimasi 58/60  optimasi 59/60  optimasi 60/60
+
+  TOP 5 (dipilih dari periode TRAIN, lalu dicek di periode TEST yang belum dilihat):
+  orders  mult   spc    tp   slb |  TRAIN ret     DD    n |  TEST ret     DD    n
+       3  1.60  1.75  1.23  2.07 |     -11.3% -21.2%  305 |    -20.2% -20.2%  202
+       2  1.51  0.87  0.85  1.14 |     -12.0% -20.0%  143 |    -21.5% -21.3%   90
+       3  1.99  1.81  1.37  1.76 |     -12.8% -20.1%  298 |    -18.2% -20.1%  140
+       4  1.40  0.99  1.50  2.02 |     -13.6% -20.3%  312 |    -19.4% -23.5%  286
+       4  1.73  0.91  0.88  2.98 |     -14.4% -20.1%  404 |    -17.1% -20.4%  191
+
+  ⚠ Pilih parameter yang untung di TRAIN *dan* TEST. Jika TEST jelek, itu overfit — jangan dipakai.
+[?2004h[0;32m~/Bot-Tree[0m [0;97m$[0m exit
+[?2004lexit
+
+Script done on 2026-12-24 14:13:09+07:00 [COMMAND_EXIT_CODE="0"]

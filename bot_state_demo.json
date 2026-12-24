@@ -1,225 +1,55 @@
 {
   "run_kind": "demo",
-  "last_equity": 47.4594611,
-  "peak_equity": 47.4777144,
+  "last_equity": 48.26302094,
+  "peak_equity": 48.26302094,
   "daily": {
     "date": "2026-12-24",
-    "start_equity": 47.18698106,
+    "start_equity": 47.4594611,
     "report_sent": false
   },
   "daily_blocked": false,
-  "last_heartbeat": 1798089772.5751903,
+  "last_heartbeat": 1798123941.7825327,
   "rec_foreign": [],
-  "last_reconcile": 1798090223.9343836,
-  "picked": [
-    "NVDAUSDT"
-  ],
-  "last_scan_ts": 1798089473.491937,
+  "last_reconcile": 1798127222.7237701,
+  "picked": [],
+  "last_scan_ts": 1798127521.0913765,
+  "last_run": "2026-12-24T22:52:06.470461",
   "sym_state": {
+    "XRPUSDT": {
+      "sig": null,
+      "next_fetch_ms": 1798121703000,
+      "basket": null,
+      "liq_tight_until": 1798199937.5268285,
+      "last_close_ms": 1798121476201,
+      "cooldown_until": 1798123275.5501509
+    },
     "ETHUSDT": {
       "sig": null,
-      "next_fetch_ms": 1797994803000,
+      "next_fetch_ms": 1798124403000,
       "basket": null,
-      "liq_tight_until": 1798075100.3653169,
-      "last_close_ms": 1797994749081,
-      "cooldown_until": 1797996548.689451
-    },
-    "SOLUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798013703000,
-      "basket": null,
-      "liq_tight_until": 1798075099.158631,
-      "last_close_ms": 1798012841284,
-      "cooldown_until": 1798014641.0642636
-    },
-    "BNBUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798002003000,
-      "basket": null,
-      "liq_tight_until": 1798075098.8676484,
-      "last_close_ms": 1798001283679,
-      "cooldown_until": 1798003084.0920649
-    },
-    "GOOGLUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798002003000,
-      "basket": null,
-      "liq_tight_until": 1798081242.6287272,
-      "last_close_ms": 1798001192769,
-      "cooldown_until": 1798002993.1812592
-    },
-    "COINUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798012803000,
-      "basket": null,
-      "liq_tight_until": 1798087684.0931413,
-      "last_close_ms": 1798012631768,
-      "cooldown_until": 1798014431.9279575
-    },
-    "MSTRUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798012803000,
-      "basket": null,
-      "liq_tight_until": 1798087727.3877044,
-      "last_close_ms": 1798012159071,
-      "cooldown_until": 1798013958.7626464
-    },
-    "CRCLUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798029903000,
-      "basket": null,
-      "liq_tight_until": 1798098925.710515,
-      "last_close_ms": 1798029035761,
-      "cooldown_until": 1798030836.0341165
-    },
-    "BTCUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798029003000,
-      "basket": null,
-      "liq_tight_until": 1798100406.450316,
-      "last_close_ms": 1798028128032,
-      "cooldown_until": 1798029927.933
-    },
-    "HOODUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798016403000,
-      "basket": null,
-      "liq_tight_until": 1798100406.1533744,
-      "last_close_ms": 1798015834023,
-      "cooldown_until": 1798017633.848758
-    },
-    "METAUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798026303000,
-      "basket": null,
-      "liq_tight_until": 1798107743.2394333,
-      "last_close_ms": 1798026063803,
-      "cooldown_until": 1798027863.779122
-    },
-    "LTCUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798033503000,
-      "basket": null,
-      "liq_tight_until": 1798116212.278986,
-      "last_close_ms": 1798032712516,
-      "cooldown_until": 1798034512.12578
-    },
-    "ADAUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798056903000,
-      "basket": null,
-      "liq_tight_until": 1798127676.375062,
-      "last_close_ms": 1798056312296,
-      "cooldown_until": 1798058112.5545838
-    },
-    "TRXUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798063203000,
-      "basket": null,
-      "liq_tight_until": 1798142485.2320943,
-      "last_close_ms": 1798063089846,
-      "cooldown_until": 1798064889.185135
-    },
-    "NVDAUSDT": {
-      "sig": null,
-      "next_fetch_ms": 1798077603000,
-      "basket": null,
-      "liq_tight_until": 1798157814.5158117,
-      "last_close_ms": 1798076713981,
-      "cooldown_until": 1798078513.682388
+      "liq_tight_until": 1798209040.8823597,
+      "last_close_ms": 1798123943293,
+      "cooldown_until": 1798125743.3150473
     }
   },
-  "last_run": "2026-12-24T12:33:50.042501",
   "stats": {
-    "trades": 14,
-    "wins": 14,
+    "trades": 2,
+    "wins": 2,
     "losses": 0,
-    "pnl": 1.005521,
+    "pnl": 0.80356,
     "sl": 0
   },
   "consec_sl": 0,
   "perf": {
+    "XRPUSDT": {
+      "nets": [
+        0.433632
+      ],
+      "ban_until": 0
+    },
     "ETHUSDT": {
       "nets": [
-        0.168707
-      ],
-      "ban_until": 0
-    },
-    "GOOGLUSDT": {
-      "nets": [
-        0.026462
-      ],
-      "ban_until": 0
-    },
-    "BNBUSDT": {
-      "nets": [
-        0.052112
-      ],
-      "ban_until": 0
-    },
-    "MSTRUSDT": {
-      "nets": [
-        0.007342
-      ],
-      "ban_until": 0
-    },
-    "COINUSDT": {
-      "nets": [
-        0.012236
-      ],
-      "ban_until": 0
-    },
-    "SOLUSDT": {
-      "nets": [
-        0.007079
-      ],
-      "ban_until": 0
-    },
-    "HOODUSDT": {
-      "nets": [
-        0.065787
-      ],
-      "ban_until": 0
-    },
-    "METAUSDT": {
-      "nets": [
-        0.028615
-      ],
-      "ban_until": 0
-    },
-    "BTCUSDT": {
-      "nets": [
-        0.01135
-      ],
-      "ban_until": 0
-    },
-    "CRCLUSDT": {
-      "nets": [
-        0.014232
-      ],
-      "ban_until": 0
-    },
-    "LTCUSDT": {
-      "nets": [
-        0.269789
-      ],
-      "ban_until": 0
-    },
-    "ADAUSDT": {
-      "nets": [
-        0.027714
-      ],
-      "ban_until": 0
-    },
-    "TRXUSDT": {
-      "nets": [
-        0.030182
-      ],
-      "ban_until": 0
-    },
-    "NVDAUSDT": {
-      "nets": [
-        0.283914
+        0.369928
       ],
       "ban_until": 0
     }
